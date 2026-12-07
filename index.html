@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="FlowMoney — Personal Finance Workspace">
+  <title>FlowMoney — Personal Finance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/main.css">
+  <link rel="stylesheet" href="./assets/css/workspace.css">
+  <link rel="stylesheet" href="./assets/css/components.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="FlowMoney home">
+        <span class="brand-mark">F</span><span>flow<span class="brand-light">money</span></span>
+      </a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-open="dashboard"><span class="nav-icon">◫</span> Overview</button>
+        <button class="nav-item" data-open="transactions"><span class="nav-icon">⇄</span> Transactions</button>
+        <button class="nav-item" data-open="priority"><span class="nav-icon">↟</span> Priority & Budget</button>
+        <button class="nav-item" data-open="assistant"><span class="nav-icon">✳</span> AI Assistant <span class="nav-dot"></span></button>
+      </nav>
+      <div class="sidebar-label sidebar-label-spaced">MANAGE</div>
+      <div class="nav-list">
+        <button class="nav-item" data-open="accounts"><span class="nav-icon">▣</span> Accounts <span class="soon">SOON</span></button>
+        <button class="nav-item" data-open="assets"><span class="nav-icon">◇</span> Assets <span class="soon">SOON</span></button>
+        <button class="nav-item" data-open="debts"><span class="nav-icon">▤</span> Debts <span class="soon">SOON</span></button>
+        <button class="nav-item" data-open="goals"><span class="nav-icon">◎</span> Savings & Goals <span class="soon">SOON</span></button>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="profile-avatar">N</div>
+        <div class="profile-copy"><strong>My Workspace</strong><span>Personal Finance</span></div>
+        <span class="profile-menu">•••</span>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="mobile-menu" aria-label="Toggle menu">☰</button>
+          <div><div class="eyebrow">PERSONAL FINANCE</div><h1>My workspace</h1></div>
+        </div>
+        <div class="topbar-actions">
+          <span class="sync-status" id="sync-status"><i></i> Demo mode</span>
+          <button class="icon-button" id="open-assistant" aria-label="Open AI assistant">✳</button>
+          <button class="primary-button" id="quick-add">＋ Add transaction</button>
+        </div>
+      </header>
+
+      <section class="workspace" id="workspace" aria-label="Workspace windows">
+        <div class="workspace-hint" id="workspace-hint">
+          <span class="hint-symbol">✣</span>
+          <span>Arrange your windows. Drag a title bar to move, resize from the corner.</span>
+          <button id="dismiss-hint" aria-label="Dismiss hint">×</button>
+        </div>
+        <section class="finance-window window-dashboard" data-window="dashboard" id="window-dashboard">
+          <header class="window-titlebar">
+            <div class="window-title"><span class="window-symbol green">◫</span><strong>Financial overview</strong><span class="window-tag">OVERVIEW</span></div>
+            <div class="window-controls"><button data-minimize aria-label="Minimize">−</button><button data-maximize aria-label="Maximize">□</button><button data-close aria-label="Close">×</button></div>
+          </header>
+          <div class="window-content dashboard-content">
+            <div class="section-heading"><div><h2>Your money at a glance</h2><p>Track your financial health in one place.</p></div><button class="subtle-button" id="period-button">This month⌄</button></div>
+            <div class="metric-grid">
+              <article class="metric-card balance-card"><span class="metric-label">TOTAL BALANCE</span><strong class="metric-value" id="total-balance">฿ 0.00</strong><span class="metric-foot"><span class="positive">●</span> Across your accounts</span><div class="balance-orb"></div></article>
+              <article class="metric-card"><span class="metric-label">INCOME</span><strong class="metric-value" id="total-income">฿ 0.00</strong><span class="metric-foot positive">↗ This month</span></article>
+              <article class="metric-card"><span class="metric-label">EXPENSES</span><strong class="metric-value" id="total-expense">฿ 0.00</strong><span class="metric-foot negative">↘ This month</span></article>
+              <article class="metric-card"><span class="metric-label">SAVINGS RATE</span><strong class="metric-value" id="savings-rate">0%</strong><span class="metric-foot">Income after expenses</span></article>
+            </div>
+            <div class="dashboard-lower">
+              <article class="panel chart-panel"><div class="panel-heading"><div><h3>Cash flow</h3><p>Income vs. expenses</p></div><span class="chart-legend"><i></i> Income <i class="legend-expense"></i> Expense</span></div><div class="chart-placeholder" id="cashflow-chart"><div class="chart-empty">Your cash flow will appear here</div></div></article>
+              <article class="panel"><div class="panel-heading"><div><h3>Recent transactions</h3><p>Your latest activity</p></div><button class="text-button" data-open="transactions">View all →</button></div><div class="recent-list" id="recent-transactions"><div class="empty-state">No transactions yet.<br><span>Add your first transaction to get started.</span></div></div></article>
+            </div>
+          </div>
+        </section>
+
+        <section class="finance-window window-transactions" data-window="transactions" id="window-transactions" hidden>
+          <header class="window-titlebar"><div class="window-title"><span class="window-symbol blue">⇄</span><strong>Transactions</strong><span class="window-tag">ACTIVITY</span></div><div class="window-controls"><button data-minimize aria-label="Minimize">−</button><button data-maximize aria-label="Maximize">□</button><button data-close aria-label="Close">×</button></div></header>
+          <div class="window-content"><div class="section-heading"><div><h2>All transactions</h2><p>Keep track of money coming in and going out.</p></div><button class="primary-button" id="add-transaction">＋ Add new</button></div>
+            <div class="table-toolbar"><input class="search-input" id="transaction-search" type="search" placeholder="Search transactions…"><select id="transaction-filter" aria-label="Filter transactions"><option value="all">All types</option><option value="income">Income</option><option value="expense">Expense</option></select></div>
+            <div class="table-scroll"><table class="data-table"><thead><tr><th>DESCRIPTION</th><th>CATEGORY</th><th>DATE</th><th>TYPE</th><th class="align-right">AMOUNT</th><th></th></tr></thead><tbody id="transaction-rows"><tr><td colspan="6" class="table-empty">No transactions yet. Add your first record.</td></tr></tbody></table></div>
+          </div>
+        </section>
+
+        <section class="finance-window window-priority" data-window="priority" id="window-priority" hidden>
+          <header class="window-titlebar"><div class="window-title"><span class="window-symbol amber">↟</span><strong>Priority & Budget</strong><span class="window-tag">PLANNING</span></div><div class="window-controls"><button data-minimize aria-label="Minimize">−</button><button data-maximize aria-label="Maximize">□</button><button data-close aria-label="Close">×</button></div></header>
+          <div class="window-content"><div class="section-heading"><div><h2>Give every baht a purpose</h2><p>Plan spending in order of importance.</p></div><button class="subtle-button" id="add-priority">＋ Add priority</button></div>
+            <div class="priority-list" id="priority-list">
+              <article class="priority-row"><span class="priority-rank p1">P1</span><div class="priority-copy"><strong>Essential needs</strong><span>Housing, food, utilities</span></div><span class="priority-budget">Set a budget</span></article>
+              <article class="priority-row"><span class="priority-rank p2">P2</span><div class="priority-copy"><strong>Necessary expenses</strong><span>Transport, phone, pets</span></div><span class="priority-budget">Set a budget</span></article>
+              <article class="priority-row"><span class="priority-rank p3">P3</span><div class="priority-copy"><strong>Financial goals</strong><span>Savings, emergency fund</span></div><span class="priority-budget">Set a budget</span></article>
+              <article class="priority-row"><span class="priority-rank p4">P4</span><div class="priority-copy"><strong>Wants & lifestyle</strong><span>Shopping, snacks, travel</span></div><span class="priority-budget">Set a budget</span></article>
+            </div><div class="priority-note"><strong>How priority works</strong><span>Cover higher-priority commitments first. Flexible spending comes from what remains.</span></div>
+          </div>
+        </section>
+
+        <section class="finance-window window-assistant" data-window="assistant" id="window-assistant" hidden>
+          <header class="window-titlebar"><div class="window-title"><span class="window-symbol violet">✳</span><strong>AI Assistant</strong><span class="window-tag">ASSISTANT</span></div><div class="window-controls"><button data-minimize aria-label="Minimize">−</button><button data-maximize aria-label="Maximize">□</button><button data-close aria-label="Close">×</button></div></header>
+          <div class="window-content assistant-content"><div class="assistant-welcome"><span class="assistant-spark">✳</span><h2>Your money, made clearer.</h2><p>Ask questions about your finances or tell me what you want to record.</p></div><div class="chat-messages" id="chat-messages"><div class="chat-bubble assistant-bubble">Hi! I'm your FlowMoney assistant. I can help you plan and understand your money. AI connection will be added in a later step.</div></div><form class="chat-form" id="chat-form"><input id="chat-input" placeholder="Ask about your finances…" autocomplete="off"><button class="send-button" aria-label="Send message">↑</button></form><div class="chat-disclaimer">AI features are not connected yet. Your messages stay in this demo.</div></div>
+        </section>
+      </section>
+
+      <footer class="taskbar"><div class="taskbar-brand"><span class="brand-mark small">F</span><span>FLOWMONEY</span></div><div class="taskbar-windows" id="taskbar-windows"><button class="taskbar-item active" data-restore="dashboard">◫ Overview</button></div><div class="taskbar-right"><span id="current-date"></span><button class="taskbar-layout" id="arrange-windows" title="Arrange windows">▦</button></div></footer>
+    </main>
+  </div>
+
+  <dialog class="modal" id="transaction-modal">
+    <form id="transaction-form" method="dialog">
+      <div class="modal-heading"><div><span class="eyebrow">MONEY MOVEMENT</span><h2 id="transaction-modal-title">Add transaction</h2></div><button class="icon-button" type="button" id="close-modal">×</button></div>
+      <label>Description<input name="description" required maxlength="80" placeholder="e.g. Groceries"></label>
+      <div class="form-grid"><label>Amount (THB)<input name="amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label><label>Type<select name="type"><option value="expense">Expense</option><option value="income">Income</option></select></label></div>
+      <div class="form-grid"><label>Category<input name="category" maxlength="40" placeholder="e.g. Food"></label><label>Date<input name="date" type="date" required></label></div>
+      <div class="modal-actions"><button class="subtle-button" type="button" id="cancel-modal">Cancel</button><button class="primary-button" type="submit">Save transaction</button></div>
+    </form>
+  </dialog>
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+  <script type="module" src="./assets/js/app.js"></script>
+</body>
+</html>
