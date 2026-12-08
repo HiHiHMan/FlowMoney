@@ -21,7 +21,7 @@ function drawWindows(){
  const desk=$("#desktop-welcome");
  if(desk){if(Number.isFinite(columnWidths[0])&&Number.isFinite(columnWidths[1])){const available=Math.max(620,desk.clientWidth-60);const left=Math.max(310,Math.min(available-310,columnWidths[0]));columnWidths=[left,available-left];desk.style.gridTemplateColumns=`${columnWidths[0]}px ${columnWidths[1]}px`;}else if(Number.isFinite(columnWidths[0]))desk.style.gridTemplateColumns=`${columnWidths[0]}px minmax(310px,1fr)`;else if(Number.isFinite(columnWidths[1]))desk.style.gridTemplateColumns=`minmax(310px,1fr) ${columnWidths[1]}px`;}
  const renderWindow=w=>{const d=definitions[w.id];return `<section class="window ${w.id===active?"active":""} ${w.maximized?"maximized":""} ${w.minimized?"minimized":""}" data-window="${w.id}" style="${w.height? "height:"+w.height+"px;":""}">
- <header class="window-head" data-drag="${w.id}"><span class="window-icon">${d[0]}</span><span class="window-title">${d[1]}</span><div class="window-controls"><button data-min="${w.id}" title="ย่อ">—</button><button data-max="${w.id}" title="ขยายเต็มพื้นที่">□</button><button class="close" data-close="${w.id}" title="ปิด">×</button></div></header><div class="window-body">${content(w.id)}</div><div class="resize-handle" data-resize="${w.id}" title="ลากเพื่อปรับขนาด"></div></section>`};
+ <header class="window-head" data-drag="${w.id}"><span class="window-icon">${d[0]}</span><span class="window-title">${d[1]}</span><div class="window-controls"><button data-min="${w.id}" title="ย่อ">—</button><button data-max="${w.id}" title="ขยายเต็มพื้นที่">□</button><button class="close" data-close="${w.id}" title="ปิด">×</button></div></header><div class="window-body">${content(w.id)}</div><div class="resize-edge resize-left" data-resize="${w.id}" data-edge="left" title="ลากขอบซ้ายเพื่อปรับความกว้าง"></div><div class="resize-edge resize-right" data-resize="${w.id}" data-edge="right" title="ลากขอบขวาเพื่อปรับความกว้าง"></div><div class="resize-edge resize-bottom" data-resize="${w.id}" data-edge="bottom" title="ลากขอบล่างเพื่อปรับความสูง"></div></section>`};
  host.innerHTML=`<div class="window-column" data-column="0">${windows.filter((w,i)=>i%2===0).map(renderWindow).join("")}</div><div class="window-column" data-column="1">${windows.filter((w,i)=>i%2===1).map(renderWindow).join("")}</div>`;
  $("#taskbar-windows").innerHTML=windows.map(w=>`<button class="task-window ${w.id===active&&!w.minimized?"active":""}" data-restore="${w.id}">${definitions[w.id][1]}</button>`).join("");
  bindWindows();
@@ -67,7 +67,7 @@ function bindWindows(){
   const available=Math.max(620,workspace.clientWidth-60);
   const startLeft=tracks[0]||available/2;
   const startRight=tracks[1]||available-startLeft;
-  drag={kind:"resize",id:w.id,startX:e.clientX,startY:e.clientY,startHeight:rect.height,column,startLeft,startRight,available};
+  drag={kind:"resize",id:w.id,edge:handle.dataset.edge||"bottom",startX:e.clientX,startY:e.clientY,startHeight:rect.height,column,startLeft,startRight,available};
 
  }));
  $$("[data-min]",host).forEach(b=>b.onclick=()=>{const w=find(b.dataset.min);if(!w)return;w.minimized=true;if(active===w.id){const next=windows.find(x=>!x.minimized);active=next?.id||null;}saveLayout();drawWindows()});
@@ -98,7 +98,7 @@ function find(id){return windows.find(w=>w.id===id)}
 document.addEventListener("pointermove",e=>{
  if(!drag)return;
  const el=$(`[data-window="${drag.id}"]`);if(!el)return;
- if(drag.kind==="resize"){const h=Math.max(240,Math.min(1200,drag.startHeight+e.clientY-drag.startY));const workspace=$("#desktop-welcome");const delta=(drag.column===0?1:-1)*(e.clientX-drag.startX);const left=Math.max(310,Math.min(drag.available-310,drag.startLeft+delta));const right=drag.available-left;columnWidths=[left,right];workspace.style.gridTemplateColumns=`${left}px ${right}px`;el.style.height=h+"px";const w=find(drag.id);if(w)w.height=h;return}
+ if(drag.kind==="resize"){const workspace=$("#desktop-welcome");const w=find(drag.id);if(drag.edge==="bottom"){const h=Math.max(240,Math.min(1200,drag.startHeight+e.clientY-drag.startY));el.style.height=h+"px";if(w)w.height=h;}else{const edgeDirection=drag.edge==="right"?1:-1;const columnDirection=drag.column===0?1:-1;const delta=columnDirection*edgeDirection*(e.clientX-drag.startX);const left=Math.max(310,Math.min(drag.available-310,drag.startLeft+delta));const right=drag.available-left;columnWidths=[left,right];workspace.style.gridTemplateColumns=`${left}px ${right}px`;}return}
  const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
  if(Math.hypot(dx,dy)>5)drag.moved=true;
  if(drag.moved){
