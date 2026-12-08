@@ -634,3 +634,14 @@ body[data-theme="light"] .theme-radio-option input:checked+span{
  color:#ffffff!important;
  box-shadow:inset 0 0 0 1px #536b80!important;
 }
+
+
+/* Remove table borders completely */
+.table-wrap,
+.table-wrap table,
+.table-wrap th,
+.table-wrap td{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
