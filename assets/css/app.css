@@ -1519,3 +1519,24 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 #app .category-child-branch{position:absolute!important;left:-18px!important;top:50%!important;transform:translateY(-50%)!important;color:var(--muted)!important;font-size:14px!important;line-height:1!important}
 #app .priority-heading{justify-content:flex-start!important}
 #app .priority-actions{display:none!important}
+
+
+/* Category manager refresh: clean cards, no connector lines or branch glyphs. */
+#app .category-groups{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))!important;align-items:start!important;gap:14px!important}
+#app .category-group{position:relative!important;display:flex!important;flex-direction:column!important;gap:13px!important;min-width:0!important;padding:15px 16px 16px!important;border:0!important;border-radius:16px!important;background:var(--surface-soft,rgba(127,127,127,.07))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 5px 18px rgba(0,0,0,.07)!important}
+#app .category-group-head{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:9px!important;min-height:34px!important}
+#app .category-group-title{display:flex!important;align-items:center!important;flex:1 1 150px!important;min-width:0!important;gap:9px!important}
+#app .category-group-title .category-badge-group{display:block!important;max-width:100%!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--text)!important;font-size:14px!important;font-weight:700!important;line-height:1.4!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#app .category-group-head .category-delete-group{flex:0 0 26px!important;width:26px!important;height:26px!important;border-radius:8px!important}
+#app .category-color-control{flex:0 0 28px!important;width:28px!important;height:28px!important;padding:3px!important;border:0!important;border-radius:9px!important;background:rgba(127,127,127,.13)!important}
+#app .category-color-control input{width:22px!important;height:22px!important;border-radius:6px!important}
+#app .category-group-head>[data-category-add-child]{flex:0 0 auto!important;min-height:30px!important;padding:5px 10px!important;border:0!important;border-radius:9px!important;background:rgba(127,127,127,.13)!important;color:var(--text)!important;font-size:11px!important;font-weight:600!important;white-space:nowrap!important}
+#app .category-group-head>[data-category-add-child]:hover{background:rgba(127,127,127,.22)!important}
+#app .category-children{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;min-height:34px!important;margin:0!important;padding:0!important;border:0!important}
+#app .category-child{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;gap:6px!important;min-height:32px!important;max-width:100%!important;padding:4px 6px 4px 11px!important;border:0!important;border-radius:10px!important;background:rgba(127,127,127,.12)!important;transition:background .15s,transform .15s!important}
+#app .category-child:hover{border:0!important;background:rgba(127,127,127,.2)!important;transform:translateY(-1px)!important}
+#app .category-child .category-badge-child{display:block!important;min-width:0!important;max-width:220px!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--text)!important;font-size:12px!important;font-weight:500!important;line-height:1.35!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#app .category-child .category-delete-child{flex:0 0 20px!important;width:20px!important;height:20px!important;padding:0!important;border:0!important;border-radius:6px!important;background:transparent!important;color:var(--muted)!important;font-size:14px!important;opacity:.55!important}
+#app .category-child .category-delete-child:hover{background:rgba(239,68,68,.14)!important;color:#ef7777!important;opacity:1!important}
+#app .category-empty{padding:3px 0!important;color:var(--muted)!important;font-size:12px!important}
+@media(max-width:520px){#app .category-group{padding:13px!important}#app .category-group-head{gap:7px!important}#app .category-group-title{flex-basis:100%!important}#app .category-group-head .category-delete-group{margin-left:auto!important}}
