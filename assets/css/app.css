@@ -1394,3 +1394,12 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 .category-dot[data-category="ค่าขนส่ง"]{background:#60a5fa}
 .category-dot[data-category="การตลาด"]{background:#facc15}
 .category-dot[data-category="ค่าธรรมเนียม"]{background:#a5b4fc}
+
+
+/* Compact colored markers for priority levels */
+#app .priority-list .rank{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:5px!important;width:auto!important;height:auto!important;min-width:31px!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--text)!important;font:600 10px Manrope,sans-serif!important}
+#app .priority-list .priority-dot{display:inline-block!important;flex:0 0 9px!important;width:9px!important;height:9px!important;border:0!important;border-radius:50%!important;box-shadow:none!important}
+#app .priority-list .priority-p1{background:#facc15!important}
+#app .priority-list .priority-p2{background:#38bdf8!important}
+#app .priority-list .priority-p3{background:#a78bfa!important}
+#app .priority-list .priority-p4{background:#ec4899!important}
