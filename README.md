@@ -1,47 +1,35 @@
 # FlowMoney
 
-Personal and online-store finance workspace built with HTML, CSS and Vanilla JavaScript.
+ระบบจัดการการเงินส่วนตัวและร้านค้าออนไลน์ พัฒนาด้วย HTML, CSS และ Vanilla JavaScript
 
-## Demo systems included
-
-- One-page multi-window workspace: drag, resize, minimize, maximize, close, restore and arrange
-- Overview dashboard and transaction ledger with demo transactions
-- Accounts split into personal and business balances
-- Categories, budgets and editable priority groups (P1–P4)
-- Debt tracking with remaining principal, installment and due date
-- Assets and savings goals with progress indicators
-- Online-store finance view: revenue, cost, operating expense, net profit and margin
-- Custom Tables: create tables, add columns and rows
-- AI Assistant demo: natural-language transaction preview, explicit confirmation before saving, and mock slip-upload/OCR flow
-- Demo data stored in browser localStorage; source seed at `assets/data/demo-data.json`
+## Pages
+- Dashboard — ภาพรวมรายรับ รายจ่าย และกำไรธุรกิจ
+- Transactions — เพิ่ม แก้ไข ลบ ค้นหา และกรองธุรกรรม
+- Accounts — จัดการบัญชีส่วนตัวและธุรกิจ
+- Categories — จัดการหมวดหมู่
+- Priority — จัดลำดับ P1–P4 และปรับงบ
+- Budgets — ติดตามงบประมาณ
+- Debts — ติดตามยอดหนี้และค่างวด
+- Assets — จัดการสินทรัพย์
+- Savings & Goals — ติดตามเป้าหมาย
+- Business Finance — สรุปยอดขาย ต้นทุน และกำไร
+- Custom Tables — สร้างตาราง เพิ่มคอลัมน์และแถว
+- AI Assistant — ทดลองคำสั่งภาษาไทยพร้อมยืนยันก่อนเพิ่มธุรกรรม
 
 ## Run locally
-
 ```bash
+git clone https://github.com/HiHiHMan/FlowMoney.git
+cd FlowMoney
+git switch main
 python -m http.server 8000
 ```
-
 Open http://localhost:8000
 
-## Demo data and persistence
+## Demo data
+- Seed data: `assets/data/demo-data.json`
+- Local persistence: browser localStorage
+- Clear site data to restore original demo records.
+- No Firebase cloud writes, real AI provider, OCR engine, or authentication is connected in this demo.
+- Slip images are not uploaded or stored.
 
-The app starts with fictional sample records. Changes are stored only in the current browser using localStorage. Clear site data to restore the original sample set.
-
-No Firebase writes, real AI provider, OCR engine, authentication or cloud sync are connected in this demo. Slip images are not uploaded or persisted; the current attachment flow only simulates the future OCR step.
-
-## Firebase safety
-
-Firebase SDK scaffolding remains in the repository, but cloud persistence is intentionally disabled until Authentication and user-scoped Realtime Database Security Rules are implemented. Never place service-account credentials or private API keys in frontend files.
-
-## Project structure
-
-```text
-assets/
-  data/demo-data.json
-  css/
-  js/
-    data/
-    modules/
-    workspace/
-index.html
-```
+Open each page through the sidebar. Use a local server; opening HTML files directly with file:// will prevent JSON fetch from loading.
