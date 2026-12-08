@@ -917,3 +917,30 @@ body[data-theme="light"] .table-wrap .tx-type.expense{color:#fb3649!important}
  outline:2px solid #fb3649;
  outline-offset:3px;
 }
+
+
+/* Transaction toolbar: make the add button unmistakable in both themes */
+.window .window-body .toolbar button.btn.primary[data-add="transaction"]{
+ background:#fb3649!important;
+ background-image:none!important;
+ color:#fff!important;
+ border:1px solid #fb3649!important;
+ min-height:40px;
+ padding:9px 18px;
+ font-size:13px;
+ font-weight:800;
+ letter-spacing:.1px;
+}
+.window .window-body .toolbar button.btn.primary[data-add="transaction"]:hover{
+ background:#ff5363!important;
+ border-color:#ff5363!important;
+}
+.window .window-body .toolbar button.btn.primary[data-add="transaction"]:active{
+ background:#d92538!important;
+ border-color:#d92538!important;
+}
+body[data-theme="light"] .window .window-body .toolbar button.btn.primary[data-add="transaction"]{
+ background:#fb3649!important;
+ color:#fff!important;
+ border-color:#fb3649!important;
+}
