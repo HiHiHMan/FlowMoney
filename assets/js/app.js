@@ -118,7 +118,6 @@ function showReceiptDraft(data,log){
 async function processReceipt(file){
  const log=$("[data-chat-log]"),bubble=(s,cls="bot")=>{const el=document.createElement("div");el.className="bubble "+cls;el.textContent=s;log.append(el);return el};
  if(!file||!file.type.startsWith("image/")){toast("กรุณาเลือกไฟล์ภาพสลิป");return}
- pendingReceipt=file;
  const preview=$("[data-receipt-preview]"),url=URL.createObjectURL(file);
  preview.hidden=false;preview.innerHTML='<img alt="ตัวอย่างสลิป" src="'+url+'"><button type="button" class="btn" data-remove-receipt>เอาไฟล์ออก</button>';
  $("[data-receipt-name]").textContent=file.name;
