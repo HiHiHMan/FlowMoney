@@ -35,7 +35,21 @@ function content(id){
 
 }
 function metric(label,val,cls){return `<div class="metric"><small>${label}</small><strong class="${cls}">${val}</strong></div>`}
-function transactionTable(items,actions){return `<div class="table-wrap"><table><thead><tr><th>รายการ</th><th>หมวดหมู่</th><th>วันที่</th><th>ประเภท</th><th>จำนวนเงิน</th></tr></thead><tbody>${items.length?items.map(t=>`<tr><td class="tx-description-cell">${actions?`<button class="tx-more" data-tx-del="${t.id}" title="ลบรายการ" aria-label="ลบรายการ">⋮</button>`:""}<span contenteditable="true" spellcheck="false" data-tx-cell="${t.id}" data-field="description">${esc(t.description)}</span></td><td contenteditable="true" spellcheck="false" data-tx-cell="${t.id}" data-field="category">${esc(t.category)}</td><td contenteditable="true" spellcheck="false" data-tx-cell="${t.id}" data-field="date">${esc(t.date)}</td><td><span class="tag">${t.type==="income"?"รายรับ":"รายจ่าย"}</span></td><td contenteditable="true" spellcheck="false" data-tx-cell="${t.id}" data-field="amount" data-raw="${esc(t.amount)}" class="amount ${t.type}">${money(t.amount)}</td></tr>`).join(""):`<tr><td class="empty" colspan="5">ยังไม่มีรายการ</td></tr>`}</tbody></table></div>`}
+function transactionTable(items,actions){return `<div class="table-wrap"><table><thead><tr><th>รายการ</th><th>หมวดหมู่</th><th>วันที่</th><th>ประเภท</th><th>จำนวนเงิน</th></tr></thead><tbody>${items.length?items.map(t=>`<tr><td class="tx-description-cell">${actions?`<span class="tx-menu-wrap"><button type="button" class="tx-more" data-tx-menu-toggle="${t.id}" aria-expanded="false" aria-label="เมนูรายการ">⋮</button><span class="tx-menu" data-tx-menu="${t.id}" hidden><button type="button" class="tx-delete" data-tx-delete="${t.id}">ลบรายการ</button></span></span>`:""}<span contenteditable="true" spellcheck="false" data-tx-cell="${t.id}" data-field="description">${esc(t.description)}</span></td><td contenteditable="true" spellcheck="false" data-tx-cell="${t.id}" data-field="category">${esc(t.category)}</td><td contenteditable="true" spellcheck="false" data-tx-cell="${t.id}" data-field="date">${esc(t.date)}</td><td><span class="tag">${t.type==="income"?"รายรับ":"รายจ่าย"}</span></td><td contenteditable="true" spellcheck="false" data-tx-cell="${t.id}" data-field="amount" data-raw="${esc(t.amount)}" class="amount ${t.type}">${money(t.amount)}</td></tr>`).join(""):`<tr><td class="empty" colspan="5">ยังไม่มีรายการ</td></tr>`}</tbody></table></div>`}
+function bindTransactionDeleteMenus(container){
+ $(".tx-menu-wrap",container).forEach(wrap=>{
+  const toggle=$("[data-tx-menu-toggle]",wrap),menu=$("[data-tx-menu]",wrap);
+  toggle.onclick=e=>{e.stopPropagation();const opening=menu.hidden;$("[data-tx-menu]",container).forEach(m=>m.hidden=true);$("[data-tx-menu-toggle]",container).forEach(b=>b.setAttribute("aria-expanded","false"));menu.hidden=!opening;toggle.setAttribute("aria-expanded",String(opening));};
+ });
+ $("[data-tx-delete]",container).forEach(button=>button.onclick=e=>{
+  e.stopPropagation();
+  const id=button.dataset.txDelete;
+  if(confirm("ลบรายการนี้หรือไม่")){db.transactions=db.transactions.filter(t=>t.id!==id);persist();drawWindows();}
+ });
+}
+document.addEventListener("click",e=>{
+ if(!e.target.closest(".tx-menu-wrap"))$(".tx-menu").forEach(menu=>menu.hidden=true);
+});
 function bindInlineTransactionCells(container){
  $("[data-tx-cell]",container).forEach(cell=>{
   cell.title="คลิกเพื่อแก้ไข แล้วกด Enter หรือคลิกออกเพื่อบันทึก";
@@ -47,6 +61,7 @@ function bindInlineTransactionCells(container){
 function bindWindows(){
  const host=$("#windows");
  bindInlineTransactionCells(host);
+ bindTransactionDeleteMenus(host);
  $$("[data-window]",host).forEach(el=>el.addEventListener("pointerdown",()=>focus(el.dataset.window)));
  $$("[data-drag]",host).forEach(head=>head.addEventListener("pointerdown",e=>{
   if(e.button!==0||e.target.closest("button"))return;
@@ -68,7 +83,7 @@ function bindWindows(){
  $$("[data-open]",host).forEach(b=>b.onclick=()=>openWindow(b.dataset.open));
  $$("[data-add]",host).forEach(b=>b.onclick=()=>addForm(b.dataset.add));
  $$("[data-tx-del]",host).forEach(b=>b.onclick=()=>{if(confirm("ลบรายการนี้หรือไม่")){db.transactions=db.transactions.filter(t=>t.id!==b.dataset.txDel);persist();drawWindows()}});
- $$("[data-search],[data-scope]",host).forEach(el=>el.oninput=()=>{const win=el.closest("[data-window]"),q=$("[data-search]",win)?.value.toLowerCase()||"",sc=$("[data-scope]",win)?.value||"all";const items=db.transactions.filter(t=>(t.description+" "+t.category).toLowerCase().includes(q)&&(sc==="all"||t.scope===sc));$("[data-tx-table]",win).innerHTML=transactionTable(items,true);bindInlineTransactionCells($("[data-tx-table]",win));$$("[data-tx-del]",win).forEach(b=>b.onclick=()=>{if(confirm("ลบรายการนี้หรือไม่")){db.transactions=db.transactions.filter(t=>t.id!==b.dataset.txDel);persist();drawWindows()}})});
+ $$("[data-search],[data-scope]",host).forEach(el=>el.oninput=()=>{const win=el.closest("[data-window]"),q=$("[data-search]",win)?.value.toLowerCase()||"",sc=$("[data-scope]",win)?.value||"all";const items=db.transactions.filter(t=>(t.description+" "+t.category).toLowerCase().includes(q)&&(sc==="all"||t.scope===sc));$("[data-tx-table]",win).innerHTML=transactionTable(items,true);bindInlineTransactionCells($("[data-tx-table]",win));bindTransactionDeleteMenus($("[data-tx-table]",win))});
  $$("[data-priority-edit]",host).forEach(b=>b.onclick=()=>editForm("priority",b.dataset.priorityEdit));
  $$("[data-priority-up],[data-priority-down]",host).forEach(b=>b.onclick=()=>{const i=Number(b.dataset.priorityUp??b.dataset.priorityDown),j=b.hasAttribute("data-priority-up")?i-1:i+1;if(j<0||j>=db.priorities.length)return;[db.priorities[i],db.priorities[j]]=[db.priorities[j],db.priorities[i]];db.priorities.forEach((p,i)=>p.rank="P"+(i+1));persist();drawWindows()});
  $$("[data-budget-edit]",host).forEach(b=>b.onclick=()=>editForm("budget",b.dataset.budgetEdit));
