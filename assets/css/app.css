@@ -259,3 +259,18 @@ body{
   border-color:#343e4d;
 }
 .toast{background:#1a202b;border-color:#46546a}
+
+
+/* Transparent table surfaces: let the workspace gradient show through */
+.table-wrap,
+.table-wrap table,
+.table-wrap th,
+.table-wrap td{
+  background:transparent!important;
+}
+.table-wrap th{
+  background:rgba(255,255,255,.025)!important;
+}
+.table-wrap tbody tr:hover td{
+  background:rgba(120,150,190,.08)!important;
+}
