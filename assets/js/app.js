@@ -199,16 +199,15 @@ function saveLayout(){localStorage.setItem(LAYOUT,JSON.stringify(windows.map(({i
 function applyTheme(theme){const selected=theme==="light"?"light":"dark";document.body.dataset.theme=selected;document.querySelectorAll('input[name="theme"]').forEach(input=>{input.checked=input.value===selected});localStorage.setItem("flowmoney.theme",selected)}
 function start(){try{db=JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch{db=structuredClone(seed)}
 db.categories ||= structuredClone(seed.categories||[]);
-// Keep category-to-priority links in the shared category dataset.
-// Store color on each parent category; all child dots inherit it.
-const defaultGroupColors={cg1:"#22c55e",cg2:"#ef4444",cg3:"#d946ef",cg4:"#3b82f6"};
-if(localStorage.getItem("flowmoney.category-colors.v2")!=="1"){
- for(const group of db.categories||[])if(defaultGroupColors[group.id])group.color=defaultGroupColors[group.id];
- localStorage.setItem("flowmoney.category-colors.v2","1");
-}
-for(const group of db.categories||[])group.color||=defaultGroupColors[group.id]||group.children?.find(child=>child.color)?.color||"#38bdf8";
-// Add the financial-goals group to existing local data without overwriting user categories.
+// Category manager is the single source of truth. Income is a transaction type, not a category group.
+db.categories=(db.categories||[]).filter(group=>group.id!=="cg1"&&group.name!=="รายรับ");
+const dailyGroup=db.categories.find(group=>group.id==="cg2");
+if(dailyGroup)dailyGroup.name="ค่าใช้จ่ายประจำวัน";
 if(!db.categories.some(group=>group.id==="cg4"))db.categories.push({id:"cg4",name:"เป้าหมายการเงิน",color:"#3b82f6",children:[{id:"c15",name:"เงินออม",color:"#a78bfa"},{id:"c16",name:"เงินสำรองฉุกเฉิน",color:"#f472b6"}]});
+const categoryOrder={cg4:0,cg2:1,cg3:2};
+db.categories.sort((a,b)=>(categoryOrder[a.id]??99)-(categoryOrder[b.id]??99));
+const defaultGroupColors={cg2:"#ef4444",cg3:"#d946ef",cg4:"#3b82f6"};
+for(const group of db.categories)group.color||=defaultGroupColors[group.id]||group.children?.find(child=>child.color)?.color||"#38bdf8";
 // Keep existing local priority budgets and ordering while updating the group labels.
 // Backfill sample times into previously saved local transactions that predate the time column.
 for(const sample of seed.transactions){const saved=db.transactions.find(t=>t.id===sample.id);if(saved&&!saved.time)saved.time=sample.time}
