@@ -156,3 +156,16 @@
 .table-wrap .amount.expense{color:#ff4fd8;text-shadow:0 0 7px #ff4fd888}
 .table-wrap .tag{background:#090909;border:1px solid #9dff00;color:#c7ff5e;text-shadow:0 0 6px #aaff0088}
 .table-wrap .row-actions button{color:#42f5ff;text-shadow:0 0 7px #00eaff88}
+
+
+/* Refined table typography: neutral gray first, neon limited to accents */
+.table-wrap{box-shadow:none;border-color:#17666a}
+.table-wrap table{color:#b9bec6}
+.table-wrap th,.table-wrap td{color:#b9bec6;border-color:#294448}
+.table-wrap th{color:#d0d4da;background:#080a0b;text-shadow:none}
+.table-wrap td{text-shadow:none}
+.table-wrap tbody tr:hover td{background:#101719;color:#e0e3e7;box-shadow:none}
+.table-wrap .amount.income{color:#a6d9b7;text-shadow:none}
+.table-wrap .amount.expense{color:#d9aab5;text-shadow:none}
+.table-wrap .tag{background:#111416;border-color:#536b42;color:#c3d4a2;text-shadow:none}
+.table-wrap .row-actions button{color:#a9cbd0;text-shadow:none}
