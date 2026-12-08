@@ -401,3 +401,20 @@ body::after{
   background:linear-gradient(145deg,#347b6b,#205047)!important;
   color:#fff!important;
 }
+
+
+/* Maximized windows take the first full-width grid row.
+   Other workspace windows flow below them instead of being covered. */
+.window.maximized{
+  position:relative!important;
+  inset:auto!important;
+  top:auto!important;
+  grid-column:1/-1!important;
+  grid-row:auto!important;
+  width:100%!important;
+  height:calc(100dvh - 120px)!important;
+  max-width:none!important;
+  min-height:320px!important;
+  resize:none!important;
+  z-index:1!important;
+}
