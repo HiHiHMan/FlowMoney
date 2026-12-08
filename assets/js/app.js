@@ -96,7 +96,7 @@ function bindWindows(){
  $$("[data-category-delete]",host).forEach(b=>b.onclick=()=>{const [groupId,childId]=b.dataset.categoryDelete.split(":");const group=db.categories.find(g=>g.id===groupId);if(!group||!confirm("ลบหมวดหมู่ย่อยนี้หรือไม่?"))return;group.children=group.children.filter(c=>c.id!==childId);persist();drawWindows()});
  $$("[data-category-delete-group]",host).forEach(b=>b.onclick=()=>{if(!confirm("ลบหมวดหมู่หลักและหมวดหมู่ย่อยทั้งหมดหรือไม่?"))return;db.categories=db.categories.filter(g=>g.id!==b.dataset.categoryDeleteGroup);persist();drawWindows()});
  // Bind priority reorder controls directly after each window render.
- $("[data-priority-up],[data-priority-down]",host).forEach(button=>button.onclick=()=>{
+ $("#[data-priority-up],[data-priority-down]",host).forEach(button=>button.onclick=()=>{
   const id=button.dataset.priorityUp||button.dataset.priorityDown;
   const ordered=(db.priorities||[]).slice().sort((a,b)=>{
    const rankA=Number(String(a.rank||"").slice(1))||0;
@@ -112,7 +112,7 @@ function bindWindows(){
   persist();
   drawWindows();
  });
- $("[data-priority-assign]",host).forEach(select=>select.onchange=()=>{
+ $("#[data-priority-assign]",host).forEach(select=>select.onchange=()=>{
   const [groupId,childId]=select.dataset.priorityAssign.split(":");
   const child=db.categories.find(group=>group.id===groupId)?.children?.find(item=>item.id===childId);
   if(!child)return;
