@@ -1354,3 +1354,24 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 .desktop-welcome{display:grid!important;grid-template-rows:max-content auto!important;grid-auto-flow:row!important}
 .desktop-welcome .window{position:relative!important}
 .desktop-welcome .window.maximized{grid-row:auto!important;grid-column:1/-1!important}
+
+
+/* Refined edit dialog */
+.dialog-backdrop{background:radial-gradient(ellipse at 50% 42%,#17253699 0%,#050a12d9 72%);backdrop-filter:blur(5px);padding:22px}
+.dialog.dialog-edit{position:relative;width:min(560px,100%);padding:25px 27px 21px;background:linear-gradient(145deg,#202f40 0%,#172332 58%,#151f2c 100%);border:1px solid #52677d;border-radius:15px!important;box-shadow:0 28px 90px #000b,0 0 0 1px #83d6c11a;overflow:hidden}
+.dialog.dialog-edit:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#4c9f89,#9be4ce 48%,#477e72)}
+.dialog.dialog-edit h3{position:relative;margin:0 0 22px;padding:4px 0 17px 43px;border-bottom:1px solid #35475a;font-size:18px;font-weight:600;letter-spacing:.1px}
+.dialog.dialog-edit h3:before{content:"✎";position:absolute;left:0;top:0;width:31px;height:31px;display:grid;place-items:center;border:1px solid #4c806f;border-radius:9px!important;background:linear-gradient(145deg,#315d52,#203d38);color:#a9efd9;font-size:16px}
+.dialog.dialog-edit h3:after{content:"EDIT DETAILS";position:absolute;left:43px;bottom:3px;color:#91a6b8;font:700 8px Manrope,sans-serif;letter-spacing:1.6px}
+.dialog.dialog-edit .field-grid{gap:15px 13px;margin-top:0}
+.dialog.dialog-edit .field{gap:7px;color:#bdc9d5;font-size:11px;font-weight:500}
+.dialog.dialog-edit .field input,.dialog.dialog-edit .field select{min-height:40px;padding:9px 11px;border:1px solid #405268;border-radius:8px!important;background:#111c29;color:#f1f5f8;font-size:12px;transition:border-color .16s,box-shadow .16s,background .16s}
+.dialog.dialog-edit .field input:hover,.dialog.dialog-edit .field select:hover{border-color:#607b91}
+.dialog.dialog-edit .field input:focus,.dialog.dialog-edit .field select:focus{outline:0;border-color:#83d6c1;box-shadow:0 0 0 3px #83d6c11c;background:#142331}
+.dialog.dialog-edit .field input::placeholder{color:#77899a}
+.dialog.dialog-edit .dialog-actions{margin-top:23px;padding-top:16px;border-top:1px solid #35475a;gap:9px}
+.dialog.dialog-edit .dialog-actions .btn{min-width:94px;min-height:37px;border-radius:8px!important;font-size:11px}
+.dialog.dialog-edit .dialog-actions .btn:not(.primary){background:#2b3949;border-color:#46586c;color:#d5dfe8}
+.dialog.dialog-edit .dialog-actions .btn.primary{background:linear-gradient(135deg,#a2ead4,#65bda5);border-color:#82d4bb;color:#10251f;box-shadow:0 5px 15px #4d9b8133}
+.dialog.dialog-edit .dialog-actions .btn.primary:hover{filter:brightness(1.07);transform:translateY(-1px)}
+@media(max-width:600px){.dialog.dialog-edit{padding:22px 17px 17px}.dialog.dialog-edit .field-grid{grid-template-columns:1fr;gap:12px}.dialog.dialog-edit h3{margin-bottom:18px}}
