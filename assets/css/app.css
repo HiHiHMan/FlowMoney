@@ -550,3 +550,46 @@ body[data-theme="light"] .ai-chat-close{color:#555e68!important}
 body[data-theme="light"] .receipt-preview{background:#f3f4f5!important;color:#252a31!important;border-color:#d5d9de!important}
 body[data-theme="light"] .ai-launcher{color:#fff!important}
 body[data-theme="light"] .top-btn.theme-toggle{background:#fff!important;color:#343a42!important;border-color:#cbd0d6!important}
+
+
+/* Two-option radio switch for selecting the workspace theme */
+.theme-radio{
+ display:inline-flex;
+ align-items:center;
+ gap:2px;
+ padding:3px;
+ border:1px solid #29313d;
+ background:#11151c;
+}
+.theme-radio-option{position:relative;display:block;cursor:pointer}
+.theme-radio-option input{
+ position:absolute;
+ opacity:0;
+ width:1px;
+ height:1px;
+ pointer-events:none;
+}
+.theme-radio-option span{
+ display:block;
+ min-width:54px;
+ padding:6px 10px;
+ text-align:center;
+ color:#aab2bf;
+ font-size:12px;
+ line-height:1.2;
+ cursor:pointer;
+}
+.theme-radio-option input:checked+span{
+ background:#343c49;
+ color:#fff;
+}
+.theme-radio-option input:focus-visible+span{outline:2px solid #83d6c1;outline-offset:2px}
+body[data-theme="light"] .theme-radio{
+ background:#e5e7ea!important;
+ border-color:#cbd0d6!important;
+}
+body[data-theme="light"] .theme-radio-option span{color:#68717c}
+body[data-theme="light"] .theme-radio-option input:checked+span{
+ background:#fff!important;
+ color:#252a31!important;
+}
