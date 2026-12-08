@@ -1102,3 +1102,29 @@ button.btn.danger:hover:not(:disabled),
   border-color:#626d79!important;
   color:#ffffff!important;
 }
+
+
+/* Dock navigation items are excluded from the unified button palette */
+button.dock-item{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  color:var(--muted)!important;
+}
+button.dock-item:hover,
+button.dock-item.active{
+  background:#26384a!important;
+  background-color:#26384a!important;
+  color:var(--accent)!important;
+  border:0!important;
+}
+body[data-theme="light"] button.dock-item{
+  background:transparent!important;
+  color:#68717c!important;
+}
+body[data-theme="light"] button.dock-item:hover,
+body[data-theme="light"] button.dock-item.active{
+  background:#e3e8e5!important;
+  color:#356b59!important;
+}
