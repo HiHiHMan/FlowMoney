@@ -599,3 +599,24 @@ body[data-theme="light"] .theme-radio-option input:checked+span{
 .theme-radio{border-radius:999px!important}
 .theme-radio-option,
 .theme-radio-option span{border-radius:999px!important}
+
+
+/* Slim scrollbars */
+*{
+ scrollbar-width:thin;
+ scrollbar-color:#46505e transparent;
+}
+*::-webkit-scrollbar{
+ width:6px;
+ height:6px;
+}
+*::-webkit-scrollbar-track{
+ background:transparent;
+}
+*::-webkit-scrollbar-thumb{
+ background:#46505e;
+ border-radius:6px;
+}
+*::-webkit-scrollbar-thumb:hover{
+ background:#687587;
+}
