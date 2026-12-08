@@ -838,3 +838,29 @@ body[data-theme="light"] .table-wrap tbody tr:last-child>*{border-bottom:0!impor
  box-shadow:none!important;
  background:transparent!important;
 }
+
+
+/* Transaction delete action: replace the overflow menu with a direct X button */
+.table-wrap .tx-description-cell{white-space:nowrap}
+.table-wrap .tx-delete-btn{
+ display:inline-flex!important;
+ align-items:center;
+ justify-content:center;
+ vertical-align:middle;
+ width:24px;
+ height:24px;
+ margin:0 8px 0 0;
+ padding:0;
+ border:0!important;
+ outline:0!important;
+ background:transparent!important;
+ color:#fb3649!important;
+ font-size:22px;
+ font-weight:600;
+ line-height:1;
+ cursor:pointer;
+}
+.table-wrap .tx-delete-btn:hover,
+.table-wrap .tx-delete-btn:focus-visible{
+ color:#ff7b86!important;
+}
