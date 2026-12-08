@@ -1254,3 +1254,13 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 .account-input,
 .account-input:hover,
 .account-input:focus{border:0!important;border-radius:0;background:transparent;box-shadow:none;outline:none}
+
+/* Compact account rows and currency suffix */
+.account-fields{gap:1px}
+.account-meta-fields{gap:3px}
+.account-input{padding:2px 3px}
+.account-name-input{line-height:1.2}
+.account-type-input,.account-scope-input{line-height:1.2}
+.account-balance-wrap{display:flex;align-items:center;justify-content:flex-end;gap:5px;white-space:nowrap}
+.account-balance-input{width:100%;max-width:130px;text-align:right}
+.account-balance-wrap>span{font-size:11px;color:var(--muted)}
