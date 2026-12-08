@@ -1020,3 +1020,85 @@ body[data-theme="light"] .dialog textarea{
 body[data-theme="light"] .dialog-backdrop{
   background:rgba(25,31,38,.38)!important;
 }
+
+
+/* Unified button palette: dark gray for standard actions, green for primary actions */
+button{
+  background-color:#343a42!important;
+  background-image:none!important;
+  border-color:#4b535e!important;
+  color:#f3f5f7!important;
+}
+button:hover:not(:disabled){
+  background-color:#454d57!important;
+  border-color:#626d79!important;
+  color:#ffffff!important;
+}
+button:active:not(:disabled){
+  background-color:#252b32!important;
+  border-color:#59636f!important;
+}
+button:disabled{
+  background-color:#343a42!important;
+  border-color:#454c55!important;
+  color:#929aa4!important;
+  opacity:.55;
+  cursor:not-allowed;
+}
+
+/* Primary actions use green, never red */
+button.primary,
+button.btn.primary,
+button[data-add],
+button[data-custom-addrow],
+button[data-custom-addcol],
+button.chat-send,
+button.ai-launcher{
+  background-color:#287a58!important;
+  background-image:none!important;
+  border-color:#3b9b72!important;
+  color:#ffffff!important;
+  font-weight:700;
+}
+button.primary:hover:not(:disabled),
+button.btn.primary:hover:not(:disabled),
+button[data-add]:hover:not(:disabled),
+button[data-custom-addrow]:hover:not(:disabled),
+button[data-custom-addcol]:hover:not(:disabled),
+button.chat-send:hover:not(:disabled),
+button.ai-launcher:hover:not(:disabled){
+  background-color:#32966b!important;
+  border-color:#55b889!important;
+  color:#ffffff!important;
+}
+button.primary:active:not(:disabled),
+button.btn.primary:active:not(:disabled),
+button[data-add]:active:not(:disabled),
+button[data-custom-addrow]:active:not(:disabled),
+button[data-custom-addcol]:active:not(:disabled),
+button.chat-send:active:not(:disabled),
+button.ai-launcher:active:not(:disabled){
+  background-color:#1f6247!important;
+  border-color:#32815e!important;
+}
+
+/* Utility and destructive actions stay neutral gray */
+button.danger,
+button.btn.danger,
+.table-wrap .tx-delete-btn,
+.table-wrap .tx-more,
+.table-wrap .tx-menu .tx-delete{
+  background-color:#343a42!important;
+  background-image:none!important;
+  border-color:#4b535e!important;
+  color:#f3f5f7!important;
+}
+button.danger:hover:not(:disabled),
+button.btn.danger:hover:not(:disabled),
+.table-wrap .tx-delete-btn:hover,
+.table-wrap .tx-more:hover,
+.table-wrap .tx-menu .tx-delete:hover{
+  background-color:#454d57!important;
+  border-color:#626d79!important;
+  color:#ffffff!important;
+}
