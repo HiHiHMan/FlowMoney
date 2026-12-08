@@ -1403,3 +1403,6 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 #app .priority-list .priority-p2{background:#38bdf8!important}
 #app .priority-list .priority-p3{background:#a78bfa!important}
 #app .priority-list .priority-p4{background:#ec4899!important}
+
+/* Keep priority color dots attached to the bold category label */
+#app .priority-list .priority-row b .priority-dot{margin-right:7px!important;vertical-align:1px!important}
