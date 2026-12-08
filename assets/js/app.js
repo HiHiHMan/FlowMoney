@@ -18,7 +18,7 @@ function openWindow(id){let w=windows.find(x=>x.id===id);if(w){w.minimized=false
 }
 function drawWindows(){
  const host=$("#windows");
- host.innerHTML=windows.map(w=>{const d=definitions[w.id];return `<section class="window ${w.id===active?"active":""} ${w.maximized?"maximized":""} ${w.minimized?"minimized":""}" data-window="${w.id}" style="${w.height? "height:"+w.height+"px;":""}">
+ const maximizedId=windows.find(w=>w.maximized&&!w.minimized)?.id;\n  host.innerHTML=windows.map(w=>{const d=definitions[w.id];const hiddenByMaximize=maximizedId&&maximizedId!==w.id;return `<section class="window ${w.id===active?"active":""} ${w.maximized?"maximized":""} ${w.minimized?"minimized":""} ${hiddenByMaximize?"hidden-by-maximize":""}" data-window="${w.id}" style="${w.height? "height:"+w.height+"px;":""}">
  <header class="window-head" data-drag="${w.id}"><span class="window-icon">${d[0]}</span><span class="window-title">${d[1]}</span><div class="window-controls"><button data-min="${w.id}" title="ย่อ">—</button><button data-max="${w.id}" title="ขยายเต็มพื้นที่">□</button><button class="close" data-close="${w.id}" title="ปิด">×</button></div></header><div class="window-body">${content(w.id)}</div><div class="resize-handle" data-resize="${w.id}" title="ลากเพื่อปรับขนาด"></div></section>`}).join("");
  $("#taskbar-windows").innerHTML=windows.map(w=>`<button class="task-window ${w.id===active&&!w.minimized?"active":""}" data-restore="${w.id}">${definitions[w.id][1]}</button>`).join("");
  bindWindows();
@@ -54,7 +54,7 @@ function bindWindows(){
  $$("[data-min]",host).forEach(b=>b.onclick=()=>{const w=find(b.dataset.min);w.minimized=true;if(active===w.id)active=windows.filter(x=>!x.minimized).at(-1)?.id||null;saveLayout();drawWindows()});
  $$("[data-max]",host).forEach(b=>b.onclick=()=>{const w=find(b.dataset.max);w.maximized=!w.maximized;if(w.maximized)w.minimized=false;saveLayout();drawWindows()});
  $$("[data-close]",host).forEach(b=>b.onclick=()=>{windows=windows.filter(w=>w.id!==b.dataset.close);active=windows.filter(w=>!w.minimized).at(-1)?.id||null;saveLayout();drawWindows()});
- $$("[data-restore]").forEach(b=>b.onclick=()=>{const w=find(b.dataset.restore);w.minimized=false;focus(w.id);saveLayout();drawWindows()});
+ $("[data-restore]").forEach(b=>b.onclick=()=>{const w=find(b.dataset.restore);if(!w)return;w.minimized=false;const current=windows.find(x=>x.maximized&&!x.minimized);if(current&&current.id!==w.id)current.maximized=false;focus(w.id);saveLayout();drawWindows()});
  $$("[data-open]",host).forEach(b=>b.onclick=()=>openWindow(b.dataset.open));
  $$("[data-add]",host).forEach(b=>b.onclick=()=>addForm(b.dataset.add));
  $$("[data-tx-edit]",host).forEach(b=>b.onclick=()=>editForm("transaction",b.dataset.txEdit));
