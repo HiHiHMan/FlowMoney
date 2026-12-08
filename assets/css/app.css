@@ -1139,3 +1139,24 @@ body[data-theme="light"] button.dock-item.active{
 .table-wrap th *{
   font-weight:600!important;
 }
+
+/* Add buttons: deeper green for clearer distinction */
+#app button[data-add],
+#app button[data-custom-addrow],
+#app button[data-custom-addcol]{
+  background-color:#14532d!important;
+  border-color:#166534!important;
+  color:#ffffff!important;
+}
+#app button[data-add]:hover:not(:disabled),
+#app button[data-custom-addrow]:hover:not(:disabled),
+#app button[data-custom-addcol]:hover:not(:disabled){
+  background-color:#166534!important;
+  border-color:#22804a!important;
+}
+#app button[data-add]:active:not(:disabled),
+#app button[data-custom-addrow]:active:not(:disabled),
+#app button[data-custom-addcol]:active:not(:disabled){
+  background-color:#0b3d23!important;
+  border-color:#14532d!important;
+}
