@@ -18,7 +18,7 @@ function openWindow(id){let w=windows.find(x=>x.id===id);if(w){w.minimized=false
 }
 function drawWindows(){
  const host=$("#windows");
- host.innerHTML=windows.map(w=>{const d=definitions[w.id];return `<section class="window ${w.id===active?"active":""} ${w.maximized?"maximized":""} ${w.minimized?"minimized":""}" data-window="${w.id}" style="${w.height? "height:"+w.height+"px;":""}">
+ host.innerHTML=windows.map(w=>{const d=definitions[w.id];return `<section class="window ${w.id===active?"active":""} ${w.maximized?"maximized":""} ${w.minimized?"minimized":""}" data-window="${w.id}" style="${w.width? "width:"+w.width+"px;":""}${w.height? "height:"+w.height+"px;":""}">
  <header class="window-head" data-drag="${w.id}"><span class="window-icon">${d[0]}</span><span class="window-title">${d[1]}</span><div class="window-controls"><button data-min="${w.id}" title="ย่อ">—</button><button data-max="${w.id}" title="ขยายเต็มพื้นที่">□</button><button class="close" data-close="${w.id}" title="ปิด">×</button></div></header><div class="window-body">${content(w.id)}</div><div class="resize-handle" data-resize="${w.id}" title="ลากเพื่อปรับขนาด"></div></section>`}).join("");
  $("#taskbar-windows").innerHTML=windows.map(w=>`<button class="task-window ${w.id===active&&!w.minimized?"active":""}" data-restore="${w.id}">${definitions[w.id][1]}</button>`).join("");
  bindWindows();
@@ -57,7 +57,8 @@ function bindWindows(){
  $$("[data-resize]",host).forEach(handle=>handle.addEventListener("pointerdown",e=>{
   const w=find(handle.dataset.resize);if(!w||w.maximized)return;
   e.preventDefault();e.stopPropagation();focus(w.id);
-  drag={kind:"resize",id:w.id,startX:e.clientX,startY:e.clientY,startHeight:host.querySelector(`[data-window="${w.id}"]`).getBoundingClientRect().height};
+  const rect=host.querySelector(`[data-window="${w.id}"]`).getBoundingClientRect();
+  drag={kind:"resize",id:w.id,startX:e.clientX,startY:e.clientY,startWidth:rect.width,startHeight:rect.height};
 
  }));
  $$("[data-min]",host).forEach(b=>b.onclick=()=>{const w=find(b.dataset.min);if(!w)return;w.minimized=true;if(active===w.id){const next=windows.find(x=>!x.minimized);active=next?.id||null;}saveLayout();drawWindows()});
@@ -88,7 +89,7 @@ function find(id){return windows.find(w=>w.id===id)}
 document.addEventListener("pointermove",e=>{
  if(!drag)return;
  const el=$(`[data-window="${drag.id}"]`);if(!el)return;
- if(drag.kind==="resize"){const h=Math.max(240,Math.min(1000,drag.startHeight+e.clientY-drag.startY));el.style.height=h+"px";const w=find(drag.id);if(w)w.height=h;return}
+ if(drag.kind==="resize"){const h=Math.max(240,Math.min(1200,drag.startHeight+e.clientY-drag.startY));const maxWidth=Math.max(310,document.querySelector(".desktop-welcome").clientWidth-32);const width=Math.max(310,Math.min(maxWidth,drag.startWidth+e.clientX-drag.startX));el.style.height=h+"px";el.style.width=width+"px";const w=find(drag.id);if(w){w.height=h;w.width=width}return}
  const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
  if(Math.hypot(dx,dy)>5)drag.moved=true;
  if(drag.moved){
@@ -171,7 +172,7 @@ function chatSend(form){
  log.scrollTop=log.scrollHeight;
 }
 function loadLayout(){try{return JSON.parse(localStorage.getItem(LAYOUT))||[]}catch{return []}}
-function saveLayout(){localStorage.setItem(LAYOUT,JSON.stringify(windows.map(({id,height,minimized,maximized})=>({id,height,minimized,maximized}))))}
+function saveLayout(){localStorage.setItem(LAYOUT,JSON.stringify(windows.map(({id,width,height,minimized,maximized})=>({id,width,height,minimized,maximized}))))}
 function applyTheme(theme){const selected=theme==="light"?"light":"dark";document.body.dataset.theme=selected;document.querySelectorAll('input[name="theme"]').forEach(input=>{input.checked=input.value===selected});localStorage.setItem("flowmoney.theme",selected)}
 function start(){try{db=JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch{db=structuredClone(seed)}
 // Backfill sample times into previously saved local transactions that predate the time column.
