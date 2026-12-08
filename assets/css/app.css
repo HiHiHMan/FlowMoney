@@ -767,3 +767,20 @@ body[data-theme="light"] .table-wrap{
 .table-wrap .row-actions .tx-more:hover{
   color:var(--red,#fb3649)!important;
 }
+
+
+/* Place the transaction delete menu immediately before its description */
+.table-wrap .tx-description-cell{
+  white-space:nowrap;
+}
+.table-wrap .tx-description-cell [data-tx-cell]{
+  display:inline-block;
+  min-width:48px;
+  white-space:normal;
+  vertical-align:middle;
+}
+.table-wrap .tx-description-cell .tx-more{
+  display:inline-flex;
+  vertical-align:middle;
+  margin-right:7px;
+}
