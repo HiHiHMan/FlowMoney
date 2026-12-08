@@ -1349,3 +1349,8 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 /* Keep the intro in its own first grid row; maximized windows start beneath it. */
 .desktop-welcome .workspace-intro{grid-column:1/-1!important;grid-row:1!important;position:relative!important;z-index:5!important}
 .desktop-welcome .window.maximized{grid-row:2!important}
+
+/* Ensure windows participate in the same grid flow instead of retaining the old absolute positioning. */
+.desktop-welcome{display:grid!important;grid-template-rows:max-content auto!important;grid-auto-flow:row!important}
+.desktop-welcome .window{position:relative!important}
+.desktop-welcome .window.maximized{grid-row:auto!important;grid-column:1/-1!important}
