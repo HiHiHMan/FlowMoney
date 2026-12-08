@@ -117,3 +117,11 @@
 .ai-chat-panel .btn{color:#f1f1f4;background:#3a3c43;border-color:#565861}
 .ai-chat-panel .btn.primary{background:#83d6c1;border-color:#83d6c1;color:#10251f}
 .ai-chat-panel .bubble.error{background:#482a30;border-color:#96535e;color:#ffe3e5}
+
+/* Reliable workspace drag/drop and custom resize handle */
+.window{resize:none}
+.window.dragging{pointer-events:none;opacity:.72;z-index:999!important;transition:none}
+.window.drop-target{outline:2px dashed var(--accent);outline-offset:3px}
+.window-head{cursor:grab;user-select:none;-webkit-user-select:none}
+.window-head:active{cursor:grabbing}
+.resize-handle{touch-action:none;pointer-events:auto}
