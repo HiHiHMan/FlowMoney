@@ -1160,3 +1160,22 @@ body[data-theme="light"] button.dock-item.active{
   background-color:#0b3d23!important;
   border-color:#14532d!important;
 }
+
+/* Transaction add button: deep-green to mint gradient */
+#app .window .window-body .toolbar > button[data-add="transaction"]{
+  background:linear-gradient(110deg,#064e3b 0%,#0f766e 52%,#6ee7b7 100%)!important;
+  background-image:linear-gradient(110deg,#064e3b 0%,#0f766e 52%,#6ee7b7 100%)!important;
+  border:1px solid #34a887!important;
+  color:#ffffff!important;
+  font-weight:700!important;
+  box-shadow:inset 0 1px 0 #ffffff26,0 2px 8px #064e3b55!important;
+}
+#app .window .window-body .toolbar > button[data-add="transaction"]:hover:not(:disabled){
+  background:linear-gradient(110deg,#075b43 0%,#0d9488 52%,#a7f3d0 100%)!important;
+  background-image:linear-gradient(110deg,#075b43 0%,#0d9488 52%,#a7f3d0 100%)!important;
+  border-color:#6ee7b7!important;
+  color:#ffffff!important;
+}
+#app .window .window-body .toolbar > button[data-add="transaction"]:active:not(:disabled){
+  background:linear-gradient(110deg,#043b2e 0%,#0f5f56 52%,#34b98b 100%)!important;
+}
