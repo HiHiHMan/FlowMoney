@@ -1283,10 +1283,9 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 .window{min-width:0;width:100%;max-width:none;justify-self:stretch;align-self:start;}
 @media(max-width:900px){.desktop-welcome{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:480px!important;}.workspace-intro{grid-column:1!important;}.window{grid-column:1!important;}}
 
-/* Lower the workspace content slightly from the top edge */
-.desktop-welcome{padding-top:22px}
-/* Keep the intro in its own first row; offset actual window grid items below it */
-.desktop-welcome .window{margin-top:120px}
+/* Remove extra top spacing above the workspace and windows */
+.desktop-welcome{padding-top:0}
+.desktop-welcome .window{margin-top:0}
 .desktop-welcome .workspace-intro{grid-column:1/-1;grid-row:1;position:relative;z-index:2}
 
 /* Make the window resize corner clearly discoverable */
