@@ -95,11 +95,31 @@ function bindWindows(){
  $("[data-category-group-color]",host).forEach(input=>input.onchange=()=>{const group=db.categories.find(g=>g.id===input.dataset.categoryGroupColor);if(group){group.color=input.value;persist();drawWindows()}});
  $$("[data-category-delete]",host).forEach(b=>b.onclick=()=>{const [groupId,childId]=b.dataset.categoryDelete.split(":");const group=db.categories.find(g=>g.id===groupId);if(!group||!confirm("ลบหมวดหมู่ย่อยนี้หรือไม่?"))return;group.children=group.children.filter(c=>c.id!==childId);persist();drawWindows()});
  $$("[data-category-delete-group]",host).forEach(b=>b.onclick=()=>{if(!confirm("ลบหมวดหมู่หลักและหมวดหมู่ย่อยทั้งหมดหรือไม่?"))return;db.categories=db.categories.filter(g=>g.id!==b.dataset.categoryDeleteGroup);persist();drawWindows()});
-  if(!host.dataset.priorityHandlersBound){
-   host.dataset.priorityHandlersBound="1";
-   host.addEventListener("click",e=>{const button=e.target.closest("[data-priority-up],[data-priority-down]");if(!button||!host.contains(button))return;const id=button.dataset.priorityUp||button.dataset.priorityDown;const items=db.priorities||[];const index=items.findIndex(p=>p.id===id);const target=index+(button.dataset.priorityUp?-1:1);if(index<0||target<0||target>=items.length)return;[items[index],items[target]]=[items[target],items[index]];items.forEach((p,i)=>p.rank="P"+(i+1));persist();drawWindows()});
-   host.addEventListener("change",e=>{const select=e.target.closest("[data-priority-assign]");if(!select||!host.contains(select))return;const [groupId,childId]=select.dataset.priorityAssign.split(":");const child=db.categories.find(g=>g.id===groupId)?.children?.find(c=>c.id===childId);if(!child)return;if(select.value)child.priorityId=select.value;else delete child.priorityId;persist();drawWindows()});
-  }
+ // Bind priority reorder controls directly after each window render.
+ $("[data-priority-up],[data-priority-down]",host).forEach(button=>button.onclick=()=>{
+  const id=button.dataset.priorityUp||button.dataset.priorityDown;
+  const ordered=(db.priorities||[]).slice().sort((a,b)=>{
+   const rankA=Number(String(a.rank||"").replace(/\\D/g,""))||0;
+   const rankB=Number(String(b.rank||"").replace(/\\D/g,""))||0;
+   return rankA-rankB;
+  });
+  const index=ordered.findIndex(item=>item.id===id);
+  const target=index+(button.dataset.priorityUp?-1:1);
+  if(index<0||target<0||target>=ordered.length)return;
+  [ordered[index],ordered[target]]=[ordered[target],ordered[index]];
+  ordered.forEach((item,i)=>item.rank="P"+(i+1));
+  db.priorities=ordered;
+  persist();
+  drawWindows();
+ });
+ $("[data-priority-assign]",host).forEach(select=>select.onchange=()=>{
+  const [groupId,childId]=select.dataset.priorityAssign.split(":");
+  const child=db.categories.find(group=>group.id===groupId)?.children?.find(item=>item.id===childId);
+  if(!child)return;
+  if(select.value)child.priorityId=select.value;else delete child.priorityId;
+  persist();
+  drawWindows();
+ });
  $$("[data-budget-edit]",host).forEach(b=>b.onclick=()=>editForm("budget",b.dataset.budgetEdit));
  $$("[data-account-field]",host).forEach(input=>{
    const save=()=>{const account=db.accounts.find(a=>a.id===input.dataset.accountId);if(!account)return;const field=input.dataset.accountField;const value=input.value;if(field==="name"&&!value.trim()){input.value=account.name;toast("ชื่อบัญชีห้ามว่าง");return}if(field==="balance"){const parsed=Number(value.replace(/,/g,"").replace(/[^0-9.-]/g,""));if(!Number.isFinite(parsed)){input.value=Number(account.balance||0).toLocaleString("en-US");return}account.balance=parsed;input.value=parsed.toLocaleString("en-US",{maximumFractionDigits:2})}else account[field]=value;persist();};
