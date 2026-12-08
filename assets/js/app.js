@@ -39,7 +39,6 @@ function transactionTable(items,actions){return `<div class="table-wrap"><table>
 function bindTransactionDeleteMenus(container){
  $(".tx-menu-wrap",container).forEach(wrap=>{
   const toggle=$("[data-tx-menu-toggle]",wrap),menu=$("[data-tx-menu]",wrap);
-  if(!toggle||!menu)return;
   toggle.onclick=e=>{e.stopPropagation();const opening=menu.hidden;$("[data-tx-menu]",container).forEach(m=>m.hidden=true);$("[data-tx-menu-toggle]",container).forEach(b=>b.setAttribute("aria-expanded","false"));menu.hidden=!opening;toggle.setAttribute("aria-expanded",String(opening));};
  });
  $("[data-tx-delete]",container).forEach(button=>button.onclick=e=>{
