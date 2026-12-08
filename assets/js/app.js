@@ -99,8 +99,8 @@ function bindWindows(){
  $("[data-priority-up],[data-priority-down]",host).forEach(button=>button.onclick=()=>{
   const id=button.dataset.priorityUp||button.dataset.priorityDown;
   const ordered=(db.priorities||[]).slice().sort((a,b)=>{
-   const rankA=Number(String(a.rank||"").replace(/\\D/g,""))||0;
-   const rankB=Number(String(b.rank||"").replace(/\\D/g,""))||0;
+   const rankA=Number(String(a.rank||"").slice(1))||0;
+   const rankB=Number(String(b.rank||"").slice(1))||0;
    return rankA-rankB;
   });
   const index=ordered.findIndex(item=>item.id===id);
