@@ -96,9 +96,10 @@ document.addEventListener("pointerup",e=>{
   if(source&&targetEl&&targetEl.dataset.window!==current.id){
    const target=find(targetEl.dataset.window);
    const from=windows.indexOf(source),to=windows.indexOf(target);
-   if(source.maximized)source.maximized=false;
-   if(target?.maximized)target.maximized=false;
    if(from>=0&&to>=0){
+    // Swap both grid positions and window sizes: the maximized state moves
+    // to the window that occupied the dragged window's original position.
+    [source.maximized,target.maximized]=[target.maximized,source.maximized];
     [windows[from],windows[to]]=[windows[to],windows[from]];
    }
   }
