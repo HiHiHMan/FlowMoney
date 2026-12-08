@@ -11,13 +11,15 @@ const definitions={
 function persist(){localStorage.setItem(KEY,JSON.stringify(db));$("#save-state").textContent="บันทึกแล้ว";setTimeout(()=>$("#save-state").textContent="บันทึกในเครื่อง",1800)}
 function toast(s){const el=$("#toast");el.textContent=s;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2000)}
 function total(type,scope){return db.transactions.filter(t=>(!type||t.type===type)&&(!scope||t.scope===scope)).reduce((a,t)=>a+Number(t.amount),0)}
-function openWindow(id){let w=windows.find(x=>x.id===id);if(w){w.minimized=false;w.z=++z;active=id;drawWindows();return}
+function openWindow(id){let w=windows.find(x=>x.id===id);if(w){w.minimized=false;w.maximized=false;w.z=++z;active=id;drawWindows();saveLayout();return}
  const d=definitions[id];if(!d)return;const desk=$("#desktop"),n=windows.length;
  w={id,x:Math.max(14,Math.min(90,55+n*28)),y:Math.max(18,Math.min(85,50+n*24)),width:d[2],height:d[3],z:++z,minimized:false,maximized:false,restore:null};
- windows.push(w);active=id;drawWindows();
+ windows.push(w);active=id;drawWindows();saveLayout();
 }
-function drawWindows(){const host=$("#windows");host.innerHTML=windows.map(w=>{const d=definitions[w.id];return `<section class="window ${w.id===active?"active":""} ${w.maximized?"maximized":""}" data-window="${w.id}" style="left:${w.maximized?0:w.x}px;top:${w.maximized?0:w.y}px;width:${w.maximized?"100%":w.width+"px"};height:${w.maximized?"100%":w.height+"px"};z-index:${w.z};${w.minimized?"display:none":""}">
- <header class="window-head" data-drag="${w.id}"><span class="window-icon">${d[0]}</span><span class="window-title">${d[1]}</span><div class="window-controls"><button data-min="${w.id}" title="ย่อ">—</button><button data-max="${w.id}" title="ขยาย">□</button><button class="close" data-close="${w.id}" title="ปิด">×</button></div></header><div class="window-body">${content(w.id)}</div><div class="resize-handle" data-resize="${w.id}" title="ปรับขนาด"></div></section>`}).join("");
+function drawWindows(){
+ const host=$("#windows");
+ host.innerHTML=windows.map(w=>{const d=definitions[w.id];return `<section class="window ${w.id===active?"active":""} ${w.maximized?"maximized":""} ${w.minimized?"minimized":""}" data-window="${w.id}" style="${w.height? "height:"+w.height+"px;":""}">
+ <header class="window-head" data-drag="${w.id}"><span class="window-icon">${d[0]}</span><span class="window-title">${d[1]}</span><div class="window-controls"><button data-min="${w.id}" title="ย่อ">—</button><button data-max="${w.id}" title="ขยายเต็มพื้นที่">□</button><button class="close" data-close="${w.id}" title="ปิด">×</button></div></header><div class="window-body">${content(w.id)}</div><div class="resize-handle" data-resize="${w.id}" title="ลากเพื่อปรับขนาด"></div></section>`}).join("");
  $("#taskbar-windows").innerHTML=windows.map(w=>`<button class="task-window ${w.id===active&&!w.minimized?"active":""}" data-restore="${w.id}">${definitions[w.id][1]}</button>`).join("");
  bindWindows();
 }
@@ -35,32 +37,63 @@ function content(id){
 function metric(label,val,cls){return `<div class="metric"><small>${label}</small><strong class="${cls}">${val}</strong></div>`}
 function transactionTable(items,actions){return `<div class="table-wrap"><table><thead><tr><th>รายการ</th><th>หมวดหมู่</th><th>วันที่</th><th>ประเภท</th><th>จำนวนเงิน</th>${actions?"<th>จัดการ</th>":""}</tr></thead><tbody>${items.length?items.map(t=>`<tr><td>${esc(t.description)}</td><td>${esc(t.category)}</td><td>${esc(t.date)}</td><td><span class="tag">${t.type==="income"?"รายรับ":"รายจ่าย"}</span></td><td class="amount ${t.type}">${money(t.amount)}</td>${actions?`<td><div class="row-actions"><button data-tx-edit="${t.id}">แก้ไข</button><button data-tx-del="${t.id}">ลบ</button></div></td>`:""}</tr>`).join(""):`<tr><td class="empty" colspan="${actions?6:5}">ยังไม่มีรายการ</td></tr>`}</tbody></table></div>`}
 function bindWindows(){
- $$("[data-window]").forEach(el=>el.addEventListener("pointerdown",()=>focus(el.dataset.window)));
- $("[data-drag]").forEach(h=>h.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;const w=windows.find(x=>x.id===h.dataset.drag);if(w.maximized)return;focus(w.id);drag={kind:"move",id:w.id,sx:e.clientX,sy:e.clientY,ox:w.x,oy:w.y};h.setPointerCapture(e.pointerId)}));
- $("[data-resize]").forEach(h=>h.addEventListener("pointerdown",e=>{const w=find(h.dataset.resize);if(w.maximized)return;e.preventDefault();e.stopPropagation();focus(w.id);drag={kind:"resize",id:w.id,sx:e.clientX,sy:e.clientY,ow:w.width,oh:w.height};h.setPointerCapture(e.pointerId)}));
- $$("[data-min]").forEach(b=>b.onclick=()=>{const w=find(b.dataset.min);w.minimized=true;if(active===w.id)active=windows.filter(x=>!x.minimized).at(-1)?.id||null;drawWindows()});
- $$("[data-max]").forEach(b=>b.onclick=()=>{const w=find(b.dataset.max);if(!w.maximized){w.restore={x:w.x,y:w.y,width:w.width,height:w.height};w.maximized=true}else{Object.assign(w,w.restore);w.maximized=false}drawWindows()});
- $$("[data-close]").forEach(b=>b.onclick=()=>{windows=windows.filter(w=>w.id!==b.dataset.close);active=windows.filter(w=>!w.minimized).at(-1)?.id||null;drawWindows()});
- $$("[data-restore]").forEach(b=>b.onclick=()=>{const w=find(b.dataset.restore);w.minimized=false;focus(w.id);drawWindows()});
- $$("[data-open]").forEach(b=>b.onclick=()=>openWindow(b.dataset.open));
- $$("[data-add]").forEach(b=>b.onclick=()=>addForm(b.dataset.add));
- $$("[data-tx-edit]").forEach(b=>b.onclick=()=>editForm("transaction",b.dataset.txEdit));
- $$("[data-tx-del]").forEach(b=>b.onclick=()=>{if(confirm("ลบรายการนี้หรือไม่")){db.transactions=db.transactions.filter(t=>t.id!==b.dataset.txDel);persist();drawWindows()}});
- $$("[data-search],[data-scope]").forEach(el=>el.oninput=()=>{const win=el.closest("[data-window]"),q=$("[data-search]",win)?.value.toLowerCase()||"",sc=$("[data-scope]",win)?.value||"all";const items=db.transactions.filter(t=>(t.description+" "+t.category).toLowerCase().includes(q)&&(sc==="all"||t.scope===sc));$("[data-tx-table]",win).innerHTML=transactionTable(items,true);bindWindows()});
- $$("[data-priority-edit]").forEach(b=>b.onclick=()=>editForm("priority",b.dataset.priorityEdit));
- $$("[data-priority-up],[data-priority-down]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.priorityUp??b.dataset.priorityDown),j=b.hasAttribute("data-priority-up")?i-1:i+1;if(j<0||j>=db.priorities.length)return;[db.priorities[i],db.priorities[j]]=[db.priorities[j],db.priorities[i]];db.priorities.forEach((p,i)=>p.rank="P"+(i+1));persist();drawWindows()});
- $$("[data-budget-edit]").forEach(b=>b.onclick=()=>editForm("budget",b.dataset.budgetEdit));
- $$("[data-account-edit]").forEach(b=>b.onclick=()=>editForm("account",b.dataset.accountEdit));
- $$("[data-debt-edit]").forEach(b=>b.onclick=()=>editForm("debt",b.dataset.debtEdit));
- $$("[data-custom-addcol]").forEach(b=>b.onclick=()=>{const name=prompt("ชื่อคอลัมน์");if(!name)return;const t=db.customTables.find(x=>x.id===b.dataset.customAddcol);t.columns.push({id:uid(),name});persist();drawWindows()});
- $$("[data-custom-addrow]").forEach(b=>b.onclick=()=>{const t=db.customTables.find(x=>x.id===b.dataset.customAddrow),r={id:uid()};for(const c of t.columns){const v=prompt("กรอก "+c.name);if(v===null)return;r[c.id]=v}t.rows.push(r);persist();drawWindows()});
- $$("[data-custom-del]").forEach(b=>b.onclick=()=>{const [tid,rid]=b.dataset.customDel.split(","),t=db.customTables.find(x=>x.id===tid);t.rows=t.rows.filter(r=>r.id!==rid);persist();drawWindows()});
- $$("[data-chat-form]").forEach(f=>f.onsubmit=e=>{e.preventDefault();chatSend(f)});
+ const host=$("#windows");
+ $$("[data-window]",host).forEach(el=>el.addEventListener("pointerdown",()=>focus(el.dataset.window)));
+ $$("[data-drag]",host).forEach(head=>head.addEventListener("pointerdown",e=>{
+  if(e.button!==0||e.target.closest("button"))return;
+  const w=find(head.dataset.drag);if(!w||w.maximized)return;
+  focus(w.id);drag={kind:"move",id:w.id,startX:e.clientX,startY:e.clientY,moved:false};
+  head.setPointerCapture?.(e.pointerId);
+ }));
+ $$("[data-resize]",host).forEach(handle=>handle.addEventListener("pointerdown",e=>{
+  const w=find(handle.dataset.resize);if(!w||w.maximized)return;
+  e.preventDefault();e.stopPropagation();focus(w.id);
+  drag={kind:"resize",id:w.id,startX:e.clientX,startY:e.clientY,startHeight:host.querySelector(`[data-window="${w.id}"]`).getBoundingClientRect().height};
+  handle.setPointerCapture?.(e.pointerId);
+ }));
+ $$("[data-min]",host).forEach(b=>b.onclick=()=>{const w=find(b.dataset.min);w.minimized=true;if(active===w.id)active=windows.filter(x=>!x.minimized).at(-1)?.id||null;saveLayout();drawWindows()});
+ $$("[data-max]",host).forEach(b=>b.onclick=()=>{const w=find(b.dataset.max);w.maximized=!w.maximized;if(w.maximized)w.minimized=false;saveLayout();drawWindows()});
+ $$("[data-close]",host).forEach(b=>b.onclick=()=>{windows=windows.filter(w=>w.id!==b.dataset.close);active=windows.filter(w=>!w.minimized).at(-1)?.id||null;saveLayout();drawWindows()});
+ $$("[data-restore]").forEach(b=>b.onclick=()=>{const w=find(b.dataset.restore);w.minimized=false;focus(w.id);saveLayout();drawWindows()});
+ $$("[data-open]",host).forEach(b=>b.onclick=()=>openWindow(b.dataset.open));
+ $$("[data-add]",host).forEach(b=>b.onclick=()=>addForm(b.dataset.add));
+ $$("[data-tx-edit]",host).forEach(b=>b.onclick=()=>editForm("transaction",b.dataset.txEdit));
+ $$("[data-tx-del]",host).forEach(b=>b.onclick=()=>{if(confirm("ลบรายการนี้หรือไม่")){db.transactions=db.transactions.filter(t=>t.id!==b.dataset.txDel);persist();drawWindows()}});
+ $$("[data-search],[data-scope]",host).forEach(el=>el.oninput=()=>{const win=el.closest("[data-window]"),q=$("[data-search]",win)?.value.toLowerCase()||"",sc=$("[data-scope]",win)?.value||"all";const items=db.transactions.filter(t=>(t.description+" "+t.category).toLowerCase().includes(q)&&(sc==="all"||t.scope===sc));$("[data-tx-table]",win).innerHTML=transactionTable(items,true);bindWindows()});
+ $$("[data-priority-edit]",host).forEach(b=>b.onclick=()=>editForm("priority",b.dataset.priorityEdit));
+ $$("[data-priority-up],[data-priority-down]",host).forEach(b=>b.onclick=()=>{const i=Number(b.dataset.priorityUp??b.dataset.priorityDown),j=b.hasAttribute("data-priority-up")?i-1:i+1;if(j<0||j>=db.priorities.length)return;[db.priorities[i],db.priorities[j]]=[db.priorities[j],db.priorities[i]];db.priorities.forEach((p,i)=>p.rank="P"+(i+1));persist();drawWindows()});
+ $$("[data-budget-edit]",host).forEach(b=>b.onclick=()=>editForm("budget",b.dataset.budgetEdit));
+ $$("[data-account-edit]",host).forEach(b=>b.onclick=()=>editForm("account",b.dataset.accountEdit));
+ $$("[data-debt-edit]",host).forEach(b=>b.onclick=()=>editForm("debt",b.dataset.debtEdit));
+ $$("[data-custom-addcol]",host).forEach(b=>b.onclick=()=>{const name=prompt("ชื่อคอลัมน์");if(!name)return;const t=db.customTables.find(x=>x.id===b.dataset.customAddcol);t.columns.push({id:uid(),name});persist();drawWindows()});
+ $$("[data-custom-addrow]",host).forEach(b=>b.onclick=()=>{const t=db.customTables.find(x=>x.id===b.dataset.customAddrow),r={id:uid()};for(const c of t.columns){const v=prompt("กรอก "+c.name);if(v===null)return;r[c.id]=v}t.rows.push(r);persist();drawWindows()});
+ $$("[data-custom-del]",host).forEach(b=>b.onclick=()=>{const [tid,rid]=b.dataset.customDel.split(","),t=db.customTables.find(x=>x.id===tid);t.rows=t.rows.filter(r=>r.id!==rid);persist();drawWindows()});
+ $$("[data-chat-form]",host).forEach(f=>f.onsubmit=e=>{e.preventDefault();chatSend(f)});
 }
-function focus(id){active=id;const w=find(id);w.z=++z;$$("[data-window]").forEach(el=>el.classList.toggle("active",el.dataset.window===id));$$(".task-window").forEach(el=>el.classList.toggle("active",el.dataset.restore===id))}
+function focus(id){active=id;const w=find(id);if(!w)return;w.z=++z;$$("[data-window]").forEach(el=>el.classList.toggle("active",el.dataset.window===id));$$(".task-window").forEach(el=>el.classList.toggle("active",el.dataset.restore===id))}
+
 function find(id){return windows.find(w=>w.id===id)}
-document.addEventListener("pointermove",e=>{if(!drag)return;const w=find(drag.id);if(!w)return;const el=$(`[data-window="${w.id}"]`);if(!el)return;if(drag.kind==="resize"){w.width=Math.max(310,drag.ow+e.clientX-drag.sx);w.height=Math.max(190,drag.oh+e.clientY-drag.sy);el.style.width=w.width+"px";el.style.height=w.height+"px"}else{const r=$("#desktop").getBoundingClientRect();w.x=Math.max(0,Math.min(r.width-120,drag.ox+e.clientX-drag.sx));w.y=Math.max(0,Math.min(r.height-55,drag.oy+e.clientY-drag.sy));el.style.left=w.x+"px";el.style.top=w.y+"px"}});
-document.addEventListener("pointerup",()=>{if(drag)saveLayout();drag=null});
+document.addEventListener("pointermove",e=>{
+ if(!drag)return;
+ const el=$(`[data-window="${drag.id}"]`);if(!el)return;
+ if(drag.kind==="resize"){const h=Math.max(240,Math.min(1000,drag.startHeight+e.clientY-drag.startY));el.style.height=h+"px";const w=find(drag.id);w.height=h;return}
+ if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>5)drag.moved=true;
+ if(drag.moved){el.classList.add("dragging");$$("[data-window]").forEach(x=>x.classList.remove("drop-target"));const target=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-window]");if(target&&target.dataset.window!==drag.id)target.classList.add("drop-target")}
+});
+document.addEventListener("pointerup",e=>{
+ if(!drag)return;
+ const current=drag;drag=null;
+ if(current.kind==="move"&&current.moved){
+  const source=find(current.id),targetEl=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-window]");
+  if(source&&targetEl&&targetEl.dataset.window!==current.id){
+   const from=windows.indexOf(source),to=windows.findIndex(w=>w.id===targetEl.dataset.window);
+   windows.splice(from,1);windows.splice(to,0,source);
+  }
+ }
+ $$("[data-window]").forEach(x=>x.classList.remove("dragging","drop-target"));
+ saveLayout();drawWindows();
+});
+
 function addForm(kind){const schemas={
  transaction:["เพิ่มธุรกรรม",[["description","รายละเอียด","text"],["amount","จำนวนเงิน","number"],["type","ประเภท","select:income,expense"],["category","หมวดหมู่","text"],["date","วันที่","date"],["scope","ขอบเขต","select:personal,business"]]],
  budget:["เพิ่มงบประมาณ",[["name","ชื่องบ","text"],["limit","วงเงิน","number"],["used","ใช้ไป","number"],["scope","ขอบเขต","select:personal,business"]]],
@@ -72,7 +105,7 @@ function editForm(kind,id){const maps={transaction:["transactions",[["descriptio
 function showDialog(title,fields,onSave,item={}){const overlay=document.createElement("div");overlay.className="dialog-backdrop";overlay.innerHTML=`<form class="dialog"><h3>${title}</h3><div class="field-grid">${fields.map(([k,label,type])=>{const [kind,opts]=type.split(":");return `<label class="field">${label}${kind==="select"?`<select name="${k}">${opts.split(",").map(o=>`<option value="${o}" ${item[k]===o?"selected":""}>${o}</option>`).join("")}</select>`:`<input name="${k}" type="${kind}" value="${esc(item[k]??"")}" required>`}</label>`}).join("")}</div><div class="dialog-actions"><button type="button" class="btn" data-cancel>ยกเลิก</button><button class="btn primary">บันทึก</button></div></form>`;document.body.append(overlay);overlay.querySelector("[data-cancel]").onclick=()=>overlay.remove();overlay.onclick=e=>{if(e.target===overlay)overlay.remove()};overlay.querySelector("form").onsubmit=e=>{e.preventDefault();onSave(Object.fromEntries(new FormData(e.currentTarget)));overlay.remove();toast("บันทึกข้อมูลแล้ว")}}
 function chatSend(form){const input=form.elements.message,text=input.value.trim();if(!text)return;const log=form.closest(".window-body").querySelector("[data-chat-log]");const bubble=(s,cls)=>{const el=document.createElement("div");el.className="bubble "+cls;el.textContent=s;log.append(el)};bubble(text,"user");input.value="";const match=text.match(/([0-9][0-9,]*(?:\.\d{1,2})?)/);if(/บันทึก|จ่าย|ซื้อ|ค่า/.test(text)&&match){const item={id:uid(),description:text.replace(match[0],"").replace(/บันทึก|บาท/g,"").trim()||"รายการจากแชท",amount:Number(match[0].replace(/,/g,"")),type:"expense",category:"ค่าใช้จ่ายทั่วไป",date:date(),scope:"personal",accountId:db.accounts[0]?.id};const box=document.createElement("div");box.className="confirm-box";box.innerHTML=`ตรวจพบ ${esc(item.description)} จำนวน ${money(item.amount)}<br><button class="btn primary" type="button">ยืนยันบันทึก</button> <button class="btn" type="button">ยกเลิก</button>`;const [yes,no]=box.querySelectorAll("button");yes.onclick=()=>{db.transactions.push(item);persist();box.textContent="บันทึกรายการแล้ว";};no.onclick=()=>box.remove();log.append(box)}else if(/สรุป|รายรับ|รายจ่าย|เหลือ/.test(text)){bubble("รายรับ "+money(total("income"))+" · รายจ่าย "+money(total("expense"))+" · คงเหลือ "+money(total("income")-total("expense")),"bot")}else bubble("นี่เป็นผู้ช่วยจำลอง ลองสั่ง “บันทึกค่ากาแฟ 65 บาท” หรือ “สรุปรายรับรายจ่าย”","bot");log.scrollTop=log.scrollHeight}
 function loadLayout(){try{return JSON.parse(localStorage.getItem(LAYOUT))||[]}catch{return []}}
-function saveLayout(){localStorage.setItem(LAYOUT,JSON.stringify(windows.map(({id,x,y,width,height,minimized,maximized,restore})=>({id,x,y,width,height,minimized,maximized,restore}))))}
+function saveLayout(){localStorage.setItem(LAYOUT,JSON.stringify(windows.map(({id,height,minimized,maximized})=>({id,height,minimized,maximized}))))}
 function start(){try{db=JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch{db=structuredClone(seed)}$("#boot").remove();$("#app").hidden=false;$("#today").textContent=new Intl.DateTimeFormat("th-TH",{dateStyle:"medium"}).format(new Date());$("#clock").textContent=new Intl.DateTimeFormat("th-TH",{hour:"2-digit",minute:"2-digit"}).format(new Date());$("#app").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)openWindow(b.dataset.open);if(e.target.closest('[data-action="reset"]')&&confirm("คืนค่าข้อมูลตัวอย่างทั้งหมด?")){db=structuredClone(seed);persist();drawWindows();toast("คืนค่าข้อมูลตัวอย่างแล้ว")}});const saved=loadLayout();if(saved.length){windows=saved.filter(w=>definitions[w.id]);active=windows.find(w=>!w.minimized)?.id||null;z=windows.length+10;drawWindows()}else{openWindow("dashboard");openWindow("transactions");openWindow("assistant")} }
 start();
 window.addEventListener("beforeunload",saveLayout);
