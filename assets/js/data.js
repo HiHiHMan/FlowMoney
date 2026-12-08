@@ -25,8 +25,8 @@ export const seed = {
   {id:"t17",description:"ค่าธรรมเนียมแพลตฟอร์ม",amount:125,type:"expense",category:"ค่าธรรมเนียม",date:"2026-12-08",time:"12:00",scope:"business",accountId:"a3"}
  ],
  priorities:[
-  {id:"p1",rank:"P1",name:"ค่าใช้จ่ายประจำ",description:"บ้าน อาหาร ค่าน้ำไฟ และหนี้ที่ถึงกำหนด",budget:14000,spent:4130},
-  {id:"p2",rank:"P2",name:"ค่าใช้จ่ายในการดำเนินชีวิต",description:"รถ โทรศัพท์ สัตว์เลี้ยง และค่าเดินทาง",budget:6500,spent:1880},
+  {id:"p1",rank:"P1",name:"ค่าใช้จ่ายประจำ",description:"บ้าน อาหาร ค่าน้ำไฟ และหนี้ที่ถึงกำหนด",budget:14000,spent:2930},
+  {id:"p2",rank:"P2",name:"ค่าใช้จ่ายในการดำเนินชีวิต",description:"รถ โทรศัพท์ สัตว์เลี้ยง และค่าเดินทาง",budget:6500,spent:3080},
   {id:"p3",rank:"P3",name:"เป้าหมายการเงิน",description:"เงินออมและเงินสำรองฉุกเฉิน",budget:5000,spent:0},
   {id:"p4",rank:"P4",name:"ความต้องการส่วนตัว",description:"ค่าขนมและช้อปปิ้ง ใช้จากเงินคงเหลือ",budget:2500,spent:320}
  ],
