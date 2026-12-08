@@ -1558,3 +1558,9 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 /* Force category groups into a single column (1 x N). */
 #app .category-groups{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;align-items:stretch!important;gap:14px!important}
 #app .category-groups>.category-group{width:100%!important;min-width:0!important;max-width:none!important;flex:none!important}
+
+
+/* Keep category group headings anchored to the left edge. */
+#app .category-group-head{justify-content:flex-start!important;text-align:left!important}
+#app .category-group-title{justify-content:flex-start!important;text-align:left!important;margin-left:0!important}
+#app .category-group-title .category-badge-group{text-align:left!important;margin-left:0!important}
