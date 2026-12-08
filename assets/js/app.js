@@ -111,7 +111,7 @@ function bindWindows(){
   db.priorities=ordered;
   persist();
   drawWindows();
- }); $
+ });
  host.querySelectorAll("[data-priority-assign]").forEach(select=>select.onchange=()=>{
   const [groupId,childId]=select.dataset.priorityAssign.split(":");
   const child=db.categories.find(group=>group.id===groupId)?.children?.find(item=>item.id===childId);
