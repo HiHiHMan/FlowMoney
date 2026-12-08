@@ -309,3 +309,11 @@ body{
 .table-wrap .warning,.table-wrap .pending{
   color:var(--orange)!important;
 }
+
+
+/* Flat workspace windows: remove all drop shadows */
+.window,
+.window.active,
+.window.maximized{
+  box-shadow:none!important;
+}
