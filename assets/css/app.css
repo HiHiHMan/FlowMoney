@@ -1226,7 +1226,7 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 .account-toolbar{justify-content:flex-end;margin-top:14px}
 .account-table-wrap{margin-top:8px}
 .account-table{table-layout:fixed}
-.account-table td{padding:13px 14px;vertical-align:middle}
+.account-table td{padding:7px 9px;vertical-align:middle}
 .account-table td:first-child{width:58%}
 .account-table td:last-child{width:42%}
 .account-table tr:last-child td{border-bottom:0}
