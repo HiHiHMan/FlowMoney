@@ -840,7 +840,7 @@ body[data-theme="light"] .table-wrap tbody tr:last-child>*{border-bottom:0!impor
 }
 
 
-/* Transaction delete action: replace the overflow menu with a direct X button */
+/* Transaction delete action: subtle gray until hovered */
 .table-wrap .tx-description-cell{white-space:nowrap}
 .table-wrap .tx-delete-btn{
  display:inline-flex!important;
@@ -854,13 +854,16 @@ body[data-theme="light"] .table-wrap tbody tr:last-child>*{border-bottom:0!impor
  border:0!important;
  outline:0!important;
  background:transparent!important;
- color:#fb3649!important;
+ color:#7b8490!important;
+ opacity:.55;
  font-size:22px;
  font-weight:600;
  line-height:1;
  cursor:pointer;
+ transition:color .15s ease,opacity .15s ease;
 }
 .table-wrap .tx-delete-btn:hover,
 .table-wrap .tx-delete-btn:focus-visible{
- color:#ff7b86!important;
+ color:#fb3649!important;
+ opacity:1;
 }
