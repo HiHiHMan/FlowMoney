@@ -1249,3 +1249,8 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 .account-balance-input{max-width:100%;text-align:right;font:600 12px Manrope}
 .account-balance-input::-webkit-inner-spin-button,.account-balance-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .account-balance-input{appearance:textfield;-moz-appearance:textfield}
+
+/* Account inline fields: borderless */
+.account-input,
+.account-input:hover,
+.account-input:focus{border:0!important;border-radius:0;background:transparent;box-shadow:none;outline:none}
