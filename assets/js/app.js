@@ -193,6 +193,9 @@ function loadLayout(){try{return JSON.parse(localStorage.getItem(LAYOUT))||[]}ca
 function saveLayout(){localStorage.setItem(LAYOUT,JSON.stringify(windows.map(({id,height,minimized,maximized})=>({id,height,minimized,maximized}))));localStorage.setItem("flowmoney.workspace.columns.v1",JSON.stringify(columnWidths))}
 function applyTheme(theme){const selected=theme==="light"?"light":"dark";document.body.dataset.theme=selected;document.querySelectorAll('input[name="theme"]').forEach(input=>{input.checked=input.value===selected});localStorage.setItem("flowmoney.theme",selected)}
 function start(){try{db=JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch{db=structuredClone(seed)}
+// Keep existing local priority budgets and ordering while updating the group labels.
+const priorityLabels={p1:["ค่าใช้จ่ายประจำ","บ้าน อาหาร ค่าน้ำไฟ และหนี้ที่ถึงกำหนด"],p2:["ค่าใช้จ่ายในการดำเนินชีวิต","รถ โทรศัพท์ สัตว์เลี้ยง และค่าเดินทาง"]};
+for(const item of db.priorities||[]){const label=priorityLabels[item.id];if(label){item.name=label[0];item.description=label[1]}}
 // Backfill sample times into previously saved local transactions that predate the time column.
 for(const sample of seed.transactions){const saved=db.transactions.find(t=>t.id===sample.id);if(saved&&!saved.time)saved.time=sample.time}
 for(const item of db.transactions){if(!item.time)item.time="09:00"}
