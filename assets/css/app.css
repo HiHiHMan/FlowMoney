@@ -125,3 +125,6 @@
 .window-head{cursor:grab;user-select:none;-webkit-user-select:none}
 .window-head:active{cursor:grabbing}
 .resize-handle{touch-action:none;pointer-events:auto}
+
+/* Project visual rule: square corners only, no rounded UI */
+*,*::before,*::after{border-radius:0!important}
