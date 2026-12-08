@@ -57,8 +57,18 @@ function bindWindows(){
   focus(w.id);drag={kind:"move",id:w.id,startX:e.clientX,startY:e.clientY,moved:false};
 
  }));
- $$("[data-resize]",host).forEach(handle=>handle.addEventListener("pointerdown",e=>{
+ $("[data-resize]",host).forEach(handle=>handle.addEventListener("pointerdown",e=>{
   const w=find(handle.dataset.resize);if(!w||w.maximized)return;
+  const win=host.querySelector(`[data-window="${w.id}"]`);
+  const body=win?.querySelector(".window-body");
+  const bodyRect=body?.getBoundingClientRect();
+  const edge=handle.dataset.edge||"bottom";
+  if(body&&bodyRect){
+   const verticalScrollbar=Math.max(0,body.offsetWidth-body.clientWidth);
+   const horizontalScrollbar=Math.max(0,body.offsetHeight-body.clientHeight);
+   if(edge==="right"&&verticalScrollbar>0&&e.clientX>=bodyRect.right-verticalScrollbar)return;
+   if(edge==="bottom"&&horizontalScrollbar>0&&e.clientY>=bodyRect.bottom-horizontalScrollbar)return;
+  }
   e.preventDefault();e.stopPropagation();focus(w.id);
   const rect=host.querySelector(`[data-window="${w.id}"]`).getBoundingClientRect();
   const workspace=$("#desktop-welcome");
@@ -67,7 +77,7 @@ function bindWindows(){
   const available=Math.max(620,workspace.clientWidth-60);
   const startLeft=tracks[0]||available/2;
   const startRight=tracks[1]||available-startLeft;
-  drag={kind:"resize",id:w.id,edge:handle.dataset.edge||"bottom",startX:e.clientX,startY:e.clientY,startHeight:rect.height,column,startLeft,startRight,available};
+  drag={kind:"resize",id:w.id,edge,startX:e.clientX,startY:e.clientY,startHeight:rect.height,column,startLeft,startRight,available};
 
  }));
  $$("[data-min]",host).forEach(b=>b.onclick=()=>{const w=find(b.dataset.min);if(!w)return;w.minimized=true;if(active===w.id){const next=windows.find(x=>!x.minimized);active=next?.id||null;}saveLayout();drawWindows()});
