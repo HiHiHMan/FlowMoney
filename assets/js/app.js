@@ -51,10 +51,10 @@ function bindWindows(){
   drag={kind:"resize",id:w.id,startX:e.clientX,startY:e.clientY,startHeight:host.querySelector(`[data-window="${w.id}"]`).getBoundingClientRect().height};
 
  }));
- $("[data-min]",host).forEach(b=>b.onclick=()=>{const w=find(b.dataset.min);if(!w)return;w.minimized=true;if(active===w.id){const next=windows.find(x=>!x.minimized);active=next?.id||null;}saveLayout();drawWindows()});
- $("[data-max]",host).forEach(b=>b.onclick=()=>{const w=find(b.dataset.max);w.maximized=!w.maximized;if(w.maximized){w.minimized=false;windows=[w,...windows.filter(x=>x.id!==w.id)];}saveLayout();drawWindows()});
+ $$("[data-min]",host).forEach(b=>b.onclick=()=>{const w=find(b.dataset.min);if(!w)return;w.minimized=true;if(active===w.id){const next=windows.find(x=>!x.minimized);active=next?.id||null;}saveLayout();drawWindows()});
+ $$("[data-max]",host).forEach(b=>b.onclick=()=>{const w=find(b.dataset.max);w.maximized=!w.maximized;if(w.maximized){w.minimized=false;windows=[w,...windows.filter(x=>x.id!==w.id)];}saveLayout();drawWindows()});
  $$("[data-close]",host).forEach(b=>b.onclick=()=>{windows=windows.filter(w=>w.id!==b.dataset.close);active=windows.filter(w=>!w.minimized).at(-1)?.id||null;saveLayout();drawWindows()});
- $("[data-restore]").forEach(b=>b.onclick=()=>{const w=find(b.dataset.restore);if(!w)return;w.minimized=false;focus(w.id);saveLayout();drawWindows()});
+ $$("[data-restore]").forEach(b=>b.onclick=()=>{const w=find(b.dataset.restore);if(!w)return;w.minimized=false;focus(w.id);saveLayout();drawWindows()});
  $$("[data-open]",host).forEach(b=>b.onclick=()=>openWindow(b.dataset.open));
  $$("[data-add]",host).forEach(b=>b.onclick=()=>addForm(b.dataset.add));
  $$("[data-tx-edit]",host).forEach(b=>b.onclick=()=>editForm("transaction",b.dataset.txEdit));
@@ -70,7 +70,7 @@ function bindWindows(){
  $$("[data-custom-del]",host).forEach(b=>b.onclick=()=>{const [tid,rid]=b.dataset.customDel.split(","),t=db.customTables.find(x=>x.id===tid);t.rows=t.rows.filter(r=>r.id!==rid);persist();drawWindows()});
  $$("[data-chat-form]",host).forEach(f=>f.onsubmit=e=>{e.preventDefault();chatSend(f)});
 }
-function focus(id){active=id;const w=find(id);if(!w)return;w.z=++z;$("[data-window]").forEach(el=>{el.classList.toggle("active",el.dataset.window===id);const item=find(el.dataset.window);el.style.zIndex=String(item?.z??1)});$(".task-window").forEach(el=>el.classList.toggle("active",el.dataset.restore===id))}
+function focus(id){active=id;const w=find(id);if(!w)return;w.z=++z;$$("[data-window]").forEach(el=>{el.classList.toggle("active",el.dataset.window===id);const item=find(el.dataset.window);el.style.zIndex=String(item?.z??1)});$$(".task-window").forEach(el=>el.classList.toggle("active",el.dataset.restore===id))}
 
 function find(id){return windows.find(w=>w.id===id)}
 document.addEventListener("pointermove",e=>{
@@ -82,7 +82,7 @@ document.addEventListener("pointermove",e=>{
  if(drag.moved){
   el.classList.add("dragging");
   el.style.transform="translate("+dx+"px,"+dy+"px)";
-  $("[data-window]").forEach(x=>x.classList.remove("drop-target"));
+  $$("[data-window]").forEach(x=>x.classList.remove("drop-target"));
   const target=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-window]");
   if(target&&target.dataset.window!==drag.id)target.classList.add("drop-target");
  }
@@ -97,10 +97,10 @@ document.addEventListener("pointerup",e=>{
    windows.splice(from,1);windows.splice(to,0,source);
   }
  }
- $("[data-window]").forEach(x=>{x.classList.remove("dragging","drop-target");x.style.transform="";});
+ $$("[data-window]").forEach(x=>{x.classList.remove("dragging","drop-target");x.style.transform="";});
  saveLayout();drawWindows();
 });
-document.addEventListener("pointercancel",()=>{if(!drag)return;drag=null;$("[data-window]").forEach(x=>{x.classList.remove("dragging","drop-target");x.style.transform="";});saveLayout();drawWindows()});
+document.addEventListener("pointercancel",()=>{if(!drag)return;drag=null;$$("[data-window]").forEach(x=>{x.classList.remove("dragging","drop-target");x.style.transform="";});saveLayout();drawWindows()});
 
 function addForm(kind){const schemas={
  transaction:["เพิ่มธุรกรรม",[["description","รายละเอียด","text"],["amount","จำนวนเงิน","number"],["type","ประเภท","select:income,expense"],["category","หมวดหมู่","text"],["date","วันที่","date"],["scope","ขอบเขต","select:personal,business"]]],
