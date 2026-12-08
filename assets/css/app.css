@@ -1553,3 +1553,8 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 /* Category groups flow horizontally in rows and wrap when space is limited. */
 #app .category-groups{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:stretch!important;gap:14px!important}
 #app .category-group{flex:1 1 360px!important;min-width:min(100%,360px)!important;max-width:100%!important}
+
+
+/* Force category groups into a single column (1 x N). */
+#app .category-groups{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;align-items:stretch!important;gap:14px!important}
+#app .category-groups>.category-group{width:100%!important;min-width:0!important;max-width:none!important;flex:none!important}
