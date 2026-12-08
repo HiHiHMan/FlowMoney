@@ -1564,3 +1564,12 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 #app .category-group-head{justify-content:flex-start!important;text-align:left!important}
 #app .category-group-title{justify-content:flex-start!important;text-align:left!important;margin-left:0!important}
 #app .category-group-title .category-badge-group{text-align:left!important;margin-left:0!important}
+
+
+/* Normalize every category-group header to a consistent left-aligned layout. */
+#app .category-groups .category-group-head{display:flex!important;justify-content:flex-start!important;align-items:center!important;text-align:left!important}
+#app .category-groups .category-group-head>*{text-align:left!important}
+#app .category-groups .category-group-head .category-group-title{display:flex!important;justify-content:flex-start!important;align-items:center!important;flex:1 1 auto!important;min-width:0!important;margin:0!important}
+#app .category-groups .category-group-head .category-color-control{margin-left:0!important}
+#app .category-groups .category-group-head>[data-category-add-child]{margin-left:0!important}
+#app .category-groups .category-group-head .category-delete-group{margin-left:auto!important}
