@@ -739,3 +739,31 @@ body[data-theme="light"] .table-wrap tbody tr:last-child>*{
 body[data-theme="light"] .table-wrap{
   border-color:#d5dbe1!important;
 }
+
+
+/* Transaction rows: inline-editable cells and a compact three-dot delete action */
+.table-wrap td[contenteditable="true"][data-tx-cell]{
+  cursor:text;
+  outline:none;
+}
+.table-wrap td[contenteditable="true"][data-tx-cell]:focus{
+  box-shadow:inset 0 0 0 1px #83d6c1!important;
+}
+.table-wrap .row-actions .tx-more{
+  min-width:28px;
+  width:28px;
+  height:28px;
+  padding:0;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-size:21px;
+  line-height:1;
+  color:var(--muted,#9aa3b1)!important;
+  cursor:pointer;
+  background:transparent!important;
+  border:0!important;
+}
+.table-wrap .row-actions .tx-more:hover{
+  color:var(--red,#fb3649)!important;
+}
