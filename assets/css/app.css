@@ -944,3 +944,34 @@ body[data-theme="light"] .window .window-body .toolbar button.btn.primary[data-a
  color:#fff!important;
  border-color:#fb3649!important;
 }
+
+
+/* Final override: transaction add button must remain high-contrast in every theme */
+#app .window .window-body .toolbar > button[data-add="transaction"],
+#app .window .window-body .toolbar > button.btn[data-add="transaction"],
+body[data-theme="light"] #app .window .window-body .toolbar > button[data-add="transaction"]{
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  background:#fb3649!important;
+  background-color:#fb3649!important;
+  background-image:none!important;
+  color:#ffffff!important;
+  border:1px solid #fb3649!important;
+  opacity:1!important;
+  filter:none!important;
+  font-weight:800!important;
+}
+#app .window .window-body .toolbar > button[data-add="transaction"]:hover,
+body[data-theme="light"] #app .window .window-body .toolbar > button[data-add="transaction"]:hover{
+  background:#ff5363!important;
+  background-color:#ff5363!important;
+  border-color:#ff5363!important;
+  color:#ffffff!important;
+}
+#app .window .window-body .toolbar > button[data-add="transaction"]:active,
+body[data-theme="light"] #app .window .window-body .toolbar > button[data-add="transaction"]:active{
+  background:#d92538!important;
+  background-color:#d92538!important;
+  border-color:#d92538!important;
+  color:#ffffff!important;
+}
