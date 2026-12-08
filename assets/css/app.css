@@ -276,9 +276,9 @@ body{
 }
 
 
-/* Semantic colors: vivid, bright accents for status and financial values */
+/* Semantic colors: red text uses the requested exact accent */
 :root{
-  --red:#ff5364;
+  --red:#fb3649;
   --green:#45f58a;
   --orange:#ffad42;
   --success:var(--green);
@@ -296,7 +296,6 @@ body{
 }
 .btn.danger{
   color:var(--red)!important;
-  border-color:#ff536455;
 }
 .table-wrap .amount.income,.table-wrap .positive{
   color:var(--green)!important;
@@ -318,16 +317,16 @@ body{
   box-shadow:none!important;
 }
 
-/* Consistent border system: uniform 1px stroke and shared red accent */
+/* Consistent borders: uniform 1px stroke, neutral border color */
 *,*::before,*::after{
   border-width:1px!important;
-  border-color:#fb3649!important;
+  border-color:#29313d!important;
 }
 .table-wrap{
-  border:1px solid #fb3649!important;
+  border:1px solid #29313d!important;
 }
 .table-wrap table,
 .table-wrap th,
 .table-wrap td{
-  border:1px solid #fb3649!important;
+  border:1px solid #29313d!important;
 }
