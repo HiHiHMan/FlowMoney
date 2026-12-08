@@ -1,2 +1,36 @@
 <!doctype html>
-<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111d2d"><title>FlowMoney — dashboard</title><link rel="stylesheet" href="./assets/css/pages.css"></head><body data-page="dashboard"><div id="app" class="app-shell"><p style="padding:30px">กำลังโหลด FlowMoney…</p></div><script type="module" src="./assets/js/pages-app.js"></script></body></html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101722"><title>FlowMoney — Workspace</title>
+<link rel="stylesheet" href="./assets/css/app.css">
+</head>
+<body>
+<div class="boot" id="boot">กำลังเปิด FlowMoney Workspace…</div>
+<div id="app" class="app" hidden>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="FlowMoney home"><span class="brand-mark">F</span><span>flow<strong>money</strong></span></a>
+  <div class="top-center"><span class="live-dot"></span> PERSONAL WORKSPACE <span class="top-date" id="today"></span></div>
+  <div class="top-actions"><span class="save-state" id="save-state">บันทึกในเครื่อง</span><button class="top-btn" data-open="assistant">✦ AI Chat</button><button class="avatar" title="Workspace">N</button></div>
+</header>
+<aside class="dock">
+  <div class="dock-label">WORKSPACE</div>
+  <button class="dock-item active" data-open="dashboard"><span>▦</span><small>ภาพรวม</small></button>
+  <button class="dock-item" data-open="transactions"><span>⇄</span><small>ธุรกรรม</small></button>
+  <button class="dock-item" data-open="priority"><span>↟</span><small>Priority</small></button>
+  <button class="dock-item" data-open="budgets"><span>◫</span><small>งบประมาณ</small></button>
+  <button class="dock-item" data-open="accounts"><span>▣</span><small>บัญชี</small></button>
+  <button class="dock-item" data-open="debts"><span>▤</span><small>หนี้สิน</small></button>
+  <button class="dock-item" data-open="business"><span>▧</span><small>ร้านค้า</small></button>
+  <button class="dock-item" data-open="custom"><span>▦</span><small>ตาราง</small></button>
+  <div class="dock-spacer"></div><button class="dock-item" data-action="reset" title="คืนค่าข้อมูลตัวอย่าง"><span>⟳</span><small>รีเซ็ต</small></button>
+</aside>
+<main class="desktop" id="desktop">
+  <div class="desktop-welcome"><div><span class="eyebrow">YOUR MONEY, YOUR SPACE</span><h1>พื้นที่จัดการการเงิน<br><em>ในแบบของคุณ</em></h1><p>เปิดหน้าต่างที่ต้องการ แล้วจัดวางพื้นที่ทำงานได้อย่างอิสระ</p></div><div class="welcome-tip">ลากแถบหัวหน้าต่างเพื่อย้ายตำแหน่ง<br>ใช้ปุ่มมุมขวาเพื่อย่อหรือขยายหน้าต่าง</div></div>
+  <div id="windows"></div>
+</main>
+<footer class="taskbar"><div class="taskbar-left"><span class="taskbar-mark">F</span><span>FlowMoney</span></div><div class="taskbar-windows" id="taskbar-windows"></div><div class="taskbar-right"><span class="cloud-status">● Local data</span><span id="clock"></span></div></footer>
+<div class="toast" id="toast"></div>
+</div>
+<script type="module" src="./assets/js/app.js"></script>
+</body></html>

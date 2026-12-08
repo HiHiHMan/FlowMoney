@@ -1,39 +1,77 @@
-import { createWindowManager } from "./workspace/window-manager.js";
-import { initTransactions } from "./modules/transactions.js";
-import { initAssistant } from "./modules/assistant.js";
-import { firebaseReady } from "./firebase.js";
-import { initSystems } from "./modules/systems.js";
-
-const toast = (message) => {
-  const region = document.querySelector("#toast-region");
-  const item = document.createElement("div");
-  item.className = "toast";
-  item.textContent = message;
-  region.append(item);
-  window.setTimeout(() => item.remove(), 2600);
+import {seed} from "./data.js";
+const KEY="flowmoney.workspace.v1",LAYOUT="flowmoney.workspace.layout.v1";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const money=n=>new Intl.NumberFormat("th-TH",{style:"currency",currency:"THB",maximumFractionDigits:0}).format(Number(n)||0);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const date=()=>new Date().toISOString().slice(0,10),uid=()=>Math.random().toString(36).slice(2,9);
+let db,windows=[],z=10,active=null,drag=null;
+const definitions={
+ dashboard:["▦","ภาพรวมการเงิน",760,500],transactions:["⇄","ธุรกรรม",800,500],priority:["↟","Priority",620,440],budgets:["◫","งบประมาณ",600,410],accounts:["▣","บัญชี",580,390],debts:["▤","หนี้สิน",650,420],business:["▧","การเงินร้านค้า",680,440],custom:["▦","ตารางกำหนดเอง",760,460],assistant:["✦","AI Assistant",420,520]
 };
-
-await initSystems();
-createWindowManager();
-initTransactions({ toast });
-initAssistant();
-
-document.querySelector("#sync-status").innerHTML = firebaseReady
-  ? "<i></i> Firebase configured"
-  : "<i></i> Demo mode";
-
-document.querySelector("#current-date").textContent = new Intl.DateTimeFormat("th-TH", {
-  day: "2-digit", month: "short", year: "numeric"
-}).format(new Date());
-
-document.querySelector("#mobile-menu")?.addEventListener("click", () => {
-  document.querySelector("#sidebar").classList.toggle("open");
-});
-document.querySelectorAll(".sidebar [data-open]").forEach((button) => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".sidebar .nav-item").forEach((item) => item.classList.remove("active"));
-    button.classList.add("active");
-    document.querySelector("#sidebar").classList.remove("open");
-  });
-});
-
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));$("#save-state").textContent="บันทึกแล้ว";setTimeout(()=>$("#save-state").textContent="บันทึกในเครื่อง",1800)}
+function toast(s){const el=$("#toast");el.textContent=s;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2000)}
+function total(type,scope){return db.transactions.filter(t=>(!type||t.type===type)&&(!scope||t.scope===scope)).reduce((a,t)=>a+Number(t.amount),0)}
+function openWindow(id){let w=windows.find(x=>x.id===id);if(w){w.minimized=false;w.z=++z;active=id;drawWindows();return}
+ const d=definitions[id];if(!d)return;const desk=$("#desktop"),n=windows.length;
+ w={id,x:Math.max(14,Math.min(90,55+n*28)),y:Math.max(18,Math.min(85,50+n*24)),width:d[2],height:d[3],z:++z,minimized:false,maximized:false,restore:null};
+ windows.push(w);active=id;drawWindows();
+}
+function drawWindows(){const host=$("#windows");host.innerHTML=windows.map(w=>{const d=definitions[w.id];return `<section class="window ${w.id===active?"active":""} ${w.maximized?"maximized":""}" data-window="${w.id}" style="left:${w.maximized?0:w.x}px;top:${w.maximized?0:w.y}px;width:${w.maximized?"100%":w.width+"px"};height:${w.maximized?"100%":w.height+"px"};z-index:${w.z};${w.minimized?"display:none":""}">
+ <header class="window-head" data-drag="${w.id}"><span class="window-icon">${d[0]}</span><span class="window-title">${d[1]}</span><div class="window-controls"><button data-min="${w.id}" title="ย่อ">—</button><button data-max="${w.id}" title="ขยาย">□</button><button class="close" data-close="${w.id}" title="ปิด">×</button></div></header><div class="window-body">${content(w.id)}</div></section>`}).join("");
+ $("#taskbar-windows").innerHTML=windows.map(w=>`<button class="task-window ${w.id===active&&!w.minimized?"active":""}" data-restore="${w.id}">${definitions[w.id][1]}</button>`).join("");
+ bindWindows();
+}
+function content(id){
+ if(id==="dashboard"){const inc=total("income"),out=total("expense"),bi=total("income","business"),be=total("expense","business");return `<h2>ภาพรวมการเงิน</h2><div class="subline">สรุปสถานะจากข้อมูลตัวอย่างและรายการที่คุณบันทึก</div><div class="metric-grid">${metric("รายรับทั้งหมด",money(inc),"positive")}${metric("รายจ่ายทั้งหมด",money(out),"negative")}${metric("คงเหลือสุทธิ",money(inc-out),"")}${metric("กำไรร้านค้า",money(bi-be),"positive")}</div><div class="section-title"><h3>รายการล่าสุด</h3><button class="btn" data-open="transactions">ดูทั้งหมด</button></div>${transactionTable(db.transactions.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6),false)}<div class="section-title"><h3>บัญชีของฉัน</h3><button class="btn" data-open="accounts">จัดการบัญชี</button></div>${db.accounts.map(a=>`<div class="account-row"><span>${esc(a.name)} <small class="muted">${a.scope==="business"?"ธุรกิจ":"ส่วนตัว"}</small></span><b>${money(a.balance)}</b></div>`).join("")}`}
+ if(id==="transactions")return `<h2>ธุรกรรม</h2><div class="subline">จัดการรายรับรายจ่ายส่วนตัวและร้านค้า</div><div class="toolbar"><input data-search placeholder="ค้นหารายการ..."><select data-scope><option value="all">ทุกขอบเขต</option><option value="personal">ส่วนตัว</option><option value="business">ธุรกิจ</option></select><button class="btn primary" data-add="transaction">＋ เพิ่มรายการ</button></div><div data-tx-table>${transactionTable(db.transactions,true)}</div>`;
+ if(id==="priority")return `<h2>ลำดับความสำคัญ</h2><div class="subline">กันงบจำเป็นก่อน แล้วจึงจัดสรรเงินออมและเงินใช้ส่วนตัว</div><div class="priority-list">${db.priorities.map((p,i)=>`<div class="priority-row"><span class="rank">${p.rank}</span><div><b>${esc(p.name)}</b><p>${esc(p.description)}</p><div class="bar"><i style="width:${Math.min(100,p.budget?p.spent/p.budget*100:0)}%"></i></div><small class="muted">${money(p.spent)} / ${money(p.budget)}</small></div><div class="row-actions"><button data-priority-edit="${p.id}">แก้ไข</button><button data-priority-up="${i}">↑</button><button data-priority-down="${i}">↓</button></div></div>`).join("")}</div>`;
+ if(id==="budgets")return `<h2>งบประมาณ</h2><div class="subline">ติดตามงบประมาณส่วนตัวและธุรกิจ</div><div class="section-title"><h3>วงเงินที่ตั้งไว้</h3><button class="btn primary" data-add="budget">＋ เพิ่มงบ</button></div>${db.budgets.map(b=>`<div class="budget-row"><div style="flex:1"><b>${esc(b.name)}</b><small class="muted"> · ${b.scope==="business"?"ธุรกิจ":"ส่วนตัว"}</small><div class="bar"><i style="width:${Math.min(100,b.limit?b.used/b.limit*100:0)}%"></i></div><small class="muted">${money(b.used)} จาก ${money(b.limit)}</small></div><button class="btn" data-budget-edit="${b.id}">แก้ไข</button></div>`).join("")}`;
+ if(id==="accounts")return `<h2>บัญชี</h2><div class="subline">แยกบัญชีส่วนตัวและบัญชีร้านค้า</div><div class="section-title"><h3>บัญชีทั้งหมด</h3><button class="btn primary" data-add="account">＋ เพิ่มบัญชี</button></div>${db.accounts.map(a=>`<div class="account-row"><span><b>${esc(a.name)}</b><small class="muted"> · ${esc(a.type)} · ${a.scope==="business"?"ธุรกิจ":"ส่วนตัว"}</small></span><b>${money(a.balance)}</b><button class="btn" data-account-edit="${a.id}">แก้ไข</button></div>`).join("")}`;
+ if(id==="debts")return `<h2>หนี้สิน</h2><div class="subline">ติดตามยอดคงเหลือและกำหนดชำระ ไม่รวมยอดหนี้เป็นค่าใช้จ่ายซ้ำ</div><div class="metric-grid">${metric("ยอดหนี้คงเหลือ",money(db.debts.reduce((s,d)=>s+d.remaining,0)),"negative")}${metric("ค่างวดต่อเดือน",money(db.debts.reduce((s,d)=>s+d.payment,0)),"")}${metric("จำนวนรายการ",db.debts.length+" รายการ","")}</div><div class="section-title"><h3>รายการหนี้</h3><button class="btn primary" data-add="debt">＋ เพิ่มหนี้</button></div>${db.debts.map(d=>`<div class="budget-row"><div><b>${esc(d.name)}</b><div class="muted">คงเหลือ ${money(d.remaining)} · งวด ${money(d.payment)} · ครบกำหนด ${esc(d.due)}</div></div><button class="btn" data-debt-edit="${d.id}">แก้ไข</button></div>`).join("")}`;
+ if(id==="business")return `<h2>การเงินร้านค้า</h2><div class="subline">ภาพรวมรายรับ ต้นทุน และกำไรจากรายการธุรกิจ</div><div class="metric-grid">${metric("ยอดขาย",money(total("income","business")),"positive")}${metric("ต้นทุน/ค่าใช้จ่าย",money(total("expense","business")),"negative")}${metric("กำไรสุทธิ",money(total("income","business")-total("expense","business")),"positive")}</div><div class="section-title"><h3>รายการธุรกิจ</h3><button class="btn" data-open="transactions">จัดการธุรกรรม</button></div>${transactionTable(db.transactions.filter(t=>t.scope==="business"),false)}`;
+ if(id==="custom")return `<h2>ตารางกำหนดเอง</h2><div class="subline">สร้างตารางเสริมพร้อมคอลัมน์ตามรูปแบบข้อมูลของคุณ</div><div class="section-title"><h3>ตารางของฉัน</h3><button class="btn primary" data-add="custom-table">＋ สร้างตาราง</button></div>${db.customTables.map(t=>`<div class="panel-table"><div class="section-title"><b>${esc(t.name)}</b><button class="btn" data-custom-addcol="${t.id}">＋ คอลัมน์</button><button class="btn primary" data-custom-addrow="${t.id}">＋ แถว</button></div><div class="table-wrap"><table><thead><tr>${t.columns.map(c=>`<th>${esc(c.name)}</th>`).join("")}<th></th></tr></thead><tbody>${t.rows.map(r=>`<tr>${t.columns.map(c=>`<td>${esc(r[c.id])}</td>`).join("")}<td><button class="btn danger" data-custom-del="${t.id},${r.id}">ลบ</button></td></tr>`).join("")}</tbody></table></div></div>`).join("")}`;
+ if(id==="assistant")return `<h2>FlowMoney Assistant</h2><div class="subline">พิมพ์คำสั่งเพื่อทดลองบันทึกรายการ (ระบบ AI ยังเป็นโหมดจำลอง)</div><div class="chat-log" data-chat-log><div class="bubble">สวัสดีครับ ลองพิมพ์ “บันทึกค่ากาแฟ 65 บาท” หรือ “สรุปรายรับรายจ่าย”</div></div><form class="chat-input" data-chat-form><input name="message" placeholder="พิมพ์คำสั่ง..." required><button class="btn primary">ส่ง</button></form><p class="muted" style="font-size:10px">ระบบจะให้คุณยืนยันก่อนบันทึกทุกครั้ง</p>`;
+}
+function metric(label,val,cls){return `<div class="metric"><small>${label}</small><strong class="${cls}">${val}</strong></div>`}
+function transactionTable(items,actions){return `<div class="table-wrap"><table><thead><tr><th>รายการ</th><th>หมวดหมู่</th><th>วันที่</th><th>ประเภท</th><th>จำนวนเงิน</th>${actions?"<th>จัดการ</th>":""}</tr></thead><tbody>${items.length?items.map(t=>`<tr><td>${esc(t.description)}</td><td>${esc(t.category)}</td><td>${esc(t.date)}</td><td><span class="tag">${t.type==="income"?"รายรับ":"รายจ่าย"}</span></td><td class="amount ${t.type}">${money(t.amount)}</td>${actions?`<td><div class="row-actions"><button data-tx-edit="${t.id}">แก้ไข</button><button data-tx-del="${t.id}">ลบ</button></div></td>`:""}</tr>`).join(""):`<tr><td class="empty" colspan="${actions?6:5}">ยังไม่มีรายการ</td></tr>`}</tbody></table></div>`}
+function bindWindows(){
+ $$("[data-window]").forEach(el=>el.addEventListener("pointerdown",()=>focus(el.dataset.window)));
+ $$("[data-drag]").forEach(h=>h.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;const w=windows.find(x=>x.id===h.dataset.drag);if(w.maximized)return;focus(w.id);drag={id:w.id,sx:e.clientX,sy:e.clientY,ox:w.x,oy:w.y};h.setPointerCapture(e.pointerId)}));
+ $$("[data-min]").forEach(b=>b.onclick=()=>{const w=find(b.dataset.min);w.minimized=true;if(active===w.id)active=windows.filter(x=>!x.minimized).at(-1)?.id||null;drawWindows()});
+ $$("[data-max]").forEach(b=>b.onclick=()=>{const w=find(b.dataset.max);if(!w.maximized){w.restore={x:w.x,y:w.y,width:w.width,height:w.height};w.maximized=true}else{Object.assign(w,w.restore);w.maximized=false}drawWindows()});
+ $$("[data-close]").forEach(b=>b.onclick=()=>{windows=windows.filter(w=>w.id!==b.dataset.close);active=windows.filter(w=>!w.minimized).at(-1)?.id||null;drawWindows()});
+ $$("[data-restore]").forEach(b=>b.onclick=()=>{const w=find(b.dataset.restore);w.minimized=false;focus(w.id);drawWindows()});
+ $$("[data-open]").forEach(b=>b.onclick=()=>openWindow(b.dataset.open));
+ $$("[data-add]").forEach(b=>b.onclick=()=>addForm(b.dataset.add));
+ $$("[data-tx-edit]").forEach(b=>b.onclick=()=>editForm("transaction",b.dataset.txEdit));
+ $$("[data-tx-del]").forEach(b=>b.onclick=()=>{if(confirm("ลบรายการนี้หรือไม่")){db.transactions=db.transactions.filter(t=>t.id!==b.dataset.txDel);persist();drawWindows()}});
+ $$("[data-search],[data-scope]").forEach(el=>el.oninput=()=>{const win=el.closest("[data-window]"),q=$("[data-search]",win)?.value.toLowerCase()||"",sc=$("[data-scope]",win)?.value||"all";const items=db.transactions.filter(t=>(t.description+" "+t.category).toLowerCase().includes(q)&&(sc==="all"||t.scope===sc));$("[data-tx-table]",win).innerHTML=transactionTable(items,true);bindWindows()});
+ $$("[data-priority-edit]").forEach(b=>b.onclick=()=>editForm("priority",b.dataset.priorityEdit));
+ $$("[data-priority-up],[data-priority-down]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.priorityUp??b.dataset.priorityDown),j=b.hasAttribute("data-priority-up")?i-1:i+1;if(j<0||j>=db.priorities.length)return;[db.priorities[i],db.priorities[j]]=[db.priorities[j],db.priorities[i]];db.priorities.forEach((p,i)=>p.rank="P"+(i+1));persist();drawWindows()});
+ $$("[data-budget-edit]").forEach(b=>b.onclick=()=>editForm("budget",b.dataset.budgetEdit));
+ $$("[data-account-edit]").forEach(b=>b.onclick=()=>editForm("account",b.dataset.accountEdit));
+ $$("[data-debt-edit]").forEach(b=>b.onclick=()=>editForm("debt",b.dataset.debtEdit));
+ $$("[data-custom-addcol]").forEach(b=>b.onclick=()=>{const name=prompt("ชื่อคอลัมน์");if(!name)return;const t=db.customTables.find(x=>x.id===b.dataset.customAddcol);t.columns.push({id:uid(),name});persist();drawWindows()});
+ $$("[data-custom-addrow]").forEach(b=>b.onclick=()=>{const t=db.customTables.find(x=>x.id===b.dataset.customAddrow),r={id:uid()};for(const c of t.columns){const v=prompt("กรอก "+c.name);if(v===null)return;r[c.id]=v}t.rows.push(r);persist();drawWindows()});
+ $$("[data-custom-del]").forEach(b=>b.onclick=()=>{const [tid,rid]=b.dataset.customDel.split(","),t=db.customTables.find(x=>x.id===tid);t.rows=t.rows.filter(r=>r.id!==rid);persist();drawWindows()});
+ $$("[data-chat-form]").forEach(f=>f.onsubmit=e=>{e.preventDefault();chatSend(f)});
+}
+function focus(id){active=id;const w=find(id);w.z=++z;$$("[data-window]").forEach(el=>el.classList.toggle("active",el.dataset.window===id));$$(".task-window").forEach(el=>el.classList.toggle("active",el.dataset.restore===id))}
+function find(id){return windows.find(w=>w.id===id)}
+document.addEventListener("pointermove",e=>{if(!drag)return;const w=find(drag.id);if(!w)return;const r=$("#desktop").getBoundingClientRect();w.x=Math.max(0,Math.min(r.width-120,drag.ox+e.clientX-drag.sx));w.y=Math.max(0,Math.min(r.height-55,drag.oy+e.clientY-drag.sy));const el=$(`[data-window="${w.id}"]`);if(el){el.style.left=w.x+"px";el.style.top=w.y+"px"}});
+document.addEventListener("pointerup",()=>{drag=null});
+function addForm(kind){const schemas={
+ transaction:["เพิ่มธุรกรรม",[["description","รายละเอียด","text"],["amount","จำนวนเงิน","number"],["type","ประเภท","select:income,expense"],["category","หมวดหมู่","text"],["date","วันที่","date"],["scope","ขอบเขต","select:personal,business"]]],
+ budget:["เพิ่มงบประมาณ",[["name","ชื่องบ","text"],["limit","วงเงิน","number"],["used","ใช้ไป","number"],["scope","ขอบเขต","select:personal,business"]]],
+ account:["เพิ่มบัญชี",[["name","ชื่อบัญชี","text"],["type","ประเภท","text"],["balance","ยอดเริ่มต้น","number"],["scope","ขอบเขต","select:personal,business"]]],
+ debt:["เพิ่มหนี้",[["name","ชื่อหนี้","text"],["person","ผู้รับผิดชอบ","text"],["principal","ยอดเริ่มต้น","number"],["remaining","ยอดคงเหลือ","number"],["payment","ค่างวด","number"],["due","วันครบกำหนด","date"]]],
+ "custom-table":["สร้างตาราง",[["name","ชื่อตาราง","text"]]]
+ };const [title,fields]=schemas[kind];showDialog(title,fields,values=>{const id=uid();if(kind==="custom-table")db.customTables.push({id,name:values.name,columns:[{id:"name",name:"ชื่อรายการ"}],rows:[]});else{const target={transaction:"transactions",budget:"budgets",account:"accounts",debt:"debts"}[kind];const record={id,...values};for(const [k,,type] of fields)if(type==="number")record[k]=Number(record[k]||0);if(kind==="transaction")record.accountId=db.accounts[0]?.id;db[target].push(record)}persist();drawWindows()})}
+function editForm(kind,id){const maps={transaction:["transactions",[["description","รายละเอียด","text"],["amount","จำนวนเงิน","number"],["type","ประเภท","select:income,expense"],["category","หมวดหมู่","text"],["date","วันที่","date"],["scope","ขอบเขต","select:personal,business"]]],priority:["priorities",[["rank","ระดับ","select:P1,P2,P3,P4"],["name","ชื่อ","text"],["description","รายละเอียด","text"],["budget","งบประมาณ","number"],["spent","ใช้ไป","number"]]],budget:["budgets",[["name","ชื่องบ","text"],["limit","วงเงิน","number"],["used","ใช้ไป","number"],["scope","ขอบเขต","select:personal,business"]]],account:["accounts",[["name","ชื่อบัญชี","text"],["type","ประเภท","text"],["balance","ยอดเงิน","number"],["scope","ขอบเขต","select:personal,business"]]],debt:["debts",[["name","ชื่อหนี้","text"],["person","ผู้รับผิดชอบ","text"],["principal","ยอดเริ่มต้น","number"],["remaining","ยอดคงเหลือ","number"],["payment","ค่างวด","number"],["due","วันครบกำหนด","date"]]]};const [target,fields]=maps[kind],item=db[target].find(x=>x.id===id);showDialog("แก้ไขข้อมูล",fields,values=>{for(const [k,,type] of fields)item[k]=type==="number"?Number(values[k]||0):values[k];persist();drawWindows()},item)}
+function showDialog(title,fields,onSave,item={}){const overlay=document.createElement("div");overlay.className="dialog-backdrop";overlay.innerHTML=`<form class="dialog"><h3>${title}</h3><div class="field-grid">${fields.map(([k,label,type])=>{const [kind,opts]=type.split(":");return `<label class="field">${label}${kind==="select"?`<select name="${k}">${opts.split(",").map(o=>`<option value="${o}" ${item[k]===o?"selected":""}>${o}</option>`).join("")}</select>`:`<input name="${k}" type="${kind}" value="${esc(item[k]??"")}" required>`}</label>`}).join("")}</div><div class="dialog-actions"><button type="button" class="btn" data-cancel>ยกเลิก</button><button class="btn primary">บันทึก</button></div></form>`;document.body.append(overlay);overlay.querySelector("[data-cancel]").onclick=()=>overlay.remove();overlay.onclick=e=>{if(e.target===overlay)overlay.remove()};overlay.querySelector("form").onsubmit=e=>{e.preventDefault();onSave(Object.fromEntries(new FormData(e.currentTarget)));overlay.remove();toast("บันทึกข้อมูลแล้ว")}}
+function chatSend(form){const input=form.elements.message,text=input.value.trim();if(!text)return;const log=form.closest(".window-body").querySelector("[data-chat-log]");const bubble=(s,cls)=>{const el=document.createElement("div");el.className="bubble "+cls;el.textContent=s;log.append(el)};bubble(text,"user");input.value="";const match=text.match(/([0-9][0-9,]*(?:\.\d{1,2})?)/);if(/บันทึก|จ่าย|ซื้อ|ค่า/.test(text)&&match){const item={id:uid(),description:text.replace(match[0],"").replace(/บันทึก|บาท/g,"").trim()||"รายการจากแชท",amount:Number(match[0].replace(/,/g,"")),type:"expense",category:"ค่าใช้จ่ายทั่วไป",date:date(),scope:"personal",accountId:db.accounts[0]?.id};const box=document.createElement("div");box.className="confirm-box";box.innerHTML=`ตรวจพบ ${esc(item.description)} จำนวน ${money(item.amount)}<br><button class="btn primary" type="button">ยืนยันบันทึก</button> <button class="btn" type="button">ยกเลิก</button>`;const [yes,no]=box.querySelectorAll("button");yes.onclick=()=>{db.transactions.push(item);persist();box.textContent="บันทึกรายการแล้ว";};no.onclick=()=>box.remove();log.append(box)}else if(/สรุป|รายรับ|รายจ่าย|เหลือ/.test(text)){bubble("รายรับ "+money(total("income"))+" · รายจ่าย "+money(total("expense"))+" · คงเหลือ "+money(total("income")-total("expense")),"bot")}else bubble("นี่เป็นผู้ช่วยจำลอง ลองสั่ง “บันทึกค่ากาแฟ 65 บาท” หรือ “สรุปรายรับรายจ่าย”","bot");log.scrollTop=log.scrollHeight}
+function loadLayout(){try{return JSON.parse(localStorage.getItem(LAYOUT))||[]}catch{return []}}
+function saveLayout(){localStorage.setItem(LAYOUT,JSON.stringify(windows.map(({id,x,y,width,height,minimized,maximized,restore})=>({id,x,y,width,height,minimized,maximized,restore}))))}
+function start(){try{db=JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch{db=structuredClone(seed)}$("#boot").remove();$("#app").hidden=false;$("#today").textContent=new Intl.DateTimeFormat("th-TH",{dateStyle:"medium"}).format(new Date());$("#clock").textContent=new Intl.DateTimeFormat("th-TH",{hour:"2-digit",minute:"2-digit"}).format(new Date());$("#app").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)openWindow(b.dataset.open);if(e.target.closest('[data-action="reset"]')&&confirm("คืนค่าข้อมูลตัวอย่างทั้งหมด?")){db=structuredClone(seed);persist();drawWindows();toast("คืนค่าข้อมูลตัวอย่างแล้ว")}});const saved=loadLayout();if(saved.length){windows=saved.filter(w=>definitions[w.id]);active=windows.find(w=>!w.minimized)?.id||null;z=windows.length+10;drawWindows()}else{openWindow("dashboard");openWindow("transactions");openWindow("assistant")} }
+start();
+window.addEventListener("beforeunload",saveLayout);
