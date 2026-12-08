@@ -867,3 +867,20 @@ body[data-theme="light"] .table-wrap tbody tr:last-child>*{border-bottom:0!impor
  color:#fb3649!important;
  opacity:1;
 }
+
+
+/* Transaction type: colored text only, no badge background */
+.table-wrap .tx-type{
+ display:inline;
+ padding:0!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ font-size:11px;
+ font-weight:600;
+ text-shadow:none!important;
+}
+.table-wrap .tx-type.income{color:#45f58a!important}
+.table-wrap .tx-type.expense{color:#fb3649!important}
+body[data-theme="light"] .table-wrap .tx-type.income{color:#16834a!important}
+body[data-theme="light"] .table-wrap .tx-type.expense{color:#fb3649!important}
