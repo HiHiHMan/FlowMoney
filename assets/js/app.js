@@ -51,7 +51,7 @@ function bindWindows(){
   drag={kind:"resize",id:w.id,startX:e.clientX,startY:e.clientY,startHeight:host.querySelector(`[data-window="${w.id}"]`).getBoundingClientRect().height};
 
  }));
- $$("[data-min]",host).forEach(b=>b.onclick=()=>{const w=find(b.dataset.min);w.minimized=true;if(active===w.id)active=windows.filter(x=>!x.minimized).at(-1)?.id||null;saveLayout();drawWindows()});
+ $("[data-min]",host).forEach(b=>b.onclick=()=>{const w=find(b.dataset.min);if(!w)return;w.minimized=true;if(active===w.id){const next=windows.find(x=>!x.minimized);active=next?.id||null;}saveLayout();drawWindows()});
  $("[data-max]",host).forEach(b=>b.onclick=()=>{const w=find(b.dataset.max);w.maximized=!w.maximized;if(w.maximized){w.minimized=false;windows=[w,...windows.filter(x=>x.id!==w.id)];}saveLayout();drawWindows()});
  $$("[data-close]",host).forEach(b=>b.onclick=()=>{windows=windows.filter(w=>w.id!==b.dataset.close);active=windows.filter(w=>!w.minimized).at(-1)?.id||null;saveLayout();drawWindows()});
  $("[data-restore]").forEach(b=>b.onclick=()=>{const w=find(b.dataset.restore);if(!w)return;w.minimized=false;focus(w.id);saveLayout();drawWindows()});
