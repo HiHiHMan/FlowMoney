@@ -79,6 +79,7 @@ export async function initSystems(){
  const seed=await fetch("./assets/data/demo-data.json").then(r=>r.json());
  {
   db=loadSaved(seed);
+  if (!transactionStore.getAll().length) seed.transactions.forEach(({id,...item})=>transactionStore.add(item));
   const defs=[["accounts","Accounts","ACCOUNTS",""],["assets","Assets","NET WORTH",""],["debts","Debts","LIABILITIES",""],["goals","Savings & Goals","SAVINGS",""],["categories","Categories","SETUP",""],["budgets","Budgets","PLANNING",""],["business","Business Finance","BUSINESS",""],["custom","Custom Tables","FLEXIBLE DATA",""]];
   defs.forEach(([id,title,tag])=>createWindow(id,title,tag,""));
   renderAll();
