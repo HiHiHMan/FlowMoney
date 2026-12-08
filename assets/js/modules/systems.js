@@ -55,7 +55,7 @@ function renderCustom(){
 function renderPriority(){
  const income=db.transactions.filter(t=>t.type==="income"&&t.scope==="personal").reduce((s,t)=>s+t.amount,0);
  const fixed=db.priorities.filter(p=>["P1","P2"].includes(p.rank)).reduce((s,p)=>s+p.budget,0);
- document.querySelector("#content-priority").innerHTML=`<div class="section-heading"><div><h2>วางแผนตามลำดับความสำคัญ</h2><p>กันเงินสำหรับสิ่งจำเป็นก่อน แล้วจึงจัดสรรเงินที่เหลือ</p></div>${actionButton("add-priority","＋ เพิ่ม Priority")}</div><div class="priority-list">${db.priorities.map(p=>{const pct=Math.min(100,Math.round(p.spent/p.budget*100));return `<article class="priority-row priority-edit-row"><span class="priority-rank ${p.rank.toLowerCase()}">${esc(p.rank)}</span><div class="priority-copy"><strong>${esc(p.name)}</strong><span>${esc(p.description)}</span><div class="progress-track"><i style="width:${pct}%"></i></div><small>ใช้แล้ว ${fmt(p.spent)} / ${fmt(p.budget)}</small></div><strong class="priority-budget">${fmt(p.budget)}</strong></article>`;}).join("")}</div><div class="priority-note"><strong>เงินคงเหลือสำหรับ P4 (จำลอง)</strong><span>รายรับส่วนตัว ${fmt(income)} − งบ P1/P2 ${fmt(fixed)} − งบออม P3 ${fmt(db.priorities.find(p=>p.rank==="P3")?.budget||0)} = ${fmt(Math.max(0,income-fixed-(db.priorities.find(p=>p.rank==="P3")?.budget||0)))} ก่อนกำหนดงบยืดหยุ่น</span></div>`;
+ document.querySelector("#window-priority .window-content").innerHTML=`<div class="section-heading"><div><h2>วางแผนตามลำดับความสำคัญ</h2><p>กันเงินสำหรับสิ่งจำเป็นก่อน แล้วจึงจัดสรรเงินที่เหลือ</p></div>${actionButton("add-priority","＋ เพิ่ม Priority")}</div><div class="priority-list">${db.priorities.map(p=>{const pct=Math.min(100,Math.round(p.spent/p.budget*100));return `<article class="priority-row priority-edit-row"><span class="priority-rank ${p.rank.toLowerCase()}">${esc(p.rank)}</span><div class="priority-copy"><strong>${esc(p.name)}</strong><span>${esc(p.description)}</span><div class="progress-track"><i style="width:${pct}%"></i></div><small>ใช้แล้ว ${fmt(p.spent)} / ${fmt(p.budget)}</small></div><strong class="priority-budget">${fmt(p.budget)}</strong></article>`;}).join("")}</div><div class="priority-note"><strong>เงินคงเหลือสำหรับ P4 (จำลอง)</strong><span>รายรับส่วนตัว ${fmt(income)} − งบ P1/P2 ${fmt(fixed)} − งบออม P3 ${fmt(db.priorities.find(p=>p.rank==="P3")?.budget||0)} = ${fmt(Math.max(0,income-fixed-(db.priorities.find(p=>p.rank==="P3")?.budget||0)))} ก่อนกำหนดงบยืดหยุ่น</span></div>`;
 }
 function renderAll(){renderAccounts();renderAssets();renderDebts();renderGoals();renderCategories();renderBudgets();renderBusiness();renderCustom();renderPriority();}
 function askAmount(label){const raw=prompt("กรอก"+label+" (บาท)");if(raw===null)return null;const n=Number(raw);return Number.isFinite(n)&&n>=0?n:null;}
@@ -75,10 +75,11 @@ function handleAction(action){
   save();renderAll();return;
  }
 }
-export function initSystems(){
- fetch("./assets/data/demo-data.json").then(r=>r.json()).then(seed=>{
+export async function initSystems(){
+ const seed=await fetch("./assets/data/demo-data.json").then(r=>r.json());
+ {
   db=loadSaved(seed);
-  const defs=[["accounts","Accounts","ACCOUNTS",""],["assets","Assets","NET WORTH",""],["debts","Debts","LIABILITIES",""],["goals","Savings & Goals","SAVINGS",""],["categories","Categories","SETUP",""],["budgets","Budgets","PLANNING",""],["business","Business Finance","BUSINESS",""],["custom","Custom Tables","FLEXIBLE DATA",""],["priority","Priority & Budget","PLANNING",""]];
+  const defs=[["accounts","Accounts","ACCOUNTS",""],["assets","Assets","NET WORTH",""],["debts","Debts","LIABILITIES",""],["goals","Savings & Goals","SAVINGS",""],["categories","Categories","SETUP",""],["budgets","Budgets","PLANNING",""],["business","Business Finance","BUSINESS",""],["custom","Custom Tables","FLEXIBLE DATA",""]];
   defs.forEach(([id,title,tag])=>createWindow(id,title,tag,""));
   renderAll();
   document.querySelector("#workspace").addEventListener("click",e=>{
@@ -91,5 +92,5 @@ export function initSystems(){
    document.querySelectorAll(".sidebar .nav-item").forEach(x=>x.classList.remove("active"));b.classList.add("active");
   }));
   document.querySelector("#quick-add")?.addEventListener("dblclick",()=>{});
- }).catch(err=>console.error("Demo data could not be loaded",err));
+ }
 }
