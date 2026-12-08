@@ -205,10 +205,14 @@ db.categories ||= structuredClone(seed.categories||[]);
 // Keep category-to-priority links in the shared category dataset.
 const defaultPriorityByCategory={c3:"p1",c4:"p1",c5:"p2",c6:"p2",c7:"p2",c8:"p2",c9:"p4"};
 // Store color on each parent category; all child dots inherit it.
-const defaultGroupColors={cg1:"#facc15",cg2:"#2563eb",cg3:"#22d3ee",cg4:"#a78bfa"};
+const defaultGroupColors={cg1:"#22c55e",cg2:"#ef4444",cg3:"#d946ef",cg4:"#3b82f6"};
+if(localStorage.getItem("flowmoney.category-colors.v2")!=="1"){
+ for(const group of db.categories||[])if(defaultGroupColors[group.id])group.color=defaultGroupColors[group.id];
+ localStorage.setItem("flowmoney.category-colors.v2","1");
+}
 for(const group of db.categories||[])group.color||=defaultGroupColors[group.id]||group.children?.find(child=>child.color)?.color||"#38bdf8";
 // Add the financial-goals group to existing local data without overwriting user categories.
-if(!db.categories.some(group=>group.id==="cg4"))db.categories.push({id:"cg4",name:"เป้าหมายการเงิน",color:"#a78bfa",children:[{id:"c15",name:"เงินออม",color:"#a78bfa",priorityId:"p3"},{id:"c16",name:"เงินสำรองฉุกเฉิน",color:"#f472b6",priorityId:"p3"}]});
+if(!db.categories.some(group=>group.id==="cg4"))db.categories.push({id:"cg4",name:"เป้าหมายการเงิน",color:"#3b82f6",children:[{id:"c15",name:"เงินออม",color:"#a78bfa",priorityId:"p3"},{id:"c16",name:"เงินสำรองฉุกเฉิน",color:"#f472b6",priorityId:"p3"}]});
 for(const group of db.categories||[])for(const category of group.children||[])if(category.priorityId===undefined)category.priorityId=defaultPriorityByCategory[category.id]||"";
 // Keep existing local priority budgets and ordering while updating the group labels.
 const priorityLabels={p1:["ค่าใช้จ่ายประจำ","บ้าน อาหาร ค่าน้ำไฟ และหนี้ที่ถึงกำหนด"],p2:["ค่าใช้จ่ายในการดำเนินชีวิต","รถ โทรศัพท์ สัตว์เลี้ยง และค่าเดินทาง"]};
