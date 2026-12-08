@@ -1,7 +1,7 @@
 import {seed} from "./data.js";
 const KEY="flowmoney.workspace.v1",LAYOUT="flowmoney.workspace.layout.v1";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const money=n=>`${new Intl.NumberFormat("th-TH",{maximumFractionDigits:0}).format(Number(n)||0)} ฿`;
+const money=n=>new Intl.NumberFormat("th-TH",{style:"currency",currency:"THB",maximumFractionDigits:0}).format(Number(n)||0);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const date=()=>new Date().toISOString().slice(0,10),time=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`},uid=()=>Math.random().toString(36).slice(2,9);
 let db,windows=[],z=10,active=null,drag=null;
