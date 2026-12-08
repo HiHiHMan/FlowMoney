@@ -35,24 +35,16 @@ function content(id){
 
 }
 function metric(label,val,cls){return `<div class="metric"><small>${label}</small><strong class="${cls}">${val}</strong></div>`}
-function transactionTable(items,actions){return `<div class="table-wrap"><table><thead><tr><th>รายการ</th><th>หมวดหมู่</th><th>วันที่</th><th>ประเภท</th><th>จำนวนเงิน</th></tr></thead><tbody>${items.length?items.map(t=>`<tr><td class="tx-description-cell">${actions?`<span class="tx-menu-wrap"><button type="button" class="tx-more" data-tx-menu-toggle="${t.id}" aria-expanded="false" aria-label="เมนูรายการ">⋮</button><span class="tx-menu" data-tx-menu="${t.id}" hidden><button type="button" class="tx-delete" data-tx-delete="${t.id}">ลบรายการ</button></span></span>`:""}<span>${esc(t.description)}</span></td><td>${esc(t.category)}</td><td>${esc(t.date)}</td><td><span class="tag">${t.type==="income"?"รายรับ":"รายจ่าย"}</span></td><td class="amount ${t.type}">${money(t.amount)}</td></tr>`).join(""):`<tr><td class="empty" colspan="5">ยังไม่มีรายการ</td></tr>`}</tbody></table></div>`}
+function transactionTable(items,actions){return `<div class="table-wrap"><table><thead><tr><th>รายการ</th><th>หมวดหมู่</th><th>วันที่</th><th>ประเภท</th><th>จำนวนเงิน</th></tr></thead><tbody>${items.length?items.map(t=>`<tr><td class="tx-description-cell">${actions?`<button type="button" class="tx-delete-btn" data-tx-delete="${t.id}" aria-label="ลบรายการ" title="ลบรายการ">×</button>`:""}<span>${esc(t.description)}</span></td><td>${esc(t.category)}</td><td>${esc(t.date)}</td><td><span class="tag">${t.type==="income"?"รายรับ":"รายจ่าย"}</span></td><td class="amount ${t.type}">${money(t.amount)}</td></tr>`).join(""):`<tr><td class="empty" colspan="5">ยังไม่มีรายการ</td></tr>`}</tbody></table></div>`}
 function bindTransactionDeleteMenus(container){
- $(".tx-menu-wrap",container).forEach(wrap=>{
-  const toggle=$("[data-tx-menu-toggle]",wrap),menu=$("[data-tx-menu]",wrap);
-  toggle.onclick=e=>{e.stopPropagation();const opening=menu.hidden;$("[data-tx-menu]",container).forEach(m=>m.hidden=true);$("[data-tx-menu-toggle]",container).forEach(b=>b.setAttribute("aria-expanded","false"));menu.hidden=!opening;toggle.setAttribute("aria-expanded",String(opening));};
- });
- $("[data-tx-delete]",container).forEach(button=>button.onclick=e=>{
+ $$(".tx-delete-btn[data-tx-delete]",container).forEach(button=>button.onclick=e=>{
   e.stopPropagation();
   const id=button.dataset.txDelete;
   if(confirm("ลบรายการนี้หรือไม่")){db.transactions=db.transactions.filter(t=>t.id!==id);persist();drawWindows();}
  });
 }
-document.addEventListener("click",e=>{
- if(!e.target.closest(".tx-menu-wrap"))$(".tx-menu").forEach(menu=>menu.hidden=true);
-});
 function bindWindows(){
  const host=$("#windows");
- bindInlineTransactionCells(host);
  bindTransactionDeleteMenus(host);
  $$("[data-window]",host).forEach(el=>el.addEventListener("pointerdown",()=>focus(el.dataset.window)));
  $$("[data-drag]",host).forEach(head=>head.addEventListener("pointerdown",e=>{
