@@ -1128,3 +1128,14 @@ body[data-theme="light"] button.dock-item.active{
   background:#e3e8e5!important;
   color:#356b59!important;
 }
+
+
+/* Table typography: keep body cells regular; headers remain emphasized */
+.table-wrap td,
+.table-wrap td *{
+  font-weight:400!important;
+}
+.table-wrap th,
+.table-wrap th *{
+  font-weight:600!important;
+}
