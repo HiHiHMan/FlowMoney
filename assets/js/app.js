@@ -41,7 +41,13 @@ function bindWindows(){
  $$("[data-window]",host).forEach(el=>el.addEventListener("pointerdown",()=>focus(el.dataset.window)));
  $$("[data-drag]",host).forEach(head=>head.addEventListener("pointerdown",e=>{
   if(e.button!==0||e.target.closest("button"))return;
-  const w=find(head.dataset.drag);if(!w||w.maximized)return;
+  const w=find(head.dataset.drag);if(!w)return;
+  // A maximized window becomes a normal grid item as soon as its title bar is dragged.
+  if(w.maximized){
+   w.maximized=false;
+   const el=head.closest("[data-window]");
+   el?.classList.remove("maximized");
+  }
   focus(w.id);drag={kind:"move",id:w.id,startX:e.clientX,startY:e.clientY,moved:false};
 
  }));
