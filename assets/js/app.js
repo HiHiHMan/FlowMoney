@@ -42,12 +42,7 @@ function bindWindows(){
  $$("[data-drag]",host).forEach(head=>head.addEventListener("pointerdown",e=>{
   if(e.button!==0||e.target.closest("button"))return;
   const w=find(head.dataset.drag);if(!w)return;
-  // A maximized window becomes a normal grid item as soon as its title bar is dragged.
-  if(w.maximized){
-   w.maximized=false;
-   const el=head.closest("[data-window]");
-   el?.classList.remove("maximized");
-  }
+  // Keep maximized geometry while dragging; normalize only after a successful drop.
   focus(w.id);drag={kind:"move",id:w.id,startX:e.clientX,startY:e.clientY,moved:false};
 
  }));
@@ -99,8 +94,15 @@ document.addEventListener("pointerup",e=>{
  if(current.kind==="move"&&current.moved){
   const source=find(current.id),targetEl=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-window]");
   if(source&&targetEl&&targetEl.dataset.window!==current.id){
-   const from=windows.indexOf(source),to=windows.findIndex(w=>w.id===targetEl.dataset.window);
-   windows.splice(from,1);windows.splice(to,0,source);
+   const target=find(targetEl.dataset.window);
+   const from=windows.indexOf(source),to=windows.indexOf(target);
+   if(source.maximized)source.maximized=false;
+   if(target?.maximized)target.maximized=false;
+   if(from>=0&&to>=0){
+    windows.splice(from,1);
+    const targetIndex=windows.indexOf(target);
+    windows.splice(targetIndex,0,source);
+   }
   }
  }
  $$("[data-window]").forEach(x=>{x.classList.remove("dragging","drop-target");x.style.transform="";});
