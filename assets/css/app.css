@@ -372,3 +372,20 @@ body::after{
 .ai-chat-panel .confirm-box{background:#263b34!important;color:#e7f8ef!important;border-color:#47715f!important}
 .ai-chat-panel .btn{background:#3b3c42!important;color:#e8e8eb!important;border-color:#55565d!important}
 .ai-chat-panel .btn.primary{background:#83d6c1!important;color:#10251f!important;border-color:#83d6c1!important}
+
+
+/* A maximized workspace window occupies the desktop without covering siblings:
+   sibling windows are temporarily hidden and remain available from the taskbar. */
+.window.maximized{
+  position:absolute!important;
+  inset:0!important;
+  grid-column:auto!important;
+  grid-row:auto!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  min-height:0!important;
+  resize:none!important;
+  z-index:500!important;
+}
+.window.hidden-by-maximize{display:none!important}
