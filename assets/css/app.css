@@ -975,3 +975,48 @@ body[data-theme="light"] #app .window .window-body .toolbar > button[data-add="t
   border-color:#d92538!important;
   color:#ffffff!important;
 }
+
+
+/* Dialogs and modal surfaces must always have an opaque background */
+.dialog-backdrop{
+  background:rgba(3,7,11,.72)!important;
+}
+.dialog,
+.dialog[role="dialog"],
+[role="dialog"].dialog{
+  background:#1a2838!important;
+  color:#edf3f8!important;
+  border:1px solid #465a70!important;
+  opacity:1!important;
+  backdrop-filter:none!important;
+}
+.dialog .field,
+.dialog label{color:#d5dee8!important}
+.dialog input,
+.dialog select,
+.dialog textarea{
+  background:#111c29!important;
+  color:#edf3f8!important;
+  border-color:#526174!important;
+}
+.dialog input::placeholder,
+.dialog textarea::placeholder{color:#9aa8b8!important}
+body[data-theme="light"] .dialog,
+body[data-theme="light"] .dialog[role="dialog"],
+body[data-theme="light"] [role="dialog"].dialog{
+  background:#ffffff!important;
+  color:#252a31!important;
+  border-color:#cbd0d6!important;
+}
+body[data-theme="light"] .dialog .field,
+body[data-theme="light"] .dialog label{color:#46515d!important}
+body[data-theme="light"] .dialog input,
+body[data-theme="light"] .dialog select,
+body[data-theme="light"] .dialog textarea{
+  background:#f7f8f9!important;
+  color:#252a31!important;
+  border-color:#cbd0d6!important;
+}
+body[data-theme="light"] .dialog-backdrop{
+  background:rgba(25,31,38,.38)!important;
+}
