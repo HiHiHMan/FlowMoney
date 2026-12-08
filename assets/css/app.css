@@ -1269,3 +1269,8 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 .desktop-welcome{grid-auto-rows:480px;align-items:start;grid-auto-flow:row}
 .window{align-self:start;justify-self:start;resize:none}
 .resize-handle{width:18px;height:18px;cursor:nwse-resize}
+
+
+/* Resizable workspace columns: resizing one side reallocates grid space instead of overlapping */
+.desktop-welcome{grid-template-columns:repeat(2,minmax(310px,1fr))}
+.window{width:100%;max-width:none;box-sizing:border-box;justify-self:stretch}
