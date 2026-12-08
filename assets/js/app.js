@@ -2,6 +2,7 @@ import { createWindowManager } from "./workspace/window-manager.js";
 import { initTransactions } from "./modules/transactions.js";
 import { initAssistant } from "./modules/assistant.js";
 import { firebaseReady } from "./firebase.js";
+import { initSystems } from "./modules/systems.js";
 
 const toast = (message) => {
   const region = document.querySelector("#toast-region");
@@ -12,6 +13,7 @@ const toast = (message) => {
   window.setTimeout(() => item.remove(), 2600);
 };
 
+await initSystems();
 createWindowManager();
 initTransactions({ toast });
 initAssistant();
@@ -34,4 +36,4 @@ document.querySelectorAll(".sidebar [data-open]").forEach((button) => {
     document.querySelector("#sidebar").classList.remove("open");
   });
 });
-document.querySelector("#add-priority")?.addEventListener("click", () => toast("Priority editor is planned for the next iteration."));
+
