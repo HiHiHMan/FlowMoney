@@ -57,7 +57,7 @@ function bindWindows(){
   focus(w.id);drag={kind:"move",id:w.id,startX:e.clientX,startY:e.clientY,moved:false};
 
  }));
- $("[data-resize]",host).forEach(handle=>handle.addEventListener("pointerdown",e=>{
+ $$("[data-resize]",host).forEach(handle=>handle.addEventListener("pointerdown",e=>{
   const w=find(handle.dataset.resize);if(!w||w.maximized)return;
   const win=host.querySelector(`[data-window="${w.id}"]`);
   const body=win?.querySelector(".window-body");
@@ -90,7 +90,7 @@ function bindWindows(){
  $$("[data-search],[data-scope]",host).forEach(el=>el.oninput=()=>{const win=el.closest("[data-window]"),q=$("[data-search]",win)?.value.toLowerCase()||"",sc=$("[data-scope]",win)?.value||"all";const items=db.transactions.filter(t=>(t.description+" "+t.category).toLowerCase().includes(q)&&(sc==="all"||t.scope===sc));$("[data-tx-table]",win).innerHTML=transactionTable(items,true);bindTransactionDeleteMenus($("[data-tx-table]",win))});
  $$("[data-priority-up],[data-priority-down]",host).forEach(b=>b.onclick=()=>{const i=Number(b.dataset.priorityUp??b.dataset.priorityDown),j=b.hasAttribute("data-priority-up")?i-1:i+1;if(j<0||j>=db.priorities.length)return;[db.priorities[i],db.priorities[j]]=[db.priorities[j],db.priorities[i]];db.priorities.forEach((p,i)=>p.rank="P"+(i+1));persist();drawWindows()});
  $$("[data-budget-edit]",host).forEach(b=>b.onclick=()=>editForm("budget",b.dataset.budgetEdit));
- $("[data-account-field]",host).forEach(input=>{
+ $$("[data-account-field]",host).forEach(input=>{
    const save=()=>{const account=db.accounts.find(a=>a.id===input.dataset.accountId);if(!account)return;const field=input.dataset.accountField;const value=input.value;if(field==="name"&&!value.trim()){input.value=account.name;toast("ชื่อบัญชีห้ามว่าง");return}if(field==="balance"){const parsed=Number(value.replace(/,/g,"").replace(/[^0-9.-]/g,""));if(!Number.isFinite(parsed)){input.value=Number(account.balance||0).toLocaleString("en-US");return}account.balance=parsed;input.value=parsed.toLocaleString("en-US",{maximumFractionDigits:2})}else account[field]=value;persist();};
    input.addEventListener("change",save);
    if(input.dataset.accountField==="balance")input.addEventListener("blur",save);
