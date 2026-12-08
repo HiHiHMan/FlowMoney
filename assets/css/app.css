@@ -1285,7 +1285,7 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 /* Lower the workspace content slightly from the top edge */
 .desktop-welcome{padding-top:22px}
 /* Keep the intro in its own first row; offset actual window grid items below it */
-.desktop-welcome .window{margin-top:160px}
+.desktop-welcome .window{margin-top:140px}
 .desktop-welcome .workspace-intro{grid-column:1/-1;grid-row:1;position:relative;z-index:2}
 
 /* Make the window resize corner clearly discoverable */
