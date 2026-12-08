@@ -1406,3 +1406,22 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 
 /* Keep priority color dots attached to the bold category label */
 #app .priority-list .priority-row b .priority-dot{margin-right:7px!important;vertical-align:1px!important}
+
+/* Shared category markers */
+#app .category-dot{display:inline-block!important;flex:0 0 15px!important;width:15px!important;height:15px!important;border:0!important;border-radius:50%!important;box-shadow:none!important;vertical-align:middle!important}
+#app .category-dot[data-category="รายได้ประจำ"]{background:#facc15!important}
+#app .category-dot[data-category="ยอดขายสินค้า"]{background:#38bdf8!important}
+#app .category-dot[data-category="บ้าน"]{background:#818cf8!important}
+#app .category-dot[data-category="อาหาร"]{background:#a78bfa!important}
+#app .category-dot[data-category="ผ่อนโทรศัพท์"]{background:#c084fc!important}
+#app .category-dot[data-category="สัตว์เลี้ยง"]{background:#ec4899!important}
+#app .category-dot[data-category="รถ"]{background:#0ea5e9!important}
+#app .category-dot[data-category="เดินทาง"]{background:#6366f1!important}
+#app .category-dot[data-category="ความต้องการส่วนตัว"]{background:#e879f9!important}
+#app .category-dot[data-category="ต้นทุนสินค้า"]{background:#22d3ee!important}
+#app .category-dot[data-category="บรรจุภัณฑ์"]{background:#f0abfc!important}
+#app .category-dot[data-category="ค่าขนส่ง"]{background:#60a5fa!important}
+#app .category-dot[data-category="การตลาด"]{background:#facc15!important}
+#app .category-dot[data-category="ค่าธรรมเนียม"]{background:#a5b4fc!important}
+#app .category-tag{display:inline-flex;align-items:center;gap:6px;margin:3px 8px 3px 0;white-space:nowrap;font-size:12px}
+#app .priority-category-list{display:flex;flex-wrap:wrap;gap:2px 5px;margin:5px 0!important}
