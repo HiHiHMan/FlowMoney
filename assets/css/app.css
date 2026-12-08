@@ -645,3 +645,54 @@ body[data-theme="light"] .theme-radio-option input:checked+span{
   outline:0!important;
   box-shadow:none!important;
 }
+
+
+/* Refined typography palette for Light theme */
+body[data-theme="light"]{
+  --text:#202833;
+  --muted:#596675;
+  color:#202833!important;
+}
+body[data-theme="light"] .window-body,
+body[data-theme="light"] .brand,
+body[data-theme="light"] .window-title,
+body[data-theme="light"] .workspace-intro h1,
+body[data-theme="light"] .metric strong,
+body[data-theme="light"] .priority-row,
+body[data-theme="light"] .account-row,
+body[data-theme="light"] .budget-row{
+  color:#202833!important;
+}
+body[data-theme="light"] .muted,
+body[data-theme="light"] .subline,
+body[data-theme="light"] .desktop-welcome p,
+body[data-theme="light"] .welcome-tip,
+body[data-theme="light"] .save-state,
+body[data-theme="light"] .top-center,
+body[data-theme="light"] .dock-item,
+body[data-theme="light"] .field{
+  color:#596675!important;
+}
+body[data-theme="light"] .table-wrap th{
+  color:#344253!important;
+}
+body[data-theme="light"] .table-wrap td{
+  color:#26313d!important;
+}
+body[data-theme="light"] .table-wrap .amount.income,
+body[data-theme="light"] .income,
+body[data-theme="light"] .positive{
+  color:#16834a!important;
+}
+body[data-theme="light"] .table-wrap .amount.expense,
+body[data-theme="light"] .expense,
+body[data-theme="light"] .negative{
+  color:#fb3649!important;
+}
+body[data-theme="light"] .warning,
+body[data-theme="light"] .pending{
+  color:#a85d00!important;
+}
+body[data-theme="light"] .tag{
+  color:#465363!important;
+}
