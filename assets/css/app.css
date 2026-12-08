@@ -1283,7 +1283,8 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 @media(max-width:900px){.desktop-welcome{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:480px!important;}.workspace-intro{grid-column:1!important;}.window{grid-column:1!important;}}
 
 /* Lower the workspace content slightly from the top edge */
-.desktop-welcome{padding-top:182px}
+.desktop-welcome{padding-top:22px}
+.desktop-welcome>.window{margin-top:160px}
 
 /* Make the window resize corner clearly discoverable */
 .resize-handle{width:22px;height:22px;cursor:nwse-resize!important;touch-action:none}
