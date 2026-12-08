@@ -1274,3 +1274,10 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 /* Resizable workspace columns: resizing one side reallocates grid space instead of overlapping */
 .desktop-welcome{grid-template-columns:repeat(2,minmax(310px,1fr))}
 .window{width:100%;max-width:none;box-sizing:border-box;justify-self:stretch}
+
+
+/* Workspace spacing and non-overlapping resizable columns */
+.desktop-welcome{grid-template-rows:auto;grid-auto-rows:480px;grid-auto-flow:row;align-content:start;}
+.workspace-intro{grid-row:1;min-height:0;padding:0 2px 4px;margin:0;}
+.window{min-width:0;width:100%;max-width:none;justify-self:stretch;align-self:start;}
+@media(max-width:900px){.desktop-welcome{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:480px!important;}.workspace-intro{grid-column:1!important;}.window{grid-column:1!important;}}
