@@ -330,3 +330,13 @@ body{
 .table-wrap td{
   border:1px solid #29313d!important;
 }
+
+/* Remove all element backgrounds; preserve the page body background */
+*:not(body),
+*:not(body)::before,
+*:not(body)::after,
+body::before,
+body::after{
+  background:transparent!important;
+  background-image:none!important;
+}
