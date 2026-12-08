@@ -1379,7 +1379,6 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 
 /* Category markers: stable rainbow colors, excluding red, green and orange */
 .tx-category{display:inline-flex;align-items:center;gap:9px;min-height:22px;white-space:nowrap}
-.category-dot{display:inline-block;flex:0 0 15px;width:15px;height:15px;border-radius:50%!important;background:#38bdf8;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 13%,transparent);vertical-align:middle}
 
 
 
@@ -1408,7 +1407,6 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 #app .priority-list .priority-row b .priority-dot{margin-right:7px!important;vertical-align:1px!important}
 
 /* Shared category markers */
-#app .category-dot{display:inline-block!important;flex:0 0 15px!important;width:15px!important;height:15px!important;border:0!important;border-radius:50%!important;box-shadow:none!important;vertical-align:middle!important}
 #app 
 #app 
 #app 
@@ -1440,7 +1438,6 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 #app .category-delete:hover{background:rgba(239,68,68,.12);color:#ef4444;opacity:1}
 #app .category-empty{padding:9px 4px;font-size:12px}
 
-#app .category-group-head>.category-dot{flex:0 0 15px;width:15px;height:15px;border-radius:50%;}
 
 /* Clear parent/child hierarchy and reliably visible category markers */
 #app .category-group{position:relative;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:12px 14px 12px 13px;background:rgba(127,127,127,.055)}
@@ -1453,14 +1450,11 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 #app .category-child:hover{background:rgba(127,127,127,.09)}
 #app .category-child-branch{position:absolute;left:-18px;top:7px;color:var(--muted);font-size:14px}
 #app .category-child-name{gap:9px;font-size:12px;font-weight:500}
-#app .category-child-name>.category-dot,#app .category-tag>.category-dot{width:15px!important;height:15px!important;min-width:15px!important;flex:0 0 15px!important;border-radius:50%!important;display:inline-block!important;box-shadow:none!important}
 #app .child-label{margin-right:5px;color:var(--muted);font-weight:500}
 #app .priority-heading{display:flex!important;align-items:center!important;gap:9px!important;min-height:22px}
-#app .priority-heading-dot{display:inline-block!important;flex:0 0 15px!important;width:15px!important;height:15px!important;min-width:15px!important;border-radius:50%!important}
 #app .priority-heading>b{font-size:14px;font-weight:700}
 #app .priority-category-list{align-items:center}
 #app .category-tag{display:inline-flex!important;align-items:center!important;gap:7px!important;padding:4px 9px!important;border:1px solid var(--line);border-radius:6px;background:rgba(127,127,127,.06);font-size:12px!important}
-#app .priority-category-list .category-dot{width:15px!important;height:15px!important;min-width:15px!important;flex:0 0 15px!important}
 
 /* Priority page: distinct borders around every subcategory chip */
 #app .priority-list .priority-category-list{gap:7px 8px!important;margin:9px 0 7px!important}
