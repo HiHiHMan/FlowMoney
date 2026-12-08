@@ -1,9 +1,8 @@
 export const seed = {
  categories:[
-  {id:"cg1",name:"รายรับ",color:"#22c55e",children:[{id:"c1",name:"รายได้ประจำ",color:"#facc15"},{id:"c2",name:"ยอดขายสินค้า",color:"#38bdf8"}]},
-  {id:"cg2",name:"ค่าใช้จ่ายประจำ",color:"#ef4444",children:[{id:"c3",name:"บ้าน",color:"#2563eb"},{id:"c4",name:"อาหาร",color:"#38bdf8"},{id:"c5",name:"ผ่อนโทรศัพท์",color:"#c084fc"},{id:"c6",name:"สัตว์เลี้ยง",color:"#ec4899"},{id:"c7",name:"รถ",color:"#0ea5e9"},{id:"c8",name:"เดินทาง",color:"#6366f1"},{id:"c9",name:"ความต้องการส่วนตัว",color:"#e879f9"}]},
-  {id:"cg3",name:"ค่าใช้จ่ายร้านค้า",color:"#d946ef",children:[{id:"c10",name:"ต้นทุนสินค้า",color:"#22d3ee"},{id:"c11",name:"บรรจุภัณฑ์",color:"#f0abfc"},{id:"c12",name:"ค่าขนส่ง",color:"#60a5fa"},{id:"c13",name:"การตลาด",color:"#facc15"},{id:"c14",name:"ค่าธรรมเนียม",color:"#a5b4fc"}]},
-  {id:"cg4",name:"เป้าหมายการเงิน",color:"#3b82f6",children:[{id:"c15",name:"เงินออม",color:"#a78bfa",priorityId:"p3"},{id:"c16",name:"เงินสำรองฉุกเฉิน",color:"#f472b6",priorityId:"p3"}]}
+  {id:"cg4",name:"เป้าหมายการเงิน",color:"#3b82f6",children:[{id:"c15",name:"เงินออม",color:"#a78bfa",priorityId:"p3"},{id:"c16",name:"เงินสำรองฉุกเฉิน",color:"#f472b6",priorityId:"p3"}]},
+  {id:"cg2",name:"ค่าใช้จ่ายประจำวัน",color:"#ef4444",children:[{id:"c3",name:"บ้าน",color:"#2563eb"},{id:"c4",name:"อาหาร",color:"#38bdf8"},{id:"c5",name:"ผ่อนโทรศัพท์",color:"#c084fc"},{id:"c6",name:"สัตว์เลี้ยง",color:"#ec4899"},{id:"c7",name:"รถ",color:"#0ea5e9"},{id:"c8",name:"เดินทาง",color:"#6366f1"},{id:"c9",name:"ความต้องการส่วนตัว",color:"#e879f9"}]},
+  {id:"cg3",name:"ค่าใช้จ่ายร้านค้า",color:"#d946ef",children:[{id:"c10",name:"ต้นทุนสินค้า",color:"#22d3ee"},{id:"c11",name:"บรรจุภัณฑ์",color:"#f0abfc"},{id:"c12",name:"ค่าขนส่ง",color:"#60a5fa"},{id:"c13",name:"การตลาด",color:"#facc15"},{id:"c14",name:"ค่าธรรมเนียม",color:"#a5b4fc"}]}
  ],
  accounts:[
   {id:"a1",name:"เงินสด",type:"เงินสด",scope:"personal",openingBalance:10000,balance:8430},
