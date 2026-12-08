@@ -21,7 +21,7 @@ export function createWindowManager() {
       const button = document.createElement("button");
       button.className = "taskbar-item" + (id === active ? " active" : "");
       button.dataset.restore = id;
-      button.textContent = ({dashboard:"◫ ",transactions:"⇄ ",priority:"↟ ",assistant:"✳ "}[id] || "") + TITLES[id];
+      button.textContent = ({dashboard:"◫ ",transactions:"⇄ ",priority:"↟ ",assistant:"✳ "}[id] || "◈ ") + (TITLES[id] || win.querySelector(".window-title strong")?.textContent || id);
       taskbar.append(button);
     });
   }
