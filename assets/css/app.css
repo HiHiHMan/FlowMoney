@@ -1302,3 +1302,13 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 .resize-bottom{left:12px;right:12px;bottom:0;height:10px;cursor:ns-resize}
 .resize-edge:hover{background:#83d6c122}
 .window.maximized .resize-edge{display:none}
+
+
+/* Priority list: remove edit action and all button/card surfaces */
+#app .priority-list .priority-row{background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:10px 2px!important;border-bottom:1px solid var(--line)!important}
+#app .priority-list .priority-row:last-child{border-bottom:0!important}
+#app .priority-list .rank{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#app .priority-list .priority-order{display:flex;align-items:center;gap:10px}
+#app .priority-list .priority-order button{appearance:none!important;background:transparent!important;background-color:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--muted)!important;font-size:15px!important;line-height:1;padding:4px!important;min-width:20px}
+#app .priority-list .priority-order button:hover:not(:disabled){background:transparent!important;color:var(--accent)!important;border:0!important}
+#app .priority-list .priority-order button:disabled{background:transparent!important;border:0!important;opacity:.3}
