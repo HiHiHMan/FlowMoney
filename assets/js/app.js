@@ -35,7 +35,7 @@ function content(id){
 
 }
 function metric(label,val,cls){return `<div class="metric"><small>${label}</small><strong class="${cls}">${val}</strong></div>`}
-function transactionTable(items,actions){return `<div class="table-wrap"><table><thead><tr><th>รายการ</th><th>หมวดหมู่</th><th>วันที่</th><th>ประเภท</th><th>จำนวนเงิน</th></tr></thead><tbody>${items.length?items.map(t=>`<tr><td class="tx-description-cell">${actions?`<button type="button" class="tx-delete-btn" data-tx-delete="${t.id}" aria-label="ลบรายการ" title="ลบรายการ">×</button>`:""}<span>${esc(t.description)}</span></td><td>${esc(t.category)}</td><td>${esc(t.date)}</td><td><span class="tag">${t.type==="income"?"รายรับ":"รายจ่าย"}</span></td><td class="amount ${t.type}">${money(t.amount)}</td></tr>`).join(""):`<tr><td class="empty" colspan="5">ยังไม่มีรายการ</td></tr>`}</tbody></table></div>`}
+function transactionTable(items,actions){return `<div class="table-wrap"><table><thead><tr><th>รายการ</th><th>หมวดหมู่</th><th>วันที่</th><th>ประเภท</th><th>จำนวนเงิน</th></tr></thead><tbody>${items.length?items.map(t=>`<tr><td class="tx-description-cell">${actions?`<button type="button" class="tx-delete-btn" data-tx-delete="${t.id}" aria-label="ลบรายการ" title="ลบรายการ">×</button>`:""}<span>${esc(t.description)}</span></td><td>${esc(t.category)}</td><td>${esc(t.date)}</td><td><span class="tx-type ${t.type}">${t.type==="income"?"รายรับ":"รายจ่าย"}</span></td><td class="amount ${t.type}">${money(t.amount)}</td></tr>`).join(""):`<tr><td class="empty" colspan="5">ยังไม่มีรายการ</td></tr>`}</tbody></table></div>`}
 function bindTransactionDeleteMenus(container){
  $$(".tx-delete-btn[data-tx-delete]",container).forEach(button=>button.onclick=e=>{
   e.stopPropagation();
