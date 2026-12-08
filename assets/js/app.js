@@ -51,6 +51,32 @@ function bindTransactionDeleteMenus(container){
 function bindWindows(){
  const host=$("#windows");
  bindTransactionDeleteMenus(host);
+ // Bind each freshly-rendered priority button directly.
+ host.querySelectorAll(".priority-order-actions button[data-priority-up],.priority-order-actions button[data-priority-down]").forEach(button=>{
+  button.addEventListener("click",e=>{
+   e.preventDefault();
+   e.stopPropagation();
+   if(button.disabled)return;
+   const id=button.getAttribute("data-priority-up")||button.getAttribute("data-priority-down");
+   const direction=button.hasAttribute("data-priority-up")?-1:1;
+   const ordered=(db.priorities||[]).slice().sort((a,b)=>{
+    const rankA=parseInt(String(a.rank||"").replace(/\\D/g,""),10)||0;
+    const rankB=parseInt(String(b.rank||"").replace(/\\D/g,""),10)||0;
+    return rankA-rankB;
+   });
+   const index=ordered.findIndex(item=>String(item.id)===String(id));
+   const target=index+direction;
+   if(index<0||target<0||target>=ordered.length)return;
+   const moved=ordered[index];
+   ordered.splice(index,1);
+   ordered.splice(target,0,moved);
+   ordered.forEach((item,i)=>{item.rank="P"+(i+1);});
+   db.priorities=ordered;
+   persist();
+   drawWindows();
+  });
+ });
+
  $$("[data-window]",host).forEach(el=>el.addEventListener("pointerdown",()=>focus(el.dataset.window)));
  $$("[data-drag]",host).forEach(head=>head.addEventListener("pointerdown",e=>{
   if(e.button!==0||e.target.closest("button"))return;
@@ -95,30 +121,6 @@ function bindWindows(){
  $("[data-category-group-color]",host).forEach(input=>input.onchange=()=>{const group=db.categories.find(g=>g.id===input.dataset.categoryGroupColor);if(group){group.color=input.value;persist();drawWindows()}});
  $$("[data-category-delete]",host).forEach(b=>b.onclick=()=>{const [groupId,childId]=b.dataset.categoryDelete.split(":");const group=db.categories.find(g=>g.id===groupId);if(!group||!confirm("ลบหมวดหมู่ย่อยนี้หรือไม่?"))return;group.children=group.children.filter(c=>c.id!==childId);persist();drawWindows()});
  $$("[data-category-delete-group]",host).forEach(b=>b.onclick=()=>{if(!confirm("ลบหมวดหมู่หลักและหมวดหมู่ย่อยทั้งหมดหรือไม่?"))return;db.categories=db.categories.filter(g=>g.id!==b.dataset.categoryDeleteGroup);persist();drawWindows()});
- // Delegate priority ordering clicks from the persistent windows host.
- if(!host.dataset.priorityOrderBound){
-  host.dataset.priorityOrderBound="1";
-  host.addEventListener("click",e=>{
-   const button=e.target.closest(".priority-order-actions button[data-priority-up],.priority-order-actions button[data-priority-down]");
-   if(!button||!host.contains(button)||button.disabled)return;
-   e.preventDefault();
-   e.stopPropagation();
-   const id=String(button.dataset.priorityUp||button.dataset.priorityDown||"");
-   const ordered=(db.priorities||[]).slice().sort((a,b)=>{
-    const rankA=Number(String(a.rank||"").replace(/\\D/g,""))||0;
-    const rankB=Number(String(b.rank||"").replace(/\\D/g,""))||0;
-    return rankA-rankB;
-   });
-   const index=ordered.findIndex(item=>String(item.id)===id);
-   const target=index+(button.hasAttribute("data-priority-up")?-1:1);
-   if(index<0||target<0||target>=ordered.length)return;
-   [ordered[index],ordered[target]]=[ordered[target],ordered[index]];
-   ordered.forEach((item,i)=>item.rank="P"+(i+1));
-   db.priorities=ordered;
-   persist();
-   drawWindows();
-  },true);
- }
  host.querySelectorAll("[data-priority-assign]").forEach(select=>select.onchange=()=>{
   const [groupId,childId]=select.dataset.priorityAssign.split(":");
   const child=db.categories.find(group=>String(group.id)===groupId)?.children?.find(item=>String(item.id)===childId);
