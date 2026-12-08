@@ -620,3 +620,17 @@ body[data-theme="light"] .theme-radio-option input:checked+span{
 *::-webkit-scrollbar-thumb:hover{
  background:#687587;
 }
+
+
+/* Make the selected theme visibly active despite the global transparent background rule */
+.theme-radio-option input:checked+span{
+ background:#83d6c1!important;
+ color:#10251f!important;
+ box-shadow:inset 0 0 0 1px #a8f0df!important;
+ font-weight:700!important;
+}
+body[data-theme="light"] .theme-radio-option input:checked+span{
+ background:#263746!important;
+ color:#ffffff!important;
+ box-shadow:inset 0 0 0 1px #536b80!important;
+}
