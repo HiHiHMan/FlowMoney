@@ -274,3 +274,38 @@ body{
 .table-wrap tbody tr:hover td{
   background:rgba(120,150,190,.08)!important;
 }
+
+
+/* Semantic colors: vivid, bright accents for status and financial values */
+:root{
+  --red:#ff5364;
+  --green:#45f58a;
+  --orange:#ffad42;
+  --success:var(--green);
+  --warning:var(--orange);
+  --danger:var(--red);
+}
+.income,.positive,.success,.status-success,.status-paid{
+  color:var(--green)!important;
+}
+.expense,.negative,.danger,.status-danger,.status-overdue{
+  color:var(--red)!important;
+}
+.warning,.pending,.status-warning,.status-pending,.text-orange{
+  color:var(--orange)!important;
+}
+.btn.danger{
+  color:var(--red)!important;
+  border-color:#ff536455;
+}
+.table-wrap .amount.income,.table-wrap .positive{
+  color:var(--green)!important;
+  text-shadow:none!important;
+}
+.table-wrap .amount.expense,.table-wrap .negative{
+  color:var(--red)!important;
+  text-shadow:none!important;
+}
+.table-wrap .warning,.table-wrap .pending{
+  color:var(--orange)!important;
+}
