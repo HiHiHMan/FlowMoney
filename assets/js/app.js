@@ -99,9 +99,7 @@ document.addEventListener("pointerup",e=>{
    if(source.maximized)source.maximized=false;
    if(target?.maximized)target.maximized=false;
    if(from>=0&&to>=0){
-    windows.splice(from,1);
-    const targetIndex=windows.indexOf(target);
-    windows.splice(targetIndex,0,source);
+    [windows[from],windows[to]]=[windows[to],windows[from]];
    }
   }
  }
