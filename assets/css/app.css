@@ -884,3 +884,36 @@ body[data-theme="light"] .table-wrap tbody tr:last-child>*{border-bottom:0!impor
 .table-wrap .tx-type.expense{color:#fb3649!important}
 body[data-theme="light"] .table-wrap .tx-type.income{color:#16834a!important}
 body[data-theme="light"] .table-wrap .tx-type.expense{color:#fb3649!important}
+
+
+/* Make create/add actions stand out */
+.btn.primary[data-add],
+.btn.primary[data-custom-addrow],
+.btn[data-custom-addcol]{
+ background:#fb3649!important;
+ color:#fff!important;
+ border:1px solid #fb3649!important;
+ font-size:12px;
+ font-weight:700;
+ padding:8px 14px;
+ transition:background .15s ease,border-color .15s ease,transform .15s ease;
+}
+.btn.primary[data-add]:hover,
+.btn.primary[data-custom-addrow]:hover,
+.btn[data-custom-addcol]:hover{
+ background:#ff5363!important;
+ border-color:#ff5363!important;
+}
+.btn.primary[data-add]:active,
+.btn.primary[data-custom-addrow]:active,
+.btn[data-custom-addcol]:active{
+ background:#d92538!important;
+ border-color:#d92538!important;
+ transform:translateY(1px);
+}
+.btn.primary[data-add]:focus-visible,
+.btn.primary[data-custom-addrow]:focus-visible,
+.btn[data-custom-addcol]:focus-visible{
+ outline:2px solid #fb3649;
+ outline-offset:3px;
+}
