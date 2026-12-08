@@ -1312,3 +1312,7 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 #app .priority-list .priority-order button{appearance:none!important;background:transparent!important;background-color:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--muted)!important;font-size:15px!important;line-height:1;padding:4px!important;min-width:20px}
 #app .priority-list .priority-order button:hover:not(:disabled){background:transparent!important;color:var(--accent)!important;border:0!important}
 #app .priority-list .priority-order button:disabled{background:transparent!important;border:0!important;opacity:.3}
+
+
+/* Prevent horizontal scrolling in the workspace while keeping vertical scrolling */
+.desktop-welcome{overflow-x:hidden;overflow-y:auto;}
