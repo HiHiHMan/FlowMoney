@@ -1380,20 +1380,20 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 /* Category markers: stable rainbow colors, excluding red, green and orange */
 .tx-category{display:inline-flex;align-items:center;gap:9px;min-height:22px;white-space:nowrap}
 .category-dot{display:inline-block;flex:0 0 15px;width:15px;height:15px;border-radius:50%!important;background:#38bdf8;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 13%,transparent);vertical-align:middle}
-.category-dot[data-category="รายได้ประจำ"]{background:#facc15}
-.category-dot[data-category="ยอดขายสินค้า"]{background:#38bdf8}
-.category-dot[data-category="บ้าน"]{background:#818cf8}
-.category-dot[data-category="อาหาร"]{background:#a78bfa}
-.category-dot[data-category="ผ่อนโทรศัพท์"]{background:#c084fc}
-.category-dot[data-category="สัตว์เลี้ยง"]{background:#ec4899}
-.category-dot[data-category="รถ"]{background:#0ea5e9}
-.category-dot[data-category="เดินทาง"]{background:#6366f1}
-.category-dot[data-category="ความต้องการส่วนตัว"]{background:#e879f9}
-.category-dot[data-category="ต้นทุนสินค้า"]{background:#22d3ee}
-.category-dot[data-category="บรรจุภัณฑ์"]{background:#f0abfc}
-.category-dot[data-category="ค่าขนส่ง"]{background:#60a5fa}
-.category-dot[data-category="การตลาด"]{background:#facc15}
-.category-dot[data-category="ค่าธรรมเนียม"]{background:#a5b4fc}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 /* Compact colored markers for priority levels */
@@ -1409,20 +1409,20 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 
 /* Shared category markers */
 #app .category-dot{display:inline-block!important;flex:0 0 15px!important;width:15px!important;height:15px!important;border:0!important;border-radius:50%!important;box-shadow:none!important;vertical-align:middle!important}
-#app .category-dot[data-category="รายได้ประจำ"]{background:#facc15!important}
-#app .category-dot[data-category="ยอดขายสินค้า"]{background:#38bdf8!important}
-#app .category-dot[data-category="บ้าน"]{background:#818cf8!important}
-#app .category-dot[data-category="อาหาร"]{background:#a78bfa!important}
-#app .category-dot[data-category="ผ่อนโทรศัพท์"]{background:#c084fc!important}
-#app .category-dot[data-category="สัตว์เลี้ยง"]{background:#ec4899!important}
-#app .category-dot[data-category="รถ"]{background:#0ea5e9!important}
-#app .category-dot[data-category="เดินทาง"]{background:#6366f1!important}
-#app .category-dot[data-category="ความต้องการส่วนตัว"]{background:#e879f9!important}
-#app .category-dot[data-category="ต้นทุนสินค้า"]{background:#22d3ee!important}
-#app .category-dot[data-category="บรรจุภัณฑ์"]{background:#f0abfc!important}
-#app .category-dot[data-category="ค่าขนส่ง"]{background:#60a5fa!important}
-#app .category-dot[data-category="การตลาด"]{background:#facc15!important}
-#app .category-dot[data-category="ค่าธรรมเนียม"]{background:#a5b4fc!important}
+#app 
+#app 
+#app 
+#app 
+#app 
+#app 
+#app 
+#app 
+#app 
+#app 
+#app 
+#app 
+#app 
+#app 
 #app .category-tag{display:inline-flex;align-items:center;gap:6px;margin:3px 8px 3px 0;white-space:nowrap;font-size:12px}
 #app .priority-category-list{display:flex;flex-wrap:wrap;gap:2px 5px;margin:5px 0!important}
 
@@ -1439,3 +1439,5 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 #app .category-delete{width:28px;height:28px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;opacity:.55}
 #app .category-delete:hover{background:rgba(239,68,68,.12);color:#ef4444;opacity:1}
 #app .category-empty{padding:9px 4px;font-size:12px}
+
+#app .category-group-head>.category-dot{flex:0 0 15px;width:15px;height:15px;border-radius:50%;}
