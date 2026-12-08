@@ -946,35 +946,7 @@ body[data-theme="light"] .window .window-body .toolbar button.btn.primary[data-a
 }
 
 
-/* Final override: transaction add button must remain high-contrast in every theme */
-#app .window .window-body .toolbar > button[data-add="transaction"],
-#app .window .window-body .toolbar > button.btn[data-add="transaction"],
-body[data-theme="light"] #app .window .window-body .toolbar > button[data-add="transaction"]{
-  appearance:none!important;
-  -webkit-appearance:none!important;
-  background:#fb3649!important;
-  background-color:#fb3649!important;
-  background-image:none!important;
-  color:#ffffff!important;
-  border:1px solid #fb3649!important;
-  opacity:1!important;
-  filter:none!important;
-  font-weight:800!important;
-}
-#app .window .window-body .toolbar > button[data-add="transaction"]:hover,
-body[data-theme="light"] #app .window .window-body .toolbar > button[data-add="transaction"]:hover{
-  background:#ff5363!important;
-  background-color:#ff5363!important;
-  border-color:#ff5363!important;
-  color:#ffffff!important;
-}
-#app .window .window-body .toolbar > button[data-add="transaction"]:active,
-body[data-theme="light"] #app .window .window-body .toolbar > button[data-add="transaction"]:active{
-  background:#d92538!important;
-  background-color:#d92538!important;
-  border-color:#d92538!important;
-  color:#ffffff!important;
-}
+/* Removed obsolete red transaction-add override */
 
 
 /* Dialogs and modal surfaces must always have an opaque background */
@@ -1205,4 +1177,47 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 #app .window .window-body .toolbar > button.btn.primary[data-add="transaction"]:active:not(:disabled){
   background:linear-gradient(110deg,#043b2e 0%,#0f5f56 54%,#34b98b 100%)!important;
   background-image:linear-gradient(110deg,#043b2e 0%,#0f5f56 54%,#34b98b 100%)!important;
+}
+
+
+/* Project-wide add buttons: deep-green to mint gradient in every theme */
+#app button[data-add],
+#app button[data-custom-addrow],
+#app button[data-custom-addcol],
+#app button[data-action="add"],
+#app button.add-button,
+#app button.btn-add{
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  background:linear-gradient(110deg,#064e3b 0%,#0f766e 54%,#6ee7b7 100%)!important;
+  background-color:#0f766e!important;
+  background-image:linear-gradient(110deg,#064e3b 0%,#0f766e 54%,#6ee7b7 100%)!important;
+  border:1px solid #34a887!important;
+  color:#ffffff!important;
+  font-weight:700!important;
+  opacity:1!important;
+  filter:none!important;
+  box-shadow:inset 0 1px 0 #ffffff26,0 2px 8px #064e3b55!important;
+}
+#app button[data-add]:hover:not(:disabled),
+#app button[data-custom-addrow]:hover:not(:disabled),
+#app button[data-custom-addcol]:hover:not(:disabled),
+#app button[data-action="add"]:hover:not(:disabled),
+#app button.add-button:hover:not(:disabled),
+#app button.btn-add:hover:not(:disabled){
+  background:linear-gradient(110deg,#075b43 0%,#0d9488 54%,#a7f3d0 100%)!important;
+  background-color:#0d9488!important;
+  background-image:linear-gradient(110deg,#075b43 0%,#0d9488 54%,#a7f3d0 100%)!important;
+  border-color:#6ee7b7!important;
+  color:#ffffff!important;
+}
+#app button[data-add]:active:not(:disabled),
+#app button[data-custom-addrow]:active:not(:disabled),
+#app button[data-custom-addcol]:active:not(:disabled),
+#app button[data-action="add"]:active:not(:disabled),
+#app button.add-button:active:not(:disabled),
+#app button.btn-add:active:not(:disabled){
+  background:linear-gradient(110deg,#043b2e 0%,#0f5f56 54%,#34b98b 100%)!important;
+  background-image:linear-gradient(110deg,#043b2e 0%,#0f5f56 54%,#34b98b 100%)!important;
+  border-color:#238568!important;
 }
