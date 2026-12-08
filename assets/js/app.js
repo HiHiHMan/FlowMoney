@@ -63,9 +63,11 @@ function bindWindows(){
   const workspace=$("#desktop-welcome");
   const visibleIndex=windows.filter(item=>!item.minimized).findIndex(item=>item.id===w.id);
   const column=visibleIndex%2;
-  const tracks=getComputedStyle(workspace).gridTemplateColumns.split(" ");
-  const startColumnWidth=parseFloat(tracks[column])||((workspace.clientWidth-60)/2);
-  drag={kind:"resize",id:w.id,startX:e.clientX,startY:e.clientY,startHeight:rect.height,column,startColumnWidth};
+  const tracks=getComputedStyle(workspace).gridTemplateColumns.split(" ").map(parseFloat);
+  const available=Math.max(620,workspace.clientWidth-60);
+  const startLeft=tracks[0]||available/2;
+  const startRight=tracks[1]||available-startLeft;
+  drag={kind:"resize",id:w.id,startX:e.clientX,startY:e.clientY,startHeight:rect.height,column,startLeft,startRight,available};
 
  }));
  $$("[data-min]",host).forEach(b=>b.onclick=()=>{const w=find(b.dataset.min);if(!w)return;w.minimized=true;if(active===w.id){const next=windows.find(x=>!x.minimized);active=next?.id||null;}saveLayout();drawWindows()});
@@ -96,7 +98,7 @@ function find(id){return windows.find(w=>w.id===id)}
 document.addEventListener("pointermove",e=>{
  if(!drag)return;
  const el=$(`[data-window="${drag.id}"]`);if(!el)return;
- if(drag.kind==="resize"){const h=Math.max(240,Math.min(1200,drag.startHeight+e.clientY-drag.startY));const workspace=$("#desktop-welcome");const available=workspace.clientWidth-60;const maxColumn=Math.max(310,available-310);const width=Math.max(310,Math.min(maxColumn,drag.startColumnWidth+(drag.column===0?e.clientX-drag.startX:drag.startX-e.clientX)));columnWidths[drag.column]=width;workspace.style.gridTemplateColumns=drag.column===0?`${width}px minmax(310px,1fr)`:`minmax(310px,1fr) ${width}px`;el.style.height=h+"px";const w=find(drag.id);if(w)w.height=h;return}
+ if(drag.kind==="resize"){const h=Math.max(240,Math.min(1200,drag.startHeight+e.clientY-drag.startY));const workspace=$("#desktop-welcome");const delta=(drag.column===0?1:-1)*(e.clientX-drag.startX);const left=Math.max(310,Math.min(drag.available-310,drag.startLeft+delta));const right=drag.available-left;columnWidths=[left,right];workspace.style.gridTemplateColumns=`${left}px ${right}px`;el.style.height=h+"px";const w=find(drag.id);if(w)w.height=h;return}
  const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
  if(Math.hypot(dx,dy)>5)drag.moved=true;
  if(drag.moved){
