@@ -177,7 +177,7 @@
   --panel:#0b0f0d;
   --panel2:#101613;
   --line:#252d29;
-  --muted:#9a a39d;
+  --muted:#9aa39d;
   --text:#d2d6d3;
 }
 body{
@@ -218,3 +218,44 @@ body{
 .ai-chat-panel .bubble.bot{background:#242925}
 .ai-chat-panel .bubble.user{background:#234332}
 .toast{background:#171d19;border-color:#3a5142}
+
+
+/* Site-wide charcoal gradient with a faint deep-navy undertone */
+:root{
+  --bg:#07090d;
+  --panel:#0d1118;
+  --panel2:#131923;
+  --line:#29313d;
+  --muted:#9aa3b1;
+  --text:#d7dce5;
+}
+body{
+  background:
+    radial-gradient(ellipse at 78% 8%,#17243a55 0%,transparent 43%),
+    radial-gradient(ellipse at 14% 88%,#292d3544 0%,transparent 48%),
+    linear-gradient(135deg,#050608 0%,#15171d 48%,#090e18 100%);
+  color:#d7dce5;
+}
+.app,.topbar,.dock,.taskbar{
+  background:linear-gradient(135deg,#090b10 0%,#151922 55%,#0b1019 100%);
+  border-color:#29313d;
+}
+.desktop{
+  background:
+    radial-gradient(ellipse at 72% 12%,#1b2b4655 0%,transparent 40%),
+    radial-gradient(ellipse at 18% 82%,#292d3533 0%,transparent 46%),
+    linear-gradient(135deg,#07090d 0%,#15171d 54%,#090e18 100%);
+}
+.window{
+  background:linear-gradient(145deg,#121720f5 0%,#0b1018fa 100%);
+  border-color:#343e4d;
+}
+.window-head{
+  background:linear-gradient(90deg,#1b222e 0%,#111720 100%);
+  border-bottom-color:#303a49;
+}
+.metric,.priority-row,.task-window,.dialog{
+  background:linear-gradient(145deg,#1a202b 0%,#0e131c 100%);
+  border-color:#343e4d;
+}
+.toast{background:#1a202b;border-color:#46546a}
