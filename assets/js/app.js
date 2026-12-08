@@ -3,7 +3,7 @@ const KEY="flowmoney.workspace.v1",LAYOUT="flowmoney.workspace.layout.v1";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const money=n=>new Intl.NumberFormat("th-TH",{style:"currency",currency:"THB",maximumFractionDigits:0}).format(Number(n)||0);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const date=()=>new Date().toISOString().slice(0,10),uid=()=>Math.random().toString(36).slice(2,9);
+const date=()=>new Date().toISOString().slice(0,10),time=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`},uid=()=>Math.random().toString(36).slice(2,9);
 let db,windows=[],z=10,active=null,drag=null;
 const definitions={
  dashboard:["▦","ภาพรวมการเงิน",760,500],transactions:["⇄","ธุรกรรม",800,500],priority:["↟","Priority",620,440],budgets:["◫","งบประมาณ",600,410],accounts:["▣","บัญชี",580,390],debts:["▤","หนี้สิน",650,420],business:["▧","การเงินร้านค้า",680,440],custom:["▦","ตารางกำหนดเอง",760,460]
@@ -35,7 +35,7 @@ function content(id){
 
 }
 function metric(label,val,cls){return `<div class="metric"><small>${label}</small><strong class="${cls}">${val}</strong></div>`}
-function transactionTable(items,actions){return `<div class="table-wrap"><table><thead><tr><th>รายการ</th><th>หมวดหมู่</th><th>วันที่</th><th>ประเภท</th><th>จำนวนเงิน</th></tr></thead><tbody>${items.length?items.map(t=>`<tr><td class="tx-description-cell">${actions?`<button type="button" class="tx-delete-btn" data-tx-delete="${t.id}" aria-label="ลบรายการ" title="ลบรายการ">×</button>`:""}<span>${esc(t.description)}</span></td><td>${esc(t.category)}</td><td>${esc(t.date)}</td><td><span class="tx-type ${t.type}">${t.type==="income"?"รายรับ":"รายจ่าย"}</span></td><td class="amount ${t.type}">${money(t.amount)}</td></tr>`).join(""):`<tr><td class="empty" colspan="5">ยังไม่มีรายการ</td></tr>`}</tbody></table></div>`}
+function transactionTable(items,actions){return `<div class="table-wrap"><table><thead><tr><th>รายการ</th><th>หมวดหมู่</th><th>วันที่</th><th>เวลา</th><th>ประเภท</th><th>จำนวนเงิน</th></tr></thead><tbody>${items.length?items.map(t=>`<tr><td class="tx-description-cell">${actions?`<button type="button" class="tx-delete-btn" data-tx-delete="${t.id}" aria-label="ลบรายการ" title="ลบรายการ">×</button>`:""}<span>${esc(t.description)}</span></td><td>${esc(t.category)}</td><td>${esc(t.date)}</td><td>${esc(t.time||"—")}</td><td><span class="tx-type ${t.type}">${t.type==="income"?"รายรับ":"รายจ่าย"}</span></td><td class="amount ${t.type}">${money(t.amount)}</td></tr>`).join(""):`<tr><td class="empty" colspan="6">ยังไม่มีรายการ</td></tr>`}</tbody></table></div>`}
 function bindTransactionDeleteMenus(container){
  $$(".tx-delete-btn[data-tx-delete]",container).forEach(button=>button.onclick=e=>{
   e.stopPropagation();
@@ -117,7 +117,7 @@ document.addEventListener("pointerup",e=>{
 document.addEventListener("pointercancel",()=>{if(!drag)return;drag=null;$$("[data-window]").forEach(x=>{x.classList.remove("dragging","drop-target");x.style.transform="";});saveLayout();drawWindows()});
 
 function addForm(kind){const schemas={
- transaction:["เพิ่มธุรกรรม",[["description","รายละเอียด","text"],["amount","จำนวนเงิน","number"],["type","ประเภท","select:income,expense"],["category","หมวดหมู่","text"],["date","วันที่","date"],["scope","ขอบเขต","select:personal,business"]]],
+ transaction:["เพิ่มธุรกรรม",[["description","รายละเอียด","text"],["amount","จำนวนเงิน","number"],["type","ประเภท","select:income,expense"],["category","หมวดหมู่","text"],["date","วันที่","date"],["time","เวลา","time"],["scope","ขอบเขต","select:personal,business"]]],
  budget:["เพิ่มงบประมาณ",[["name","ชื่องบ","text"],["limit","วงเงิน","number"],["used","ใช้ไป","number"],["scope","ขอบเขต","select:personal,business"]]],
  account:["เพิ่มบัญชี",[["name","ชื่อบัญชี","text"],["type","ประเภท","text"],["balance","ยอดเริ่มต้น","number"],["scope","ขอบเขต","select:personal,business"]]],
  debt:["เพิ่มหนี้",[["name","ชื่อหนี้","text"],["person","ผู้รับผิดชอบ","text"],["principal","ยอดเริ่มต้น","number"],["remaining","ยอดคงเหลือ","number"],["payment","ค่างวด","number"],["due","วันครบกำหนด","date"]]],
@@ -127,12 +127,12 @@ function editForm(kind,id){const maps={transaction:["transactions",[["descriptio
 function showDialog(title,fields,onSave,item={}){const overlay=document.createElement("div");overlay.className="dialog-backdrop";overlay.innerHTML=`<form class="dialog"><h3>${title}</h3><div class="field-grid">${fields.map(([k,label,type])=>{const [kind,opts]=type.split(":");return `<label class="field">${label}${kind==="select"?`<select name="${k}">${opts.split(",").map(o=>`<option value="${o}" ${item[k]===o?"selected":""}>${o}</option>`).join("")}</select>`:`<input name="${k}" type="${kind}" value="${esc(item[k]??"")}" required>`}</label>`}).join("")}</div><div class="dialog-actions"><button type="button" class="btn" data-cancel>ยกเลิก</button><button class="btn primary">บันทึก</button></div></form>`;document.body.append(overlay);overlay.querySelector("[data-cancel]").onclick=()=>overlay.remove();overlay.onclick=e=>{if(e.target===overlay)overlay.remove()};overlay.querySelector("form").onsubmit=e=>{e.preventDefault();onSave(Object.fromEntries(new FormData(e.currentTarget)));overlay.remove();toast("บันทึกข้อมูลแล้ว")}}
 let pendingReceipt=null;
 function receiptDraft(data){
- const item={id:uid(),description:data.description||data.merchant||"รายการจากสลิป",amount:Number(data.amount||0),type:data.type==="income"?"income":"expense",category:data.category||"ค่าใช้จ่ายทั่วไป",date:data.date||date(),scope:data.scope==="business"?"business":"personal",accountId:db.accounts[0]?.id};
+ const item={id:uid(),description:data.description||data.merchant||"รายการจากสลิป",amount:Number(data.amount||0),type:data.type==="income"?"income":"expense",category:data.category||"ค่าใช้จ่ายทั่วไป",date:data.date||date(),time:data.time||time(),scope:data.scope==="business"?"business":"personal",accountId:db.accounts[0]?.id};
  return item;
 }
 function showReceiptDraft(data,log){
  const item=receiptDraft(data),box=document.createElement("div");box.className="confirm-box";
- const fields=[["description","รายการ",item.description],["amount","จำนวนเงิน",item.amount],["date","วันที่",item.date],["category","หมวดหมู่",item.category]];
+ const fields=[["description","รายการ",item.description],["amount","จำนวนเงิน",item.amount],["date","วันที่",item.date],["time","เวลา",item.time],["category","หมวดหมู่",item.category]];
  box.innerHTML='<b>ตรวจสอบข้อมูลจากสลิป</b><div class="receipt-fields">'+fields.map(([key,label,value])=>'<label>'+label+'<input data-field="'+key+'" value="'+esc(value)+'" '+(key==="amount"?'type="number" step="0.01" min="0"':'')+'></label>').join("")+'</div><div class="receipt-actions"><button class="btn primary" type="button" data-receipt-confirm>ยืนยันบันทึก</button><button class="btn" type="button" data-receipt-cancel>ยกเลิก</button></div>';
  box.querySelector("[data-receipt-confirm]").onclick=()=>{for(const [key] of fields){const input=box.querySelector('[data-field="'+key+'"]');item[key]=key==="amount"?Number(input.value):input.value}if(!item.description||!(item.amount>0)){toast("กรุณาตรวจสอบรายการและจำนวนเงิน");return}db.transactions.push(item);persist();drawWindows();box.innerHTML="<b>บันทึกรายการเรียบร้อยแล้ว</b>";};
  box.querySelector("[data-receipt-cancel]").onclick=()=>box.remove();log.append(box);log.scrollTop=log.scrollHeight;
@@ -161,7 +161,7 @@ function chatSend(form){
  if(text){bubble(text,"user");input.value=""}
  if(pendingReceipt){const file=pendingReceipt;pendingReceipt=null;processReceipt(file);return}
  const match=text.match(/([0-9][0-9,]*(?:\\.[0-9]{1,2})?)/);
- if(/บันทึก|จ่าย|ซื้อ|ค่า/.test(text)&&match){const item={id:uid(),description:text.replace(match[0],"").replace(/บันทึก|บาท/g,"").trim()||"รายการจากแชท",amount:Number(match[0].replace(/,/g,"")),type:"expense",category:"ค่าใช้จ่ายทั่วไป",date:date(),scope:"personal",accountId:db.accounts[0]?.id};const box=document.createElement("div");box.className="confirm-box";box.innerHTML='ตรวจพบ '+esc(item.description)+' จำนวน '+money(item.amount)+'<br><button class="btn primary" type="button">ยืนยันบันทึก</button> <button class="btn" type="button">ยกเลิก</button>';const [yes,no]=box.querySelectorAll("button");yes.onclick=()=>{db.transactions.push(item);persist();drawWindows();box.textContent="บันทึกรายการแล้ว"};no.onclick=()=>box.remove();log.append(box)}
+ if(/บันทึก|จ่าย|ซื้อ|ค่า/.test(text)&&match){const item={id:uid(),description:text.replace(match[0],"").replace(/บันทึก|บาท/g,"").trim()||"รายการจากแชท",amount:Number(match[0].replace(/,/g,"")),type:"expense",category:"ค่าใช้จ่ายทั่วไป",date:date(),time:time(),scope:"personal",accountId:db.accounts[0]?.id};const box=document.createElement("div");box.className="confirm-box";box.innerHTML='ตรวจพบ '+esc(item.description)+' จำนวน '+money(item.amount)+'<br><button class="btn primary" type="button">ยืนยันบันทึก</button> <button class="btn" type="button">ยกเลิก</button>';const [yes,no]=box.querySelectorAll("button");yes.onclick=()=>{db.transactions.push(item);persist();drawWindows();box.textContent="บันทึกรายการแล้ว"};no.onclick=()=>box.remove();log.append(box)}
  else if(/สรุป|รายรับ|รายจ่าย|เหลือ/.test(text))bubble("รายรับ "+money(total("income"))+" · รายจ่าย "+money(total("expense"))+" · คงเหลือ "+money(total("income")-total("expense")),"bot");
  else bubble("ผู้ช่วยข้อความยังอยู่ในโหมดตัวอย่าง สามารถแนบสลิปเพื่อส่งไปยังบริการ OCR ได้เมื่อเชื่อมต่อ Backend","bot");
  log.scrollTop=log.scrollHeight;
