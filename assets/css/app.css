@@ -1425,3 +1425,17 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 #app .category-dot[data-category="ค่าธรรมเนียม"]{background:#a5b4fc!important}
 #app .category-tag{display:inline-flex;align-items:center;gap:6px;margin:3px 8px 3px 0;white-space:nowrap;font-size:12px}
 #app .priority-category-list{display:flex;flex-wrap:wrap;gap:2px 5px;margin:5px 0!important}
+
+/* Category management window */
+#app .category-groups{display:grid;gap:12px}
+#app .category-group{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface-soft,rgba(127,127,127,.045))}
+#app .category-group-head{display:flex;align-items:center;gap:8px;min-height:34px}
+#app .category-group-head>b{flex:1;font-size:14px}
+#app .category-children{display:grid;gap:5px;margin-top:10px}
+#app .category-child{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 7px;border-radius:8px}
+#app .category-child-name{display:flex;align-items:center;gap:9px;flex:1;font-size:13px}
+#app .category-color-control{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid var(--line);border-radius:8px;cursor:pointer;overflow:hidden}
+#app .category-color-control input{width:38px;height:38px;padding:0;border:0;background:transparent;cursor:pointer}
+#app .category-delete{width:28px;height:28px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;opacity:.55}
+#app .category-delete:hover{background:rgba(239,68,68,.12);color:#ef4444;opacity:1}
+#app .category-empty{padding:9px 4px;font-size:12px}
