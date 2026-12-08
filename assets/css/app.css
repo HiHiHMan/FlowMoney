@@ -696,3 +696,37 @@ body[data-theme="light"] .pending{
 body[data-theme="light"] .tag{
   color:#465363!important;
 }
+
+
+/* Keep the table outer frame removed, but restore separators between cells */
+.table-wrap{
+  border:0!important;
+}
+.table-wrap table{
+  border:0!important;
+  border-collapse:separate!important;
+  border-spacing:0!important;
+}
+.table-wrap th,
+.table-wrap td{
+  border:0!important;
+  border-right:1px solid #29313d!important;
+  border-bottom:1px solid #29313d!important;
+}
+.table-wrap tr>*:last-child{
+  border-right:0!important;
+}
+.table-wrap tbody tr:last-child>*{
+  border-bottom:0!important;
+}
+body[data-theme="light"] .table-wrap th,
+body[data-theme="light"] .table-wrap td{
+  border-right:1px solid #d5dbe1!important;
+  border-bottom:1px solid #d5dbe1!important;
+}
+body[data-theme="light"] .table-wrap tr>*:last-child{
+  border-right:0!important;
+}
+body[data-theme="light"] .table-wrap tbody tr:last-child>*{
+  border-bottom:0!important;
+}
