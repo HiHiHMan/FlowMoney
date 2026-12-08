@@ -418,3 +418,135 @@ body::after{
   resize:none!important;
   z-index:1!important;
 }
+
+
+/* Optional white & gray workspace theme. Dark charcoal remains the default. */
+body[data-theme="light"]{
+ color-scheme:light;
+ --bg:#f1f2f4;
+ --panel:#ffffff;
+ --panel2:#e9ebee;
+ --line:#cbd0d6;
+ --muted:#68717c;
+ --text:#252a31;
+ --shadow:none;
+ background:#f1f2f4!important;
+ color:#252a31!important;
+}
+body[data-theme="light"] .app,
+body[data-theme="light"] .topbar,
+body[data-theme="light"] .dock,
+body[data-theme="light"] .taskbar{
+ background:#e7e9ec!important;
+ color:#252a31!important;
+ border-color:#cbd0d6!important;
+}
+body[data-theme="light"] .topbar,
+body[data-theme="light"] .dock{background:#f8f9fa!important}
+body[data-theme="light"] .desktop{
+ background:linear-gradient(135deg,#f3f4f6 0%,#e9ebee 100%)!important;
+}
+body[data-theme="light"] .desktop:before{opacity:.035}
+body[data-theme="light"] .brand,
+body[data-theme="light"] .window-title,
+body[data-theme="light"] .window-body,
+body[data-theme="light"] .workspace-intro h1{color:#252a31!important}
+body[data-theme="light"] .brand strong,
+body[data-theme="light"] .eyebrow,
+body[data-theme="light"] .window-icon{color:#4b806f!important}
+body[data-theme="light"] .desktop-welcome p,
+body[data-theme="light"] .welcome-tip,
+body[data-theme="light"] .subline,
+body[data-theme="light"] .muted,
+body[data-theme="light"] .save-state,
+body[data-theme="light"] .top-center,
+body[data-theme="light"] .taskbar{color:#68717c!important}
+body[data-theme="light"] .window{
+ background:#fff!important;
+ color:#252a31!important;
+ border-color:#cbd0d6!important;
+}
+body[data-theme="light"] .window-head,
+body[data-theme="light"] th{
+ background:#e9ebee!important;
+ color:#343a42!important;
+ border-color:#cbd0d6!important;
+}
+body[data-theme="light"] .metric,
+body[data-theme="light"] .priority-row,
+body[data-theme="light"] .dialog,
+body[data-theme="light"] .task-window,
+body[data-theme="light"] .budget-row,
+body[data-theme="light"] .account-row{
+ background:#f5f6f7!important;
+ color:#252a31!important;
+ border-color:#d5d9de!important;
+}
+body[data-theme="light"] td,
+body[data-theme="light"] th{
+ color:#343a42!important;
+ border-color:#d5d9de!important;
+}
+body[data-theme="light"] .table-wrap,
+body[data-theme="light"] .table-wrap table,
+body[data-theme="light"] .table-wrap th,
+body[data-theme="light"] .table-wrap td{background:transparent!important}
+body[data-theme="light"] .table-wrap th{background:#eceef0!important}
+body[data-theme="light"] .table-wrap tbody tr:hover td{background:#f3f5f6!important}
+body[data-theme="light"] .toolbar input,
+body[data-theme="light"] .toolbar select,
+body[data-theme="light"] .field input,
+body[data-theme="light"] .field select{
+ background:#fff!important;
+ color:#252a31!important;
+ border-color:#cbd0d6!important;
+}
+body[data-theme="light"] .field{color:#555e68!important}
+body[data-theme="light"] .btn,
+body[data-theme="light"] .window-controls button{
+ background:#e9ebee!important;
+ color:#343a42!important;
+ border-color:#cbd0d6!important;
+}
+body[data-theme="light"] .btn.primary{
+ background:#83d6c1!important;
+ color:#10251f!important;
+ border-color:#83d6c1!important;
+}
+body[data-theme="light"] .dock-item{color:#68717c!important}
+body[data-theme="light"] .dock-item:hover,
+body[data-theme="light"] .dock-item.active{background:#e3e8e5!important;color:#356b59!important}
+body[data-theme="light"] .task-window.active{background:#dce8e2!important;color:#356b59!important}
+body[data-theme="light"] .dialog-backdrop{background:#20252b66!important}
+body[data-theme="light"] .toast{background:#fff!important;color:#252a31!important;border-color:#cbd0d6!important}
+body[data-theme="light"] .bar{background:#dfe3e7!important}
+body[data-theme="light"] .rank{background:#e3e8e5!important;color:#356b59!important}
+body[data-theme="light"] .tag{background:#eef0f2!important;color:#4c5661!important}
+body[data-theme="light"] .ai-chat-panel,
+body[data-theme="light"] .ai-chat-head,
+body[data-theme="light"] .ai-chat-body,
+body[data-theme="light"] .ai-chat-hint{
+ background:#fff!important;
+ color:#252a31!important;
+ border-color:#d5d9de!important;
+}
+body[data-theme="light"] .ai-chat-head{border-bottom-color:#d5d9de!important}
+body[data-theme="light"] .ai-chat-brand b{color:#252a31!important}
+body[data-theme="light"] .ai-chat-brand small,
+body[data-theme="light"] .ai-chat-hint{color:#68717c!important}
+body[data-theme="light"] .ai-chat-panel .bubble.bot{background:#f0f1f3!important;color:#252a31!important;border-color:#dce0e4!important}
+body[data-theme="light"] .ai-chat-panel .bubble.user{background:#e1eee8!important;color:#244b3b!important;border-color:#c7ded2!important}
+body[data-theme="light"] .ai-chat-input{background:#f3f4f5!important;border-color:#cbd0d6!important}
+body[data-theme="light"] .ai-chat-input input{color:#252a31!important}
+body[data-theme="light"] .ai-chat-input input::placeholder{color:#89919a!important}
+body[data-theme="light"] .chat-attach{background:#e3e5e8!important;color:#343a42!important}
+body[data-theme="light"] .chat-send{background:#343a42!important;color:#fff!important}
+body[data-theme="light"] .ai-chat-panel .confirm-box{background:#e8f1ec!important;color:#244b3b!important;border-color:#c5dacf!important}
+body[data-theme="light"] .ai-chat-panel .receipt-fields label{color:#555e68!important}
+body[data-theme="light"] .ai-chat-panel .receipt-fields input{background:#fff!important;color:#252a31!important;border-color:#cbd0d6!important}
+body[data-theme="light"] .ai-chat-panel .btn{background:#e9ebee!important;color:#343a42!important;border-color:#cbd0d6!important}
+body[data-theme="light"] .ai-chat-panel .btn.primary{background:#83d6c1!important;color:#10251f!important}
+body[data-theme="light"] .ai-chat-close{color:#555e68!important}
+body[data-theme="light"] .receipt-preview{background:#f3f4f5!important;color:#252a31!important;border-color:#d5d9de!important}
+body[data-theme="light"] .ai-launcher{color:#fff!important}
+body[data-theme="light"] .top-btn.theme-toggle{background:#fff!important;color:#343a42!important;border-color:#cbd0d6!important}
