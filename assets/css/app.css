@@ -128,3 +128,18 @@
 
 /* Project visual rule: square corners only, no rounded UI */
 *,*::before,*::after{border-radius:0!important}
+
+
+/* AI Chat keeps its normal rounded visual style; workspace remains square */
+.ai-launcher{border-radius:50%!important}
+.ai-chat-panel{border-radius:18px!important}
+.ai-chat-brand>span{border-radius:50%!important}
+.ai-chat-close{border-radius:8px!important}
+.ai-chat-panel .bubble{border-radius:14px!important}
+.ai-chat-input{border-radius:16px!important}
+.chat-attach,.chat-send{border-radius:50%!important}
+.ai-chat-panel .receipt-preview{border-radius:12px!important}
+.ai-chat-panel .receipt-preview img{border-radius:8px!important}
+.ai-chat-panel .confirm-box{border-radius:12px!important}
+.ai-chat-panel .receipt-fields input{border-radius:6px!important}
+.ai-chat-panel .btn{border-radius:7px!important}
