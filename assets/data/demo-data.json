@@ -1,0 +1,397 @@
+{
+  "meta": {
+    "name": "FlowMoney Demo Dataset",
+    "version": 1,
+    "currency": "THB",
+    "updatedAt": "2026-12-08",
+    "notice": "ข้อมูลจำลองสำหรับทดสอบ UI เท่านั้น"
+  },
+  "accounts": [
+    {
+      "id": "acc-cash",
+      "name": "เงินสด",
+      "type": "cash",
+      "scope": "personal",
+      "balance": 8500
+    },
+    {
+      "id": "acc-bank",
+      "name": "บัญชีธนาคารหลัก",
+      "type": "bank",
+      "scope": "personal",
+      "balance": 42850
+    },
+    {
+      "id": "acc-shop",
+      "name": "บัญชีร้านค้า",
+      "type": "bank",
+      "scope": "business",
+      "balance": 62400
+    },
+    {
+      "id": "acc-wallet",
+      "name": "E-Wallet",
+      "type": "wallet",
+      "scope": "business",
+      "balance": 3850
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat-home",
+      "name": "บ้าน",
+      "kind": "expense",
+      "scope": "personal",
+      "priority": "P1"
+    },
+    {
+      "id": "cat-food",
+      "name": "อาหาร",
+      "kind": "expense",
+      "scope": "personal",
+      "priority": "P1"
+    },
+    {
+      "id": "cat-transport",
+      "name": "เดินทาง",
+      "kind": "expense",
+      "scope": "personal",
+      "priority": "P2"
+    },
+    {
+      "id": "cat-phone",
+      "name": "ผ่อนมือถือ",
+      "kind": "expense",
+      "scope": "personal",
+      "priority": "P2"
+    },
+    {
+      "id": "cat-pet",
+      "name": "สัตว์เลี้ยง",
+      "kind": "expense",
+      "scope": "personal",
+      "priority": "P2"
+    },
+    {
+      "id": "cat-saving",
+      "name": "เงินออม",
+      "kind": "saving",
+      "scope": "personal",
+      "priority": "P3"
+    },
+    {
+      "id": "cat-shopping",
+      "name": "ช้อปปิ้ง",
+      "kind": "expense",
+      "scope": "personal",
+      "priority": "P4"
+    },
+    {
+      "id": "cat-sales",
+      "name": "ยอดขายสินค้า",
+      "kind": "income",
+      "scope": "business"
+    },
+    {
+      "id": "cat-stock",
+      "name": "ต้นทุนสินค้า",
+      "kind": "expense",
+      "scope": "business"
+    },
+    {
+      "id": "cat-shipping",
+      "name": "ค่าขนส่ง",
+      "kind": "expense",
+      "scope": "business"
+    },
+    {
+      "id": "cat-fee",
+      "name": "ค่าธรรมเนียม",
+      "kind": "expense",
+      "scope": "business"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "tx-01",
+      "description": "ยอดขายเสื้อยืด Basic",
+      "amount": 4590,
+      "type": "income",
+      "category": "ยอดขายสินค้า",
+      "date": "2026-12-08",
+      "scope": "business",
+      "accountId": "acc-shop"
+    },
+    {
+      "id": "tx-02",
+      "description": "ซื้อสินค้าเข้าสต็อก",
+      "amount": 1850,
+      "type": "expense",
+      "category": "ต้นทุนสินค้า",
+      "date": "2026-12-08",
+      "scope": "business",
+      "accountId": "acc-shop"
+    },
+    {
+      "id": "tx-03",
+      "description": "ค่าน้ำและค่าไฟ",
+      "amount": 1680,
+      "type": "expense",
+      "category": "บ้าน",
+      "date": "2026-12-07",
+      "scope": "personal",
+      "accountId": "acc-bank"
+    },
+    {
+      "id": "tx-04",
+      "description": "ค่าอาหารประจำสัปดาห์",
+      "amount": 1250,
+      "type": "expense",
+      "category": "อาหาร",
+      "date": "2026-12-07",
+      "scope": "personal",
+      "accountId": "acc-cash"
+    },
+    {
+      "id": "tx-05",
+      "description": "ค่าจัดส่งพัสดุ",
+      "amount": 420,
+      "type": "expense",
+      "category": "ค่าขนส่ง",
+      "date": "2026-12-06",
+      "scope": "business",
+      "accountId": "acc-wallet"
+    },
+    {
+      "id": "tx-06",
+      "description": "เงินเดือน",
+      "amount": 28500,
+      "type": "income",
+      "category": "รายได้ประจำ",
+      "date": "2026-12-01",
+      "scope": "personal",
+      "accountId": "acc-bank"
+    },
+    {
+      "id": "tx-07",
+      "description": "ค่าโฆษณาร้านค้า",
+      "amount": 900,
+      "type": "expense",
+      "category": "การตลาด",
+      "date": "2026-12-05",
+      "scope": "business",
+      "accountId": "acc-shop"
+    },
+    {
+      "id": "tx-08",
+      "description": "อาหารสัตว์เลี้ยง",
+      "amount": 780,
+      "type": "expense",
+      "category": "สัตว์เลี้ยง",
+      "date": "2026-12-04",
+      "scope": "personal",
+      "accountId": "acc-bank"
+    },
+    {
+      "id": "tx-09",
+      "description": "ลูกค้าสั่งซื้อกางเกง",
+      "amount": 2390,
+      "type": "income",
+      "category": "ยอดขายสินค้า",
+      "date": "2026-12-03",
+      "scope": "business",
+      "accountId": "acc-shop"
+    },
+    {
+      "id": "tx-10",
+      "description": "ผ่อนโทรศัพท์",
+      "amount": 1200,
+      "type": "expense",
+      "category": "ผ่อนมือถือ",
+      "date": "2026-12-02",
+      "scope": "personal",
+      "accountId": "acc-bank"
+    }
+  ],
+  "priorities": [
+    {
+      "id": "p1",
+      "rank": "P1",
+      "name": "จำเป็นมาก",
+      "description": "บ้าน อาหาร ค่าน้ำไฟ และหนี้ที่ถึงกำหนด",
+      "budget": 14000,
+      "spent": 2930,
+      "dueDay": 5,
+      "flexible": false
+    },
+    {
+      "id": "p2",
+      "rank": "P2",
+      "name": "จำเป็น",
+      "description": "รถ โทรศัพท์ สัตว์เลี้ยง และค่าเดินทาง",
+      "budget": 6500,
+      "spent": 1980,
+      "dueDay": 15,
+      "flexible": false
+    },
+    {
+      "id": "p3",
+      "rank": "P3",
+      "name": "เป้าหมายการเงิน",
+      "description": "เงินออมและเงินสำรองฉุกเฉิน",
+      "budget": 5000,
+      "spent": 0,
+      "dueDay": 25,
+      "flexible": true
+    },
+    {
+      "id": "p4",
+      "rank": "P4",
+      "name": "ความต้องการส่วนตัว",
+      "description": "ค่าขนม ช้อปปิ้ง และท่องเที่ยว ใช้จากเงินคงเหลือ",
+      "budget": 2500,
+      "spent": 0,
+      "dueDay": null,
+      "flexible": true
+    }
+  ],
+  "debts": [
+    {
+      "id": "debt-01",
+      "name": "ผ่อนโทรศัพท์",
+      "person": "คุณ",
+      "principal": 24000,
+      "remaining": 9600,
+      "monthlyPayment": 1200,
+      "dueDate": "2026-12-15",
+      "rate": 0
+    },
+    {
+      "id": "debt-02",
+      "name": "สินเชื่อส่วนบุคคล",
+      "person": "คุณ",
+      "principal": 50000,
+      "remaining": 28500,
+      "monthlyPayment": 2500,
+      "dueDate": "2026-12-20",
+      "rate": 8.5
+    }
+  ],
+  "assets": [
+    {
+      "id": "asset-01",
+      "name": "เงินฝากธนาคาร",
+      "type": "เงินสดและเงินฝาก",
+      "value": 42850,
+      "scope": "personal"
+    },
+    {
+      "id": "asset-02",
+      "name": "สต็อกเสื้อผ้า",
+      "type": "สินค้าคงเหลือ",
+      "value": 38500,
+      "scope": "business"
+    },
+    {
+      "id": "asset-03",
+      "name": "อุปกรณ์ทำงาน",
+      "type": "อุปกรณ์",
+      "value": 12000,
+      "scope": "personal"
+    }
+  ],
+  "goals": [
+    {
+      "id": "goal-01",
+      "name": "เงินสำรองฉุกเฉิน",
+      "target": 60000,
+      "saved": 18500,
+      "targetDate": "2027-06-30"
+    },
+    {
+      "id": "goal-02",
+      "name": "ทุนหมุนเวียนร้านค้า",
+      "target": 40000,
+      "saved": 22500,
+      "targetDate": "2027-03-31"
+    },
+    {
+      "id": "goal-03",
+      "name": "ทริปท่องเที่ยว",
+      "target": 18000,
+      "saved": 3500,
+      "targetDate": "2027-12-01"
+    }
+  ],
+  "budgets": [
+    {
+      "id": "b-01",
+      "name": "ค่าใช้จ่ายส่วนตัว",
+      "scope": "personal",
+      "limit": 28000,
+      "used": 4910
+    },
+    {
+      "id": "b-02",
+      "name": "ต้นทุนและดำเนินงานร้าน",
+      "scope": "business",
+      "limit": 18000,
+      "used": 3170
+    },
+    {
+      "id": "b-03",
+      "name": "การตลาด",
+      "scope": "business",
+      "limit": 3000,
+      "used": 900
+    }
+  ],
+  "customTables": [
+    {
+      "id": "ct-orders",
+      "name": "คำสั่งซื้อร้านค้า",
+      "columns": [
+        {
+          "id": "orderNo",
+          "name": "เลขคำสั่งซื้อ",
+          "type": "text"
+        },
+        {
+          "id": "customer",
+          "name": "ลูกค้า",
+          "type": "text"
+        },
+        {
+          "id": "total",
+          "name": "ยอดรวม",
+          "type": "money"
+        },
+        {
+          "id": "status",
+          "name": "สถานะ",
+          "type": "status"
+        }
+      ],
+      "rows": [
+        {
+          "orderNo": "FM-1208-01",
+          "customer": "ลูกค้า A",
+          "total": 1290,
+          "status": "จัดส่งแล้ว"
+        },
+        {
+          "orderNo": "FM-1208-02",
+          "customer": "ลูกค้า B",
+          "total": 890,
+          "status": "รอจัดส่ง"
+        },
+        {
+          "orderNo": "FM-1208-03",
+          "customer": "ลูกค้า C",
+          "total": 1590,
+          "status": "ชำระแล้ว"
+        }
+      ]
+    }
+  ]
+}
