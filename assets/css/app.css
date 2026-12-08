@@ -1573,3 +1573,9 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 #app .category-groups .category-group-head .category-color-control{margin-left:0!important}
 #app .category-groups .category-group-head>[data-category-add-child]{margin-left:0!important}
 #app .category-groups .category-group-head .category-delete-group{margin-left:auto!important}
+
+
+/* Let category titles size to their text instead of filling the header. */
+#app .category-groups .category-group-head .category-group-title{flex:0 1 auto!important;width:max-content!important;max-width:calc(100% - 8px)!important;min-width:0!important}
+#app .category-groups .category-group-head .category-group-title .category-badge-group{width:max-content!important;max-width:100%!important;flex:0 1 auto!important}
+#app .category-groups .category-group-head .category-delete-group{margin-left:auto!important}
