@@ -1540,3 +1540,11 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 #app .category-child .category-delete-child:hover{background:rgba(239,68,68,.14)!important;color:#ef7777!important;opacity:1!important}
 #app .category-empty{padding:3px 0!important;color:var(--muted)!important;font-size:12px!important}
 @media(max-width:520px){#app .category-group{padding:13px!important}#app .category-group-head{gap:7px!important}#app .category-group-title{flex-basis:100%!important}#app .category-group-head .category-delete-group{margin-left:auto!important}}
+
+/* Keep the parent-category delete action at the far right of its header. */
+#app .category-group-head{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:9px!important}
+#app .category-group-title{flex:1 1 auto!important;min-width:0!important}
+#app .category-group-head .category-color-control{flex:0 0 28px!important;margin-left:0!important}
+#app .category-group-head>[data-category-add-child]{flex:0 0 auto!important}
+#app .category-group-head .category-delete-group{flex:0 0 26px!important;width:26px!important;height:26px!important;margin-left:auto!important}
+@media(max-width:520px){#app .category-group-head{flex-wrap:wrap!important}#app .category-group-title{flex:1 1 100%!important}#app .category-group-head .category-delete-group{margin-left:auto!important}}
