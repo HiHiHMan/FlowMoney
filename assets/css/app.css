@@ -317,3 +317,17 @@ body{
 .window.maximized{
   box-shadow:none!important;
 }
+
+/* Consistent border system: uniform 1px stroke and shared slate color */
+*,*::before,*::after{
+  border-width:1px!important;
+  border-color:#2b3c50!important;
+}
+.table-wrap{
+  border:1px solid #2b3c50!important;
+}
+.table-wrap table,
+.table-wrap th,
+.table-wrap td{
+  border:1px solid #2b3c50!important;
+}
