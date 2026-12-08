@@ -45,3 +45,15 @@
 .ai-chat-hint{padding:0 14px 10px;background:#1b2939;color:var(--muted);font-size:9px}
 .ai-launcher{z-index:2000}
 @media(max-width:600px){.ai-chat-panel{right:10px;bottom:112px;width:calc(100vw - 20px);height:min(68dvh,570px)}.ai-launcher{right:14px;bottom:50px}}
+
+/* Receipt attachment and review controls */
+.receipt-tools{display:flex;align-items:center;gap:10px;padding:10px 12px 0;background:#1b2939}
+.receipt-tools span{font-size:10px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.receipt-preview{padding:8px 12px;background:#1b2939;display:flex;align-items:center;gap:10px}
+.receipt-preview[hidden]{display:none}
+.receipt-preview img{width:58px;height:58px;object-fit:cover;border-radius:7px;border:1px solid var(--line)}
+.receipt-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.receipt-fields label{display:flex;flex-direction:column;gap:4px;font-size:10px;color:var(--muted)}
+.receipt-fields input{width:100%;min-width:0;background:#111c29;border:1px solid var(--line);border-radius:6px;color:var(--text);padding:7px}
+.receipt-actions{display:flex;gap:7px;flex-wrap:wrap}
+.bubble.error{border:1px solid #a65e64;color:#ffc5c7}
