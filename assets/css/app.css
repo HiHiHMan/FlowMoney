@@ -1316,3 +1316,21 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 
 /* Prevent horizontal scrolling in the workspace while keeping vertical scrolling */
 .desktop-welcome{overflow-x:hidden;overflow-y:auto;}
+
+
+/* Maximized window fills the full desktop viewport, including both workspace columns. */
+.window.maximized{
+  position:fixed!important;
+  inset:58px 0 38px 76px!important;
+  width:auto!important;
+  height:auto!important;
+  max-width:none!important;
+  min-width:0!important;
+  min-height:0!important;
+  grid-column:auto!important;
+  grid-row:auto!important;
+  z-index:2200!important;
+}
+@media(max-width:760px){
+  .window.maximized{inset:58px 0 38px 58px!important;}
+}
