@@ -1235,3 +1235,17 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 .account-value{display:flex;align-items:center;justify-content:flex-end;gap:12px}
 .account-value .amount{font-size:12px;white-space:nowrap}
 @media(max-width:520px){.account-table td{padding:11px 9px}.account-value{gap:7px;flex-wrap:wrap}.account-value .btn{padding:5px 7px}}
+
+/* Inline account editing fields */
+.account-fields{display:flex;flex-direction:column;gap:6px;min-width:0}
+.account-meta-fields{display:flex;align-items:center;gap:7px}
+.account-input{min-width:0;width:100%;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--text);font:inherit;padding:5px 7px;outline:none}
+.account-input:hover{border-color:var(--line)}
+.account-input:focus{border-color:var(--accent);background:#111c29}
+.account-name-input{font-size:13px;font-weight:600}
+.account-type-input,.account-scope-input{font-size:10px;color:var(--muted)}
+.account-type-input{max-width:48%}
+.account-scope-input{width:auto;max-width:48%;cursor:pointer}
+.account-balance-input{max-width:100%;text-align:right;font:600 12px Manrope}
+.account-balance-input::-webkit-inner-spin-button,.account-balance-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.account-balance-input{appearance:textfield;-moz-appearance:textfield}
