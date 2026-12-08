@@ -593,3 +593,9 @@ body[data-theme="light"] .theme-radio-option input:checked+span{
  background:#fff!important;
  color:#252a31!important;
 }
+
+
+/* Rounded shape is allowed for the theme radio switch */
+.theme-radio{border-radius:999px!important}
+.theme-radio-option,
+.theme-radio-option span{border-radius:999px!important}
