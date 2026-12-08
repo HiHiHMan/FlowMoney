@@ -6,14 +6,14 @@ export const seed = {
   {id:"a4",name:"E-Wallet",type:"Wallet",scope:"business",balance:3850}
  ],
  transactions:[
-  {id:"t1",description:"ยอดขายเสื้อยืด Basic",amount:4590,type:"income",category:"ยอดขายสินค้า",date:"2026-12-08",scope:"business",accountId:"a3"},
-  {id:"t2",description:"ซื้อสินค้าเข้าสต็อก",amount:1850,type:"expense",category:"ต้นทุนสินค้า",date:"2026-12-08",scope:"business",accountId:"a3"},
-  {id:"t3",description:"ค่าน้ำและค่าไฟ",amount:1680,type:"expense",category:"บ้าน",date:"2026-12-07",scope:"personal",accountId:"a2"},
-  {id:"t4",description:"ค่าอาหารประจำสัปดาห์",amount:1250,type:"expense",category:"อาหาร",date:"2026-12-07",scope:"personal",accountId:"a1"},
-  {id:"t5",description:"ค่าจัดส่งพัสดุ",amount:420,type:"expense",category:"ค่าขนส่ง",date:"2026-12-06",scope:"business",accountId:"a4"},
-  {id:"t6",description:"เงินเดือน",amount:28500,type:"income",category:"รายได้ประจำ",date:"2026-12-01",scope:"personal",accountId:"a2"},
-  {id:"t7",description:"ค่าโฆษณาร้านค้า",amount:900,type:"expense",category:"การตลาด",date:"2026-12-05",scope:"business",accountId:"a3"},
-  {id:"t8",description:"อาหารสัตว์เลี้ยง",amount:780,type:"expense",category:"สัตว์เลี้ยง",date:"2026-12-04",scope:"personal",accountId:"a2"}
+  {id:"t1",description:"ยอดขายเสื้อยืด Basic",amount:4590,type:"income",category:"ยอดขายสินค้า",date:"2026-12-08",time:"10:24",scope:"business",accountId:"a3"},
+  {id:"t2",description:"ซื้อสินค้าเข้าสต็อก",amount:1850,type:"expense",category:"ต้นทุนสินค้า",date:"2026-12-08",time:"11:05",scope:"business",accountId:"a3"},
+  {id:"t3",description:"ค่าน้ำและค่าไฟ",amount:1680,type:"expense",category:"บ้าน",date:"2026-12-07",time:"19:32",scope:"personal",accountId:"a2"},
+  {id:"t4",description:"ค่าอาหารประจำสัปดาห์",amount:1250,type:"expense",category:"อาหาร",date:"2026-12-07",time:"12:18",scope:"personal",accountId:"a1"},
+  {id:"t5",description:"ค่าจัดส่งพัสดุ",amount:420,type:"expense",category:"ค่าขนส่ง",date:"2026-12-06",time:"15:46",scope:"business",accountId:"a4"},
+  {id:"t6",description:"เงินเดือน",amount:28500,type:"income",category:"รายได้ประจำ",date:"2026-12-01",time:"08:30",scope:"personal",accountId:"a2"},
+  {id:"t7",description:"ค่าโฆษณาร้านค้า",amount:900,type:"expense",category:"การตลาด",date:"2026-12-05",time:"16:12",scope:"business",accountId:"a3"},
+  {id:"t8",description:"อาหารสัตว์เลี้ยง",amount:780,type:"expense",category:"สัตว์เลี้ยง",date:"2026-12-04",time:"09:15",scope:"personal",accountId:"a2"}
  ],
  priorities:[
   {id:"p1",rank:"P1",name:"จำเป็นมาก",description:"บ้าน อาหาร ค่าน้ำไฟ และหนี้ที่ถึงกำหนด",budget:14000,spent:2930},
