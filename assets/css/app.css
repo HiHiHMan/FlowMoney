@@ -340,3 +340,35 @@ body::after{
   background:transparent!important;
   background-image:none!important;
 }
+
+
+/* Restore the AI chat's normal dark chat surfaces; other UI stays transparent */
+.ai-chat-panel,
+.ai-chat-head,
+.ai-chat-body,
+.ai-chat-hint{
+  background:#202123!important;
+  background-image:none!important;
+}
+.ai-chat-panel{color:#ececf1!important}
+.ai-chat-head{background:#202123!important;border-bottom-color:#38393c!important}
+.ai-chat-body{background:#202123!important;color:#f3f3f5!important}
+.ai-chat-hint{background:#202123!important;color:#a1a1aa!important}
+.ai-chat-brand>span{background:#343541!important;color:#b8e6d8!important}
+.ai-chat-brand b{color:#f3f3f5!important}
+.ai-chat-brand small{color:#a1a1aa!important}
+.ai-chat-panel .bubble{background:#2f3035!important;color:#e7e7eb!important}
+.ai-chat-panel .bubble.bot{background:#2b2c30!important;border-color:#393a3f!important;color:#f1f1f4!important}
+.ai-chat-panel .bubble.user{background:#285447!important;border-color:#356d5b!important;color:#edfff8!important}
+.ai-chat-panel .bubble.error{background:#472c31!important;border-color:#87515a!important;color:#ffd8da!important}
+.ai-chat-input{background:#2b2c30!important;border-color:#48494f!important}
+.ai-chat-input input{background:transparent!important;color:#f2f2f4!important}
+.ai-chat-input input::placeholder{color:#999aa2!important}
+.chat-attach{background:#414248!important;color:#e6e6e9!important}
+.chat-send{background:#e8e8eb!important;color:#202123!important}
+.ai-chat-hint{color:#a1a1aa!important}
+.ai-chat-panel .receipt-preview{background:#292a2f!important;color:#e8e8eb!important;border-color:#48494f!important}
+.ai-chat-panel .receipt-fields input{background:#202123!important;color:#f2f2f4!important}
+.ai-chat-panel .confirm-box{background:#263b34!important;color:#e7f8ef!important;border-color:#47715f!important}
+.ai-chat-panel .btn{background:#3b3c42!important;color:#e8e8eb!important;border-color:#55565d!important}
+.ai-chat-panel .btn.primary{background:#83d6c1!important;color:#10251f!important;border-color:#83d6c1!important}
