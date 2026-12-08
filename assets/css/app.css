@@ -1344,3 +1344,8 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 .window.maximized{position:relative!important;inset:auto!important;grid-column:1/-1!important;grid-row:auto!important;width:100%!important;height:calc(100dvh - 150px)!important;min-height:320px!important;max-width:none!important;z-index:2!important;border-radius:10px}
 .window.hidden-by-maximize{display:flex!important}
 @media(max-width:900px){.desktop-welcome{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:max-content!important}.window{grid-column:1!important}.window.maximized{grid-column:1!important;height:calc(100dvh - 150px)!important}}
+
+
+/* Keep the intro in its own first grid row; maximized windows start beneath it. */
+.desktop-welcome .workspace-intro{grid-column:1/-1!important;grid-row:1!important;position:relative!important;z-index:5!important}
+.desktop-welcome .window.maximized{grid-row:2!important}
