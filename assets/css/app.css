@@ -143,3 +143,16 @@
 .ai-chat-panel .confirm-box{border-radius:12px!important}
 .ai-chat-panel .receipt-fields input{border-radius:6px!important}
 .ai-chat-panel .btn{border-radius:7px!important}
+
+
+/* Data tables: black surfaces, neon typography, and borders on every cell */
+.table-wrap{background:#000;border:1px solid #20f7ff;box-shadow:0 0 10px #00eaff18}
+.table-wrap table{background:#000;color:#39ffb6;border-collapse:collapse}
+.table-wrap th,.table-wrap td{background:#000;border:1px solid #174f50;color:#39ffb6}
+.table-wrap th{color:#35f3ff;background:#050505;font-weight:700;text-shadow:0 0 7px #00eaff66}
+.table-wrap td{ text-shadow:0 0 6px #00ff9d44}
+.table-wrap tbody tr:hover td{background:#071311;color:#a5ffef;box-shadow:inset 0 0 10px #00ff9d18}
+.table-wrap .amount.income{color:#39ff8b;text-shadow:0 0 7px #00ff8b88}
+.table-wrap .amount.expense{color:#ff4fd8;text-shadow:0 0 7px #ff4fd888}
+.table-wrap .tag{background:#090909;border:1px solid #9dff00;color:#c7ff5e;text-shadow:0 0 6px #aaff0088}
+.table-wrap .row-actions button{color:#42f5ff;text-shadow:0 0 7px #00eaff88}
