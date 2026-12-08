@@ -25,13 +25,17 @@
         <button class="nav-item" data-open="transactions"><span class="nav-icon">⇄</span> Transactions</button>
         <button class="nav-item" data-open="priority"><span class="nav-icon">↟</span> Priority & Budget</button>
         <button class="nav-item" data-open="assistant"><span class="nav-icon">✳</span> AI Assistant <span class="nav-dot"></span></button>
+        <button class="nav-item" data-open="business"><span class="nav-icon">▧</span> Business Finance</button>
       </nav>
       <div class="sidebar-label sidebar-label-spaced">MANAGE</div>
       <div class="nav-list">
         <button class="nav-item" data-open="accounts"><span class="nav-icon">▣</span> Accounts <span class="soon">SOON</span></button>
         <button class="nav-item" data-open="assets"><span class="nav-icon">◇</span> Assets <span class="soon">SOON</span></button>
         <button class="nav-item" data-open="debts"><span class="nav-icon">▤</span> Debts <span class="soon">SOON</span></button>
-        <button class="nav-item" data-open="goals"><span class="nav-icon">◎</span> Savings & Goals <span class="soon">SOON</span></button>
+        <button class="nav-item" data-open="goals"><span class="nav-icon">◎</span> Savings & Goals</button>
+        <button class="nav-item" data-open="budgets"><span class="nav-icon">▥</span> Budgets</button>
+        <button class="nav-item" data-open="categories"><span class="nav-icon">⌘</span> Categories</button>
+        <button class="nav-item" data-open="custom"><span class="nav-icon">▦</span> Custom Tables</button>
       </div>
       <div class="sidebar-bottom">
         <div class="profile-avatar">N</div>
@@ -67,7 +71,7 @@
           <div class="window-content dashboard-content">
             <div class="section-heading"><div><h2>Your money at a glance</h2><p>Track your financial health in one place.</p></div><button class="subtle-button" id="period-button">This month⌄</button></div>
             <div class="metric-grid">
-              <article class="metric-card balance-card"><span class="metric-label">MONTHLY NET</span><strong class="metric-value" id="total-balance">฿ 0.00</strong><span class="metric-foot"><span class="positive">●</span> Across your accounts</span><div class="balance-orb"></div></article>
+              <article class="metric-card balance-card"><span class="metric-label">MONTHLY NET</span><strong class="metric-value" id="total-balance">฿ 0.00</strong><span class="metric-foot"><span class="positive">●</span> Income less expenses</span><div class="balance-orb"></div></article>
               <article class="metric-card"><span class="metric-label">INCOME</span><strong class="metric-value" id="total-income">฿ 0.00</strong><span class="metric-foot positive">↗ This month</span></article>
               <article class="metric-card"><span class="metric-label">EXPENSES</span><strong class="metric-value" id="total-expense">฿ 0.00</strong><span class="metric-foot negative">↘ This month</span></article>
               <article class="metric-card"><span class="metric-label">SAVINGS RATE</span><strong class="metric-value" id="savings-rate">0%</strong><span class="metric-foot">Income after expenses</span></article>
@@ -89,7 +93,7 @@
 
         <section class="finance-window window-priority" data-window="priority" id="window-priority" hidden>
           <header class="window-titlebar"><div class="window-title"><span class="window-symbol amber">↟</span><strong>Priority & Budget</strong><span class="window-tag">PLANNING</span></div><div class="window-controls"><button data-minimize aria-label="Minimize">−</button><button data-maximize aria-label="Maximize">□</button><button data-close aria-label="Close">×</button></div></header>
-          <div class="window-content"><div class="section-heading"><div><h2>Give every baht a purpose</h2><p>Plan spending in order of importance.</p></div><button class="subtle-button" id="add-priority">＋ Add priority</button></div>
+          <div class="window-content"><div class="section-heading"><div><h2>Give every baht a purpose</h2><p>Plan spending in order of importance.</p></div><button class="subtle-button" id="add-priority" data-demo-action="add-priority">＋ Add priority</button></div>
             <div class="priority-list" id="priority-list">
               <article class="priority-row"><span class="priority-rank p1">P1</span><div class="priority-copy"><strong>Essential needs</strong><span>Housing, food, utilities</span></div><span class="priority-budget">Set a budget</span></article>
               <article class="priority-row"><span class="priority-rank p2">P2</span><div class="priority-copy"><strong>Necessary expenses</strong><span>Transport, phone, pets</span></div><span class="priority-budget">Set a budget</span></article>
