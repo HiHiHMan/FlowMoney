@@ -1,4 +1,4 @@
-import {seed} from "./data.js";
+import {seed} from "./data.js?v=20261208-2";
 const KEY="flowmoney.workspace.v1",LAYOUT="flowmoney.workspace.layout.v1";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const money=n=>new Intl.NumberFormat("th-TH",{style:"currency",currency:"THB",maximumFractionDigits:0}).format(Number(n)||0);
