@@ -730,3 +730,12 @@ body[data-theme="light"] .table-wrap tr>*:last-child{
 body[data-theme="light"] .table-wrap tbody tr:last-child>*{
   border-bottom:0!important;
 }
+
+
+/* Restore the table outer frame while keeping internal cell separators */
+.table-wrap{
+  border:1px solid #29313d!important;
+}
+body[data-theme="light"] .table-wrap{
+  border-color:#d5dbe1!important;
+}
