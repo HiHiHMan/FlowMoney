@@ -1548,3 +1548,8 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 #app .category-group-head>[data-category-add-child]{flex:0 0 auto!important}
 #app .category-group-head .category-delete-group{flex:0 0 26px!important;width:26px!important;height:26px!important;margin-left:auto!important}
 @media(max-width:520px){#app .category-group-head{flex-wrap:wrap!important}#app .category-group-title{flex:1 1 100%!important}#app .category-group-head .category-delete-group{margin-left:auto!important}}
+
+
+/* Category groups flow horizontally in rows and wrap when space is limited. */
+#app .category-groups{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:stretch!important;gap:14px!important}
+#app .category-group{flex:1 1 360px!important;min-width:min(100%,360px)!important;max-width:100%!important}
