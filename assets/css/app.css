@@ -389,3 +389,15 @@ body::after{
   z-index:500!important;
 }
 .window.hidden-by-maximize{display:none!important}
+
+
+/* Restore the AI chat launcher button's original green appearance */
+.ai-launcher{
+  background:linear-gradient(145deg,#2b6559,#183e3a)!important;
+  border-color:#83d6c1!important;
+  color:#d9fff3!important;
+}
+.ai-launcher:hover{
+  background:linear-gradient(145deg,#347b6b,#205047)!important;
+  color:#fff!important;
+}
