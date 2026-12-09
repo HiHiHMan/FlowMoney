@@ -1666,3 +1666,9 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 
 /* Keep budget percentage bars compact instead of stretching across the row. */
 #app .budget-row .bar{width:140px;max-width:100%;margin-top:6px}
+
+/* Account type icon beside the editable account name. */
+#app .account-name-wrap{display:flex;align-items:center;gap:8px;min-width:0}
+#app .account-kind-icon{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:8px;background:color-mix(in srgb,var(--account-icon-color) 14%,transparent);color:var(--account-icon-color)}
+#app .account-kind-icon svg{display:block;width:17px;height:17px}
+#app .account-name-wrap .account-name-input{flex:1;min-width:0}
