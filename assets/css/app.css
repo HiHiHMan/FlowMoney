@@ -2113,3 +2113,15 @@ body[data-theme="light"] .text-orange{
   )!important;
   box-shadow:inset 0 1px 1px rgba(255,255,255,.18),inset 0 -1px 2px rgba(0,0,0,.22),0 1px 2px rgba(0,0,0,.22)!important;
 }
+
+
+/* Keep each workspace column independent: resizing a window only pushes windows below it in the same column. */
+@media(min-width:901px){
+ #app .desktop-welcome{grid-template-columns:repeat(2,minmax(310px,1fr))!important;grid-template-rows:max-content 1fr!important;align-items:start!important;}
+ #app #windows{display:contents!important;}
+ #app .window-column{display:grid!important;grid-auto-rows:max-content!important;align-content:start!important;align-self:start!important;gap:12px!important;min-width:0!important;}
+ #app .window-column .window{grid-column:auto!important;grid-row:auto!important;width:100%!important;justify-self:stretch!important;align-self:start!important;}
+}
+@media(max-width:900px){
+ #app .window-column{display:contents!important;}
+}
