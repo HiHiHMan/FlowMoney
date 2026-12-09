@@ -1608,3 +1608,49 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 /* Business category uses a distinct professional blue accent. */
 #app .priority-list .priority-shop-row .priority-order .rank{color:#60A5FA;background:rgba(37,99,235,.12);border:1px solid rgba(37,99,235,.24);border-radius:6px;padding:3px 6px}
 #app .priority-list .priority-shop-row .priority-heading .priority-dot{background-color:#2563EB!important}
+
+/* Make priority reorder arrows visibly available on every priority row. */
+#app .priority-list .priority-row:not(.priority-shop-row) .priority-order{
+  display:flex!important;
+  align-items:center!important;
+  gap:9px!important;
+}
+#app .priority-list .priority-row:not(.priority-shop-row) .priority-order-actions{
+  display:flex!important;
+  flex:0 0 26px!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:center!important;
+  gap:3px!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+#app .priority-list .priority-row:not(.priority-shop-row) .priority-order-actions button{
+  display:grid!important;
+  place-items:center!important;
+  width:26px!important;
+  min-width:26px!important;
+  height:23px!important;
+  min-height:23px!important;
+  padding:0!important;
+  border:1px solid var(--line)!important;
+  border-radius:6px!important;
+  background:rgba(127,127,127,.13)!important;
+  color:var(--text)!important;
+  font-family:Arial,sans-serif!important;
+  font-size:15px!important;
+  font-weight:700!important;
+  line-height:1!important;
+  opacity:1!important;
+  visibility:visible!important;
+  cursor:pointer!important;
+}
+#app .priority-list .priority-row:not(.priority-shop-row) .priority-order-actions button:hover:not(:disabled){
+  background:rgba(127,127,127,.25)!important;
+  border-color:var(--accent)!important;
+  color:var(--accent)!important;
+}
+#app .priority-list .priority-row:not(.priority-shop-row) .priority-order-actions button:disabled{
+  opacity:.4!important;
+  cursor:default!important;
+}
