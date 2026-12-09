@@ -1658,3 +1658,7 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 /* Recent transaction category color comes from the category manager group. */
 #app .tx-category{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 #app .tx-category i{display:inline-block;flex:0 0 9px;width:9px;height:9px;border-radius:50%;background:var(--category-color,#64748b)}
+
+
+/* Show the parent category color beside each subcategory name. */
+#app .category-badge-child::before{content:"";display:inline-block;flex:0 0 8px;width:8px;height:8px;margin-right:7px;border-radius:50%;background:var(--category-color,#64748b)}
