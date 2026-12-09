@@ -267,6 +267,10 @@ function showDialog(title,fields,onSave,item={}){
    const control=formSelect(k,opts,item[k]||opts[0]?.value);
    return isAccount?'<label class="field account-form-field"><span>'+label+'</span>'+control+'<small>'+accountHelp[k][1]+'</small></label>':'<label class="field dialog-form-field"><span>'+label+'</span>'+control+'<small>'+fieldHelp[k]+'</small></label>';
   }
+  if(kind==="date"){
+   const selected=String(item[k]||"");
+   return '<label class="field dialog-form-field date-picker-field"><span>'+label+'</span><div class="fm-date-picker" data-date-picker><input class="fm-date-value" name="'+k+'" type="date" value="'+esc(selected)+'" required aria-label="'+label+'"><button type="button" class="fm-date-trigger" aria-haspopup="dialog" aria-expanded="false"><span class="fm-date-label">'+(selected?new Date(selected+"T00:00:00").toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"numeric"}):"เลือกวันที่")+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><div class="fm-date-panel" role="dialog" aria-label="เลือกวันที่" hidden><div class="fm-calendar-head"><button type="button" data-date-month="-1" aria-label="เดือนก่อนหน้า">‹</button><strong data-date-title></strong><button type="button" data-date-month="1" aria-label="เดือนถัดไป">›</button></div><div class="fm-calendar-grid fm-calendar-week"><span>อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span></div><div class="fm-calendar-grid" data-date-days></div><button type="button" class="fm-calendar-today" data-date-today>วันนี้</button></div></div><small>'+fieldHelp[k]+'</small></label>';
+  }
   const placeholder=isAccount?({name:"เช่น บัญชีธนาคารหลัก",type:"เช่น ธนาคาร / เงินสด / E-Wallet",balance:"0"}[k]||""):({description:"เช่น ซื้อวัตถุดิบ, รับเงินจากลูกค้า",amount:"0",name:"ระบุชื่อ",person:"ระบุชื่อผู้รับผิดชอบ"}[k]||"");
   const control='<input name="'+k+'" type="'+kind+'" value="'+esc(item[k]??"")+'" '+(placeholder?'placeholder="'+placeholder+'"':"")+(kind==="number"?' min="0" step="0.01"':"")+' required>';
   return isAccount?'<label class="field account-form-field"><span>'+label+'</span>'+control+'<small>'+accountHelp[k][1]+'</small></label>':'<label class="field dialog-form-field"><span>'+label+'</span>'+control+(fieldHelp[k]?'<small>'+fieldHelp[k]+'</small>':"")+'</label>';
@@ -289,6 +293,32 @@ function showDialog(title,fields,onSave,item={}){
    menu.hidden=true;trigger.setAttribute("aria-expanded","false");
   });
  });
+ overlay.querySelectorAll("[data-date-picker]").forEach(picker=>{
+  const input=picker.querySelector(".fm-date-value"),trigger=picker.querySelector(".fm-date-trigger"),label=picker.querySelector(".fm-date-label"),panel=picker.querySelector(".fm-date-panel"),title=picker.querySelector("[data-date-title]"),days=picker.querySelector("[data-date-days]");
+  const today=new Date(),parse=value=>{if(!value)return new Date(today.getFullYear(),today.getMonth(),1);const [y,m]=value.split("-").map(Number);return new Date(y,m-1,1)};
+  let month=parse(input.value);
+  const pad=value=>String(value).padStart(2,"0"),key=date=>date.getFullYear()+"-"+pad(date.getMonth()+1)+"-"+pad(date.getDate());
+  const render=()=>{
+   const year=month.getFullYear(),m=month.getMonth(),first=new Date(year,m,1).getDay(),count=new Date(year,m+1,0).getDate();
+   title.textContent=month.toLocaleDateString("th-TH",{month:"long",year:"numeric"});
+   days.replaceChildren();
+   for(let i=0;i<first;i++)days.append(document.createElement("span"));
+   for(let n=1;n<=count;n++){
+    const date=new Date(year,m,n),button=document.createElement("button"),value=key(date);
+    button.type="button";button.textContent=String(n);button.dataset.dateValue=value;
+    if(value===key(today))button.classList.add("is-today");
+    if(value===input.value)button.classList.add("is-selected");
+    button.setAttribute("aria-pressed",String(value===input.value));
+    days.append(button);
+   }
+  };
+  const close=()=>{panel.hidden=true;trigger.setAttribute("aria-expanded","false")};
+  trigger.onclick=()=>{const opening=panel.hidden;overlay.querySelectorAll(".fm-date-panel").forEach(other=>{other.hidden=true;other.previousElementSibling?.setAttribute("aria-expanded","false")});panel.hidden=!opening;trigger.setAttribute("aria-expanded",String(opening));if(opening)render()};
+  panel.querySelectorAll("[data-date-month]").forEach(button=>button.onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()+Number(button.dataset.dateMonth),1);render()});
+  days.onclick=event=>{const button=event.target.closest("[data-date-value]");if(!button)return;input.value=button.dataset.dateValue;input.dispatchEvent(new Event("change",{bubbles:true}));label.textContent=new Date(input.value+"T00:00:00").toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"numeric"});month=parse(input.value);close();render()};
+  picker.querySelector("[data-date-today]").onclick=()=>{input.value=key(today);input.dispatchEvent(new Event("change",{bubbles:true}));label.textContent=today.toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"numeric"});month=parse(input.value);close();render()};
+  input.addEventListener("change",()=>{label.textContent=input.value?new Date(input.value+"T00:00:00").toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"numeric"}):"เลือกวันที่";month=parse(input.value);render()});
+ });
  overlay.querySelectorAll("[data-icon-choice]").forEach(button=>button.onclick=()=>{
   overlay.querySelector('input[name="iconKey"]').value=button.dataset.iconChoice;
   const categoryInput=overlay.querySelector('input[name="subcategoryId"]'),accountSelect=overlay.querySelector('[data-form-select] input[name="accountId"]')?.closest("[data-form-select]");
@@ -303,7 +333,7 @@ function showDialog(title,fields,onSave,item={}){
   overlay.querySelectorAll("[data-icon-choice]").forEach(option=>option.classList.toggle("is-selected",option===button));
  });
  overlay.onclick=e=>{if(e.target===overlay)overlay.remove()};
- overlay.querySelector("form").onsubmit=e=>{e.preventDefault();onSave(Object.fromEntries(new FormData(e.currentTarget)));overlay.remove();toast("บันทึกข้อมูลแล้ว")};
+ overlay.querySelector("form").onsubmit=e=>{e.preventDefault();const dateInput=e.currentTarget.querySelector(".fm-date-value");if(dateInput&&!dateInput.value){toast("กรุณาเลือกวันที่");dateInput.focus();return}onSave(Object.fromEntries(new FormData(e.currentTarget)));overlay.remove();toast("บันทึกข้อมูลแล้ว")};
 }
 let pendingReceipt=null;
 function receiptDraft(data){
