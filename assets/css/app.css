@@ -1974,24 +1974,25 @@ body[data-theme="light"] .form-select-menu button.form-select-option.is-selected
 .tx-account-name{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);font-size:11px;font-weight:600;white-space:nowrap}
 
 
-/* FlowMoney Date Picker — transparent, no gray */
+/* FlowMoney Date Picker — match other form inputs */
 .dialog.dialog-form .date-picker-field{position:relative}
 .fm-date-picker{position:relative;width:100%;min-width:0}
 .fm-date-value{position:absolute!important;width:1px!important;height:1px!important;min-height:1px!important;padding:0!important;margin:0!important;opacity:0!important;pointer-events:none!important;border:0!important;clip:rect(0,0,0,0)!important;overflow:hidden!important}
-.dialog.dialog-form .fm-date-trigger{width:100%;min-height:44px;padding:10px 13px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid transparent;border-radius:11px;background:transparent;color:#fff;text-align:left;font:inherit;font-size:12px;font-weight:500;cursor:pointer;transition:none}
-.dialog.dialog-form .fm-date-trigger:hover,.dialog.dialog-form .fm-date-trigger[aria-expanded="true"]{border-color:transparent;background:transparent;box-shadow:none}
-.fm-date-trigger svg{width:17px;height:17px;flex:none;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.fm-date-panel{position:absolute;z-index:120;top:calc(100% + 8px);left:0;width:min(100%,300px);padding:12px;border:1px solid transparent;border-radius:13px;background:transparent;color:#fff;box-shadow:none}
+.dialog.dialog-form .fm-date-trigger{box-sizing:border-box;width:100%;min-height:42px;padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #405268;border-radius:9px;background:#111c29;color:#f1f5f8;text-align:left;font:inherit;font-size:12px;font-weight:500;cursor:pointer;outline:none;transition:border-color .16s,box-shadow .16s,background .16s}
+.dialog.dialog-form .fm-date-trigger:hover{border-color:#607b91}
+.dialog.dialog-form .fm-date-trigger:focus-visible,.dialog.dialog-form .fm-date-trigger[aria-expanded="true"]{border-color:#83d6c1;box-shadow:0 0 0 3px #83d6c11c;background:#142331}
+.fm-date-trigger svg{width:17px;height:17px;flex:none;fill:none;stroke:#f1f5f8;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fm-date-panel{position:absolute;z-index:120;top:calc(100% + 8px);left:0;width:min(100%,300px);padding:12px;border:1px solid #405268;border-radius:9px;background:#111c29;color:#f1f5f8;box-shadow:0 18px 42px #0008}
 .fm-date-panel[hidden]{display:none}
 .fm-calendar-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 12px}
-.fm-calendar-head strong{font-size:12px;font-weight:700;color:#fff}
-.fm-calendar-head button,.fm-calendar-today{min-width:31px;height:31px;border:1px solid transparent;border-radius:8px;background:transparent;color:#fff;font-size:19px;cursor:pointer}
-.fm-calendar-head button:hover,.fm-calendar-today:hover{background:transparent;border-color:transparent}
+.fm-calendar-head strong{font-size:12px;font-weight:700;color:#f1f5f8}
+.fm-calendar-head button,.fm-calendar-today{min-width:31px;height:31px;border:1px solid transparent;border-radius:7px;background:transparent;color:#f1f5f8;font-size:19px;cursor:pointer}
+.fm-calendar-head button:hover,.fm-calendar-today:hover{background:#142331;border-color:#405268}
 .fm-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
-.fm-calendar-grid span{display:grid;place-items:center;height:30px;color:#fff;font-size:10px;font-weight:700}
-.fm-calendar-grid button{height:33px;border:1px solid transparent;border-radius:8px;background:transparent;color:#fff;font:inherit;font-size:11px;cursor:pointer}
-.fm-calendar-grid button:hover{background:transparent;border-color:transparent;color:#fff}
-.fm-calendar-grid button.is-today{border-color:#fff;color:#fff;font-weight:800}
-.fm-calendar-grid button.is-selected{background:transparent;border-color:#fff;color:#fff;font-weight:800;text-decoration:underline;text-underline-offset:4px}
+.fm-calendar-grid span{display:grid;place-items:center;height:30px;color:#8799ab;font-size:10px;font-weight:700}
+.fm-calendar-grid button{height:33px;border:1px solid transparent;border-radius:7px;background:transparent;color:#f1f5f8;font:inherit;font-size:11px;cursor:pointer}
+.fm-calendar-grid button:hover{background:#142331;border-color:#405268;color:#fff}
+.fm-calendar-grid button.is-today{border-color:#83d6c1;color:#83d6c1;font-weight:800}
+.fm-calendar-grid button.is-selected{background:#83d6c1;border-color:#83d6c1;color:#10251f;font-weight:800}
 .fm-calendar-today{width:auto;height:auto;margin-top:11px;padding:7px 11px;font-size:11px;font-weight:700}
-.dialog.dialog-form .date-picker-field>small{color:#fff;font-size:10px;font-weight:400;line-height:1.4}
+.dialog.dialog-form .date-picker-field>small{color:#8799ab;font-size:10px;font-weight:400;line-height:1.4}
