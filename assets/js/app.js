@@ -232,8 +232,11 @@ function chatSend(form){
 function loadLayout(){try{return JSON.parse(localStorage.getItem(LAYOUT))||[]}catch{return []}}
 function saveLayout(){localStorage.setItem(LAYOUT,JSON.stringify(windows.map(({id,height,minimized,maximized})=>({id,height,minimized,maximized}))));localStorage.setItem("flowmoney.workspace.columns.v1",JSON.stringify(columnWidths))}
 function applyTheme(theme){const selected=theme==="light"?"light":"dark";document.body.dataset.theme=selected;document.querySelectorAll('input[name="theme"]').forEach(input=>{input.checked=input.value===selected});localStorage.setItem("flowmoney.theme",selected)}
-function start(){try{db=JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch{db=structuredClone(seed)}
-db.categories ||= structuredClone(seed.categories||[]);
+function start(){try{const saved=JSON.parse(localStorage.getItem(KEY));db=saved&&typeof saved==="object"&&!Array.isArray(saved)?saved:structuredClone(seed)}catch{db=structuredClone(seed)}
+// Repair incomplete or outdated local data before rendering any workspace windows.
+for(const key of ["categories","transactions","accounts","priorities","budgets","debts","customTables"]){
+ if(!Array.isArray(db[key]))db[key]=structuredClone(seed[key]||[]);
+}
  // Migrate personal categories to the eight agreed priority groups without dropping shop categories.
  if(db.priorityCategoryVersion!==1){
   const specs=[
