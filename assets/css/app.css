@@ -990,7 +990,7 @@ body[data-theme="light"] .dialog-backdrop{
 
 /* Unified button palette: dark gray for standard actions, green for primary actions */
 button{
-  background-color:#343a42!important;
+  background-color:#15171d!important;
   background-image:none!important;
   border-color:#4b535e!important;
   color:#f3f5f7!important;
