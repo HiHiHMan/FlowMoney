@@ -1582,3 +1582,14 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 
 /* Priority category markers */
 #app .priority-list .priority-heading .priority-dot{width:15px!important;height:15px!important;flex:0 0 15px!important;vertical-align:middle!important;margin-right:8px!important}
+
+
+/* Explicit priority dot palette: do not depend on saved category colors */
+#app .priority-list .priority-heading .priority-dot.priority-color-1{background-color:#38bdf8!important}
+#app .priority-list .priority-heading .priority-dot.priority-color-2{background-color:#a78bfa!important}
+#app .priority-list .priority-heading .priority-dot.priority-color-3{background-color:#facc15!important}
+#app .priority-list .priority-heading .priority-dot.priority-color-4{background-color:#ec4899!important}
+#app .priority-list .priority-heading .priority-dot.priority-color-5{background-color:#22d3ee!important}
+#app .priority-list .priority-heading .priority-dot.priority-color-6{background-color:#818cf8!important}
+#app .priority-list .priority-heading .priority-dot.priority-color-7{background-color:#c084fc!important}
+#app .priority-list .priority-heading .priority-dot.priority-color-8{background-color:#e879f9!important}
