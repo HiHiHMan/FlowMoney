@@ -218,8 +218,18 @@ function bindWindows(){
 
  }));
  $$("[data-min]",host).forEach(b=>b.onclick=()=>{const w=find(b.dataset.min);if(!w)return;w.minimized=true;if(active===w.id){const next=windows.find(x=>!x.minimized);active=next?.id||null;}saveLayout();drawWindows()});
- $("[data-max]",host).forEach(b=>b.onclick=()=>{const w=find(b.dataset.max);if(!w)return;w.maximized=!w.maximized;if(w.maximized){w.minimized=false;active=w.id;w.z=++z;}saveLayout();drawWindows()});
- $$("[data-close]",host).forEach(b=>b.onclick=()=>{windows=windows.filter(w=>w.id!==b.dataset.close);active=windows.filter(w=>!w.minimized).at(-1)?.id||null;saveLayout();drawWindows()});
+ // Handle window controls in capture phase so nested window interactions cannot swallow clicks.
+ host.removeEventListener("click",host._windowControlHandler,true);
+ host._windowControlHandler=e=>{
+  const maximize=e.target.closest("[data-max]");
+  const close=e.target.closest("[data-close]");
+  if(!maximize&&!close)return;
+  e.preventDefault();e.stopPropagation();
+  if(maximize){const w=find(maximize.dataset.max);if(!w)return;w.maximized=!w.maximized;if(w.maximized){w.minimized=false;active=w.id;w.z=++z;}}
+  else if(close){windows=windows.filter(w=>w.id!==close.dataset.close);active=windows.filter(w=>!w.minimized).at(-1)?.id||null;}
+  saveLayout();drawWindows();
+ };
+ host.addEventListener("click",host._windowControlHandler,true);
  $$("[data-restore]").forEach(b=>b.onclick=()=>{const w=find(b.dataset.restore);if(!w)return;w.minimized=false;focus(w.id);saveLayout();drawWindows()});
  $$("[data-open]",host).forEach(b=>b.onclick=()=>openWindow(b.dataset.open));
  $$("[data-add]",host).forEach(b=>b.onclick=()=>addForm(b.dataset.add));
