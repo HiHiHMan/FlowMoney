@@ -2044,3 +2044,19 @@ body[data-theme="light"] .form-select-menu button.form-select-option.is-selected
 #app .tax-year-field select{min-width:130px}
 #app .account-owner-text{color:var(--muted);font-size:10px}
 @media(max-width:680px){#app .tax-filters{width:100%}#app .tax-filters .tax-year-field{flex:1;min-width:120px}}
+
+
+/* Compact tax settings to reduce visual noise */
+#app .tax-settings-section{gap:0;padding:0;overflow:hidden}
+#app .tax-settings-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer;list-style:none}
+#app .tax-settings-summary::-webkit-details-marker{display:none}
+#app .tax-settings-summary>span:first-child{display:flex;flex-direction:column;gap:4px}
+#app .tax-settings-summary b{font-size:12px;color:var(--text)}
+#app .tax-settings-summary small{font-size:10px;font-weight:400;color:var(--muted)}
+#app .tax-settings-indicator{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:10px;white-space:nowrap}
+#app .tax-settings-indicator i{font-size:16px;font-style:normal;transition:transform .18s}
+#app .tax-settings-section[open] .tax-settings-indicator i{transform:rotate(180deg)}
+#app .tax-settings-section .tax-input-grid{padding:0 16px 16px;gap:10px 14px}
+#app .tax-input-grid label{gap:5px;font-size:10px}
+#app .tax-input-grid input{min-height:36px;padding:7px 10px;font-size:12px}
+#app .tax-input-grid small{font-size:9px}
