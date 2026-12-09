@@ -338,7 +338,7 @@ body{
 *:not(body)::after,
 body::before,
 body::after{
-  background:transparent!important;
+  background-color:#00000000!important;
   background-image:none!important;
 }
 
