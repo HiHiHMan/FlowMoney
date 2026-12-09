@@ -123,8 +123,8 @@ function content(id){
  if(id==="custom")return `<h2>ตารางกำหนดเอง</h2><div class="subline">สร้างตารางเสริมพร้อมคอลัมน์ตามรูปแบบข้อมูลของคุณ</div><div class="section-title"><h3>ตารางของฉัน</h3><button class="btn primary" data-add="custom-table">＋ สร้างตาราง</button></div>${db.customTables.map(t=>`<div class="panel-table"><div class="section-title"><b>${esc(t.name)}</b><button class="btn" data-custom-addcol="${t.id}">＋ คอลัมน์</button><button class="btn primary" data-custom-addrow="${t.id}">＋ แถว</button></div><div class="table-wrap"><table><thead><tr>${t.columns.map(c=>`<th>${esc(c.name)}</th>`).join("")}<th></th></tr></thead><tbody>${t.rows.map(r=>`<tr>${t.columns.map(c=>`<td>${esc(r[c.id])}</td>`).join("")}<td><button class="btn danger" data-custom-del="${t.id},${r.id}">ลบ</button></td></tr>`).join("")}</tbody></table></div></div>`).join("")}`;
 
 }
-function subcategoryOptions(){return (db.categories||[]).flatMap(group=>(group.children||[]).map(child=>({id:child.id,categoryId:group.id,label:group.name+" / "+child.name,name:child.name,scope:group.id==="cg3"||group.name==="ค่าใช้จ่ายร้านค้า"?"business":"personal"})))}
-function subcategoryInfo(id){for(const group of db.categories||[]){const child=(group.children||[]).find(item=>String(item.id)===String(id));if(child)return {categoryId:group.id,subcategoryId:child.id,group:group.name,color:group.color||"#64748b",child:child.name,scope:group.id==="cg3"||group.name==="ค่าใช้จ่ายร้านค้า"?"business":"personal"}}return {categoryId:"",subcategoryId:"",group:"ไม่ระบุ",color:"#64748b",child:"ไม่ระบุ",scope:"personal"}}
+function subcategoryOptions(){return (db.categories||[]).flatMap(group=>(group.children||[]).map(child=>({id:child.id,categoryId:group.id,label:group.name+" / "+child.name,name:child.name,scope:["cg3","cg5"].includes(group.id)||["ค่าใช้จ่ายร้านค้า","รายได้"].includes(group.name)?"business":"personal"})))}
+function subcategoryInfo(id){for(const group of db.categories||[]){const child=(group.children||[]).find(item=>String(item.id)===String(id));if(child)return {categoryId:group.id,subcategoryId:child.id,group:group.name,color:group.color||"#64748b",child:child.name,scope:["cg3","cg5"].includes(group.id)||["ค่าใช้จ่ายร้านค้า","รายได้"].includes(group.name)?"business":"personal"}}return {categoryId:"",subcategoryId:"",group:"ไม่ระบุ",color:"#64748b",child:"ไม่ระบุ",scope:"personal"}}
 function createDemoTransactions(){
  const pick=(groupId,name)=>{
   const group=(db.categories||[]).find(item=>item.id===groupId);
@@ -136,7 +136,7 @@ function createDemoTransactions(){
   {id:"demo-tx-1",description:"ซื้ออาหาร",amount:150,type:"expense",groupId:"pc1",subcategory:"อาหาร",scope:"personal",accountId:"a1",date:"2026-12-09",time:"08:30"},
   {id:"demo-tx-2",description:"เติมน้ำมันรถ",amount:1200,type:"expense",groupId:"pc5",subcategory:"ค่าน้ำมัน",scope:"personal",accountId:"a2",date:"2026-12-08",time:"17:45"},
   {id:"demo-tx-3",description:"เงินออมประจำเดือน",amount:2000,type:"expense",groupId:"pc7",subcategory:"เงินออม",scope:"personal",accountId:"a2",date:"2026-12-07",time:"09:15"},
-  {id:"demo-tx-4",description:"ขายเสื้อผ้าออนไลน์",amount:1590,type:"income",groupId:shop?.id,subcategory:"ต้นทุนสินค้า",scope:"business",accountId:"a3",date:"2026-12-06",time:"13:20"},
+  {id:"demo-tx-4",description:"ขายเสื้อผ้าออนไลน์",amount:1590,type:"income",groupId:"cg5",subcategory:"ขายสินค้า",scope:"business",accountId:"a3",date:"2026-12-06",time:"13:20"},
   {id:"demo-tx-5",description:"ซื้อบรรจุภัณฑ์",amount:320,type:"expense",groupId:shop?.id,subcategory:"บรรจุภัณฑ์",scope:"business",accountId:"a4",date:"2026-12-05",time:"11:10"}
  ];
  return samples.map(sample=>{
