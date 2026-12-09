@@ -255,7 +255,7 @@ for(const key of ["categories","transactions","accounts","priorities","budgets",
 db.categories=db.categories.map(group=>({...group,children:Array.isArray(group.children)?group.children.filter(child=>child&&typeof child==="object"&&!Array.isArray(child)):[]}));
 db.customTables=db.customTables.map(table=>({...table,columns:Array.isArray(table.columns)?table.columns.filter(column=>column&&typeof column==="object"):[],rows:Array.isArray(table.rows)?table.rows.filter(row=>row&&typeof row==="object"):[]}));
  // Migrate personal categories to the eight agreed priority groups without dropping shop categories.
- if(db.priorityCategoryVersion!==2){
+ if(db.priorityCategoryVersion!==1){
   const specs=[
    {id:"pc1",priorityId:"p1",name:"ค่าใช้จ่ายจำเป็น",color:"#38bdf8",children:["อาหาร","น้ำดื่ม","ค่าน้ำ","ค่าไฟ","อินเทอร์เน็ต"]},
    {id:"pc2",priorityId:"p2",name:"หนี้สิน",color:"#a78bfa",children:["ค่างวดรถ","บัตรเครดิต","หนี้ส่วนบุคคล","ผ่อนสินค้า"]},
@@ -298,7 +298,7 @@ db.customTables=db.customTables.map(table=>({...table,columns:Array.isArray(tabl
     "ค่าใช้จ่ายเพื่อความสุข งานอดิเรก และสังคม"
    ][i],color:spec.color,budget:Number(old.budget)||0,spent:Number(old.spent)||0};
   });
-  db.priorityCategoryVersion=2;
+  db.priorityCategoryVersion=1;
  }else{
   db.priorities||=structuredClone(seed.priorities||[]);
  }
