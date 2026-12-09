@@ -50,7 +50,7 @@ function drawWindows(){
  const maximized=windows.find(w=>w.maximized&&!w.minimized);
  const visible=windows.filter(w=>w!==maximized);
  host.innerHTML=[...(maximized?[`<div class="window-maximized-row">${renderWindow(maximized,windows.indexOf(maximized))}</div>`]:[]),...[0,1].map(column=>`<div class="window-column" data-window-column="${column}">${visible.map((w)=>({w,i:windows.indexOf(w)})).filter(item=>item.i%2===column).map(({w,i})=>renderWindow(w,i)).join("")}</div>`) ].join("");
- $("#taskbar-windows").innerHTML=windows.map(w=>`<button class="task-window ${w.id===active&&!w.minimized?"active":""}" data-restore="${w.id}">${definitions[w.id][1]}</button>`).join("");
+ $("#taskbar-windows").innerHTML=windows.map(w=>`<button class="task-window ${w.id===active&&!w.minimized?"active":""}" data-restore="${w.id}">${definitions[w.id][1]}</button>`).join("")+(windows.length?`<button class="taskbar-close-all" type="button" data-close-all title="ปิดหน้าต่างทั้งหมด" aria-label="ปิดหน้าต่างทั้งหมด"><span></span></button>`:"");
  bindWindows();
 }
 function taxYear(){return Number(db.taxSelectedYear||$("#windows [data-tax-year]")?.value||new Date().getFullYear())}
@@ -220,6 +220,8 @@ function bindWindows(){
   saveLayout();drawWindows();
  };
  host.addEventListener("click",host._windowControlHandler,true);
+ const closeAll=$("#taskbar-windows [data-close-all]");
+ if(closeAll)closeAll.onclick=()=>{windows=[];active=null;saveLayout();drawWindows();};
  $$("[data-restore]").forEach(b=>b.onclick=()=>{const w=find(b.dataset.restore);if(!w)return;w.minimized=false;focus(w.id);saveLayout();drawWindows()});
  $$("[data-open]",host).forEach(b=>b.onclick=()=>openWindow(b.dataset.open));
  $$("[data-add]",host).forEach(b=>b.onclick=()=>addForm(b.dataset.add));
