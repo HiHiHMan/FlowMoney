@@ -153,6 +153,9 @@ function bindWindows(){
  const host=$("#windows");
  bindCustomSelects(host);
  bindTransactionDeleteMenus(host);
+ host.querySelectorAll("[data-tax-class]").forEach(select=>select.onchange=()=>{db.taxClassifications||={};db.taxClassifications[select.dataset.taxClass]=select.value;persist();drawWindows()});
+ host.querySelectorAll("[data-tax-setting]").forEach(input=>input.onchange=()=>{const year=taxYear();db.taxSettings||={};db.taxSettings[year]||={allowance:60000,otherDeductions:0,withholding:0,businessExpenses:0};db.taxSettings[year][input.dataset.taxSetting]=Math.max(0,Number(input.value)||0);persist();drawWindows()});
+ host.querySelectorAll("[data-tax-year]").forEach(select=>select.onchange=()=>{db.taxSelectedYear=Number(select.value);persist();drawWindows()});
  // Bind each freshly-rendered priority button directly.
  host.querySelectorAll(".priority-order-actions button[data-priority-up],.priority-order-actions button[data-priority-down]").forEach(button=>{
   button.addEventListener("click",e=>{
