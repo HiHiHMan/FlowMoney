@@ -53,12 +53,12 @@ function drawWindows(){
 }
 function taxYear(){return Number(db.taxSelectedYear||$("#windows [data-tax-year]")?.value||new Date().getFullYear())}
 function taxOwner(){return db.taxSelectedOwner||"__unassigned__"}
-function taxSettings(year=taxYear(),owner=taxOwner()){db.taxSettingsByOwner||={};return db.taxSettingsByOwner[year+":"+owner]||db.taxSettings?.[year]||{allowance:60000,otherDeductions:0,withholding:0,businessExpenses:0}}
+function taxSettings(year=taxYear(),owner=taxOwner()){db.taxSettingsByOwner||={};return db.taxSettingsByOwner[year+":"+owner]||{allowance:60000,otherDeductions:0,withholding:0,businessExpenses:0}}
 function taxClass(tx){db.taxClassifications||={};return db.taxClassifications[tx.id]||"review"}
 function taxMoney(value){return money(Math.max(0,Number(value)||0))}
 function taxSummary(year,owner=taxOwner()){
  const ownedAccounts=new Set(db.accounts.filter(a=>(String(a.owner||"").trim()||"__unassigned__")===owner).map(a=>String(a.id)));
- const rows=db.transactions.filter(t=>t.type==="income"&&String(t.date||"").slice(0,4)===String(year)&&ownedAccounts.has(String(t.accountId||"")));
+ const rows=db.transactions.filter(t=>t.type==="income"&&String(t.date||"").slice(0,4)===String(year)&&(ownedAccounts.has(String(t.accountId||""))||(owner==="__unassigned__"&&!t.accountId)));
  const classified=rows.reduce((a,t)=>{const kind=taxClass(t);if(kind==="40-1")a.salary+=Number(t.amount)||0;else if(kind==="40-8")a.business+=Number(t.amount)||0;else if(kind==="42-9")a.exempt+=Number(t.amount)||0;else if(kind==="exclude")a.exclude+=Number(t.amount)||0;else a.review+=Number(t.amount)||0;return a},{salary:0,business:0,exempt:0,exclude:0,review:0});
  const settings=taxSettings(year,owner),salaryExpense=Math.min(classified.salary*.5,100000),netSalary=Math.max(0,classified.salary-salaryExpense);
  const netBusiness=Math.max(0,classified.business-(Number(settings.businessExpenses)||0));
