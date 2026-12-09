@@ -1663,3 +1663,6 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 
 /* Explicit visible dot for transaction subcategory labels. */
 #app .tx-category .tx-category-dot{display:inline-block!important;box-sizing:border-box!important;width:10px!important;height:10px!important;min-width:10px!important;max-width:10px!important;flex:0 0 10px!important;border-radius:50%!important;background-color:#64748b;opacity:1!important;visibility:visible!important;padding:0!important;border:0!important;}
+
+/* Keep budget percentage bars compact instead of stretching across the row. */
+#app .budget-row .bar{width:140px;max-width:100%;margin-top:6px}
