@@ -1929,3 +1929,5 @@ body[data-theme="light"] .form-select-menu{border-color:#d6e0e9;background:#fff;
 body[data-theme="light"] .form-select-option{color:#536477}
 body[data-theme="light"] .form-select-option:hover{background:#eef5f3;color:#243a36}
 body[data-theme="light"] .form-select-option.is-selected{background:#e3f3ed;color:#28745e}
+
+.tx-account-name{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);font-size:11px;font-weight:600;white-space:nowrap}
