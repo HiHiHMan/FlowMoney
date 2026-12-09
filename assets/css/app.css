@@ -1758,3 +1758,151 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
  .dialog-account .account-icon-option{height:69px}
  .dialog-account .account-icon-option svg{width:20px;height:20px}
 }
+
+
+/* Unified add/edit dialogs for workspace pages */
+.dialog.dialog-form{
+ position:relative;
+ width:min(570px,100%);
+ max-height:min(86dvh,760px);
+ overflow:auto;
+ padding:25px 27px 21px;
+ border:1px solid #40566b;
+ border-radius:16px;
+ background:linear-gradient(150deg,#202f40 0%,#182636 62%,#152231 100%);
+ box-shadow:0 26px 80px #0009,0 0 0 1px #83d6c114;
+}
+.dialog.dialog-form:before{
+ content:"";
+ position:absolute;
+ top:0;left:0;right:0;
+ height:3px;
+ background:linear-gradient(90deg,#4c9f89,#9be4ce 50%,#477e72);
+}
+.dialog-form-heading{
+ margin:0 0 21px;
+ padding:0 0 15px;
+ border-bottom:1px solid #35475a;
+}
+.dialog-form-heading h3{
+ margin:0 0 5px;
+ color:#f0f5f8;
+ font-size:18px;
+ font-weight:650;
+ letter-spacing:-.2px;
+}
+.dialog-form-heading p{
+ margin:0;
+ color:#91a3b5;
+ font-size:11px;
+ line-height:1.55;
+}
+.dialog.dialog-form .field-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:16px 14px;
+ margin:0;
+}
+.dialog.dialog-form .dialog-form-field{
+ display:flex;
+ flex-direction:column;
+ gap:7px;
+ min-width:0;
+ color:#c4d0dc;
+ font-size:11px;
+ font-weight:600;
+}
+.dialog.dialog-form .dialog-form-field>span{line-height:1.35}
+.dialog.dialog-form .dialog-form-field input,
+.dialog.dialog-form .dialog-form-field select{
+ box-sizing:border-box;
+ width:100%;
+ min-width:0;
+ min-height:42px;
+ padding:9px 11px;
+ border:1px solid #405268;
+ border-radius:9px;
+ background:#111c29;
+ color:#f1f5f8;
+ font-size:12px;
+ outline:none;
+ transition:border-color .16s,box-shadow .16s,background .16s;
+}
+.dialog.dialog-form .dialog-form-field input:hover,
+.dialog.dialog-form .dialog-form-field select:hover{border-color:#607b91}
+.dialog.dialog-form .dialog-form-field input:focus,
+.dialog.dialog-form .dialog-form-field select:focus{
+ border-color:#83d6c1;
+ box-shadow:0 0 0 3px #83d6c11c;
+ background:#142331;
+}
+.dialog.dialog-form .dialog-form-field input::placeholder{color:#77899a}
+.dialog.dialog-form .dialog-form-field small{
+ color:#8799ab;
+ font-size:10px;
+ font-weight:400;
+ line-height:1.4;
+}
+.dialog.dialog-form .dialog-actions{
+ position:sticky;
+ bottom:-21px;
+ margin:23px -27px -21px;
+ padding:14px 27px 17px;
+ border-top:1px solid #35475a;
+ background:linear-gradient(180deg,#182636f2,#182636 30%);
+}
+.dialog.dialog-form .dialog-actions .btn{
+ min-width:94px;
+ min-height:38px;
+ border-radius:8px;
+ font-size:11px;
+}
+.dialog.dialog-form .dialog-actions .btn:not(.primary){
+ background:#2b3949;
+ border-color:#46586c;
+ color:#d5dfe8;
+}
+.dialog.dialog-form .dialog-actions .btn.primary{
+ background:linear-gradient(135deg,#a2ead4,#65bda5);
+ border-color:#82d4bb;
+ color:#10251f;
+ box-shadow:0 5px 15px #4d9b8133;
+}
+.dialog.dialog-form .dialog-actions .btn.primary:hover{filter:brightness(1.07);transform:translateY(-1px)}
+body[data-theme="light"] .dialog.dialog-form{
+ background:linear-gradient(150deg,#fff 0%,#f7fafc 100%);
+ border-color:#d6dee7;
+ box-shadow:0 24px 70px #17253635;
+}
+body[data-theme="light"] .dialog-form-heading{border-color:#e2e8ef}
+body[data-theme="light"] .dialog-form-heading h3{color:#263445}
+body[data-theme="light"] .dialog-form-heading p{color:#718096}
+body[data-theme="light"] .dialog.dialog-form .dialog-form-field{color:#46515d!important}
+body[data-theme="light"] .dialog.dialog-form .dialog-form-field input,
+body[data-theme="light"] .dialog.dialog-form .dialog-form-field select{
+ background:#fff;
+ border-color:#d5dee8;
+ color:#263445;
+}
+body[data-theme="light"] .dialog.dialog-form .dialog-form-field input:focus,
+body[data-theme="light"] .dialog.dialog-form .dialog-form-field select:focus{
+ border-color:#4c9f89;
+ background:#fff;
+ box-shadow:0 0 0 3px #4c9f891c;
+}
+body[data-theme="light"] .dialog.dialog-form .dialog-form-field small{color:#788697}
+body[data-theme="light"] .dialog.dialog-form .dialog-actions{
+ border-color:#e2e8ef;
+ background:linear-gradient(180deg,#f8fafcf2,#f8fafc 30%);
+}
+body[data-theme="light"] .dialog.dialog-form .dialog-actions .btn:not(.primary){
+ background:#edf2f7;
+ border-color:#d5dee8;
+ color:#46515d;
+}
+@media(max-width:600px){
+ .dialog.dialog-form{padding:22px 17px 17px;max-height:88dvh}
+ .dialog.dialog-form .field-grid{grid-template-columns:minmax(0,1fr);gap:13px}
+ .dialog.dialog-form .dialog-actions{bottom:-17px;margin:20px -17px -17px;padding:12px 17px 14px}
+ .dialog-form-heading{margin-bottom:17px}
+}
