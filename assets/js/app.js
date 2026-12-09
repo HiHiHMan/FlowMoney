@@ -229,14 +229,10 @@ function addForm(kind){const schemas={
  };const [title,fields]=schemas[kind];showDialog(title,fields,values=>{const id=uid();if(kind==="custom-table")db.customTables.push({id,name:values.name,columns:[{id:"name",name:"ชื่อรายการ"}],rows:[]});else{const target={transaction:"transactions",budget:"budgets",account:"accounts",debt:"debts"}[kind];const record={id,...values};for(const [k,,type] of fields)if(type==="number")record[k]=Number(record[k]||0);if(kind==="transaction"){const info=subcategoryInfo(record.subcategoryId);record.scope=info.scope;record.accountId=db.accounts.find(a=>a.scope===info.scope)?.id||db.accounts[0]?.id;}db[target].push(record)}persist();drawWindows()})}
 function editForm(kind,id){const maps={transaction:["transactions",[["description","รายละเอียด","text"],["amount","จำนวนเงิน","number"],["type","ประเภท","select:income,expense"],["subcategoryId","หมวดหมู่ย่อย","subcategory"],["date","วันที่","date"],["time","เวลา","time"]]],priority:["priorities",[["rank","ระดับ","text"],["name","ชื่อ","text"],["description","รายละเอียด","text"],["budget","งบประมาณ","number"],["spent","ใช้ไป","number"]]],budget:["budgets",[["name","ชื่องบ","text"],["limit","วงเงิน","number"],["used","ใช้ไป","number"],["scope","ขอบเขต","select:personal,business"]]],account:["accounts",[["name","ชื่อบัญชี","text"],["type","ประเภท","text"],["balance","ยอดเงิน","number"],["scope","ขอบเขต","select:personal,business"]]],debt:["debts",[["name","ชื่อหนี้","text"],["person","ผู้รับผิดชอบ","text"],["principal","ยอดเริ่มต้น","number"],["remaining","ยอดคงเหลือ","number"],["payment","ค่างวด","number"],["due","วันครบกำหนด","date"]]]};const [target,fields]=maps[kind],item=db[target].find(x=>x.id===id);showDialog("แก้ไขข้อมูล",fields,values=>{for(const [k,,type] of fields)item[k]=type==="number"?Number(values[k]||0):values[k];if(kind==="transaction"){const info=subcategoryInfo(item.subcategoryId);delete item.categoryId;item.scope=info.scope;}persist();drawWindows()},item)}
 function showDialog(title,fields,onSave,item={}){
- const overlay=document.createElement("div"),isAccount=title==="เพิ่มบัญชี";
+ const overlay=document.createElement("div"),isAccount=title==="เพิ่มบัญชี",isEdit=title==="แก้ไขข้อมูล";
  overlay.className="dialog-backdrop";
- const accountHelp={
-  name:["ตั้งชื่อให้จำได้ง่าย","เช่น บัญชีธนาคารหลัก หรือ เงินสด"],
-  type:["ระบุชนิดของบัญชี","เช่น ธนาคาร, เงินสด หรือ E-Wallet"],
-  scope:["เลือกว่าบัญชีนี้ใช้กับส่วนไหน","ส่วนตัว หรือ ใช้สำหรับร้านค้า"],
-  balance:["ใส่ยอดเงินที่มีอยู่ในบัญชีตอนเริ่มต้น","ใส่ 0 ได้ หากยังไม่มียอดเงิน"]
- };
+ const accountHelp={name:["ตั้งชื่อให้จำได้ง่าย","เช่น บัญชีธนาคารหลัก หรือ เงินสด"],type:["ระบุชนิดของบัญชี","เช่น ธนาคาร, เงินสด หรือ E-Wallet"],scope:["เลือกว่าบัญชีนี้ใช้กับส่วนไหน","ส่วนตัว หรือ ใช้สำหรับร้านค้า"],balance:["ใส่ยอดเงินที่มีอยู่ในบัญชีตอนเริ่มต้น","ใส่ 0 ได้ หากยังไม่มียอดเงิน"]};
+ const fieldHelp={description:"ตั้งชื่อรายการให้สังเกตได้ง่าย",amount:"ระบุจำนวนเงินเป็นบาท",type:"เลือกประเภทรายการที่ต้องการบันทึก",subcategoryId:"เลือกหมวดหมู่ย่อยที่ตรงกับรายการ",date:"วันที่เกิดรายการ",time:"เวลาที่ทำรายการ",name:"ตั้งชื่อให้เข้าใจได้ทันที",scope:"เลือกว่าใช้กับการเงินส่วนตัวหรือร้านค้า",limit:"วงเงินสูงสุดที่ต้องการกำหนด",used:"ยอดที่ใช้ไปแล้วในปัจจุบัน",person:"ชื่อผู้รับผิดชอบหรือเจ้าของหนี้",principal:"ยอดหนี้ตั้งต้นก่อนชำระ",remaining:"ยอดหนี้ที่ยังต้องชำระ",payment:"จำนวนเงินที่ต้องจ่ายในแต่ละงวด",due:"วันที่ครบกำหนดชำระ"};
  const markup=fields.map(([k,label,type])=>{
   const parts=type.split(":"),kind=parts[0];
   if(kind==="account-icon"){
@@ -245,19 +241,19 @@ function showDialog(title,fields,onSave,item={}){
   }
   if(kind==="subcategory"){
    const selected=item[k]||defaultSubcategoryId(item.scope),options=subcategoryOptions();
-   return '<label class="field">'+label+'<select name="'+k+'" required>'+options.map(option=>'<option value="'+esc(option.id)+'" '+(String(selected)===String(option.id)?"selected":"")+'>'+esc(option.label)+'</option>').join("")+'</select></label>';
+   return '<label class="field dialog-form-field"><span>'+label+'</span><select name="'+k+'" required>'+options.map(option=>'<option value="'+esc(option.id)+'" '+(String(selected)===String(option.id)?"selected":"")+'>'+esc(option.label)+'</option>').join("")+'</select><small>'+fieldHelp[k]+'</small></label>';
   }
   if(kind==="select"){
-   const opts=parts[1].split(",");
-   const selectOptions=opts.map(o=>'<option value="'+o+'" '+(item[k]===o?"selected":"")+'>'+(o==="personal"?"ส่วนตัว":o==="business"?"ร้านค้า":o)+'</option>').join("");
-   const control='<select name="'+k+'">'+selectOptions+'</select>';
-   return isAccount?'<label class="field account-form-field"><span>'+label+'</span>'+control+'<small>'+accountHelp[k][1]+'</small></label>':'<label class="field">'+label+control+'</label>';
+   const opts=parts[1].split(","),selectOptions=opts.map(o=>'<option value="'+o+'" '+(item[k]===o?"selected":"")+'>'+(o==="personal"?"ส่วนตัว":o==="business"?"ร้านค้า":o==="income"?"รายรับ":o==="expense"?"รายจ่าย":o)+'</option>').join("");
+   const control='<select name="'+k+'" required>'+selectOptions+'</select>';
+   return isAccount?'<label class="field account-form-field"><span>'+label+'</span>'+control+'<small>'+accountHelp[k][1]+'</small></label>':'<label class="field dialog-form-field"><span>'+label+'</span>'+control+'<small>'+fieldHelp[k]+'</small></label>';
   }
-  const placeholder=isAccount?({name:"เช่น บัญชีธนาคารหลัก",type:"เช่น ธนาคาร / เงินสด / E-Wallet",balance:"0"}[k]||""):"";
-  const control='<input name="'+k+'" type="'+kind+'" value="'+esc(item[k]??"")+'" '+(isAccount?'placeholder="'+placeholder+'"':"")+' required>';
-  return isAccount?'<label class="field account-form-field"><span>'+label+'</span>'+control+'<small>'+accountHelp[k][1]+'</small></label>':'<label class="field">'+label+control+'</label>';
+  const placeholder=isAccount?({name:"เช่น บัญชีธนาคารหลัก",type:"เช่น ธนาคาร / เงินสด / E-Wallet",balance:"0"}[k]||""):({description:"เช่น ซื้อวัตถุดิบ, รับเงินจากลูกค้า",amount:"0",name:"ระบุชื่อ",person:"ระบุชื่อผู้รับผิดชอบ"}[k]||"");
+  const control='<input name="'+k+'" type="'+kind+'" value="'+esc(item[k]??"")+'" '+(placeholder?'placeholder="'+placeholder+'"':"")+(kind==="number"?' min="0" step="0.01"':"")+' required>';
+  return isAccount?'<label class="field account-form-field"><span>'+label+'</span>'+control+'<small>'+accountHelp[k][1]+'</small></label>':'<label class="field dialog-form-field"><span>'+label+'</span>'+control+(fieldHelp[k]?'<small>'+fieldHelp[k]+'</small>':"")+'</label>';
  }).join("");
- overlay.innerHTML='<form class="dialog '+(title==="แก้ไขข้อมูล"?"dialog-edit":"")+(isAccount?" dialog-account":"")+'">'+(isAccount?'<div class="account-dialog-intro"><div><h3>'+title+'</h3><p>เพิ่มบัญชีที่คุณใช้เก็บหรือรับจ่ายเงิน กรอกข้อมูลพื้นฐานแล้วเลือกสัญลักษณ์</p></div></div>':'<h3>'+title+'</h3>')+'<div class="field-grid '+(isAccount?"account-form-grid":"")+'">'+markup+'</div><div class="dialog-actions"><button type="button" class="btn" data-cancel>ยกเลิก</button><button class="btn primary">'+(isAccount?"เพิ่มบัญชี":"บันทึก")+'</button></div></form>';
+ const heading=isAccount?'<div class="account-dialog-intro"><div><h3>'+title+'</h3><p>เพิ่มบัญชีที่คุณใช้เก็บหรือรับจ่ายเงิน กรอกข้อมูลพื้นฐานแล้วเลือกสัญลักษณ์</p></div></div>':'<div class="dialog-form-heading"><h3>'+title+'</h3><p>'+(isEdit?"ปรับปรุงรายละเอียดให้เป็นข้อมูลล่าสุด":"กรอกข้อมูลด้านล่างให้ครบถ้วน")+'</p></div>';
+ overlay.innerHTML='<form class="dialog '+(isEdit?"dialog-edit ":"")+(isAccount?"dialog-account":"dialog-form")+'">'+heading+'<div class="field-grid '+(isAccount?"account-form-grid":"")+'">'+markup+'</div><div class="dialog-actions"><button type="button" class="btn" data-cancel>ยกเลิก</button><button class="btn primary">'+(isAccount?"เพิ่มบัญชี":isEdit?"บันทึกการแก้ไข":"เพิ่มข้อมูล")+'</button></div></form>';
  document.body.append(overlay);
  overlay.querySelector("[data-cancel]").onclick=()=>overlay.remove();
  overlay.querySelectorAll("[data-icon-choice]").forEach(button=>button.onclick=()=>{
