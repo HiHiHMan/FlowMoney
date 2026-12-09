@@ -2036,3 +2036,11 @@ body[data-theme="light"] .form-select-menu button.form-select-option.is-selected
 #app .tax-breakdown .tax-breakdown-result{margin-top:5px;padding:13px;border:1px solid #397b69;border-radius:9px;background:#183b3726;font-weight:700}
 #app .tax-breakdown .tax-breakdown-result span,#app .tax-breakdown .tax-breakdown-result b{color:#34d399}
 @media(max-width:680px){#app .tax-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#app .tax-total-card{grid-column:1/-1}#app .tax-input-grid{grid-template-columns:1fr}#app .tax-page-head{flex-direction:column}}
+
+/* Tax owner selector and account ownership */
+#app .tax-filters{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+#app .tax-owner-hint{padding:10px 13px;border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--accent) 7%,var(--panel));color:var(--muted);font-size:11px}
+#app .tax-owner-hint b{color:var(--text)}
+#app .tax-year-field select{min-width:130px}
+#app .account-owner-text{color:var(--muted);font-size:10px}
+@media(max-width:680px){#app .tax-filters{width:100%}#app .tax-filters .tax-year-field{flex:1;min-width:120px}}
