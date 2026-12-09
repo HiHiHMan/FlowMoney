@@ -1597,3 +1597,9 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 #app .priority-list .priority-heading .priority-dot.priority-color-6{background-color:var(--priority-color,#F97316)!important}
 #app .priority-list .priority-heading .priority-dot.priority-color-7{background-color:var(--priority-color,#6366F1)!important}
 #app .priority-list .priority-heading .priority-dot.priority-color-8{background-color:var(--priority-color,#84CC16)!important}
+
+
+/* Display business expenses as a peer row in the priority list. */
+#app .priority-list .priority-shop-row .priority-order{justify-content:flex-start;min-width:0}
+#app .priority-list .priority-shop-row .priority-order .rank{font-size:11px;white-space:nowrap}
+#app .priority-list .priority-shop-row .priority-heading .priority-dot{background-color:var(--priority-color,#94A3B8)!important}
