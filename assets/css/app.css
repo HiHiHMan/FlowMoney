@@ -2135,3 +2135,10 @@ body[data-theme="light"] .text-orange{
 #app .window-maximized-row{grid-column:1/-1!important;grid-row:auto!important;width:100%;min-width:0;}
 #app .window-maximized-row .window.maximized{position:relative!important;inset:auto!important;display:flex!important;grid-column:auto!important;grid-row:auto!important;width:100%!important;height:calc(100dvh - 170px)!important;min-height:320px!important;max-width:none!important;margin:0!important;z-index:2!important;border-radius:10px!important;}
 @media(max-width:900px){#app .window-maximized-row{grid-column:1!important;}#app .window-maximized-row .window.maximized{height:calc(100dvh - 170px)!important;min-height:260px!important;}}
+
+
+/* Taskbar close-all dot */
+#app .taskbar-close-all{width:15px;height:15px;min-width:15px;padding:0;border:1px solid #ff777d;background:#e85d66;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 3px #e85d6618;transition:transform .15s,background .15s;}
+#app .taskbar-close-all span{width:5px;height:5px;border-radius:50%;background:#fff;opacity:.9;}
+#app .taskbar-close-all:hover{background:#ff737b;transform:scale(1.14);}
+#app .taskbar-close-all:focus-visible{outline:2px solid #ff9da2;outline-offset:3px;}
