@@ -1672,3 +1672,30 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 #app .account-kind-icon{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:8px;background:color-mix(in srgb,var(--account-icon-color) 14%,transparent);color:var(--account-icon-color)}
 #app .account-kind-icon svg{display:block;width:17px;height:17px}
 #app .account-name-wrap .account-name-input{flex:1;min-width:0}
+
+/* Pencil affordance: account fields are directly editable on click. */
+#app .account-input:not(.account-scope-input){
+  cursor:text;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23899bad' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m16 4 4 4L8 20H4v-4L16 4Z'/%3E%3Cpath d='m14 6 4 4'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 6px center;
+  background-size:12px 12px;
+  padding-right:23px!important;
+}
+#app .account-input:not(.account-scope-input):hover,
+#app .account-input:not(.account-scope-input):focus{
+  background-color:rgba(137,155,173,.07);
+}
+#app .account-scope-input{
+  cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23899bad' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m16 4 4 4L8 20H4v-4L16 4Z'/%3E%3Cpath d='m14 6 4 4'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:left 5px center;
+  background-size:11px 11px;
+  padding-left:20px!important;
+}
+#app .account-balance-input{
+  background-position:left 5px center!important;
+  padding-left:21px!important;
+  padding-right:3px!important;
+}
