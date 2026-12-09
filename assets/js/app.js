@@ -228,6 +228,10 @@ function addForm(kind){const schemas={
  "custom-table":["สร้างตาราง",[["name","ชื่อตาราง","text"]]]
  };const [title,fields]=schemas[kind];showDialog(title,fields,values=>{const id=uid();if(kind==="custom-table")db.customTables.push({id,name:values.name,columns:[{id:"name",name:"ชื่อรายการ"}],rows:[]});else{const target={transaction:"transactions",budget:"budgets",account:"accounts",debt:"debts"}[kind];const record={id,...values};for(const [k,,type] of fields)if(type==="number")record[k]=Number(record[k]||0);if(kind==="transaction"){const info=subcategoryInfo(record.subcategoryId);record.scope=info.scope;record.accountId=db.accounts.find(a=>a.scope===info.scope)?.id||db.accounts[0]?.id;}db[target].push(record)}persist();drawWindows()})}
 function editForm(kind,id){const maps={transaction:["transactions",[["description","รายละเอียด","text"],["type","ประเภท","select:income,expense"],["amount","จำนวนเงิน","number"],["subcategoryId","หมวดหมู่ย่อย","subcategory"],["date","วันที่","date"],["time","เวลา","time"]]],priority:["priorities",[["rank","ระดับ","text"],["name","ชื่อ","text"],["description","รายละเอียด","text"],["budget","งบประมาณ","number"],["spent","ใช้ไป","number"]]],budget:["budgets",[["name","ชื่องบ","text"],["scope","ขอบเขต","select:personal,business"],["limit","วงเงิน","number"],["used","ใช้ไป","number"]]],account:["accounts",[["name","ชื่อบัญชี","text"],["type","ประเภท","text"],["balance","ยอดเงิน","number"],["scope","ขอบเขต","select:personal,business"]]],debt:["debts",[["name","ชื่อหนี้","text"],["person","ผู้รับผิดชอบ","text"],["principal","ยอดเริ่มต้น","number"],["remaining","ยอดคงเหลือ","number"],["payment","ค่างวด","number"],["due","วันครบกำหนด","date"]]]};const [target,fields]=maps[kind],item=db[target].find(x=>x.id===id);showDialog("แก้ไขข้อมูล",fields,values=>{for(const [k,,type] of fields)item[k]=type==="number"?Number(values[k]||0):values[k];if(kind==="transaction"){const info=subcategoryInfo(item.subcategoryId);delete item.categoryId;item.scope=info.scope;}persist();drawWindows()},item)}
+function formSelect(name,choices,selected){
+ const current=choices.find(option=>String(option.value)===String(selected))||choices[0];
+ return '<div class="form-select" data-form-select><input type="hidden" name="'+name+'" value="'+esc(current?.value??"")+'"><button type="button" class="form-select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>'+esc(current?.label??"เลือกข้อมูล")+'</span><i aria-hidden="true"></i></button><div class="form-select-menu" role="listbox" hidden>'+choices.map(option=>'<button type="button" role="option" aria-selected="'+(String(option.value)===String(current?.value))+'" class="form-select-option '+(String(option.value)===String(current?.value)?"is-selected":"")+'" data-value="'+esc(option.value)+'">'+esc(option.label)+'</button>').join("")+'</div></div>';
+}
 function showDialog(title,fields,onSave,item={}){
  const overlay=document.createElement("div"),isAccount=title==="เพิ่มบัญชี",isEdit=title==="แก้ไขข้อมูล";
  overlay.className="dialog-backdrop";
@@ -240,12 +244,12 @@ function showDialog(title,fields,onSave,item={}){
    return '<div class="field account-icon-field"><div class="account-icon-heading"><span>'+label+'</span><small>เลือกสัญลักษณ์ที่สื่อถึงบัญชีนี้</small></div><input type="hidden" name="'+k+'" value="'+selected+'"><div class="account-icon-options">'+accountIconChoices.map(([key,name])=>'<button type="button" class="account-icon-option '+(selected===key?"is-selected":"")+'" data-icon-choice="'+key+'" aria-label="'+name+'">'+accountIconSvg(key)+'<small>'+name+'</small><i aria-hidden="true">✓</i></button>').join("")+'</div></div>';
   }
   if(kind==="subcategory"){
-   const selected=item[k]||defaultSubcategoryId(item.scope),options=subcategoryOptions();
-   return '<label class="field dialog-form-field"><span>'+label+'</span><select name="'+k+'" required>'+options.map(option=>'<option value="'+esc(option.id)+'" '+(String(selected)===String(option.id)?"selected":"")+'>'+esc(option.label)+'</option>').join("")+'</select><small>'+fieldHelp[k]+'</small></label>';
+   const selected=item[k]||defaultSubcategoryId(item.scope),options=subcategoryOptions(),choices=options.map(option=>({value:option.id,label:option.label}));
+   return '<label class="field dialog-form-field"><span>'+label+'</span>'+formSelect(k,choices,selected)+'<small>'+fieldHelp[k]+'</small></label>';
   }
   if(kind==="select"){
-   const opts=parts[1].split(","),selectOptions=opts.map(o=>'<option value="'+o+'" '+(item[k]===o?"selected":"")+'>'+(o==="personal"?"ส่วนตัว":o==="business"?"ร้านค้า":o==="income"?"รายรับ":o==="expense"?"รายจ่าย":o)+'</option>').join("");
-   const control='<select name="'+k+'" required>'+selectOptions+'</select>';
+   const opts=parts[1].split(",").map(o=>({value:o,label:o==="personal"?"ส่วนตัว":o==="business"?"ร้านค้า":o==="income"?"รายรับ":o==="expense"?"รายจ่าย":o}));
+   const control=formSelect(k,opts,item[k]||opts[0]?.value);
    return isAccount?'<label class="field account-form-field"><span>'+label+'</span>'+control+'<small>'+accountHelp[k][1]+'</small></label>':'<label class="field dialog-form-field"><span>'+label+'</span>'+control+'<small>'+fieldHelp[k]+'</small></label>';
   }
   const placeholder=isAccount?({name:"เช่น บัญชีธนาคารหลัก",type:"เช่น ธนาคาร / เงินสด / E-Wallet",balance:"0"}[k]||""):({description:"เช่น ซื้อวัตถุดิบ, รับเงินจากลูกค้า",amount:"0",name:"ระบุชื่อ",person:"ระบุชื่อผู้รับผิดชอบ"}[k]||"");
@@ -256,6 +260,20 @@ function showDialog(title,fields,onSave,item={}){
  overlay.innerHTML='<form class="dialog '+(isEdit?"dialog-edit ":"")+(isAccount?"dialog-account":"dialog-form")+'">'+heading+'<div class="field-grid '+(isAccount?"account-form-grid":"")+'">'+markup+'</div><div class="dialog-actions"><button type="button" class="btn" data-cancel>ยกเลิก</button><button class="btn primary">'+(isAccount?"เพิ่มบัญชี":isEdit?"บันทึกการแก้ไข":"เพิ่มข้อมูล")+'</button></div></form>';
  document.body.append(overlay);
  overlay.querySelector("[data-cancel]").onclick=()=>overlay.remove();
+ overlay.querySelectorAll("[data-form-select]").forEach(select=>{
+  const trigger=select.querySelector(".form-select-trigger"),menu=select.querySelector(".form-select-menu"),value=select.querySelector('input[type="hidden"]');
+  trigger.onclick=()=>{
+   const opening=menu.hidden;
+   overlay.querySelectorAll(".form-select-menu").forEach(other=>{other.hidden=true;other.previousElementSibling?.setAttribute("aria-expanded","false")});
+   menu.hidden=!opening;trigger.setAttribute("aria-expanded",String(opening));
+  };
+  select.querySelectorAll(".form-select-option").forEach(option=>option.onclick=()=>{
+   value.value=option.dataset.value;
+   trigger.querySelector("span").textContent=option.textContent;
+   select.querySelectorAll(".form-select-option").forEach(choice=>{const active=choice===option;choice.classList.toggle("is-selected",active);choice.setAttribute("aria-selected",String(active))});
+   menu.hidden=true;trigger.setAttribute("aria-expanded","false");
+  });
+ });
  overlay.querySelectorAll("[data-icon-choice]").forEach(button=>button.onclick=()=>{
   overlay.querySelector('input[name="iconKey"]').value=button.dataset.iconChoice;
   overlay.querySelectorAll("[data-icon-choice]").forEach(option=>option.classList.toggle("is-selected",option===button));
