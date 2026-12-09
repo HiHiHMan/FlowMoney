@@ -1657,7 +1657,7 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 
 /* Recent transaction category color comes from the category manager group. */
 #app .tx-category{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
-#app .tx-category i{display:inline-block!important;flex:0 0 9px!important;width:9px!important;height:9px!important;min-width:9px!important;border-radius:50%!important;background-color:#64748b!important;opacity:1!important;visibility:visible!important}
+#app .tx-category i{display:inline-block!important;flex:0 0 9px!important;width:9px!important;height:9px!important;min-width:9px!important;border-radius:50%!important;opacity:1!important;visibility:visible!important}
 
 
 
