@@ -2127,19 +2127,11 @@ body[data-theme="light"] .text-orange{
 }
 
 
-/* Maximize a window across the complete desktop content area (below the top bar,
-   to the right of the dock, and above the taskbar). */
-#app .desktop-welcome{position:absolute!important;inset:0!important;overflow:hidden!important;}
-#app .window.maximized{
- position:absolute!important;
- inset:0!important;
- top:0!important;right:0!important;bottom:0!important;left:0!important;
- grid-column:auto!important;grid-row:auto!important;
- width:100%!important;height:100%!important;
- min-width:0!important;min-height:0!important;max-width:none!important;
- margin:0!important;border-radius:10px!important;
- z-index:3000!important;
-}
-@media(max-width:900px){
- #app .window.maximized{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;}
-}
+
+
+/* Maximized windows stay in workspace flow; other windows remain visible below. */
+#app .desktop-welcome{overflow-x:hidden!important;overflow-y:auto!important;}
+#app #windows{display:contents!important;}
+#app .window-maximized-row{grid-column:1/-1!important;grid-row:auto!important;width:100%;min-width:0;}
+#app .window-maximized-row .window.maximized{position:relative!important;inset:auto!important;display:flex!important;grid-column:auto!important;grid-row:auto!important;width:100%!important;height:calc(100dvh - 170px)!important;min-height:320px!important;max-width:none!important;margin:0!important;z-index:2!important;border-radius:10px!important;}
+@media(max-width:900px){#app .window-maximized-row{grid-column:1!important;}#app .window-maximized-row .window.maximized{height:calc(100dvh - 170px)!important;min-height:260px!important;}}
