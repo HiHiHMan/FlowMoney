@@ -19,7 +19,7 @@ const accountIconPaths={
 };
 const accountIconChoices=[["landmark","ธนาคาร"],["banknote","เงินสด"],["store","ร้านค้า"],["wallet","วอลเล็ต"],["credit-card","บัตร"],["coins","เหรียญ"],["piggy-bank","กระปุก"]];
 function accountIconSvg(key){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(accountIconPaths[key]||accountIconPaths.landmark)+'</svg>'}
-function accountIcon(account){const key=account.iconKey||"landmark";return '<span class="account-kind-icon" aria-hidden="true">'+accountIconSvg(key)+'</span>'}
+function accountIcon(account){const name=String(account.name||"").toLowerCase(),type=String(account.type||"").toLowerCase();let key=account.iconKey;if(!key){if(name.includes("wallet")||type.includes("wallet"))key="wallet";else if(name.includes("เงินสด")||type.includes("เงินสด")||type.includes("cash"))key="banknote";else if(name.includes("ร้านค้า")||type.includes("store"))key="store";else key="landmark"}return '<span class="account-kind-icon" aria-hidden="true">'+accountIconSvg(key)+'</span>'}
 function persist(){localStorage.setItem(KEY,JSON.stringify(db));$("#save-state").textContent="บันทึกแล้ว";setTimeout(()=>$("#save-state").textContent="บันทึกในเครื่อง",1800)}
 function toast(s){const el=$("#toast");el.textContent=s;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2000)}
 function total(type,scope){return db.transactions.filter(t=>(!type||t.type===type)&&(!scope||t.scope===scope)).reduce((a,t)=>a+Number(t.amount),0)}
@@ -223,7 +223,7 @@ document.addEventListener("pointercancel",()=>{if(!drag)return;drag=null;$$("[da
 function addForm(kind){const schemas={
  transaction:["เพิ่มธุรกรรม",[["description","รายละเอียด","text"],["amount","จำนวนเงิน","number"],["type","ประเภท","select:income,expense"],["subcategoryId","หมวดหมู่ย่อย","subcategory"],["date","วันที่","date"],["time","เวลา","time"]]],
  budget:["เพิ่มงบประมาณ",[["name","ชื่องบ","text"],["limit","วงเงิน","number"],["used","ใช้ไป","number"],["scope","ขอบเขต","select:personal,business"]]],
- account:["เพิ่มบัญชี",[["name","ชื่อบัญชี","text"],["type","ประเภท","text"],["iconKey","เลือกรูปแบบไอคอน","account-icon"],["balance","ยอดเริ่มต้น","number"],["scope","ขอบเขต","select:personal,business"]]],
+ account:["เพิ่มบัญชี",[["name","1. ชื่อบัญชี","text"],["type","2. ประเภทบัญชี","text"],["scope","3. ขอบเขตบัญชี","select:personal,business"],["balance","4. ยอดเงินเริ่มต้น","number"],["iconKey","5. เลือกไอคอนบัญชี","account-icon"]]],
  debt:["เพิ่มหนี้",[["name","ชื่อหนี้","text"],["person","ผู้รับผิดชอบ","text"],["principal","ยอดเริ่มต้น","number"],["remaining","ยอดคงเหลือ","number"],["payment","ค่างวด","number"],["due","วันครบกำหนด","date"]]],
  "custom-table":["สร้างตาราง",[["name","ชื่อตาราง","text"]]]
  };const [title,fields]=schemas[kind];showDialog(title,fields,values=>{const id=uid();if(kind==="custom-table")db.customTables.push({id,name:values.name,columns:[{id:"name",name:"ชื่อรายการ"}],rows:[]});else{const target={transaction:"transactions",budget:"budgets",account:"accounts",debt:"debts"}[kind];const record={id,...values};for(const [k,,type] of fields)if(type==="number")record[k]=Number(record[k]||0);if(kind==="transaction"){const info=subcategoryInfo(record.subcategoryId);record.scope=info.scope;record.accountId=db.accounts.find(a=>a.scope===info.scope)?.id||db.accounts[0]?.id;}db[target].push(record)}persist();drawWindows()})}
