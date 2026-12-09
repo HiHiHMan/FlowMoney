@@ -10,25 +10,7 @@ export const seed = {
   {id:"a3",name:"บัญชีร้านค้า",type:"ธนาคาร",scope:"business",openingBalance:60000,balance:61715},
   {id:"a4",name:"E-Wallet ร้านค้า",type:"Wallet",scope:"business",openingBalance:5000,balance:4230}
  ],
- transactions:[
-  {id:"t1",description:"เงินเดือนประจำ",amount:28500,type:"income",category:"รายได้ประจำ",date:"2026-12-01",time:"08:30",scope:"personal",accountId:"a2"},
-  {id:"t2",description:"ค่าน้ำและค่าไฟ",amount:1680,type:"expense",category:"บ้าน",date:"2026-12-02",time:"18:20",scope:"personal",accountId:"a2"},
-  {id:"t3",description:"ซื้อของเข้าบ้าน",amount:1250,type:"expense",category:"อาหาร",date:"2026-12-03",time:"12:15",scope:"personal",accountId:"a1"},
-  {id:"t4",description:"ค่างวดโทรศัพท์",amount:1200,type:"expense",category:"ผ่อนโทรศัพท์",date:"2026-12-04",time:"09:10",scope:"personal",accountId:"a2"},
-  {id:"t5",description:"อาหารสัตว์เลี้ยง",amount:780,type:"expense",category:"สัตว์เลี้ยง",date:"2026-12-05",time:"17:40",scope:"personal",accountId:"a2"},
-  {id:"t6",description:"เติมน้ำมันรถ",amount:650,type:"expense",category:"รถ",date:"2026-12-06",time:"10:05",scope:"personal",accountId:"a2"},
-  {id:"t7",description:"ค่าเดินทาง",amount:450,type:"expense",category:"เดินทาง",date:"2026-12-07",time:"08:15",scope:"personal",accountId:"a2"},
-  {id:"t8",description:"กาแฟและขนม",amount:320,type:"expense",category:"ความต้องการส่วนตัว",date:"2026-12-08",time:"09:25",scope:"personal",accountId:"a1"},
-  {id:"t9",description:"ยอดขายคำสั่งซื้อ FM-1208-01",amount:1290,type:"income",category:"ยอดขายสินค้า",date:"2026-12-08",time:"09:40",scope:"business",accountId:"a3"},
-  {id:"t10",description:"ยอดขายคำสั่งซื้อ FM-1208-02",amount:890,type:"income",category:"ยอดขายสินค้า",date:"2026-12-08",time:"10:05",scope:"business",accountId:"a3"},
-  {id:"t11",description:"ยอดขายคำสั่งซื้อ FM-1208-03",amount:1590,type:"income",category:"ยอดขายสินค้า",date:"2026-12-08",time:"10:30",scope:"business",accountId:"a3"},
-  {id:"t12",description:"ยอดขายคำสั่งซื้อ FM-1208-04",amount:820,type:"income",category:"ยอดขายสินค้า",date:"2026-12-08",time:"11:10",scope:"business",accountId:"a3"},
-  {id:"t13",description:"ซื้อสินค้าเข้าสต็อก",amount:1850,type:"expense",category:"ต้นทุนสินค้า",date:"2026-12-06",time:"14:20",scope:"business",accountId:"a3"},
-  {id:"t14",description:"กล่องและวัสดุบรรจุ",amount:350,type:"expense",category:"บรรจุภัณฑ์",date:"2026-12-07",time:"13:45",scope:"business",accountId:"a4"},
-  {id:"t15",description:"ค่าจัดส่งพัสดุ",amount:420,type:"expense",category:"ค่าขนส่ง",date:"2026-12-08",time:"11:45",scope:"business",accountId:"a4"},
-  {id:"t16",description:"ค่าโฆษณาร้านค้า",amount:900,type:"expense",category:"การตลาด",date:"2026-12-05",time:"16:12",scope:"business",accountId:"a3"},
-  {id:"t17",description:"ค่าธรรมเนียมแพลตฟอร์ม",amount:125,type:"expense",category:"ค่าธรรมเนียม",date:"2026-12-08",time:"12:00",scope:"business",accountId:"a3"}
- ],
+ transactions:[],
  priorities:[
   {id:"p1",rank:"P1",name:"ค่าใช้จ่ายประจำ",description:"บ้าน อาหาร ค่าน้ำไฟ และหนี้ที่ถึงกำหนด",budget:14000,spent:2930},
   {id:"p2",rank:"P2",name:"ค่าใช้จ่ายในการดำเนินชีวิต",description:"รถ โทรศัพท์ สัตว์เลี้ยง และค่าเดินทาง",budget:6500,spent:3080},
