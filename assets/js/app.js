@@ -125,7 +125,7 @@ function bindWindows(){
  $$("[data-add]",host).forEach(b=>b.onclick=()=>addForm(b.dataset.add));
  $$("[data-tx-del]",host).forEach(b=>b.onclick=()=>{if(confirm("ลบรายการนี้หรือไม่")){db.transactions=db.transactions.filter(t=>t.id!==b.dataset.txDel);persist();drawWindows()}});
  $$("[data-search],[data-scope]",host).forEach(el=>el.oninput=()=>{const win=el.closest("[data-window]"),q=$("[data-search]",win)?.value.toLowerCase()||"",sc=$("[data-scope]",win)?.value||"all";const items=db.transactions.filter(t=>(t.description+" "+t.category).toLowerCase().includes(q)&&(sc==="all"||t.scope===sc));$("[data-tx-table]",win).innerHTML=transactionTable(items,true);bindTransactionDeleteMenus($("[data-tx-table]",win))});
- $$("[data-category-add-group]",host).forEach(b=>b.onclick=()=>showDialog("เพิ่มหมวดหมู่หลัก",[["name","ชื่อหมวดหมู่หลัก","text"]],v=>{const palette=["#FACC15","#0EA5E9","#8B5CF6","#F43F5E","#14B8A6","#F97316","#6366F1","#84CC16"];const used=new Set(db.categories.map(g=>String(g.color||"").toUpperCase()));const color=palette.find(c=>!used.has(c))||"#94A3B8";db.categories.push({id:uid(),name:v.name,color,children:[]});persist();drawWindows()}));
+ $$("[data-category-add-group]",host).forEach(b=>b.onclick=()=>showDialog("เพิ่มหมวดหมู่หลัก",[["name","ชื่อหมวดหมู่หลัก","text"]],v=>{const palette=["#0EA5E9","#F43F5E","#949494","#14B8A6","#FACC15","#F97316","#84CC16","#6366F1"];const used=new Set(db.categories.map(g=>String(g.color||"").toUpperCase()));const color=palette.find(c=>!used.has(c))||"#94A3B8";db.categories.push({id:uid(),name:v.name,color,children:[]});persist();drawWindows()}));
   $$("[data-category-add-child]",host).forEach(b=>b.onclick=()=>{const group=db.categories.find(g=>g.id===b.dataset.categoryAddChild);if(!group)return;showDialog("เพิ่มหมวดหมู่ย่อย",[["name","ชื่อหมวดหมู่ย่อย","text"]],v=>{group.children.push({id:uid(),name:v.name,priorityId:group.priorityId});persist();drawWindows()})});
  $$("[data-category-group-color]",host).forEach(input=>input.onchange=()=>{const group=db.categories.find(g=>g.id===input.dataset.categoryGroupColor);if(group){group.color=input.value;persist();drawWindows()}});
  $$("[data-category-delete]",host).forEach(b=>b.onclick=()=>{const [groupId,childId]=b.dataset.categoryDelete.split(":");const group=db.categories.find(g=>g.id===groupId);if(!group||!confirm("ลบหมวดหมู่ย่อยนี้หรือไม่?"))return;group.children=group.children.filter(c=>c.id!==childId);persist();drawWindows()});
@@ -298,13 +298,13 @@ db.customTables=db.customTables.map(table=>({...table,columns:Array.isArray(tabl
   db.priorities||=structuredClone(seed.priorities||[]);
  }
  // Apply one clearly separated palette to the eight linked category groups.
- if(db.priorityColorVersion!==2){
-  const priorityPalette=["#FACC15","#0EA5E9","#8B5CF6","#F43F5E","#14B8A6","#F97316","#6366F1","#84CC16"];
+ if(db.priorityColorVersion!==3){
+  const priorityPalette=["#0EA5E9","#F43F5E","#949494","#14B8A6","#FACC15","#F97316","#84CC16","#6366F1"];
   for(const group of db.categories||[]){
    const index=Number(String(group.priorityId||"").replace("p",""))-1;
    if(index>=0&&index<priorityPalette.length)group.color=priorityPalette[index];
   }
-  db.priorityColorVersion=2;
+  db.priorityColorVersion=3;
  }
  // Backfill sample times into previously saved local transactions that predate the time column.
 for(const sample of seed.transactions){const saved=db.transactions.find(t=>t.id===sample.id);if(saved&&!saved.time)saved.time=sample.time}
