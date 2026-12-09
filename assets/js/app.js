@@ -1,44 +1,89 @@
+import {seed} from "./data.js?v=20261208-2";
+const KEY="flowmoney.workspace.v1",LAYOUT="flowmoney.workspace.layout.v1";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const money=n=>new Intl.NumberFormat("th-TH",{style:"currency",currency:"THB",maximumFractionDigits:0}).format(Number(n)||0);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const date=()=>new Date().toISOString().slice(0,10),time=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`},uid=()=>Math.random().toString(36).slice(2,9);
+let db,windows=[],z=10,active=null,drag=null,columnWidths=[null,null];
+const definitions={
+ dashboard:["▦","ภาพรวมการเงิน",760,500],transactions:["⇄","ธุรกรรม",800,500],categories:["◉","จัดการหมวดหมู่",700,520],priority:["↟","Priority",620,440],budgets:["◫","งบประมาณ",600,410],accounts:["▣","บัญชี",580,390],debts:["▤","หนี้สิน",650,420],business:["▧","การเงินร้านค้า",680,440],custom:["▦","ตารางกำหนดเอง",760,460]
+};
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));$("#save-state").textContent="บันทึกแล้ว";setTimeout(()=>$("#save-state").textContent="บันทึกในเครื่อง",1800)}
+function toast(s){const el=$("#toast");el.textContent=s;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2000)}
+function total(type,scope){return db.transactions.filter(t=>(!type||t.type===type)&&(!scope||t.scope===scope)).reduce((a,t)=>a+Number(t.amount),0)}
+function openWindow(id){let w=windows.find(x=>x.id===id);if(w){w.minimized=false;w.maximized=false;w.z=++z;active=id;drawWindows();saveLayout();return}
+ const d=definitions[id];if(!d)return;const desk=$("#desktop"),n=windows.length;
+ w={id,x:Math.max(14,Math.min(90,55+n*28)),y:Math.max(18,Math.min(85,50+n*24)),width:d[2],height:d[3],z:++z,minimized:false,maximized:false,restore:null};
+ windows.push(w);active=id;drawWindows();saveLayout();
+}
+function drawWindows(){
+ const host=$("#windows");
+ const desk=$("#desktop-welcome");
+ if(desk){if(Number.isFinite(columnWidths[0])&&Number.isFinite(columnWidths[1])){const available=Math.max(620,desk.clientWidth-60);const left=Math.max(310,Math.min(available-310,columnWidths[0]));columnWidths=[left,available-left];desk.style.gridTemplateColumns=`${columnWidths[0]}px ${columnWidths[1]}px`;}else if(Number.isFinite(columnWidths[0]))desk.style.gridTemplateColumns=`${columnWidths[0]}px minmax(310px,1fr)`;else if(Number.isFinite(columnWidths[1]))desk.style.gridTemplateColumns=`minmax(310px,1fr) ${columnWidths[1]}px`;}
+ const renderWindow=(w,i)=>{const d=definitions[w.id];return `<section class="window ${w.id===active?"active":""} ${w.maximized?"maximized":""} ${w.minimized?"minimized":""}" data-window="${w.id}" data-column="${i%2}" style="${w.height? "height:"+w.height+"px;":""}">
+ <header class="window-head" data-drag="${w.id}"><span class="window-icon">${d[0]}</span><span class="window-title">${d[1]}</span><div class="window-controls"><button data-min="${w.id}" title="ย่อ">—</button><button data-max="${w.id}" title="ขยายเต็มพื้นที่">□</button><button class="close" data-close="${w.id}" title="ปิด">×</button></div></header><div class="window-body">${content(w.id)}</div><div class="resize-edge resize-left" data-resize="${w.id}" data-edge="left" title="ลากขอบซ้ายเพื่อปรับความกว้าง"></div><div class="resize-edge resize-right" data-resize="${w.id}" data-edge="right" title="ลากขอบขวาเพื่อปรับความกว้าง"></div><div class="resize-edge resize-bottom" data-resize="${w.id}" data-edge="bottom" title="ลากขอบล่างเพื่อปรับความสูง"></div></section>`};
+ host.innerHTML=windows.map((w,i)=>renderWindow(w,i)).join("");
+ $("#taskbar-windows").innerHTML=windows.map(w=>`<button class="task-window ${w.id===active&&!w.minimized?"active":""}" data-restore="${w.id}">${definitions[w.id][1]}</button>`).join("");
+ bindWindows();
+}
+function content(id){
+ if(id==="dashboard"){const inc=total("income"),out=total("expense"),bi=total("income","business"),be=total("expense","business");return `<h2>ภาพรวมการเงิน</h2><div class="subline">สรุปสถานะจากข้อมูลตัวอย่างและรายการที่คุณบันทึก</div><div class="metric-grid">${metric("รายรับทั้งหมด",money(inc),"positive")}${metric("รายจ่ายทั้งหมด",money(out),"negative")}${metric("คงเหลือสุทธิ",money(inc-out),"")}${metric("กำไรร้านค้า",money(bi-be),"positive")}</div><div class="section-title"><h3>รายการล่าสุด</h3><button class="btn" data-open="transactions">ดูทั้งหมด</button></div>${transactionTable(db.transactions.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6),false)}<div class="section-title"><h3>บัญชีของฉัน</h3><button class="btn" data-open="accounts">จัดการบัญชี</button></div>${db.accounts.map(a=>`<div class="account-row"><span>${esc(a.name)} <small class="muted">${a.scope==="business"?"ธุรกิจ":"ส่วนตัว"}</small></span><b>${money(a.balance)}</b></div>`).join("")}`}
+ if(id==="transactions")return `<h2>ธุรกรรม</h2><div class="subline">จัดการรายรับรายจ่ายส่วนตัวและร้านค้า</div><div class="toolbar"><input data-search placeholder="ค้นหารายการ..."><select data-scope><option value="all">ทุกขอบเขต</option><option value="personal">ส่วนตัว</option><option value="business">ธุรกิจ</option></select><button class="btn primary" data-add="transaction">＋ เพิ่มรายการ</button></div><div data-tx-table>${transactionTable(db.transactions,true)}</div>`;
+ if(id==="categories")return `<h2>จัดการหมวดหมู่</h2><div class="subline">จัดการหมวดหมู่หลัก 8 ด้านและหมวดหมู่ย่อยสำหรับวางแผนการเงิน</div><div class="section-title"><h3>หมวดหมู่ทั้งหมด</h3><button class="btn primary" data-category-add-group>＋ เพิ่มหมวดหมู่หลัก</button></div><div class="category-groups">${(db.categories||[]).map(group=>`<section class="category-group" style="border-left-color:${esc(group.color||"#64748b")}"><div class="category-group-head"><div class="category-group-title"><span class="category-badge category-badge-group">${esc(group.name)}</span></div><label class="category-color-control" title="เปลี่ยนสีหมวดหมู่หลัก"><input type="color" value="${esc(group.color||"#38bdf8")}" data-category-group-color="${group.id}" aria-label="เลือกสี ${esc(group.name)}"></label><button class="btn" data-category-add-child="${group.id}">＋ เพิ่มหมวดหมู่ย่อย</button><button type="button" class="category-delete category-delete-group" data-category-delete-group="${group.id}" aria-label="ลบหมวดหมู่หลัก ${esc(group.name)} และหมวดหมู่ย่อยทั้งหมด" title="ลบหมวดหมู่หลัก ${esc(group.name)} และหมวดหมู่ย่อยทั้งหมด">×</button></div><div class="category-children">${(group.children||[]).map(child=>`<div class="category-child"><span class="category-badge category-badge-child">${esc(child.name)}</span><button type="button" class="category-delete category-delete-child" data-category-delete="${group.id}:${child.id}" aria-label="ลบหมวดหมู่ย่อย ${esc(child.name)}" title="ลบหมวดหมู่ย่อย ${esc(child.name)}">×</button></div>`).join("")||`<div class="muted category-empty">ยังไม่มีหมวดหมู่ย่อย</div>`}</div></section>`).join("")}</div>`;
+ if(id==="priority"){
+  const priorities=(db.priorities||[]).slice().sort((a,b)=>(parseInt(String(a.rank||"").replace("P",""),10)||0)-(parseInt(String(b.rank||"").replace("P",""),10)||0));
+  const shop=(db.categories||[]).find(g=>g.id==="cg3"||g.name==="ค่าใช้จ่ายร้านค้า");
+  const byId=new Map(priorities.map(p=>[String(p.id),p]));
+  if(shop)byId.set("shop",shop);
+  const fallback=priorities.map(p=>String(p.id));
+  if(shop)fallback.push("shop");
+  const saved=Array.isArray(db.priorityOrder)?db.priorityOrder.map(String).filter(key=>byId.has(key)):[];
+  const orderedIds=[...saved,...fallback.filter(key=>!saved.includes(key))];
+  const priorityRows=orderedIds.map((id,i)=>{
+   if(id==="shop")return `<section class="priority-row priority-shop-row"><div class="priority-order"><span class="rank">P${i+1}</span><div class="priority-order-actions"><button type="button" data-priority-up="shop" ${i===0?"disabled":""} aria-label="เลื่อนขึ้น">↑</button><button type="button" data-priority-down="shop" ${i===orderedIds.length-1?"disabled":""} aria-label="เลื่อนลง">↓</button></div></div><div class="priority-main"><div class="priority-heading"><b><span class="priority-dot" style="--priority-color:#2563EB;background-color:#2563EB" aria-hidden="true"></span>${esc(shop.name)}</b></div><div class="muted priority-description">ค่าใช้จ่ายและหมวดหมู่สำหรับร้านค้า</div><div class="priority-category-list">${(shop.children||[]).map(child=>`<span class="category-tag">${esc(child.name)}</span>`).join("")||`<span class="muted">ยังไม่มีหมวดหมู่ย่อย</span>`}</div></div></section>`;
+   const p=byId.get(id),group=(db.categories||[]).find(g=>g.priorityId===p.id);
+   const children=(group?.children||[]).map(child=>`<span class="category-tag">${esc(child.name)}</span>`).join("");
+   return `<section class="priority-row"><div class="priority-order"><span class="rank">P${i+1}</span><div class="priority-order-actions"><button type="button" data-priority-up="${esc(p.id)}" ${i===0?"disabled":""} aria-label="เลื่อนขึ้น">↑</button><button type="button" data-priority-down="${esc(p.id)}" ${i===orderedIds.length-1?"disabled":""} aria-label="เลื่อนลง">↓</button></div></div><div class="priority-main"><div class="priority-heading"><b><span class="priority-dot priority-color-${i+1}" style="--priority-color:${esc(group?.color||p.color||"#64748b")}" aria-hidden="true"></span>${esc(p.name)}</b></div><div class="muted priority-description">${esc(p.description||"")}</div><div class="priority-category-list">${children||`<span class="muted">ยังไม่มีหมวดหมู่ย่อย</span>`}</div><div class="priority-meta">งบประมาณ ${money(p.budget||0)} <span>·</span> ใช้ไป ${money(p.spent||0)}</div></div></section>`;
+  }).join("")||`<div class="empty">ยังไม่มีระดับความสำคัญ</div>`;
+  db.priorityOrder=orderedIds;
+  return `<h2>ลำดับความสำคัญ</h2><div class="subline">จัดลำดับความสำคัญและดูหมวดหมู่ย่อยที่อยู่ในแต่ละด้าน</div><div class="section-title"><h3>ลำดับการจัดสรรเงิน</h3></div><div class="priority-list">${priorityRows}</div>`;
+ }
+  if(id==="budgets")return `<h2>งบประมาณ</h2><div class="subline">ติดตามงบประมาณส่วนตัวและธุรกิจ</div><div class="section-title"><h3>วงเงินที่ตั้งไว้</h3><button class="btn primary" data-add="budget">＋ เพิ่มงบ</button></div>${db.budgets.map(b=>`<div class="budget-row"><div style="flex:1"><b>${(b.name.includes("ต้นทุน")?["ต้นทุนสินค้า","ค่าขนส่ง"]:b.name.includes("การตลาด")?["การตลาด"]:b.name.includes("ค่าธรรมเนียม")?["ค่าธรรมเนียม"]:[]).map(name=>`<span class="category-tag">${esc(name)}</span>`).join("")||esc(b.name)}</b><small class="muted"> · ${b.scope==="business"?"ธุรกิจ":"ส่วนตัว"}</small><div class="bar"><i style="width:${Math.min(100,b.limit?b.used/b.limit*100:0)}%"></i></div><small class="muted">${money(b.used)} จาก ${money(b.limit)}</small></div><button class="btn" data-budget-edit="${b.id}">แก้ไข</button></div>`).join("")}`;
+ if(id==="accounts")return `<h2>บัญชี</h2><div class="subline">แก้ไขข้อมูลได้จากช่องกรอกโดยตรง</div><div class="section-title account-toolbar"><button class="btn primary" data-add="account">＋ เพิ่มบัญชี</button></div><div class="table-wrap account-table-wrap"><table class="account-table"><tbody>${db.accounts.length?db.accounts.map(a=>`<tr><td><div class="account-fields"><input class="account-input account-name-input" type="text" data-account-field="name" data-account-id="${a.id}" value="${esc(a.name)}" aria-label="ชื่อบัญชี"><div class="account-meta-fields"><input class="account-input account-type-input" type="text" data-account-field="type" data-account-id="${a.id}" value="${esc(a.type)}" aria-label="ประเภทบัญชี"><select class="account-input account-scope-input" data-account-field="scope" data-account-id="${a.id}" aria-label="ขอบเขตบัญชี"><option value="personal" ${a.scope==="personal"?"selected":""}>ส่วนตัว</option><option value="business" ${a.scope==="business"?"selected":""}>ธุรกิจ</option></select></div></div></td><td><div class="account-value"><div class="account-balance-wrap"><input class="account-input account-balance-input amount" type="text" inputmode="decimal" data-account-field="balance" data-account-id="${a.id}" value="${Number(a.balance||0).toLocaleString("en-US",{maximumFractionDigits:2})}" aria-label="ยอดเงิน"><span>บาท</span></div></div></td></tr>`).join(""):`<tr><td class="empty" colspan="2">ยังไม่มีบัญชี</td></tr>`}</tbody></table></div>`;
+ if(id==="debts")return `<h2>หนี้สิน</h2><div class="subline">ติดตามยอดคงเหลือและกำหนดชำระ ไม่รวมยอดหนี้เป็นค่าใช้จ่ายซ้ำ</div><div class="metric-grid">${metric("ยอดหนี้คงเหลือ",money(db.debts.reduce((s,d)=>s+d.remaining,0)),"negative")}${metric("ค่างวดต่อเดือน",money(db.debts.reduce((s,d)=>s+d.payment,0)),"")}${metric("จำนวนรายการ",db.debts.length+" รายการ","")}</div><div class="section-title"><h3>รายการหนี้</h3><button class="btn primary" data-add="debt">＋ เพิ่มหนี้</button></div>${db.debts.map(d=>`<div class="budget-row"><div><b>${esc(d.name)}</b><div class="muted">คงเหลือ ${money(d.remaining)} · งวด ${money(d.payment)} · ครบกำหนด ${esc(d.due)}</div></div><button class="btn" data-debt-edit="${d.id}">แก้ไข</button></div>`).join("")}`;
+ if(id==="business")return `<h2>การเงินร้านค้า</h2><div class="subline">ภาพรวมรายรับ ต้นทุน และกำไรจากรายการธุรกิจ</div><div class="metric-grid">${metric("ยอดขาย",money(total("income","business")),"positive")}${metric("ต้นทุน/ค่าใช้จ่าย",money(total("expense","business")),"negative")}${metric("กำไรสุทธิ",money(total("income","business")-total("expense","business")),"positive")}</div><div class="section-title"><h3>รายการธุรกิจ</h3><button class="btn" data-open="transactions">จัดการธุรกรรม</button></div>${transactionTable(db.transactions.filter(t=>t.scope==="business"),false)}`;
+ if(id==="custom")return `<h2>ตารางกำหนดเอง</h2><div class="subline">สร้างตารางเสริมพร้อมคอลัมน์ตามรูปแบบข้อมูลของคุณ</div><div class="section-title"><h3>ตารางของฉัน</h3><button class="btn primary" data-add="custom-table">＋ สร้างตาราง</button></div>${db.customTables.map(t=>`<div class="panel-table"><div class="section-title"><b>${esc(t.name)}</b><button class="btn" data-custom-addcol="${t.id}">＋ คอลัมน์</button><button class="btn primary" data-custom-addrow="${t.id}">＋ แถว</button></div><div class="table-wrap"><table><thead><tr>${t.columns.map(c=>`<th>${esc(c.name)}</th>`).join("")}<th></th></tr></thead><tbody>${t.rows.map(r=>`<tr>${t.columns.map(c=>`<td>${esc(r[c.id])}</td>`).join("")}<td><button class="btn danger" data-custom-del="${t.id},${r.id}">ลบ</button></td></tr>`).join("")}</tbody></table></div></div>`).join("")}`;
+
+}
+function metric(label,val,cls){return `<div class="metric"><small>${label}</small><strong class="${cls}">${val}</strong></div>`}
+function transactionTable(items,actions){return `<div class="table-wrap"><table><thead><tr><th>รายการ</th><th>หมวดหมู่</th><th>วันที่</th><th>เวลา</th><th>ประเภท</th><th>จำนวนเงิน</th></tr></thead><tbody>${items.length?items.map(t=>`<tr><td class="tx-description-cell">${actions?`<button type="button" class="tx-delete-btn" data-tx-delete="${t.id}" aria-label="ลบรายการ" title="ลบรายการ">×</button>`:""}<span>${esc(t.description)}</span></td><td><span class="tx-category"><span>${esc(t.category)}</span></span></td><td>${esc(t.date)}</td><td>${esc(t.time||"—")}</td><td><span class="tx-type ${t.type}">${t.type==="income"?"รายรับ":"รายจ่าย"}</span></td><td class="amount ${t.type}">${money(t.amount)}</td></tr>`).join(""):`<tr><td class="empty" colspan="6">ยังไม่มีรายการ</td></tr>`}</tbody></table></div>`}
+function bindTransactionDeleteMenus(container){
+ $$(".tx-delete-btn[data-tx-delete]",container).forEach(button=>button.onclick=e=>{
+  e.stopPropagation();
+  const id=button.dataset.txDelete;
+  if(confirm("ลบรายการนี้หรือไม่")){db.transactions=db.transactions.filter(t=>t.id!==id);persist();drawWindows();}
+ });
+}
+function bindWindows(){
+ const host=$("#windows");
+ bindTransactionDeleteMenus(host);
+ // Bind each freshly-rendered priority button directly.
+ host.querySelectorAll(".priority-order-actions button[data-priority-up],.priority-order-actions button[data-priority-down]").forEach(button=>{
+  button.addEventListener("click",e=>{
+   e.preventDefault();e.stopPropagation();if(button.disabled)return;
    const id=button.getAttribute("data-priority-up")||button.getAttribute("data-priority-down");
    const direction=button.hasAttribute("data-priority-up")?-1:1;
-   const ordered=(db.priorities||[]).slice().sort((a,b)=>{
-    const rankA=parseInt(String(a.rank||"").replace("P",""),10)||0;
-    const rankB=parseInt(String(b.rank||"").replace("P",""),10)||0;
-    return rankA-rankB;
-   });
-   const index=ordered.findIndex(item=>String(item.id)===String(id));
-   const target=index+direction;
-   if(index<0||target<0||target>=ordered.length)return;
-   const moved=ordered[index];
-   ordered.splice(index,1);
-   ordered.splice(target,0,moved);
-   ordered.forEach((item,i)=>{item.rank="P"+(i+1);});
-   db.priorities=ordered;
-   const id=button.getAttribute("data-priority-up")||button.getAttribute("data-priority-down");
-   const direction=button.hasAttribute("data-priority-up")?-1:1;
-   const priorities=(db.priorities||[]).slice().sort((a,b)=>{
-    const rankA=parseInt(String(a.rank||"").replace("P",""),10)||0;
-    const rankB=parseInt(String(b.rank||"").replace("P",""),10)||0;
-    return rankA-rankB;
-   });
+   const priorities=(db.priorities||[]).slice().sort((a,b)=>(parseInt(String(a.rank||"").replace("P",""),10)||0)-(parseInt(String(b.rank||"").replace("P",""),10)||0));
    const shop=(db.categories||[]).find(g=>g.id==="cg3"||g.name==="ค่าใช้จ่ายร้านค้า");
-   const validIds=new Set(priorities.map(item=>String(item.id)));
-   if(shop)validIds.add("shop");
-   const fallback=priorities.map(item=>String(item.id));
-   if(shop)fallback.push("shop");
-   const saved=Array.isArray(db.priorityOrder)?db.priorityOrder.map(String).filter(key=>validIds.has(key)):[];
+   const valid=new Set(priorities.map(item=>String(item.id)));if(shop)valid.add("shop");
+   const fallback=priorities.map(item=>String(item.id));if(shop)fallback.push("shop");
+   const saved=Array.isArray(db.priorityOrder)?db.priorityOrder.map(String).filter(key=>valid.has(key)):[];
    const ordered=[...saved,...fallback.filter(key=>!saved.includes(key))];
-   const index=ordered.indexOf(String(id));
-   const target=index+direction;
+   const index=ordered.indexOf(String(id)),target=index+direction;
    if(index<0||target<0||target>=ordered.length)return;
-   const [moved]=ordered.splice(index,1);
-   ordered.splice(target,0,moved);
-   db.priorityOrder=ordered;
-   ordered.forEach((key,i)=>{
-    const item=priorities.find(entry=>String(entry.id)===key);
-    if(item)item.rank="P"+(i+1);
-   });
-   persist();
-   drawWindows();
+   const [moved]=ordered.splice(index,1);ordered.splice(target,0,moved);db.priorityOrder=ordered;
+   ordered.forEach((key,i)=>{const item=priorities.find(entry=>String(entry.id)===key);if(item)item.rank="P"+(i+1);});
+   persist();drawWindows();
   });
  });
 
