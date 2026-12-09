@@ -1655,9 +1655,6 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
   cursor:default!important;
 }
 
-/* Financial overview category summary uses category manager colors. */
-#app .dashboard-category-summary{margin:16px 0 20px}
-#app .dashboard-category-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:7px 2px;border-bottom:1px solid var(--line)}
-#app .dashboard-category-name{display:flex;align-items:center;gap:9px;min-width:0}
-#app .dashboard-category-name i{display:inline-block;flex:0 0 9px;width:9px;height:9px;border-radius:50%;background:var(--category-color)}
-#app .dashboard-category-row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Recent transaction category color comes from the category manager group. */
+#app .tx-category{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+#app .tx-category i{display:inline-block;flex:0 0 9px;width:9px;height:9px;border-radius:50%;background:var(--category-color,#64748b)}
