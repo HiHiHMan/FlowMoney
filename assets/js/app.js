@@ -52,15 +52,14 @@ function drawWindows(){
  bindWindows();
 }
 function taxYear(){return Number(db.taxSelectedYear||$("#windows [data-tax-year]")?.value||new Date().getFullYear())}
-function taxOwner(){return db.taxSelectedOwner||"__unassigned__"}
-function taxSettings(year=taxYear(),owner=taxOwner()){db.taxSettingsByOwner||={};return db.taxSettingsByOwner[year+":"+owner]||{allowance:60000,otherDeductions:0,withholding:0,businessExpenses:0}}
+function taxAccount(){const accounts=Array.isArray(db.accounts)?db.accounts:[];const selected=String(db.taxSelectedAccount||"");return accounts.some(a=>String(a.id)===selected)?selected:String(accounts[0]?.id||"")}
+function taxSettings(year=taxYear(),accountId=taxAccount()){db.taxSettingsByAccount||={};return db.taxSettingsByAccount[year+":"+accountId]||{allowance:60000,otherDeductions:0,withholding:0,businessExpenses:0}}
 function taxClass(tx){db.taxClassifications||={};return db.taxClassifications[tx.id]||"review"}
 function taxMoney(value){return money(Math.max(0,Number(value)||0))}
-function taxSummary(year,owner=taxOwner()){
- const ownedAccounts=new Set(db.accounts.filter(a=>(String(a.owner||"").trim()||"__unassigned__")===owner).map(a=>String(a.id)));
- const rows=db.transactions.filter(t=>t.type==="income"&&String(t.date||"").slice(0,4)===String(year)&&(ownedAccounts.has(String(t.accountId||""))||(owner==="__unassigned__"&&!t.accountId)));
+function taxSummary(year,accountId=taxAccount()){
+ const rows=db.transactions.filter(t=>t.type==="income"&&String(t.date||"").slice(0,4)===String(year)&&String(t.accountId||"")===String(accountId));
  const classified=rows.reduce((a,t)=>{const kind=taxClass(t);if(kind==="40-1")a.salary+=Number(t.amount)||0;else if(kind==="40-8")a.business+=Number(t.amount)||0;else if(kind==="42-9")a.exempt+=Number(t.amount)||0;else if(kind==="exclude")a.exclude+=Number(t.amount)||0;else a.review+=Number(t.amount)||0;return a},{salary:0,business:0,exempt:0,exclude:0,review:0});
- const settings=taxSettings(year,owner),salaryExpense=Math.min(classified.salary*.5,100000),netSalary=Math.max(0,classified.salary-salaryExpense);
+ const settings=taxSettings(year,accountId),salaryExpense=Math.min(classified.salary*.5,100000),netSalary=Math.max(0,classified.salary-salaryExpense);
  const netBusiness=Math.max(0,classified.business-(Number(settings.businessExpenses)||0));
  const netBefore=Math.max(0,netSalary+netBusiness),deductions=Math.min(netBefore,Math.max(0,Number(settings.allowance)||0)+Math.max(0,Number(settings.otherDeductions)||0));
  const taxable=Math.max(0,netBefore-deductions);
@@ -71,16 +70,14 @@ function taxSummary(year,owner=taxOwner()){
 }
 function taxPage(){
  const year=taxYear(),currentYear=Number(new Date().getFullYear());
- const ownerOptions=[...new Set(db.accounts.map(a=>String(a.owner||"").trim()).filter(Boolean))];
- if(db.accounts.some(a=>!String(a.owner||"").trim()))ownerOptions.push("__unassigned__");
- if(!ownerOptions.length)ownerOptions.push("__unassigned__");
- const owner=ownerOptions.includes(taxOwner())?taxOwner():ownerOptions[0];db.taxSelectedOwner=owner;
- const summary=taxSummary(year,owner),settings=summary.settings;
- const ownerLabel=owner==="__unassigned__"?"ยังไม่ระบุเจ้าของ":owner;
+ const accounts=Array.isArray(db.accounts)?db.accounts:[];
+ const accountId=taxAccount();db.taxSelectedAccount=accountId;
+ const summary=taxSummary(year,accountId),settings=summary.settings;
+ const selectedAccount=accounts.find(a=>String(a.id)===String(accountId));
  const classes=[["review","รอตรวจสอบ"],["40-1","40(1) เงินเดือน"],["40-8","40(8) ธุรกิจ / ค้าขาย"],["42-9","ยกเว้น ม.42(9)"],["exclude","ไม่ใช่เงินได้"]];
  const rows=summary.rows.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
- return `<div class="tax-page"><div class="tax-page-head"><div><h2>คำนวณภาษีเงินได้บุคคลธรรมดา</h2><div class="subline">คำนวณแยกตามเจ้าของบัญชี รวมหลายบัญชีของบุคคลเดียวกัน</div></div><div class="tax-filters"><label class="tax-year-field">เจ้าของรายได้<select data-tax-owner>${ownerOptions.map(value=>`<option value="${esc(value)}" ${owner===value?"selected":""}>${esc(value==="__unassigned__"?"ยังไม่ระบุเจ้าของ":value)}</option>`).join("")}</select></label><label class="tax-year-field">ปีภาษี<select data-tax-year><option value="${currentYear}" ${year===currentYear?"selected":""}>${currentYear+543}</option><option value="${currentYear-1}" ${year===currentYear-1?"selected":""}>${currentYear+542}</option></select></label></div></div>
- <div class="tax-owner-hint">กำลังคำนวณของ <b>${esc(ownerLabel)}</b> · รวมเฉพาะรายการจากบัญชีที่กำหนดเจ้าของรายนี้</div>
+ return `<div class="tax-page"><div class="tax-page-head"><div><h2>คำนวณภาษีเงินได้บุคคลธรรมดา</h2><div class="subline">เลือกบัญชีจากหน้าจัดการบัญชี เพื่อคำนวณแยกตามบัญชี</div></div><div class="tax-filters"><label class="tax-year-field">บัญชี<select data-tax-account>${accounts.map(a=>`<option value="${esc(a.id)}" ${String(a.id)===String(accountId)?"selected":""}>${esc(a.name)}${a.owner?" · "+esc(a.owner):""}</option>`).join("")}</select></label><label class="tax-year-field">ปีภาษี<select data-tax-year><option value="${currentYear}" ${year===currentYear?"selected":""}>${currentYear+543}</option><option value="${currentYear-1}" ${year===currentYear-1?"selected":""}>${currentYear+542}</option></select></label></div></div>
+ <div class="tax-owner-hint">บัญชีที่เลือก: <b>${esc(selectedAccount?.name||"ยังไม่มีบัญชี")}</b>${selectedAccount?.owner?" · เจ้าของบัญชี: "+esc(selectedAccount.owner):""} · แสดงเฉพาะรายการรายรับที่ผูกกับบัญชีนี้</div>
  <div class="tax-summary-grid"><div class="tax-total-card"><small>ภาษีประมาณการที่ต้องชำระเพิ่ม</small><strong>${taxMoney(summary.due)}</strong><span>คำนวณจากข้อมูลที่จัดประเภทแล้ว</span></div><div class="tax-stat"><small>รายรับที่จัดประเภทแล้ว</small><b>${taxMoney(summary.salary+summary.business+summary.exempt+summary.exclude)}</b></div><div class="tax-stat"><small>เงินได้สุทธิหลังหักรายการ</small><b>${taxMoney(summary.taxable)}</b></div><div class="tax-stat"><small>ภาษีหัก ณ ที่จ่าย</small><b>${taxMoney(settings.withholding)}</b></div></div>
  <section class="tax-section"><div class="tax-section-heading"><div><h3>1. ตรวจสอบรายได้</h3><p>ดึงรายการรายรับตามปีภาษีจากธุรกรรมที่บันทึกไว้</p></div><span class="tax-count">${rows.length} รายการ</span></div>
  <div class="tax-class-legend"><span class="tax-legend-review">รอตรวจสอบ ${taxMoney(summary.review)}</span><span class="tax-legend-tax">40(1) + 40(8) ${taxMoney(summary.salary+summary.business)}</span><span class="tax-legend-exempt">ยกเว้น ${taxMoney(summary.exempt)}</span></div>
@@ -164,8 +161,8 @@ function bindWindows(){
  bindCustomSelects(host);
  bindTransactionDeleteMenus(host);
  host.querySelectorAll("[data-tax-class]").forEach(select=>select.onchange=()=>{db.taxClassifications||={};db.taxClassifications[select.dataset.taxClass]=select.value;persist();drawWindows()});
- host.querySelectorAll("[data-tax-setting]").forEach(input=>input.onchange=()=>{const year=taxYear(),owner=taxOwner();db.taxSettingsByOwner||={};const key=year+":"+owner;db.taxSettingsByOwner[key]||={...taxSettings(year,owner)};db.taxSettingsByOwner[key][input.dataset.taxSetting]=Math.max(0,Number(input.value)||0);persist();drawWindows()});
- host.querySelectorAll("[data-tax-owner]").forEach(select=>select.onchange=()=>{db.taxSelectedOwner=select.value;persist();drawWindows()});
+ host.querySelectorAll("[data-tax-setting]").forEach(input=>input.onchange=()=>{const year=taxYear(),accountId=taxAccount();db.taxSettingsByAccount||={};const key=year+":"+accountId;db.taxSettingsByAccount[key]||={...taxSettings(year,accountId)};db.taxSettingsByAccount[key][input.dataset.taxSetting]=Math.max(0,Number(input.value)||0);persist();drawWindows()});
+ host.querySelectorAll("[data-tax-account]").forEach(select=>select.onchange=()=>{db.taxSelectedAccount=select.value;persist();drawWindows()});
  host.querySelectorAll("[data-tax-year]").forEach(select=>select.onchange=()=>{db.taxSelectedYear=Number(select.value);persist();drawWindows()});
  // Bind each freshly-rendered priority button directly.
  host.querySelectorAll(".priority-order-actions button[data-priority-up],.priority-order-actions button[data-priority-down]").forEach(button=>{
@@ -435,7 +432,7 @@ for(const key of ["categories","transactions","accounts","priorities","budgets",
  if(!Array.isArray(db[key]))db[key]=structuredClone(seed[key]||[]);
  db[key]=db[key].filter(item=>item&&typeof item==="object"&&!Array.isArray(item));
 }
-db.taxSettings=db.taxSettings&&typeof db.taxSettings==="object"?db.taxSettings:{};db.taxSettingsByOwner=db.taxSettingsByOwner&&typeof db.taxSettingsByOwner==="object"?db.taxSettingsByOwner:{};db.taxClassifications=db.taxClassifications&&typeof db.taxClassifications==="object"?db.taxClassifications:{};
+db.taxSettings=db.taxSettings&&typeof db.taxSettings==="object"?db.taxSettings:{};db.taxSettingsByAccount=db.taxSettingsByAccount&&typeof db.taxSettingsByAccount==="object"?db.taxSettingsByAccount:{};db.taxClassifications=db.taxClassifications&&typeof db.taxClassifications==="object"?db.taxClassifications:{};
 db.categories=db.categories.map(group=>({...group,children:Array.isArray(group.children)?group.children.filter(child=>child&&typeof child==="object"&&!Array.isArray(child)):[]}));
 db.customTables=db.customTables.map(table=>({...table,columns:Array.isArray(table.columns)?table.columns.filter(column=>column&&typeof column==="object"):[],rows:Array.isArray(table.rows)?table.rows.filter(row=>row&&typeof row==="object"):[]}));
  // Migrate personal categories to the eight agreed priority groups without dropping shop categories.
