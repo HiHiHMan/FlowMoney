@@ -1999,7 +1999,7 @@ body[data-theme="light"] .form-select-menu button.form-select-option.is-selected
 
 
 /* Personal income tax workspace */
-#app .tax-page{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,600px),1fr));align-items:start;gap:18px;min-width:0}
+#app .tax-page{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));align-items:start;gap:18px;min-width:0}
 #app .tax-page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
 #app .tax-page-head h2{margin:0 0 5px;font-size:18px}
 #app .tax-year-field{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:10px;white-space:nowrap}
@@ -2068,4 +2068,4 @@ body[data-theme="light"] .form-select-menu button.form-select-option.is-selected
 
 /* Tax sections flow side by side within 600px columns */
 #app .tax-page-head,#app .tax-owner-hint,#app .tax-summary-grid{grid-column:1/-1}
-#app .tax-section{width:100%;max-width:600px;min-width:0;box-sizing:border-box;justify-self:start}
+#app .tax-section{width:100%;max-width:none;min-width:0;box-sizing:border-box;justify-self:stretch}
