@@ -1672,3 +1672,39 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 #app .account-kind-icon{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:8px;background:color-mix(in srgb,var(--account-icon-color) 14%,transparent);color:var(--account-icon-color)}
 #app .account-kind-icon svg{display:block;width:17px;height:17px}
 #app .account-name-wrap .account-name-input{flex:1;min-width:0}
+
+
+/* Account page: align account identity and balance as a clean, readable list. */
+#app .account-toolbar{justify-content:flex-end;margin:12px 0 14px}
+#app .account-table-wrap{margin-top:0;border:0;background:transparent;overflow:visible}
+#app .account-table{width:100%;border-collapse:separate;border-spacing:0 8px;table-layout:fixed}
+#app .account-table tbody{width:100%}
+#app .account-table tr{background:var(--surface-soft,rgba(127,127,127,.07))}
+#app .account-table td{padding:13px 15px;border:0;vertical-align:middle}
+#app .account-table td:first-child{width:auto}
+#app .account-table td:last-child{width:36%;min-width:130px}
+#app .account-table tr td:first-child{border-radius:12px 0 0 12px}
+#app .account-table tr td:last-child{border-radius:0 12px 12px 0}
+#app .account-fields{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
+#app .account-name-wrap{display:flex;align-items:center;gap:10px;min-width:0}
+#app .account-kind-icon{width:34px;height:34px;flex-basis:34px;border-radius:10px}
+#app .account-kind-icon svg{width:18px;height:18px}
+#app .account-name-text{min-width:0;color:var(--text);font-size:13px;font-weight:650;line-height:1.4;overflow-wrap:anywhere}
+#app .account-meta-fields{display:flex;align-items:center;gap:7px;padding-left:44px;color:var(--muted);font-size:10px;line-height:1.4}
+#app .account-type-text{color:var(--muted)}
+#app .account-scope-text{padding:2px 7px;border-radius:5px;background:rgba(127,127,127,.12);color:var(--muted);white-space:nowrap}
+#app .account-value{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:3px;text-align:right}
+#app .account-balance-label{color:var(--muted);font-size:10px;line-height:1.3}
+#app .account-balance-wrap{display:flex;align-items:baseline;justify-content:flex-end;gap:5px;white-space:nowrap}
+#app .account-balance-text{color:var(--text);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+#app .account-balance-wrap>span:last-child{color:var(--muted);font-size:10px}
+#app .account-table tr:last-child td{border-bottom:0}
+@media(max-width:520px){
+ #app .account-table{border-spacing:0 7px}
+ #app .account-table td{padding:11px 10px}
+ #app .account-table td:last-child{width:39%;min-width:112px}
+ #app .account-name-wrap{gap:8px}
+ #app .account-kind-icon{width:30px;height:30px;flex-basis:30px}
+ #app .account-meta-fields{padding-left:38px;gap:5px;flex-wrap:wrap}
+ #app .account-balance-text{font-size:12px}
+}
