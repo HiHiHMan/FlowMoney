@@ -2060,3 +2060,7 @@ body[data-theme="light"] .form-select-menu button.form-select-option.is-selected
 #app .tax-input-grid label{gap:5px;font-size:10px}
 #app .tax-input-grid input{min-height:36px;padding:7px 10px;font-size:12px}
 #app .tax-input-grid small{font-size:9px}
+
+
+#app .tax-settings-chevron{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px}
+#app .tax-settings-chevron svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
