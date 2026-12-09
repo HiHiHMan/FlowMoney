@@ -2069,3 +2069,33 @@ body[data-theme="light"] .form-select-menu button.form-select-option.is-selected
 /* Tax sections flow side by side within 600px columns */
 #app .tax-page-head,#app .tax-owner-hint,#app .tax-summary-grid{grid-column:1/-1}
 #app .tax-section{width:100%;max-width:none;min-width:0;box-sizing:border-box;justify-self:stretch}
+
+
+/* Keep semantic text colors consistent between dark and light themes */
+body[data-theme="light"] .income,
+body[data-theme="light"] .positive,
+body[data-theme="light"] .success,
+body[data-theme="light"] .status-success,
+body[data-theme="light"] .status-paid,
+body[data-theme="light"] .table-wrap .amount.income,
+body[data-theme="light"] .table-wrap .positive,
+body[data-theme="light"] .table-wrap .tx-type.income{
+ color:#45f58a!important;
+}
+body[data-theme="light"] .expense,
+body[data-theme="light"] .negative,
+body[data-theme="light"] .danger,
+body[data-theme="light"] .status-danger,
+body[data-theme="light"] .status-overdue,
+body[data-theme="light"] .table-wrap .amount.expense,
+body[data-theme="light"] .table-wrap .negative,
+body[data-theme="light"] .table-wrap .tx-type.expense{
+ color:#fb3649!important;
+}
+body[data-theme="light"] .warning,
+body[data-theme="light"] .pending,
+body[data-theme="light"] .status-warning,
+body[data-theme="light"] .status-pending,
+body[data-theme="light"] .text-orange{
+ color:#ffad42!important;
+}
