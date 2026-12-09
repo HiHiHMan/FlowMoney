@@ -1662,5 +1662,7 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 
 
 
-/* Visible color marker for each subcategory, using its parent group color. */
-#app .category-child .category-badge-child .category-color-dot{display:inline-block!important;vertical-align:middle!important;flex:none!important;width:8px!important;height:8px!important;min-width:8px!important;margin:0 7px 1px 0!important;padding:0!important;border:0!important;border-radius:50%!important;box-shadow:none!important;opacity:1!important;visibility:visible!important}
+
+
+/* Keep the parent-category color marker visible in subcategory labels. */
+#app .category-child .category-badge-child .category-color-dot{display:inline-block!important;width:10px!important;height:10px!important;min-width:10px!important;max-width:10px!important;flex:0 0 10px!important;border-radius:50%!important;margin:0 7px 0 0!important;padding:0!important;border:0!important;opacity:1!important;visibility:visible!important;}
