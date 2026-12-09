@@ -1633,9 +1633,9 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
   height:23px!important;
   min-height:23px!important;
   padding:0!important;
-  border:1px solid var(--line)!important;
-  border-radius:6px!important;
-  background:rgba(127,127,127,.13)!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
   color:var(--text)!important;
   font-family:Arial,sans-serif!important;
   font-size:15px!important;
@@ -1646,8 +1646,8 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
   cursor:pointer!important;
 }
 #app .priority-list .priority-row:not(.priority-shop-row) .priority-order-actions button:hover:not(:disabled){
-  background:rgba(127,127,127,.25)!important;
-  border-color:var(--accent)!important;
+  background:rgba(127,127,127,.12)!important;
+  border:0!important;
   color:var(--accent)!important;
 }
 #app .priority-list .priority-row:not(.priority-shop-row) .priority-order-actions button:disabled{
