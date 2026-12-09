@@ -2142,3 +2142,6 @@ body[data-theme="light"] .text-orange{
 #app .taskbar-close-all span{width:5px;height:5px;border-radius:50%;background:#fff;opacity:.9;}
 #app .taskbar-close-all:hover{background:#ff737b;transform:scale(1.14);}
 #app .taskbar-close-all:focus-visible{outline:2px solid #ff9da2;outline-offset:3px;}
+
+/* Independent window resizing: each window keeps its own width. */
+#app .window-column .window{width:var(--window-width,100%)!important;}
