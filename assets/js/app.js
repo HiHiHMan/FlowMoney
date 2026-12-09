@@ -213,7 +213,7 @@ function bindWindows(){
   const close=e.target.closest("[data-close]");
   if(!maximize&&!close)return;
   e.preventDefault();e.stopPropagation();
-  if(maximize){const w=find(maximize.dataset.max);if(!w)return;w.maximized=!w.maximized;if(w.maximized){w.minimized=false;active=w.id;w.z=++z;}}
+  if(maximize){const w=find(maximize.dataset.max);if(!w)return;const shouldMaximize=!w.maximized;windows.forEach(item=>{item.maximized=false;});w.maximized=shouldMaximize;if(w.maximized){w.minimized=false;active=w.id;w.z=++z;}}
   else if(close){windows=windows.filter(w=>w.id!==close.dataset.close);active=windows.filter(w=>!w.minimized).at(-1)?.id||null;}
   saveLayout();drawWindows();
  };
