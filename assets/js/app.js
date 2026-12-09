@@ -177,8 +177,8 @@ function bindWindows(){
  });
  $$("[data-budget-edit]",host).forEach(b=>b.onclick=()=>editForm("budget",b.dataset.budgetEdit));
  $$("[data-debt-edit]",host).forEach(b=>b.onclick=()=>editForm("debt",b.dataset.debtEdit));
- $$("[data-custom-addcol]",host).forEach(b=>b.onclick=()=>{const name=prompt("ชื่อคอลัมน์");if(!name)return;const t=db.customTables.find(x=>x.id===b.dataset.customAddcol);t.columns.push({id:uid(),name});persist();drawWindows()});
- $$("[data-custom-addrow]",host).forEach(b=>b.onclick=()=>{const t=db.customTables.find(x=>x.id===b.dataset.customAddrow),r={id:uid()};for(const c of t.columns){const v=prompt("กรอก "+c.name);if(v===null)return;r[c.id]=v}t.rows.push(r);persist();drawWindows()});
+ $$("[data-custom-addcol]",host).forEach(b=>b.onclick=()=>{const t=db.customTables.find(x=>x.id===b.dataset.customAddcol);if(!t)return;showDialog("เพิ่มคอลัมน์",[["name","ชื่อคอลัมน์","text"]],v=>{t.columns.push({id:uid(),name:v.name});persist();drawWindows()})});
+ $$("[data-custom-addrow]",host).forEach(b=>b.onclick=()=>{const t=db.customTables.find(x=>x.id===b.dataset.customAddrow);if(!t)return;const fields=t.columns.map(c=>[c.id,c.name,"text"]);showDialog("เพิ่มแถวข้อมูล",fields,v=>{t.rows.push({id:uid(),...v});persist();drawWindows()})});
  $$("[data-custom-del]",host).forEach(b=>b.onclick=()=>{const [tid,rid]=b.dataset.customDel.split(","),t=db.customTables.find(x=>x.id===tid);t.rows=t.rows.filter(r=>r.id!==rid);persist();drawWindows()});
  $$("[data-chat-form]",host).forEach(f=>f.onsubmit=e=>{e.preventDefault();chatSend(f)});
 }
