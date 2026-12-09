@@ -1726,8 +1726,6 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 /* Account creation form: clear hierarchy, calm spacing, and a polished icon selector. */
 .dialog.dialog-account{width:min(560px,100%);padding:24px;border:1px solid rgba(148,163,184,.24);border-radius:18px;background:var(--panel,#182535);box-shadow:0 24px 70px rgba(0,0,0,.34)}
 .account-dialog-intro{display:flex;align-items:center;gap:14px;margin:0 0 22px;padding:0 0 18px;border-bottom:1px solid var(--line)}
-.account-dialog-symbol{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border:1px solid rgba(148,163,184,.2);border-radius:14px;background:rgba(148,163,184,.1);color:#aeb9c7}
-.account-dialog-symbol svg{width:23px;height:23px}
 .account-dialog-intro h3{margin:0 0 4px;font-size:18px;font-weight:700;letter-spacing:-.02em}
 .account-dialog-intro p{margin:0;color:var(--muted);font-size:11px;line-height:1.6}
 .dialog-account .account-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;margin:0}
@@ -1759,5 +1757,4 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
  .dialog-account .account-icon-options{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
  .dialog-account .account-icon-option{height:69px}
  .dialog-account .account-icon-option svg{width:20px;height:20px}
- .account-dialog-symbol{width:40px;height:40px;flex-basis:40px}
 }
