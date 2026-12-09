@@ -2125,3 +2125,21 @@ body[data-theme="light"] .text-orange{
 @media(max-width:900px){
  #app .window-column{display:contents!important;}
 }
+
+
+/* Maximize a window across the complete desktop content area (below the top bar,
+   to the right of the dock, and above the taskbar). */
+#app .desktop-welcome{position:absolute!important;inset:0!important;overflow:hidden!important;}
+#app .window.maximized{
+ position:absolute!important;
+ inset:0!important;
+ top:0!important;right:0!important;bottom:0!important;left:0!important;
+ grid-column:auto!important;grid-row:auto!important;
+ width:100%!important;height:100%!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;
+ margin:0!important;border-radius:10px!important;
+ z-index:3000!important;
+}
+@media(max-width:900px){
+ #app .window.maximized{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;}
+}
