@@ -1603,3 +1603,8 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 #app .priority-list .priority-shop-row .priority-order{justify-content:flex-start;min-width:0}
 #app .priority-list .priority-shop-row .priority-order .rank{font-size:11px;white-space:nowrap}
 #app .priority-list .priority-shop-row .priority-heading .priority-dot{background-color:var(--priority-color,#94A3B8)!important}
+
+
+/* Business category uses a distinct professional blue accent. */
+#app .priority-list .priority-shop-row .priority-order .rank{color:#60A5FA;background:rgba(37,99,235,.12);border:1px solid rgba(37,99,235,.24);border-radius:6px;padding:3px 6px}
+#app .priority-list .priority-shop-row .priority-heading .priority-dot{background-color:#2563EB!important}
