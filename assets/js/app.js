@@ -51,7 +51,7 @@ function drawWindows(){
  $("#taskbar-windows").innerHTML=windows.map(w=>`<button class="task-window ${w.id===active&&!w.minimized?"active":""}" data-restore="${w.id}">${definitions[w.id][1]}</button>`).join("");
  bindWindows();
 }
-function taxYear(){return Number($("#windows [data-tax-year]")?.value||new Date().getFullYear())}
+function taxYear(){return Number(db.taxSelectedYear||$("#windows [data-tax-year]")?.value||new Date().getFullYear())}
 function taxSettings(year=taxYear()){db.taxSettings||={};return db.taxSettings[year]||{allowance:60000,otherDeductions:0,withholding:0,businessExpenses:0}}
 function taxClass(tx){db.taxClassifications||={};return db.taxClassifications[tx.id]||"review"}
 function taxMoney(value){return money(Math.max(0,Number(value)||0))}
@@ -68,10 +68,10 @@ function taxSummary(year){
  return {...classified,settings,salaryExpense,netSalary,netBusiness,netBefore,deductions,taxable,tax,due,refund:Math.max(0,(Number(settings.withholding)||0)-tax),rows};
 }
 function taxPage(){
- const year=Number(new Date().getFullYear()),summary=taxSummary(year),settings=summary.settings;
+ const year=taxYear(),currentYear=Number(new Date().getFullYear()),summary=taxSummary(year),settings=summary.settings;
  const classes=[["review","รอตรวจสอบ"],["40-1","40(1) เงินเดือน"],["40-8","40(8) ธุรกิจ / ค้าขาย"],["42-9","ยกเว้น ม.42(9)"],["exclude","ไม่ใช่เงินได้"]];
  const rows=summary.rows.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
- return `<div class="tax-page"><div class="tax-page-head"><div><h2>คำนวณภาษีเงินได้บุคคลธรรมดา</h2><div class="subline">ตรวจสอบรายรับจาก FlowMoney ก่อนนำไปคำนวณภาษี</div></div><label class="tax-year-field">ปีภาษี<select data-tax-year><option value="${year}" selected>${year+543}</option><option value="${year-1}">${year+542}</option></select></label></div>
+ return `<div class="tax-page"><div class="tax-page-head"><div><h2>คำนวณภาษีเงินได้บุคคลธรรมดา</h2><div class="subline">ตรวจสอบรายรับจาก FlowMoney ก่อนนำไปคำนวณภาษี</div></div><label class="tax-year-field">ปีภาษี<select data-tax-year><option value="${currentYear}" ${year===currentYear?"selected":""}>${currentYear+543}</option><option value="${currentYear-1}" ${year===currentYear-1?"selected":""}>${currentYear+542}</option></select></label></div>
  <div class="tax-summary-grid"><div class="tax-total-card"><small>ภาษีประมาณการที่ต้องชำระเพิ่ม</small><strong>${taxMoney(summary.due)}</strong><span>คำนวณจากข้อมูลที่จัดประเภทแล้ว</span></div><div class="tax-stat"><small>รายรับที่จัดประเภทแล้ว</small><b>${taxMoney(summary.salary+summary.business+summary.exempt+summary.exclude)}</b></div><div class="tax-stat"><small>เงินได้สุทธิหลังหักรายการ</small><b>${taxMoney(summary.taxable)}</b></div><div class="tax-stat"><small>ภาษีหัก ณ ที่จ่าย</small><b>${taxMoney(settings.withholding)}</b></div></div>
  <section class="tax-section"><div class="tax-section-heading"><div><h3>1. ตรวจสอบรายได้</h3><p>ดึงรายการรายรับตามปีภาษีจากธุรกรรมที่บันทึกไว้</p></div><span class="tax-count">${rows.length} รายการ</span></div>
  <div class="tax-class-legend"><span class="tax-legend-review">รอตรวจสอบ ${taxMoney(summary.review)}</span><span class="tax-legend-tax">40(1) + 40(8) ${taxMoney(summary.salary+summary.business)}</span><span class="tax-legend-exempt">ยกเว้น ${taxMoney(summary.exempt)}</span></div>
