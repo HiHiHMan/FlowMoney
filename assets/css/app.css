@@ -1580,7 +1580,7 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
 #app .category-groups .category-group-head .category-group-title .category-badge-group{width:max-content!important;max-width:100%!important;flex:0 1 auto!important}
 #app .category-groups .category-group-head .category-delete-group{margin-left:auto!important}
 
-/* Compact, individually assigned colors for all eight priority categories */
+/* Compact priority dots with strongly separated hues */
 #app .priority-list .priority-heading .priority-dot{
   width:8px!important;
   height:8px!important;
@@ -1589,11 +1589,11 @@ body[data-theme="light"] #app .window .window-body .toolbar > button.btn.primary
   vertical-align:middle!important;
   border-radius:50%!important;
 }
-#app .priority-list .priority-heading .priority-dot.priority-color-1{background-color:#FDE047!important}
-#app .priority-list .priority-heading .priority-dot.priority-color-2{background-color:#38BDF8!important}
-#app .priority-list .priority-heading .priority-dot.priority-color-3{background-color:#2563EB!important}
-#app .priority-list .priority-heading .priority-dot.priority-color-4{background-color:#6366F1!important}
-#app .priority-list .priority-heading .priority-dot.priority-color-5{background-color:#8B5CF6!important}
-#app .priority-list .priority-heading .priority-dot.priority-color-6{background-color:#A855F7!important}
-#app .priority-list .priority-heading .priority-dot.priority-color-7{background-color:#D946EF!important}
-#app .priority-list .priority-heading .priority-dot.priority-color-8{background-color:#EC4899!important}
+#app .priority-list .priority-heading .priority-dot.priority-color-1{background-color:#FACC15!important}
+#app .priority-list .priority-heading .priority-dot.priority-color-2{background-color:#0EA5E9!important}
+#app .priority-list .priority-heading .priority-dot.priority-color-3{background-color:#8B5CF6!important}
+#app .priority-list .priority-heading .priority-dot.priority-color-4{background-color:#F43F5E!important}
+#app .priority-list .priority-heading .priority-dot.priority-color-5{background-color:#14B8A6!important}
+#app .priority-list .priority-heading .priority-dot.priority-color-6{background-color:#F97316!important}
+#app .priority-list .priority-heading .priority-dot.priority-color-7{background-color:#6366F1!important}
+#app .priority-list .priority-heading .priority-dot.priority-color-8{background-color:#84CC16!important}
