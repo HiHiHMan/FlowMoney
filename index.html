@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101722"><title>FlowMoney — Workspace</title>
-<link rel="stylesheet" href="./assets/css/app.css?v=20261211-002">
+<link rel="stylesheet" href="./assets/css/app.css?v=20261211-003">
 </head>
 <body>
 <div class="boot" id="boot">กำลังเปิด FlowMoney Workspace…</div>
@@ -58,5 +58,11 @@ window.setTimeout(()=>{
  if(boot)boot.textContent="โหลดแอปไม่สำเร็จ: ไฟล์ JavaScript ไม่เริ่มทำงานภายใน 12 วินาที · เปิด F12 > Console เพื่อตรวจสอบ";
 },12000);
 </script>
-<script type="module" src="./assets/js/app.js?v=20261211-002" onerror="document.getElementById('boot').textContent='โหลดไฟล์ JavaScript ไม่สำเร็จ กรุณาตรวจสอบ F12 > Console'"></script>
+<script type="module">
+const boot = document.getElementById("boot");
+import("./assets/js/app.js?v=20261211-003").catch(error => {
+  console.error("FlowMoney module load failed:", error);
+  if (boot) boot.textContent = "โหลดแอปไม่สำเร็จ: " + (error?.message || "ไม่สามารถโหลด JavaScript ได้") + " · เปิด F12 > Console";
+});
+</script>
 </body></html>
