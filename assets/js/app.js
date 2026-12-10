@@ -1,4 +1,4 @@
-import {seed} from "./data.js?v=20261208-2";
+import {seed} from "./data.js?v=20261211-001";
 const KEY="flowmoney.workspace.v1",LAYOUT="flowmoney.workspace.layout.v1";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const money=n=>new Intl.NumberFormat("th-TH",{style:"currency",currency:"THB",minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n)||0);
@@ -482,7 +482,7 @@ async function handleFirebaseUser(user){
 }
 async function setupFirebase(){
  try{
-  firebaseApi=await import("./firebase.js?v=20261210-001");
+  firebaseApi=await import("./firebase.js?v=20261211-001");
   firebaseServices=firebaseApi.initFirebase();
   firebaseApi.watchAuth(firebaseServices.auth,handleFirebaseUser);
  $("#auth-open").onclick=()=>{
