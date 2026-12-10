@@ -133,13 +133,23 @@ function createDemoTransactions(){
   return child?{categoryId:group.id,subcategoryId:child.id}:null;
  };
  const shop=(db.categories||[]).find(group=>group.id==="cg3"||group.name==="ค่าใช้จ่ายร้านค้า");
- const samples=[
-  {id:"demo-tx-1",description:"ซื้ออาหาร",amount:150,type:"expense",groupId:"pc1",subcategory:"อาหาร",scope:"personal",accountId:"a1",date:"2026-12-09",time:"08:30"},
-  {id:"demo-tx-2",description:"เติมน้ำมันรถ",amount:1200,type:"expense",groupId:"pc5",subcategory:"ค่าน้ำมัน",scope:"personal",accountId:"a2",date:"2026-12-08",time:"17:45"},
-  {id:"demo-tx-3",description:"เงินออมประจำเดือน",amount:2000,type:"expense",groupId:"pc7",subcategory:"เงินออม",scope:"personal",accountId:"a2",date:"2026-12-07",time:"09:15"},
-  {id:"demo-tx-4",description:"ขายเสื้อผ้าออนไลน์",amount:1590,type:"income",groupId:"cg3",subcategory:"รายได้",scope:"business",accountId:"a3",date:"2026-12-06",time:"13:20"},
-  {id:"demo-tx-5",description:"ซื้อบรรจุภัณฑ์",amount:320,type:"expense",groupId:shop?.id,subcategory:"บรรจุภัณฑ์",scope:"business",accountId:"a4",date:"2026-12-05",time:"11:10"}
+ const templates=[
+  {description:"ซื้ออาหารกลางวัน",amount:120,type:"expense",groupId:"pc1",subcategory:"อาหาร",scope:"personal",accountId:"a1",time:"12:15"},
+  {description:"ซื้อกาแฟ",amount:75,type:"expense",groupId:"pc8",subcategory:"กาแฟและขนม",scope:"personal",accountId:"a1",time:"09:20"},
+  {description:"เติมน้ำมันรถ",amount:1200,type:"expense",groupId:"pc5",subcategory:"ค่าน้ำมัน",scope:"personal",accountId:"a2",time:"17:45"},
+  {description:"ค่าอาหารเย็น",amount:180,type:"expense",groupId:"pc1",subcategory:"อาหาร",scope:"personal",accountId:"a1",time:"19:10"},
+  {description:"ค่าอินเทอร์เน็ตบ้าน",amount:590,type:"expense",groupId:"pc1",subcategory:"อินเทอร์เน็ต",scope:"personal",accountId:"a2",time:"10:00"},
+  {description:"ขายเสื้อผ้าออนไลน์",amount:1590,type:"income",groupId:shop?.id,subcategory:"รายได้",scope:"business",accountId:"a3",time:"13:20"},
+  {description:"ซื้อบรรจุภัณฑ์",amount:320,type:"expense",groupId:shop?.id,subcategory:"บรรจุภัณฑ์",scope:"business",accountId:"a4",time:"11:10"},
+  {description:"สั่งซื้อสินค้าเข้าร้าน",amount:2450,type:"expense",groupId:shop?.id,subcategory:"ต้นทุนสินค้า",scope:"business",accountId:"a3",time:"14:30"},
+  {description:"ค่าขนส่งพัสดุ",amount:85,type:"expense",groupId:shop?.id,subcategory:"ค่าขนส่ง",scope:"business",accountId:"a4",time:"16:05"},
+  {description:"ขายเสื้อผ้าผ่านออนไลน์",amount:890,type:"income",groupId:shop?.id,subcategory:"รายได้",scope:"business",accountId:"a3",time:"20:15"}
  ];
+ const samples=Array.from({length:50},(_,index)=>{
+  const template=templates[index%templates.length];
+  const day=String(10-Math.floor(index/5)).padStart(2,"0");
+  return {...template,id:"demo-tx-"+(index+1),date:"2026-12-"+day};
+ });
  return samples.map(sample=>{
   const ref=sample.groupId?pick(sample.groupId,sample.subcategory):null;
   if(!ref?.subcategoryId)return null;
@@ -509,7 +519,11 @@ db.categories=db.categories.map(group=>({...group,children:Array.isArray(group.c
   db.priorityColorVersion=3;
  }
  // Seed demo transactions once after the category-ID schema migration. Never refill after users delete records.
-if(db.transactionSchemaVersion!==3){if(!db.transactions.length&&db.transactionSchemaVersion<2)db.transactions=createDemoTransactions();db.transactionSchemaVersion=3;}
+if(db.transactionSchemaVersion!==4){
+ const onlyOldDemo=db.transactions.length>0&&db.transactions.length<=5&&db.transactions.every(item=>String(item.id||"").startsWith("demo-tx-"));
+ if(!db.transactions.length||onlyOldDemo)db.transactions=createDemoTransactions();
+ db.transactionSchemaVersion=4;
+}
 for(const item of db.transactions){normalizeTransaction(item);if(!item.time)item.time="09:00"}
 localStorage.setItem(KEY,JSON.stringify(db));
 applyTheme(localStorage.getItem("flowmoney.theme")||"dark");document.querySelectorAll('input[name="theme"]').forEach(input=>input.addEventListener("change",()=>{if(input.checked)applyTheme(input.value)}));$("#boot").remove();$("#app").hidden=false;$("#today").textContent=new Intl.DateTimeFormat("th-TH",{dateStyle:"medium"}).format(new Date());$("#clock").textContent=new Intl.DateTimeFormat("th-TH",{hour:"2-digit",minute:"2-digit"}).format(new Date());$("#app").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b){if(b.dataset.open==="assistant"){const panel=$("#ai-chat-panel");panel.hidden=!panel.hidden;if(!panel.hidden)panel.querySelector("input[name=message]").focus();}else openWindow(b.dataset.open);}if(e.target.closest("[data-chat-close]"))$("#ai-chat-panel").hidden=true;if(e.target.closest('[data-action="reset"]')&&confirm("คืนค่าข้อมูลตัวอย่างทั้งหมด?")){db=structuredClone(seed);persist();drawWindows();toast("คืนค่าข้อมูลตัวอย่างแล้ว")}});$("#ai-chat-panel").hidden=true;$("#ai-chat-panel").querySelector("[data-chat-form]").onsubmit=e=>{e.preventDefault();chatSend(e.currentTarget)};$("#ai-chat-panel").querySelector("[data-receipt-pick]").onclick=()=>$("#receipt-file").click();$("#receipt-file").onchange=e=>{const file=e.target.files?.[0];if(file)processReceipt(file)};const saved=loadLayout();try{const cols=JSON.parse(localStorage.getItem("flowmoney.workspace.columns.v1"));if(Array.isArray(cols)&&cols.length===2)columnWidths=cols.map(v=>Number.isFinite(v)?v:null)}catch{}if(Array.isArray(saved)&&saved.length){windows=saved.filter(w=>w&&typeof w==="object"&&definitions[w.id]);active=windows.find(w=>!w.minimized)?.id||null;z=windows.length+10;drawWindows()}else{openWindow("dashboard");openWindow("transactions")} }
