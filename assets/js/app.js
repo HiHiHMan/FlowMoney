@@ -495,9 +495,9 @@ function setupFirebase(){
   event.preventDefault();const form=event.currentTarget,mode=form.dataset.mode,email=form.elements.email.value.trim(),password=form.elements.password.value;
   try{
    $("#auth-submit").disabled=true;authMessage("กำลังดำเนินการ…");
-   if(mode==="signup")await signUp(firebaseServices.auth,email,password);
+   if(mode==="signup")await signUp(firebaseServices.auth,email,password,form.elements.displayName.value.trim());
    else await signIn(firebaseServices.auth,email,password);
-   form.reset();form.hidden=true;$("#auth-migration").hidden=true;authMessage("เข้าสู่ระบบสำเร็จ");
+   form.reset();
   }catch(error){authMessage(firebaseAuthError(error),true)}
   finally{$("#auth-submit").disabled=false}
  };
