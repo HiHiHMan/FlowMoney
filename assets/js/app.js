@@ -1,5 +1,4 @@
 import {seed} from "./data.js?v=20261208-2";
-import {initFirebase,signIn,signUp,signOutUser,watchAuth,readWorkspace,writeWorkspace,watchWorkspace} from "./firebase.js?v=20261210-001";
 const KEY="flowmoney.workspace.v1",LAYOUT="flowmoney.workspace.layout.v1";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const money=n=>new Intl.NumberFormat("th-TH",{style:"currency",currency:"THB",minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n)||0);
@@ -19,7 +18,7 @@ function bindCustomSelects(root){
 }
 const date=()=>new Date().toISOString().slice(0,10),time=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`},uid=()=>Math.random().toString(36).slice(2,9);
 let db,windows=[],z=10,active=null,drag=null,columnWidths=[null,null];
-let firebaseServices=null,currentUser=null,cloudReady=false,stopWorkspace=null,localDataBeforeAuth=false;
+let firebaseServices=null,firebaseApi=null,currentUser=null,cloudReady=false,stopWorkspace=null,localDataBeforeAuth=false;
 const definitions={
  dashboard:["▦","ภาพรวมการเงิน",760,500],transactions:["⇄","ธุรกรรม",800,500],categories:["◉","จัดการหมวดหมู่",700,520],priority:["↟","Priority",620,440],budgets:["◫","งบประมาณ",600,410],accounts:["▣","บัญชี",580,390],debts:["▤","หนี้สิน",650,420],business:["▧","การเงินร้านค้า",680,440],tax:["฿","คำนวณภาษี",900,680]
 };
@@ -38,7 +37,7 @@ function accountIcon(account){const name=String(account.name||"").toLowerCase(),
 function persist(){
  localStorage.setItem(KEY,JSON.stringify(db));
  $("#save-state").textContent=cloudReady?"บันทึกแล้ว · Cloud":"บันทึกในเครื่อง";
- if(cloudReady&&currentUser)writeWorkspace(firebaseServices.db,currentUser.uid,db).catch(error=>{console.error("Firebase save failed:",error);$("#save-state").textContent="ซิงก์ไม่สำเร็จ"});
+ if(cloudReady&&currentUser)firebaseApi.writeWorkspace(firebaseServices.db,currentUser.uid,db).catch(error=>{console.error("Firebase save failed:",error);$("#save-state").textContent="ซิงก์ไม่สำเร็จ"});
  else if(currentUser)$("#save-state").textContent="ยังไม่ซิงก์";
 }
 function toast(s){const el=$("#toast");el.textContent=s;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2000)}
@@ -453,12 +452,12 @@ function closeAuth(){const panel=$("#auth-panel");if(panel)panel.hidden=true}
 function setAuthMode(mode){const signup=mode==="signup";$("#auth-title").textContent=signup?"สร้างบัญชี FlowMoney":"เข้าสู่ระบบ FlowMoney";$("#auth-submit").textContent=signup?"สมัครสมาชิก":"เข้าสู่ระบบ";$("#auth-mode-toggle").textContent=signup?"มีบัญชีอยู่แล้ว? เข้าสู่ระบบ":"ยังไม่มีบัญชี? สมัครสมาชิก";$("#auth-form").dataset.mode=mode;$("#auth-name-field").hidden=!signup;authMessage("")}
 async function uploadLocalToCloud(){
  if(!currentUser||!firebaseServices)return;
- try{await writeWorkspace(firebaseServices.db,currentUser.uid,db);cloudReady=true;watchCloudWorkspace();authMessage("ส่งข้อมูลขึ้น Firebase แล้ว");$("#save-state").textContent="ซิงก์กับ Firebase แล้ว";toast("เชื่อมต่อและซิงก์ข้อมูลแล้ว")}
+ try{await firebaseApi.writeWorkspace(firebaseServices.db,currentUser.uid,db);cloudReady=true;watchCloudWorkspace();authMessage("ส่งข้อมูลขึ้น Firebase แล้ว");$("#save-state").textContent="ซิงก์กับ Firebase แล้ว";toast("เชื่อมต่อและซิงก์ข้อมูลแล้ว")}
  catch(error){authMessage(error.message||"ส่งข้อมูลไม่สำเร็จ",true)}
 }
 function watchCloudWorkspace(){
  if(stopWorkspace)stopWorkspace();
- stopWorkspace=watchWorkspace(firebaseServices.db,currentUser.uid,value=>{
+ stopWorkspace=firebaseApi.watchWorkspace(firebaseServices.db,currentUser.uid,value=>{
   if(!value)return;
   db=value;localStorage.setItem(KEY,JSON.stringify(db));cloudReady=true;drawWindows();
   $("#save-state").textContent="เชื่อมต่อ Firebase แล้ว";
@@ -472,7 +471,7 @@ async function handleFirebaseUser(user){
  if(status)status.textContent="● "+user.email;
  if(authButton)authButton.textContent="ออกจากระบบ";
  try{
-  const remote=await readWorkspace(firebaseServices.db,user.uid);
+  const remote=await firebaseApi.readWorkspace(firebaseServices.db,user.uid);
   if(remote){db=remote;localStorage.setItem(KEY,JSON.stringify(db));cloudReady=true;watchCloudWorkspace();drawWindows();$("#save-state").textContent="เชื่อมต่อ Firebase แล้ว";closeAuth();toast("โหลดข้อมูลจาก Firebase แล้ว")}
   else{
    openAuth();$("#auth-title").textContent="เริ่มใช้งาน Firebase";$("#auth-form").hidden=true;
@@ -481,12 +480,14 @@ async function handleFirebaseUser(user){
   }
  }catch(error){console.error(error);authMessage("เชื่อมต่อฐานข้อมูลไม่ได้: "+(error.message||"ตรวจสอบ Database Rules"),true);openAuth()}
 }
-function setupFirebase(){
- firebaseServices=initFirebase();
- watchAuth(firebaseServices.auth,handleFirebaseUser);
+async function setupFirebase(){
+ try{
+  firebaseApi=await import("./firebase.js?v=20261210-001");
+  firebaseServices=firebaseApi.initFirebase();
+  firebaseApi.watchAuth(firebaseServices.auth,handleFirebaseUser);
  $("#auth-open").onclick=()=>{
   if(currentUser&&!cloudReady){$("#auth-title").textContent="เริ่มใช้งาน Firebase";$("#auth-form").hidden=true;$("#auth-migration").hidden=false;openAuth();return}
-  if(currentUser){if(confirm("ต้องการออกจากระบบหรือไม่?"))signOutUser(firebaseServices.auth).catch(e=>toast(e.message))}
+  if(currentUser){if(confirm("ต้องการออกจากระบบหรือไม่?"))firebaseApi.signOutUser(firebaseServices.auth).catch(e=>toast(e.message))}
   else{setAuthMode("login");$("#auth-form").hidden=false;$("#auth-migration").hidden=true;openAuth()}
  };
  $("#auth-close").onclick=closeAuth;
@@ -495,14 +496,19 @@ function setupFirebase(){
   event.preventDefault();const form=event.currentTarget,mode=form.dataset.mode,email=form.elements.email.value.trim(),password=form.elements.password.value;
   try{
    $("#auth-submit").disabled=true;authMessage("กำลังดำเนินการ…");
-   if(mode==="signup")await signUp(firebaseServices.auth,email,password,form.elements.displayName.value.trim());
-   else await signIn(firebaseServices.auth,email,password);
+   if(mode==="signup")await firebaseApi.signUp(firebaseServices.auth,email,password,form.elements.displayName.value.trim());
+   else await firebaseApi.signIn(firebaseServices.auth,email,password);
    form.reset();
   }catch(error){authMessage(firebaseAuthError(error),true)}
   finally{$("#auth-submit").disabled=false}
  };
  $("#auth-migration-upload").onclick=()=>uploadLocalToCloud();
  $("#auth-migration-local").onclick=()=>{cloudReady=false;$("#auth-migration").hidden=true;closeAuth();$("#save-state").textContent="ข้อมูลอยู่ในเครื่อง · ยังไม่ซิงก์"};
+ }catch(error){
+  console.error("Firebase initialization failed:",error);
+  const status=$("#cloud-status");if(status)status.textContent="● Firebase ไม่พร้อม";
+  authMessage("โหลด Firebase ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรช",true);
+ }
 }
 function firebaseAuthError(error){
  const code=error?.code||"";
