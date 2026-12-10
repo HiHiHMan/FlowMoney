@@ -15,7 +15,7 @@ const firebaseConfig={
 const app=initializeApp(firebaseConfig);
 export const initFirebase=()=>({auth:getAuth(app),db:getDatabase(app)});
 export const signIn=(auth,email,password)=>signInWithEmailAndPassword(auth,email,password);
-export const signUp=async(auth,email,password)=>createUserWithEmailAndPassword(auth,email,password);
+export const signUp=async(auth,email,password,displayName)=>{const credential=await createUserWithEmailAndPassword(auth,email,password);if(displayName)await updateProfile(credential.user,{displayName});return credential};
 export const signOutUser=auth=>signOut(auth);
 export const watchAuth=(auth,callback)=>onAuthStateChanged(auth,callback);
 const workspaceRef=(db,uid)=>ref(db,`users/${uid}/workspace`);
