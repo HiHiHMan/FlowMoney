@@ -1,0 +1,24 @@
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updateProfile} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+import {getDatabase,ref,get,set,onValue} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyAXm3FI1BBaisladekALcJXcm5AUQn9DhY",
+ authDomain:"flowmoney-3f2aa.firebaseapp.com",
+ databaseURL:"https://flowmoney-3f2aa-default-rtdb.firebaseio.com",
+ projectId:"flowmoney-3f2aa",
+ storageBucket:"flowmoney-3f2aa.firebasestorage.app",
+ messagingSenderId:"373025777463",
+ appId:"1:373025777463:web:81e44350cd9124e658dcb2",
+ measurementId:"G-DL37MY3QDE"
+};
+const app=initializeApp(firebaseConfig);
+export const initFirebase=()=>({auth:getAuth(app),db:getDatabase(app)});
+export const signIn=(auth,email,password)=>signInWithEmailAndPassword(auth,email,password);
+export const signUp=async(auth,email,password)=>createUserWithEmailAndPassword(auth,email,password);
+export const signOutUser=auth=>signOut(auth);
+export const watchAuth=(auth,callback)=>onAuthStateChanged(auth,callback);
+const workspaceRef=(db,uid)=>ref(db,`users/${uid}/workspace`);
+export async function readWorkspace(db,uid){const snapshot=await get(workspaceRef(db,uid));return snapshot.exists()?snapshot.val():null}
+export function writeWorkspace(db,uid,value){return set(workspaceRef(db,uid),value)}
+export function watchWorkspace(db,uid,callback){return onValue(workspaceRef(db,uid),snapshot=>callback(snapshot.exists()?snapshot.val():null))}
