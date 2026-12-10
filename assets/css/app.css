@@ -2143,3 +2143,10 @@ body[data-theme="light"] .text-orange{
 #app .taskbar-close-all:hover{background:#ff737b;transform:scale(1.14);}
 #app .taskbar-close-all:focus-visible{outline:2px solid #ff9da2;outline-offset:3px;}
 
+
+/* Transaction table pagination */
+#app .transaction-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 2px 4px;color:var(--muted,#9ca3af);font-size:12px;}
+#app .transaction-page-controls{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+#app .transaction-page-btn{min-width:32px;height:32px;padding:0 9px;border:1px solid var(--border,#343a42);border-radius:8px;background:var(--input-bg,#15171d);color:var(--text,#f3f5f7);cursor:pointer;font:inherit;}
+#app .transaction-page-btn:hover:not(:disabled),#app .transaction-page-btn.active{border-color:var(--accent,#38bdf8);background:var(--accent,#38bdf8);color:#101318;}
+#app .transaction-page-btn:disabled{opacity:.35;cursor:not-allowed;}
