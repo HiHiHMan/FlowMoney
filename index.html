@@ -29,9 +29,28 @@
 <main class="desktop" id="desktop">
   <div class="desktop-welcome" id="desktop-welcome"><div class="workspace-intro"><div><span class="eyebrow">YOUR MONEY, YOUR SPACE</span><h1>พื้นที่จัดการการเงิน <em>ในแบบของคุณ</em></h1><p>จัดหน้าต่างเป็นสองคอลัมน์ ลากหัวหน้าต่างเพื่อสลับตำแหน่ง หรือขยายเต็มพื้นที่ทำงาน</p></div><div class="welcome-tip">ลากหน้าต่างไปวางบนอีกหน้าต่างเพื่อสลับตำแหน่ง<br>ปุ่ม □ เพื่อขยายเต็มพื้นที่ และกดอีกครั้งเพื่อคืนค่า</div></div><div id="windows"></div></div>
 </main>
-<footer class="taskbar"><div class="taskbar-left"><span class="taskbar-mark">F</span><span>FlowMoney</span></div><div class="taskbar-windows" id="taskbar-windows"></div><div class="taskbar-right"><span class="cloud-status">● Local data</span><span id="clock"></span></div></footer>
+<footer class="taskbar"><div class="taskbar-left"><span class="taskbar-mark">F</span><span>FlowMoney</span></div><div class="taskbar-windows" id="taskbar-windows"></div><div class="taskbar-right"><button class="cloud-status" id="auth-open" type="button">เข้าสู่ระบบ</button><span class="cloud-status" id="cloud-status">● Local data</span><span id="clock"></span></div></footer>
 <section class="ai-chat-panel" id="ai-chat-panel" aria-label="AI Chat" hidden><header class="ai-chat-head"><div class="ai-chat-brand"><span>✦</span><div><b>FlowMoney</b><small><i class="chat-status-dot"></i> ผู้ช่วยการเงิน</small></div></div><button class="ai-chat-close" type="button" data-chat-close aria-label="ปิดแชต">×</button></header><div class="ai-chat-body chat-panel-body"><div class="chat-log" data-chat-log><div class="bubble bot">สวัสดีครับ 👋<br>วันนี้ให้ช่วยจัดการเรื่องการเงินอะไรดีครับ<br><br>คุณสามารถพิมพ์คำสั่ง หรือแนบสลิปเพื่อบันทึกรายการได้เลย</div></div><div class="receipt-preview" data-receipt-preview hidden></div></div><input id="receipt-file" type="file" accept="image/*" hidden><form class="chat-input ai-chat-input" data-chat-form><button class="chat-attach" type="button" data-receipt-pick aria-label="แนบสลิป" title="แนบสลิป">＋</button><input name="message" placeholder="ส่งข้อความถึง FlowMoney..." autocomplete="off"><button class="chat-send" aria-label="ส่งข้อความ" title="ส่ง">↑</button></form><div class="ai-chat-hint">AI อาจอ่านข้อมูลผิดพลาด โปรดตรวจสอบก่อนบันทึก · ไม่เก็บภาพสลิปถาวร</div></section><button class="ai-launcher" data-open="assistant" type="button" aria-label="เปิด AI Chat" title="เปิด AI Chat"><span>✦</span><small>AI</small></button>
+<section class="auth-panel" id="auth-panel" hidden>
+ <div class="auth-card">
+  <button class="auth-close" id="auth-close" type="button" aria-label="ปิด">×</button>
+  <div class="auth-mark">F</div><h2 id="auth-title">เข้าสู่ระบบ FlowMoney</h2>
+  <p>ซิงก์ข้อมูลการเงินของคุณระหว่างอุปกรณ์</p>
+  <form id="auth-form" data-mode="login">
+   <label id="auth-name-field" hidden>ชื่อที่แสดง<input name="displayName" type="text" autocomplete="name" placeholder="ชื่อของคุณ"></label>
+   <label>อีเมล<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+   <label>รหัสผ่าน<input name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="อย่างน้อย 6 ตัวอักษร"></label>
+   <button class="btn primary auth-submit" id="auth-submit" type="submit">เข้าสู่ระบบ</button>
+   <button class="auth-mode-toggle" id="auth-mode-toggle" type="button">ยังไม่มีบัญชี? สมัครสมาชิก</button>
+  </form>
+  <div class="auth-migration" id="auth-migration" hidden>
+   <button class="btn primary auth-submit" id="auth-migration-upload" type="button">ส่งข้อมูลในเครื่องขึ้น Firebase</button>
+   <button class="btn auth-submit" id="auth-migration-local" type="button">ใช้ข้อมูลในเครื่องต่อ</button>
+  </div>
+  <div class="auth-message" id="auth-message" role="status"></div>
+ </div>
+</section>
 <div class="toast" id="toast"></div>
 </div>
-<script type="module" src="./assets/js/app.js?v=20261210-007"></script>
+<script type="module" src="./assets/js/app.js?v=20261210-008"></script>
 </body></html>
