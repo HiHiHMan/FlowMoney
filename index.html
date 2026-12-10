@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101722"><title>FlowMoney — Workspace</title>
-<link rel="stylesheet" href="./assets/css/app.css?v=20261211-001">
+<link rel="stylesheet" href="./assets/css/app.css?v=20261211-002">
 </head>
 <body>
 <div class="boot" id="boot">กำลังเปิด FlowMoney Workspace…</div>
@@ -52,5 +52,11 @@
 </section>
 <div class="toast" id="toast"></div>
 </div>
-<script type="module" src="./assets/js/app.js?v=20261211-001" onerror="document.getElementById(\'boot\').textContent=\'โหลดไฟล์ JavaScript ไม่สำเร็จ กรุณารีเฟรชหน้าเว็บอีกครั้ง\'"></script>
+<script>
+window.setTimeout(()=>{
+ const boot=document.getElementById("boot");
+ if(boot)boot.textContent="โหลดแอปไม่สำเร็จ: ไฟล์ JavaScript ไม่เริ่มทำงานภายใน 12 วินาที · เปิด F12 > Console เพื่อตรวจสอบ";
+},12000);
+</script>
+<script type="module" src="./assets/js/app.js?v=20261211-002" onerror="document.getElementById('boot').textContent='โหลดไฟล์ JavaScript ไม่สำเร็จ กรุณาตรวจสอบ F12 > Console'"></script>
 </body></html>
