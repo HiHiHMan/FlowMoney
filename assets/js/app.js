@@ -484,7 +484,11 @@ async function handleFirebaseUser(user){
 function setupFirebase(){
  firebaseServices=initFirebase();
  watchAuth(firebaseServices.auth,handleFirebaseUser);
- $("#auth-open").onclick=()=>{if(currentUser){if(confirm("ต้องการออกจากระบบหรือไม่?"))signOutUser(firebaseServices.auth).catch(e=>toast(e.message))}else{setAuthMode("login");$("#auth-form").hidden=false;$("#auth-migration").hidden=true;openAuth()}};
+ $("#auth-open").onclick=()=>{
+  if(currentUser&&!cloudReady){$("#auth-title").textContent="เริ่มใช้งาน Firebase";$("#auth-form").hidden=true;$("#auth-migration").hidden=false;openAuth();return}
+  if(currentUser){if(confirm("ต้องการออกจากระบบหรือไม่?"))signOutUser(firebaseServices.auth).catch(e=>toast(e.message))}
+  else{setAuthMode("login");$("#auth-form").hidden=false;$("#auth-migration").hidden=true;openAuth()}
+ };
  $("#auth-close").onclick=closeAuth;
  $("#auth-mode-toggle").onclick=()=>setAuthMode($("#auth-form").dataset.mode==="signup"?"login":"signup");
  $("#auth-form").onsubmit=async event=>{
@@ -498,7 +502,7 @@ function setupFirebase(){
   finally{$("#auth-submit").disabled=false}
  };
  $("#auth-migration-upload").onclick=()=>uploadLocalToCloud();
- $("#auth-migration-local").onclick=()=>{cloudReady=false;$("#auth-migration").hidden=true;$("#auth-form").hidden=false;closeAuth();authMessage("ใช้งานข้อมูลในเครื่องต่อ โดยยังไม่ซิงก์")};
+ $("#auth-migration-local").onclick=()=>{cloudReady=false;$("#auth-migration").hidden=true;closeAuth();$("#save-state").textContent="ข้อมูลอยู่ในเครื่อง · ยังไม่ซิงก์"};
 }
 function firebaseAuthError(error){
  const code=error?.code||"";
