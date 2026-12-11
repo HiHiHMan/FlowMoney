@@ -2228,7 +2228,7 @@ body:has(#auth-panel:not([hidden])){
   padding:28px;
   color:#f1f3f2;
   background-color:#080a0c;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M-48 48 C-32 40 -16 8 0 0 M0 48 C16 40 32 8 48 0 M48 48 C64 40 80 8 96 0' fill='none' stroke='rgba(255,255,255,0.035)' stroke-width='1'/%3E%3C/svg%3E");
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M-48 48 C-30 34 -18 14 0 0 M0 48 C18 34 30 14 48 0 M48 48 C66 34 78 14 96 0' fill='none' stroke='rgba(255,255,255,0.035)' stroke-width='1'/%3E%3C/svg%3E");
 }
 .auth-panel[hidden]{display:none!important}
 .auth-card{
