@@ -2641,6 +2641,6 @@ body[data-theme="light"] #app .budget-row.debt-card{background:linear-gradient(1
 
 
 /* Divider identifying the special category section. */
-#app .category-special-divider{display:flex!important;align-items:center!important;gap:12px!important;margin:22px 0 0!important;color:var(--muted)!important;font-size:10px!important;font-weight:700!important;letter-spacing:1.4px!important;text-transform:uppercase!important}
-#app .category-special-divider::before,#app .category-special-divider::after{content:""!important;display:block!important;flex:1 1 auto!important;height:1px!important;background:var(--line)!important}
-#app .category-special-divider span{flex:0 0 auto!important}
+#app .category-special-divider{display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;margin:24px 0 0!important;padding:0!important;color:var(--muted)!important;font-size:10px!important;font-weight:700!important;letter-spacing:1.4px!important;text-transform:uppercase!important}
+#app .category-special-divider::before,#app .category-special-divider::after{content:""!important;display:block!important;flex:1 1 0!important;min-width:20px!important;height:2px!important;background:#71869b!important;border-radius:2px!important;opacity:.9!important}
+#app .category-special-divider span{display:block!important;flex:0 0 auto!important;padding:3px 9px!important;border:1px solid #52677d!important;border-radius:5px!important;background:var(--panel)!important;color:var(--text)!important}
