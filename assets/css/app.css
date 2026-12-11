@@ -2495,3 +2495,26 @@ body:has(#auth-panel:not([hidden])){
 #app .account-table .row-actions button[data-account-delete]:focus-visible{
   color:#ff3f51!important;
 }
+
+
+/* Inline account delete action beside the account name */
+#app .account-name-wrap .account-delete-inline{
+  flex:0 0 auto;
+  margin-left:3px;
+  padding:2px 5px;
+  border:0!important;
+  border-radius:5px;
+  background:transparent!important;
+  color:#ff3f51!important;
+  font:inherit;
+  font-size:10px;
+  line-height:1.4;
+  cursor:pointer;
+}
+#app .account-name-wrap .account-delete-inline:hover,
+#app .account-name-wrap .account-delete-inline:focus-visible{
+  color:#ff3f51!important;
+  background:transparent!important;
+  border-color:transparent!important;
+  opacity:.72;
+}
