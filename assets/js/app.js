@@ -33,11 +33,18 @@ const accountIconPaths={
 const accountIconChoices=[["landmark","ธนาคาร"],["banknote","เงินสด"],["store","ร้านค้า"],["wallet","วอลเล็ต"],["credit-card","บัตร"],["coins","เหรียญ"],["piggy-bank","กระปุก"]];
 function accountIconSvg(key){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(accountIconPaths[key]||accountIconPaths.landmark)+'</svg>'}
 function accountIcon(account){const name=String(account.name||"").toLowerCase(),type=String(account.type||"").toLowerCase();let key=account.iconKey;if(!key){if(name.includes("wallet")||type.includes("wallet"))key="wallet";else if(name.includes("เงินสด")||type.includes("เงินสด")||type.includes("cash"))key="banknote";else if(name.includes("ร้านค้า")||type.includes("store"))key="store";else key="landmark"}return '<span class="account-kind-icon" aria-hidden="true">'+accountIconSvg(key)+'</span>'}
+function firebaseList(value){
+ if(Array.isArray(value))return value.filter(item=>item&&typeof item==="object");
+ if(value&&typeof value==="object")return Object.keys(value).sort((a,b)=>Number(a)-Number(b)).map(key=>value[key]).filter(item=>item&&typeof item==="object");
+ return null;
+}
+function firebaseIndexedObject(items){return Object.fromEntries((items||[]).map((item,index)=>[String(index),item]));}
 function persist(){
- 
  $("#save-state").textContent=cloudReady?"บันทึกแล้ว · Cloud":"เข้าสู่ระบบเพื่อบันทึก";
- if(cloudReady&&currentUser)firebaseApi.writeWorkspace(firebaseServices.db,currentUser.uid,db).catch(error=>{console.error("Firebase save failed:",error);$("#save-state").textContent="ซิงก์ไม่สำเร็จ"});
- else if(currentUser)$("#save-state").textContent="ยังไม่ซิงก์";
+ if(cloudReady&&currentUser){
+  const database=firebaseServices.db;
+  Promise.all([firebaseApi.writeWorkspace(database,currentUser.uid,db),firebaseApi.writeCatalog(database,firebaseIndexedObject(db.categories)),firebaseApi.writePriorities(database,firebaseIndexedObject(db.priorities))]).catch(error=>{console.error("Firebase save failed:",error);$("#save-state").textContent="ซิงก์ไม่สำเร็จ";toast("บันทึก Firebase ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ฐานข้อมูล")});
+ }else if(currentUser)$("#save-state").textContent="ยังไม่ซิงก์";
 }
 function toast(s){const el=$("#toast");el.textContent=s;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2000)}
 function total(type,scope){return db.transactions.filter(t=>(!type||t.type===type)&&(!scope||t.scope===scope)).reduce((a,t)=>a+Number(t.amount),0)}
@@ -107,7 +114,7 @@ function content(id){
  if(id==="transactions")return `<h2>ธุรกรรม</h2><div class="subline">จัดการรายรับรายจ่ายส่วนตัวและร้านค้า</div><div class="toolbar transaction-toolbar"><input data-search placeholder="ค้นหารายการ..."><div class="transaction-toolbar-filter">${makeCustomSelect("scopeFilter",[{value:"all",label:"ทุกขอบเขต"},{value:"personal",label:"ส่วนตัว"},{value:"business",label:"ร้านค้า"}],"all",'data-scope-filter')}</div><button class="btn primary transaction-add-btn" data-add="transaction"><span aria-hidden="true">＋</span> เพิ่มรายการ</button></div><div data-tx-table>${transactionPageMarkup(db.transactions,1)}</div>`;
  if(id==="categories")return `<h2>จัดการหมวดหมู่</h2><div class="subline">จัดการหมวดหมู่หลัก 8 ด้านและหมวดหมู่ย่อยสำหรับวางแผนการเงิน</div><div class="section-title"><h3>หมวดหมู่ทั้งหมด</h3><button type="button" class="btn primary add-button" data-category-add-group>＋ เพิ่มหมวดหมู่หลัก</button></div><div class="category-groups">${(db.categories||[]).map(group=>`<section class="category-group" style="border-left-color:${esc(group.color||"#64748b")}"><div class="category-group-head"><div class="category-group-title"><span class="category-badge category-badge-group">${esc(group.name)}</span></div><label class="category-color-control" title="เปลี่ยนสีหมวดหมู่หลัก"><input type="color" value="${esc(group.color||"#38bdf8")}" data-category-group-color="${group.id}" aria-label="เลือกสี ${esc(group.name)}"></label><button class="btn" data-category-add-child="${group.id}">＋ เพิ่มหมวดหมู่ย่อย</button><button type="button" class="category-delete category-delete-group" data-category-delete-group="${group.id}" aria-label="ลบหมวดหมู่หลัก ${esc(group.name)} และหมวดหมู่ย่อยทั้งหมด" title="ลบหมวดหมู่หลัก ${esc(group.name)} และหมวดหมู่ย่อยทั้งหมด">×</button></div><div class="category-children">${(group.children||[]).map(child=>`<div class="category-child"><span class="category-badge category-badge-child"><span class="category-color-dot" aria-hidden="true" style="--dot-color:${esc(group.color||"#64748b")};display:inline-block;width:10px;height:10px;min-width:10px;border-radius:50%;background-color:${esc(group.color||"#64748b")};margin-right:7px;vertical-align:middle"></span>${esc(child.name)}</span><button type="button" class="category-delete category-delete-child" data-category-delete="${group.id}:${child.id}" aria-label="ลบหมวดหมู่ย่อย ${esc(child.name)}" title="ลบหมวดหมู่ย่อย ${esc(child.name)}">×</button></div>`).join("")||`<div class="muted category-empty">ยังไม่มีหมวดหมู่ย่อย</div>`}</div></section>`).join("")}</div>`;
  if(id==="priority"){
-  const priorities=(db.priorities||[]).slice().sort((a,b)=>(parseInt(String(a.rank||"").replace("P",""),10)||0)-(parseInt(String(b.rank||"").replace("P",""),10)||0));
+  const priorities=(db.priorities||[]).filter(item=>String(item.id)!=="p9").slice().sort((a,b)=>(parseInt(String(a.rank||"").replace("P",""),10)||0)-(parseInt(String(b.rank||"").replace("P",""),10)||0));
   const shop=(db.categories||[]).find(g=>g.id==="cg3"||g.name==="ค่าใช้จ่ายร้านค้า");
   const byId=new Map(priorities.map(p=>[String(p.id),p]));
   if(shop)byId.set("shop",shop);
@@ -193,7 +200,7 @@ function bindWindows(){
    e.preventDefault();e.stopPropagation();if(button.disabled)return;
    const id=button.getAttribute("data-priority-up")||button.getAttribute("data-priority-down");
    const direction=button.hasAttribute("data-priority-up")?-1:1;
-   const priorities=(db.priorities||[]).slice().sort((a,b)=>(parseInt(String(a.rank||"").replace("P",""),10)||0)-(parseInt(String(b.rank||"").replace("P",""),10)||0));
+   const priorities=(db.priorities||[]).filter(item=>String(item.id)!=="p9").slice().sort((a,b)=>(parseInt(String(a.rank||"").replace("P",""),10)||0)-(parseInt(String(b.rank||"").replace("P",""),10)||0));
    const shop=(db.categories||[]).find(g=>g.id==="cg3"||g.name==="ค่าใช้จ่ายร้านค้า");
    const valid=new Set(priorities.map(item=>String(item.id)));if(shop)valid.add("shop");
    const fallback=priorities.map(item=>String(item.id));if(shop)fallback.push("shop");
@@ -254,12 +261,12 @@ function bindWindows(){
  $$("[data-debt-delete]",host).forEach(b=>b.onclick=()=>{if(confirm("ต้องการลบรายการ \""+(db.debts.find(x=>String(x.id)===String(b.dataset.debtDelete))?.name||"รายการนี้")+"\" หรือไม่?")){db.debts=db.debts.filter(x=>String(x.id)!==String(b.dataset.debtDelete));persist();drawWindows()}});
  const filterTransactions=(win,page)=>{const q=$("[data-search]",win)?.value.toLowerCase()||"",sc=$("[data-scope-filter] input",win)?.value||"all";const items=db.transactions.filter(t=>(t.description+" "+subcategoryInfo(t.subcategoryId).group+" "+subcategoryInfo(t.subcategoryId).child).toLowerCase().includes(q)&&(sc==="all"||t.scope===sc)).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(b.time||"").localeCompare(String(a.time||"")));const table=$("[data-tx-table]",win);const current=page??Number(table.dataset.page||1);table.dataset.page=String(current);table.innerHTML=transactionPageMarkup(items,current);bindTransactionDeleteMenus(table)};$$("[data-search]",host).forEach(el=>el.oninput=()=>filterTransactions(el.closest("[data-window]"),1));$$("[data-scope-filter] input",host).forEach(el=>el.onchange=()=>filterTransactions(el.closest("[data-window]"),1));$$("[data-tx-table]",host).forEach(table=>{table.addEventListener("click",e=>{const button=e.target.closest("[data-tx-page]");if(!button||button.disabled)return;filterTransactions(table.closest("[data-window]"),Number(button.dataset.txPage));});filterTransactions(table.closest("[data-window]"),1)});
  $$("[data-category-add-group]",host).forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();showDialog("เพิ่มหมวดหมู่หลัก",[["name","ชื่อหมวดหมู่หลัก","text"]],v=>{const name=String(v.name||"").trim();if(!name){toast("กรุณาระบุชื่อหมวดหมู่หลัก");return}const duplicate=db.categories.some(group=>String(group.name||"").trim().toLowerCase()===name.toLowerCase());if(duplicate){toast("มีหมวดหมู่นี้อยู่แล้ว");return}const palette=["#0EA5E9","#F43F5E","#949494","#14B8A6","#FACC15","#F97316","#84CC16","#6366F1"];const used=new Set(db.categories.map(g=>String(g.color||"").toUpperCase()));const color=palette.find(c=>!used.has(c))||"#94A3B8";db.categories.push({id:uid(),name,color,children:[]});persist();drawWindows()})});
-  $$("[data-category-add-child]",host).forEach(b=>b.onclick=()=>{const group=db.categories.find(g=>g.id===b.dataset.categoryAddChild);if(!group)return;showDialog("เพิ่มหมวดหมู่ย่อย",[["name","ชื่อหมวดหมู่ย่อย","text"]],v=>{group.children.push({id:uid(),name:v.name,priorityId:group.priorityId});persist();drawWindows()})});
+  $$("[data-category-add-child]",host).forEach(b=>b.onclick=()=>{const group=db.categories.find(g=>g.id===b.dataset.categoryAddChild);if(!group)return;showDialog("เพิ่มหมวดหมู่ย่อย",[["name","ชื่อหมวดหมู่ย่อย","text"]],v=>{const name=String(v.name||"").trim();if(!name){toast("กรุณาระบุชื่อหมวดหมู่ย่อย");return}if(db.categories.some(g=>g.children?.some(c=>String(c.name||"").trim().toLowerCase()===name.toLowerCase()))){toast("มีหมวดหมู่ย่อยนี้อยู่แล้ว");return}group.children=Array.isArray(group.children)?group.children:[];group.children.push({id:uid(),name,priorityId:group.priorityId});persist();drawWindows()})});
  $$("[data-category-edit-group]",host).forEach(b=>b.onclick=()=>{const group=db.categories.find(g=>String(g.id)===String(b.dataset.categoryEditGroup));if(!group)return;showDialog("แก้ไขหมวดหมู่หลัก",[["name","ชื่อหมวดหมู่หลัก","text"]],v=>{const name=String(v.name||"").trim();if(!name)return;if(db.categories.some(g=>g!==group&&String(g.name||"").trim().toLowerCase()===name.toLowerCase())){toast("มีหมวดหมู่นี้อยู่แล้ว");return}group.name=name;persist();drawWindows()},group)});
  $$("[data-category-edit-child]",host).forEach(b=>b.onclick=()=>{const [groupId,childId]=b.dataset.categoryEditChild.split(":");const group=db.categories.find(g=>String(g.id)===groupId),child=group?.children?.find(c=>String(c.id)===childId);if(!child)return;showDialog("แก้ไขหมวดหมู่ย่อย",[["name","ชื่อหมวดหมู่ย่อย","text"]],v=>{const name=String(v.name||"").trim();if(!name)return;const duplicate=db.categories.some(g=>g.children?.some(c=>c!==child&&String(c.name||"").trim().toLowerCase()===name.toLowerCase()));if(duplicate){toast("มีหมวดหมู่ย่อยนี้อยู่แล้ว");return}child.name=name;persist();drawWindows()},child)});
  $$("[data-category-group-color]",host).forEach(input=>input.onchange=()=>{const group=db.categories.find(g=>g.id===input.dataset.categoryGroupColor);if(group){group.color=input.value;persist();drawWindows()}});
- $$("[data-category-delete]",host).forEach(b=>b.onclick=()=>{const [groupId,childId]=b.dataset.categoryDelete.split(":");const group=db.categories.find(g=>g.id===groupId);const child=group?.children?.find(c=>c.id===childId);if(!group||!child||!confirm("ต้องการลบหมวดหมู่ย่อย \""+child.name+"\" หรือไม่?"))return;group.children=group.children.filter(c=>c.id!==childId);persist();drawWindows()});
- $$("[data-category-delete-group]",host).forEach(b=>b.onclick=()=>{const group=db.categories.find(g=>g.id===b.dataset.categoryDeleteGroup);if(!group||!confirm("ต้องการลบหมวดหมู่หลัก \""+group.name+"\" พร้อมหมวดหมู่ย่อยทั้งหมดหรือไม่?"))return;db.categories=db.categories.filter(g=>g.id!==b.dataset.categoryDeleteGroup);persist();drawWindows()});
+ $$("[data-category-delete]",host).forEach(b=>b.onclick=()=>{const [groupId,childId]=b.dataset.categoryDelete.split(":");const group=db.categories.find(g=>String(g.id)===groupId);const child=group?.children?.find(c=>String(c.id)===childId);if(!group||!child)return;if(db.transactions.some(tx=>String(tx.subcategoryId)===String(childId))){toast("ลบไม่ได้ เพราะมีธุรกรรมใช้งานหมวดหมู่ย่อยนี้อยู่");return}if(!confirm("ต้องการลบหมวดหมู่ย่อย \""+child.name+"\" หรือไม่?"))return;group.children=group.children.filter(c=>String(c.id)!==String(childId));persist();drawWindows()});
+ $$("[data-category-delete-group]",host).forEach(b=>b.onclick=()=>{const group=db.categories.find(g=>String(g.id)===String(b.dataset.categoryDeleteGroup));if(!group)return;const childIds=new Set((group.children||[]).map(child=>String(child.id)));if(db.transactions.some(tx=>childIds.has(String(tx.subcategoryId)))){toast("ลบไม่ได้ เพราะหมวดหมู่นี้ยังมีธุรกรรมใช้งานอยู่");return}if(!confirm("ต้องการลบหมวดหมู่หลัก \""+group.name+"\" พร้อมหมวดหมู่ย่อยทั้งหมดหรือไม่?"))return;db.categories=db.categories.filter(g=>String(g.id)!==String(b.dataset.categoryDeleteGroup));persist();drawWindows()});
  host.querySelectorAll("[data-priority-assign]").forEach(select=>select.onchange=()=>{
   const [groupId,childId]=select.dataset.priorityAssign.split(":");
   const child=db.categories.find(group=>String(group.id)===groupId)?.children?.find(item=>String(item.id)===childId);
@@ -472,8 +479,15 @@ async function handleFirebaseUser(user){
  if(status)status.textContent="● "+user.email;
  if(authButton)authButton.textContent="ออกจากระบบ";
  try{
-  const remote=await firebaseApi.readWorkspace(firebaseServices.db,user.uid);
-  if(remote){db=remote;cloudReady=true;watchCloudWorkspace();drawWindows();$("#save-state").textContent="เชื่อมต่อ Firebase แล้ว";closeAuth();toast("โหลดข้อมูลจาก Firebase แล้ว")}
+  const database=firebaseServices.db;
+  const [remote,remoteCatalog,remotePriorities]=await Promise.all([firebaseApi.readWorkspace(database,user.uid),firebaseApi.readCatalog(database),firebaseApi.readPriorities(database)]);
+  if(remote){
+   db={...structuredClone(seed),...remote};
+   const catalogItems=firebaseList(remoteCatalog),priorityItems=firebaseList(remotePriorities);
+   if(catalogItems)db.categories=catalogItems.map(group=>({...group,children:Array.isArray(group.children)?group.children:(firebaseList(group.children)||[])}));
+   if(priorityItems)db.priorities=priorityItems;
+   cloudReady=true;watchCloudWorkspace();drawWindows();$("#save-state").textContent="เชื่อมต่อ Firebase แล้ว";closeAuth();toast("โหลดข้อมูลจาก Firebase แล้ว");
+  }
   else{
    openAuth();$("#auth-title").textContent="เริ่มใช้งาน Firebase";$("#auth-form").hidden=true;
   }
