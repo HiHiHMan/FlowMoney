@@ -506,7 +506,7 @@ async function handleFirebaseUser(user){
 }
 async function setupFirebase(){
  try{
-  firebaseApi=await import("./firebase.js?v=20261211-002");
+  firebaseApi=await import("./firebase.js?v=20261211-003");
   firebaseServices=firebaseApi.initFirebase();
   firebaseApi.watchAuth(firebaseServices.auth,handleFirebaseUser);
  $("#auth-open").onclick=()=>{
