@@ -2593,7 +2593,7 @@ body[data-theme="light"] #app .budget-progress{background:#e6ebe8}
 #app .debt-balance-label{margin-top:15px;font-size:10px;color:var(--muted)}
 #app .debt-remaining{margin-top:2px;font-size:23px;line-height:1.35;font-weight:750;letter-spacing:-.4px}
 #app .debt-progress-track{height:10px;margin-top:13px;border-radius:20px;background:rgba(127,127,127,.18);overflow:hidden}
-#app .debt-progress-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#31c48d 0%,#65cfad 38%,#e6c45b 72%,#f29a4b 100%);box-shadow:0 0 12px rgba(75,203,157,.22);transition:width .3s ease}
+#app .debt-progress-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#ef5350 0%,#f28c45 38%,#e8c84a 68%,#35bd83 100%);box-shadow:0 0 12px rgba(75,203,157,.22);transition:width .3s ease}
 #app .debt-progress-meta{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:10px;color:var(--muted)}
 #app .debt-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 #app .debt-details>div{display:flex;flex-direction:column;gap:4px;min-width:0}
