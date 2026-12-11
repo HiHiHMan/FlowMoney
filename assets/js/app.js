@@ -17,7 +17,7 @@ function bindCustomSelects(root){
 }
 const date=()=>new Date().toISOString().slice(0,10),time=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`},uid=()=>Math.random().toString(36).slice(2,9);
 let db,windows=[],z=10,active=null,drag=null,columnWidths=[null,null];
-let firebaseServices=null,firebaseApi=null,currentUser=null,cloudReady=false,stopWorkspace=null;
+let firebaseServices=null,firebaseApi=null,currentUser=null,cloudReady=false,stopWorkspace=null,stopCatalog=null,stopPriorities=null;
 const definitions={
  dashboard:["▦","ภาพรวมการเงิน",760,500],transactions:["⇄","ธุรกรรม",800,500],categories:["◉","จัดการหมวดหมู่",700,520],priority:["↟","Priority",620,440],budgets:["◫","งบประมาณ",600,410],accounts:["▣","บัญชี",580,390],debts:["▤","หนี้สิน",650,420],business:["▧","การเงินร้านค้า",680,440],tax:["฿","คำนวณภาษี",900,680]
 };
@@ -464,15 +464,16 @@ function openAuth(){const panel=$("#auth-panel");panel.hidden=false;authMessage(
 function closeAuth(){const panel=$("#auth-panel");if(panel)panel.hidden=true}
 function setAuthMode(mode){const signup=mode==="signup";$("#auth-title").textContent=signup?"สร้างบัญชี FlowMoney":"เข้าสู่ระบบ FlowMoney";$("#auth-submit").textContent=signup?"สมัครสมาชิก":"เข้าสู่ระบบ";$("#auth-mode-toggle").textContent=signup?"มีบัญชีอยู่แล้ว? เข้าสู่ระบบ":"ยังไม่มีบัญชี? สมัครสมาชิก";$("#auth-form").dataset.mode=mode;$("#auth-name-field").hidden=!signup;authMessage("")}
 function watchCloudWorkspace(){
- if(stopWorkspace)stopWorkspace();
+ [stopWorkspace,stopCatalog,stopPriorities].forEach(stop=>{if(stop)stop()});
  stopWorkspace=firebaseApi.watchWorkspace(firebaseServices.db,currentUser.uid,value=>{
   if(!value)return;
-  db=value;cloudReady=true;drawWindows();
-  $("#save-state").textContent="เชื่อมต่อ Firebase แล้ว";
+  db={...db,...value};cloudReady=true;drawWindows();$("#save-state").textContent="เชื่อมต่อ Firebase แล้ว";
  });
+ stopCatalog=firebaseApi.watchCatalog(firebaseServices.db,value=>{const items=firebaseList(value);if(items){db.categories=items.map(group=>({...group,children:Array.isArray(group.children)?group.children:(firebaseList(group.children)||[])}));drawWindows();}});
+ stopPriorities=firebaseApi.watchPriorities(firebaseServices.db,value=>{const items=firebaseList(value);if(items){db.priorities=items;drawWindows();}});
 }
 async function handleFirebaseUser(user){
- if(stopWorkspace){stopWorkspace();stopWorkspace=null}
+ [stopWorkspace,stopCatalog,stopPriorities].forEach(stop=>{if(stop)stop()});stopWorkspace=stopCatalog=stopPriorities=null;
  currentUser=user||null;cloudReady=false;
  const status=$("#cloud-status"),authButton=$("#auth-open");
  if(!user){db=structuredClone(seed);cloudReady=false;if(status)status.textContent="● ยังไม่ได้เข้าสู่ระบบ";if(authButton)authButton.textContent="เข้าสู่ระบบ";drawWindows();return}
