@@ -35,7 +35,7 @@ function accountIconSvg(key){return '<svg viewBox="0 0 24 24" fill="none" stroke
 function accountIcon(account){const name=String(account.name||"").toLowerCase(),type=String(account.type||"").toLowerCase();let key=account.iconKey;if(!key){if(name.includes("wallet")||type.includes("wallet"))key="wallet";else if(name.includes("เงินสด")||type.includes("เงินสด")||type.includes("cash"))key="banknote";else if(name.includes("ร้านค้า")||type.includes("store"))key="store";else key="landmark"}return '<span class="account-kind-icon" aria-hidden="true">'+accountIconSvg(key)+'</span>'}
 function persist(){
  
- $("#save-state").textContent=cloudReady?"บันทึกแล้ว · Cloud":"บันทึกในเครื่อง";
+ $("#save-state").textContent=cloudReady?"บันทึกแล้ว · Cloud":"เข้าสู่ระบบเพื่อบันทึก";
  if(cloudReady&&currentUser)firebaseApi.writeWorkspace(firebaseServices.db,currentUser.uid,db).catch(error=>{console.error("Firebase save failed:",error);$("#save-state").textContent="ซิงก์ไม่สำเร็จ"});
  else if(currentUser)$("#save-state").textContent="ยังไม่ซิงก์";
 }
