@@ -683,56 +683,78 @@ applyTheme(localStorage.getItem("flowmoney.theme")||"dark");setupFirebase();docu
 
 function initAuthDotField(){
  const canvas=$("#auth-dot-canvas");
- if(!canvas)return;
+ const panel=$("#auth-panel");
+ if(!canvas||!panel)return;
  const ctx=canvas.getContext("2d");
  if(!ctx)return;
- const panel=$("#auth-panel");
+ const spacing=18;
+ const base=[21,26,36],purple=[64,45,82],cyan=[32,65,78],green=[28,62,54];
+ const mouse={x:-1000,y:-1000};
+ const smoothMouse={x:-1000,y:-1000,radius:280};
  const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
- let width=0,height=0,dpr=1,raf=0,visible=true;
- let dots=[];
- const pointer={x:-1000,y:-1000,active:false};
+ let width=0,height=0,cols=0,rows=0,dots=[],time=0,raf=0,visible=true;
+ const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
  const resize=()=>{
   const rect=panel.getBoundingClientRect();
-  width=rect.width;height=rect.height;dpr=Math.min(window.devicePixelRatio||1,2);
+  width=rect.width;height=rect.height;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const count=Math.max(45,Math.min(150,Math.round(width*height/10500)));
-  dots=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22,r:Math.random()*1.35+.55}));
+  cols=Math.ceil(width/spacing)+2;rows=Math.ceil(height/spacing)+2;
+  dots=Array.from({length:cols},()=>Array.from({length:rows},()=>({
+   offsetX:0,offsetY:0,currentSize:1.2,opacity:1
+  })));
  };
  const draw=()=>{
   if(!visible||panel.hidden)return;
-  ctx.clearRect(0,0,width,height);
-  for(let i=0;i<dots.length;i++){
-   const p=dots[i];
-   if(!reduceMotion){
-    p.x+=p.vx;p.y+=p.vy;
-    if(p.x<0||p.x>width)p.vx*=-1;
-    if(p.y<0||p.y>height)p.vy*=-1;
-    if(pointer.active){
-     const dx=pointer.x-p.x,dy=pointer.y-p.y,dist=Math.hypot(dx,dy);
-     if(dist<175&&dist>1){const force=(1-dist/175)*.012;p.vx+=dx*force;p.vy+=dy*force}
+  ctx.fillStyle="#000000";ctx.fillRect(0,0,width,height);
+  if(!reduceMotion)time+=.015;
+  smoothMouse.x=mouse.x;smoothMouse.y=mouse.y;
+  for(let i=0;i<cols;i++){
+   for(let j=0;j<rows;j++){
+    const baseX=i*spacing,baseY=j*spacing,dot=dots[i][j];
+    const dx=baseX-smoothMouse.x,dy=baseY-smoothMouse.y;
+    const dist=Math.hypot(dx,dy);
+    let targetX=0,targetY=0,targetSize=1.2,targetOpacity=1,activeColor=base;
+    if(dist<smoothMouse.radius){
+     const norm=dist/smoothMouse.radius;
+     const factor=Math.pow(1-norm,1.8);
+     const angle=Math.atan2(dy,dx);
+     const pushX=Math.cos(angle)*factor*35,pushY=Math.sin(angle)*factor*35;
+     const jitterX=reduceMotion?0:Math.sin(time*1.8+i*.4+j*.6)*2.4*factor;
+     const jitterY=reduceMotion?0:Math.cos(time*1.5+i*.6+j*.4)*2.4*factor;
+     targetX=pushX+jitterX;targetY=pushY+jitterY;
+     targetSize=.75+(.45)*Math.pow(norm,1.2);
+     targetOpacity=.6+.4*Math.pow(norm,1.5);
+     if(norm<.25)activeColor=mix(purple,cyan,norm/.25);
+     else if(norm<.5)activeColor=mix(cyan,green,(norm-.25)/.25);
+     else activeColor=mix(green,base,Math.pow((norm-.5)/.5,1.2));
     }
-    p.vx=Math.max(-.65,Math.min(.65,p.vx))*.995;
-    p.vy=Math.max(-.65,Math.min(.65,p.vy))*.995;
-   }
-   ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-   ctx.fillStyle="rgba(155,224,196,.62)";ctx.fill();
-   for(let k=i+1;k<dots.length;k++){
-    const q=dots[k],dx=p.x-q.x,dy=p.y-q.y,dist=Math.hypot(dx,dy);
-    if(dist<92){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle="rgba(131,205,176,"+((1-dist/92)*.12)+")";ctx.lineWidth=.65;ctx.stroke()}
+    const ease=dist<smoothMouse.radius?.08:.01;
+    dot.offsetX+=(targetX-dot.offsetX)*ease;
+    dot.offsetY+=(targetY-dot.offsetY)*ease;
+    dot.currentSize+=(targetSize-dot.currentSize)*ease;
+    dot.opacity+=(targetOpacity-dot.opacity)*ease;
+    ctx.beginPath();
+    ctx.arc(baseX+dot.offsetX,baseY+dot.offsetY,Math.max(.4,dot.currentSize),0,Math.PI*2);
+    ctx.fillStyle="rgba("+activeColor.join(",")+", "+dot.opacity+")";
+    ctx.fill();
    }
   }
-  if(pointer.active){
-   const glow=ctx.createRadialGradient(pointer.x,pointer.y,0,pointer.x,pointer.y,185);
-   glow.addColorStop(0,"rgba(131,205,176,.10)");glow.addColorStop(1,"rgba(131,205,176,0)");
-   ctx.fillStyle=glow;ctx.fillRect(pointer.x-185,pointer.y-185,370,370);
-  }
-  raf=requestAnimationFrame(draw);
+  if(!reduceMotion)raf=requestAnimationFrame(draw);
  };
- panel.addEventListener("pointermove",e=>{const r=panel.getBoundingClientRect();pointer.x=e.clientX-r.left;pointer.y=e.clientY-r.top;pointer.active=true});
- panel.addEventListener("pointerleave",()=>{pointer.active=false});
- window.addEventListener("resize",resize);
- new MutationObserver(()=>{visible=!panel.hidden;if(visible){resize();cancelAnimationFrame(raf);draw()}else cancelAnimationFrame(raf)}).observe(panel,{attributes:true,attributeFilter:["hidden"]});
+ panel.addEventListener("pointermove",e=>{
+  const r=panel.getBoundingClientRect();
+  mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top;
+  if(reduceMotion){cancelAnimationFrame(raf);draw()}
+ });
+ panel.addEventListener("pointerleave",()=>{mouse.x=-1000;mouse.y=-1000;if(reduceMotion)draw()});
+ window.addEventListener("resize",()=>{resize();if(reduceMotion)draw()});
+ new MutationObserver(()=>{
+  visible=!panel.hidden;
+  if(visible){resize();cancelAnimationFrame(raf);draw()}
+  else cancelAnimationFrame(raf);
+ }).observe(panel,{attributes:true,attributeFilter:["hidden"]});
  resize();draw();
 }
 
