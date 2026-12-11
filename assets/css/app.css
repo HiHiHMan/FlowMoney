@@ -2582,7 +2582,7 @@ body[data-theme="light"] #app .budget-progress{background:#e6ebe8}
  padding:16px;
  border:1px solid var(--line);
  border-radius:14px;
- background:linear-gradient(135deg,rgba(25,48,61,.88),rgba(31,43,59,.72));
+ background:linear-gradient(135deg,rgb(8 19 26 / 88%),rgb(0 0 0 / 72%));
 }
 #app .debt-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 #app .debt-card-title{display:flex;align-items:center;flex-wrap:wrap;gap:9px;min-width:0}
