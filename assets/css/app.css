@@ -2573,3 +2573,36 @@ body[data-theme="light"] #app .budget-progress{background:#e6ebe8}
  #app .budget-row.budget-card{padding:12px}
  #app .budget-amount-line strong{font-size:16px}
 }
+
+
+/* Debt cards: repayment progress and clear remaining-balance hierarchy. */
+#app .budget-row.debt-card{
+ display:block;
+ margin:0 0 12px;
+ padding:16px;
+ border:1px solid var(--line);
+ border-radius:14px;
+ background:linear-gradient(135deg,rgba(25,48,61,.88),rgba(31,43,59,.72));
+}
+#app .debt-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#app .debt-card-title{display:flex;align-items:center;flex-wrap:wrap;gap:9px;min-width:0}
+#app .debt-card-title>b{font-size:14px;font-weight:700}
+#app .debt-due{font-size:10px;color:var(--muted);padding:4px 8px;border-radius:20px;background:rgba(127,127,127,.13)}
+#app .debt-delete{width:28px;height:28px;flex:0 0 28px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:21px;line-height:1;cursor:pointer}
+#app .debt-delete:hover{background:rgba(244,63,94,.13);color:#f04458}
+#app .debt-balance-label{margin-top:15px;font-size:10px;color:var(--muted)}
+#app .debt-remaining{margin-top:2px;font-size:23px;line-height:1.35;font-weight:750;letter-spacing:-.4px}
+#app .debt-progress-track{height:10px;margin-top:13px;border-radius:20px;background:rgba(127,127,127,.18);overflow:hidden}
+#app .debt-progress-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#31c48d 0%,#65cfad 38%,#e6c45b 72%,#f29a4b 100%);box-shadow:0 0 12px rgba(75,203,157,.22);transition:width .3s ease}
+#app .debt-progress-meta{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:10px;color:var(--muted)}
+#app .debt-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+#app .debt-details>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+#app .debt-details small{font-size:10px;color:var(--muted)}
+#app .debt-details b{font-size:12px;font-weight:650;overflow-wrap:anywhere}
+body[data-theme="light"] #app .budget-row.debt-card{background:linear-gradient(135deg,#fff,#f3f8f5);border-color:#d8e3dd}
+@media(max-width:520px){
+ #app .budget-row.debt-card{padding:13px}
+ #app .debt-remaining{font-size:20px}
+ #app .debt-details{gap:7px}
+ #app .debt-details b{font-size:11px}
+}
