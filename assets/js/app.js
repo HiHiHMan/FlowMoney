@@ -680,6 +680,63 @@ if(db.transactionSchemaVersion!==4)db.transactionSchemaVersion=4;
 for(const item of db.transactions){normalizeTransaction(item);if(!item.time)item.time="09:00"}
 
 applyTheme(localStorage.getItem("flowmoney.theme")||"dark");setupFirebase();document.querySelectorAll('input[name="theme"]').forEach(input=>input.addEventListener("change",()=>{if(input.checked)applyTheme(input.value)}));$("#boot").remove();$("#app").hidden=true;$("#today").textContent=new Intl.DateTimeFormat("th-TH",{dateStyle:"medium"}).format(new Date());$("#clock").textContent=new Intl.DateTimeFormat("th-TH",{hour:"2-digit",minute:"2-digit"}).format(new Date());$("#app").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b){if(b.dataset.open==="assistant"){const panel=$("#ai-chat-panel");panel.hidden=!panel.hidden;if(!panel.hidden)panel.querySelector("input[name=message]").focus();}else openWindow(b.dataset.open);}if(e.target.closest("[data-chat-close]"))$("#ai-chat-panel").hidden=true;if(e.target.closest('[data-action="reset"]')&&confirm("คืนค่าข้อมูลตัวอย่างทั้งหมด?")){db=structuredClone(seed);persist();drawWindows();toast("คืนค่าข้อมูลตัวอย่างแล้ว")}});$("#ai-chat-panel").hidden=true;$("#ai-chat-panel").querySelector("[data-chat-form]").onsubmit=e=>{e.preventDefault();chatSend(e.currentTarget)};$("#ai-chat-panel").querySelector("[data-receipt-pick]").onclick=()=>$("#receipt-file").click();$("#receipt-file").onchange=e=>{const file=e.target.files?.[0];if(file)processReceipt(file)};if(!windows.length){openWindow("dashboard");openWindow("transactions")}else{drawWindows();saveLayout()} }
+
+function initAuthDotField(){
+ const canvas=$("#auth-dot-canvas");
+ if(!canvas)return;
+ const ctx=canvas.getContext("2d");
+ if(!ctx)return;
+ const panel=$("#auth-panel");
+ const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ let width=0,height=0,dpr=1,raf=0,visible=true;
+ let dots=[];
+ const pointer={x:-1000,y:-1000,active:false};
+ const resize=()=>{
+  const rect=panel.getBoundingClientRect();
+  width=rect.width;height=rect.height;dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const count=Math.max(45,Math.min(150,Math.round(width*height/10500)));
+  dots=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22,r:Math.random()*1.35+.55}));
+ };
+ const draw=()=>{
+  if(!visible||panel.hidden)return;
+  ctx.clearRect(0,0,width,height);
+  for(let i=0;i<dots.length;i++){
+   const p=dots[i];
+   if(!reduceMotion){
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0||p.x>width)p.vx*=-1;
+    if(p.y<0||p.y>height)p.vy*=-1;
+    if(pointer.active){
+     const dx=pointer.x-p.x,dy=pointer.y-p.y,dist=Math.hypot(dx,dy);
+     if(dist<175&&dist>1){const force=(1-dist/175)*.012;p.vx+=dx*force;p.vy+=dy*force}
+    }
+    p.vx=Math.max(-.65,Math.min(.65,p.vx))*.995;
+    p.vy=Math.max(-.65,Math.min(.65,p.vy))*.995;
+   }
+   ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+   ctx.fillStyle="rgba(155,224,196,.62)";ctx.fill();
+   for(let k=i+1;k<dots.length;k++){
+    const q=dots[k],dx=p.x-q.x,dy=p.y-q.y,dist=Math.hypot(dx,dy);
+    if(dist<92){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle="rgba(131,205,176,"+((1-dist/92)*.12)+")";ctx.lineWidth=.65;ctx.stroke()}
+   }
+  }
+  if(pointer.active){
+   const glow=ctx.createRadialGradient(pointer.x,pointer.y,0,pointer.x,pointer.y,185);
+   glow.addColorStop(0,"rgba(131,205,176,.10)");glow.addColorStop(1,"rgba(131,205,176,0)");
+   ctx.fillStyle=glow;ctx.fillRect(pointer.x-185,pointer.y-185,370,370);
+  }
+  raf=requestAnimationFrame(draw);
+ };
+ panel.addEventListener("pointermove",e=>{const r=panel.getBoundingClientRect();pointer.x=e.clientX-r.left;pointer.y=e.clientY-r.top;pointer.active=true});
+ panel.addEventListener("pointerleave",()=>{pointer.active=false});
+ window.addEventListener("resize",resize);
+ new MutationObserver(()=>{visible=!panel.hidden;if(visible){resize();cancelAnimationFrame(raf);draw()}else cancelAnimationFrame(raf)}).observe(panel,{attributes:true,attributeFilter:["hidden"]});
+ resize();draw();
+}
+
+initAuthDotField();
 try{start()}catch(error){
  console.error("FlowMoney startup failed:",error);
  const boot=$("#boot"),app=$("#app");
