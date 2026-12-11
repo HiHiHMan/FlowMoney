@@ -535,6 +535,8 @@ async function setupFirebase(){
  try{
   firebaseApi=await import("./firebase.js?v=20261211-004");
   firebaseServices=firebaseApi.initFirebase();
+  // Require fresh credentials on every page load; clear any persisted Firebase session.
+  await firebaseApi.signOutUser(firebaseServices.auth);
   updateFirebaseConnectionStatus();
   stopConnection=firebaseApi.watchConnection(firebaseServices.db,connected=>{
    firebaseSocketConnected=connected;
