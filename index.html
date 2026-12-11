@@ -24,7 +24,7 @@
   <button class="dock-item" data-open="debts"><span>▤</span><small>หนี้สิน</small></button>
   <button class="dock-item" data-open="business"><span>▧</span><small>ร้านค้า</small></button>
   <button class="dock-item" data-open="tax"><span>฿</span><small>คำนวณภาษี</small></button>
-  <div class="dock-spacer"></div><button class="dock-item" data-action="reset" title="คืนค่าข้อมูลตัวอย่าง"><span>⟳</span><small>รีเซ็ต</small></button>
+  <div class="dock-spacer"></div>
 </aside>
 <main class="desktop" id="desktop">
   <div class="desktop-welcome" id="desktop-welcome"><div class="workspace-intro"><div><span class="eyebrow">YOUR MONEY, YOUR SPACE</span><h1>พื้นที่จัดการการเงิน <em>ในแบบของคุณ</em></h1><p>จัดหน้าต่างเป็นสองคอลัมน์ ลากหัวหน้าต่างเพื่อสลับตำแหน่ง หรือขยายเต็มพื้นที่ทำงาน</p></div><div class="welcome-tip">ลากหน้าต่างไปวางบนอีกหน้าต่างเพื่อสลับตำแหน่ง<br>ปุ่ม □ เพื่อขยายเต็มพื้นที่ และกดอีกครั้งเพื่อคืนค่า</div></div><div id="windows"></div></div>
@@ -60,7 +60,7 @@ window.setTimeout(()=>{
 </script>
 <script type="module">
 const boot = document.getElementById("boot");
-import("./assets/js/app.js?v=20261211-021").catch(error => {
+import("./assets/js/app.js?v=20261211-022").catch(error => {
   console.error("FlowMoney module load failed:", error);
   if (boot) boot.textContent = "โหลดแอปไม่สำเร็จ: " + (error?.message || "ไม่สามารถโหลด JavaScript ได้") + " · เปิด F12 > Console";
 });
