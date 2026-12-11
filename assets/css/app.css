@@ -2622,3 +2622,19 @@ body[data-theme="light"] #app .budget-row.debt-card{background:linear-gradient(1
  #app .debt-details{gap:7px}
  #app .debt-details b{font-size:11px}
 }
+
+
+/* Keep the separated debt category visually identical to regular category groups. */
+#app .category-groups-special{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;align-items:stretch!important;gap:14px!important;margin-top:14px!important}
+#app .category-groups-special>.category-group{width:100%!important;min-width:0!important;max-width:none!important;flex:none!important}
+#app .category-groups-special .category-group-head{display:flex!important;justify-content:flex-start!important;align-items:center!important;flex-wrap:nowrap!important;gap:9px!important;text-align:left!important}
+#app .category-groups-special .category-group-head>*{text-align:left!important}
+#app .category-groups-special .category-group-head .category-group-title{display:flex!important;justify-content:flex-start!important;align-items:center!important;flex:0 1 auto!important;width:max-content!important;max-width:calc(100% - 8px)!important;min-width:0!important;margin:0!important}
+#app .category-groups-special .category-group-head .category-group-title .category-badge-group{width:max-content!important;max-width:100%!important;flex:0 1 auto!important;text-align:left!important}
+#app .category-groups-special .category-group-head .category-color-control{flex:0 0 28px!important;margin-left:0!important}
+#app .category-groups-special .category-group-head .category-delete-group{flex:0 0 26px!important;width:26px!important;height:26px!important;margin-left:auto!important}
+@media(max-width:520px){
+ #app .category-groups-special .category-group-head{flex-wrap:wrap!important}
+ #app .category-groups-special .category-group-head .category-group-title{flex:1 1 100%!important;width:auto!important;max-width:100%!important}
+ #app .category-groups-special .category-group-head .category-delete-group{margin-left:auto!important}
+}
