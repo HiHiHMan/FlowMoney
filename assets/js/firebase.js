@@ -1,6 +1,6 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updateProfile} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
-import {getDatabase,ref,get,set,onValue} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
+import {getDatabase,ref,get,update,onValue} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
 
 const firebaseConfig={
  apiKey:"AIzaSyAXm3FI1BBaisladekALcJXcm5AUQn9DhY",
@@ -18,8 +18,7 @@ export const signIn=(auth,email,password)=>signInWithEmailAndPassword(auth,email
 export const signUp=async(auth,email,password,displayName)=>{const credential=await createUserWithEmailAndPassword(auth,email,password);if(displayName)await updateProfile(credential.user,{displayName});return credential};
 export const signOutUser=auth=>signOut(auth);
 export const watchAuth=(auth,callback)=>onAuthStateChanged(auth,callback);
-const workspaceRef=(db,uid)=>ref(db,`users/${uid}/workspace`);
-export async function readWorkspace(db,uid){const snapshot=await get(workspaceRef(db,uid));return snapshot.exists()?snapshot.val():null}
-export function writeWorkspace(db,uid,value){return set(workspaceRef(db,uid),value)}
-export function watchWorkspace(db,uid,callback){return onValue(workspaceRef(db,uid),snapshot=>callback(snapshot.exists()?snapshot.val():null))}
-
+const rootRef=db=>ref(db);
+export async function readRootData(db){const snapshot=await get(rootRef(db));return snapshot.exists()?snapshot.val():null}
+export function writeRootData(db,value){return update(rootRef(db),value)}
+export function watchRootData(db,callback){return onValue(rootRef(db),snapshot=>callback(snapshot.exists()?snapshot.val():null))}
