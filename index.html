@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101722"><title>FlowMoney — Workspace</title>
-<link rel="stylesheet" href="./assets/css/app.css?v=20261211-013">
+<link rel="stylesheet" href="./assets/css/app.css?v=20261211-014">
 </head>
 <body>
 <div class="boot" id="boot">กำลังเปิด FlowMoney Workspace…</div>
@@ -34,22 +34,20 @@
 
 <div class="toast" id="toast"></div>
 </div>
-<section class="auth-panel" id="auth-panel" hidden>
+<section class="auth-panel" id="auth-panel">
  <div class="auth-card">
-  <button class="auth-close" id="auth-close" type="button" aria-label="ปิด">×</button>
-  <div class="auth-mark">F</div><h2 id="auth-title">เข้าสู่ระบบ FlowMoney</h2>
-  <p>ซิงก์ข้อมูลการเงินของคุณระหว่างอุปกรณ์</p>
+  <div class="auth-mark" aria-hidden="true">F</div>
+  <h1>เข้าสู่ระบบ</h1>
+  <p class="auth-subtitle">FlowMoney</p>
   <form id="auth-form" data-mode="login">
-   <label id="auth-name-field" hidden>ชื่อที่แสดง<input name="displayName" type="text" autocomplete="name" placeholder="ชื่อของคุณ"></label>
-   <label>อีเมล<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
-   <label>รหัสผ่าน<input name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="อย่างน้อย 6 ตัวอักษร"></label>
-   <button class="btn primary auth-submit" id="auth-submit" type="submit">เข้าสู่ระบบ</button>
-   <button class="auth-mode-toggle" id="auth-mode-toggle" type="button">ยังไม่มีบัญชี? สมัครสมาชิก</button>
+   <label>ชื่อบัญชี
+    <input name="email" type="email" autocomplete="username" required placeholder="อีเมลที่ใช้เข้าสู่ระบบ">
+   </label>
+   <label>รหัสผ่าน
+    <input name="password" type="password" autocomplete="current-password" required placeholder="กรอกรหัสผ่าน">
+   </label>
+   <button class="auth-submit" id="auth-submit" type="submit">เข้าสู่ระบบ</button>
   </form>
-  <div class="auth-migration" id="auth-migration" hidden>
-   <button class="btn primary auth-submit" id="auth-migration-upload" type="button">ส่งข้อมูลในเครื่องขึ้น Firebase</button>
-   <button class="btn auth-submit" id="auth-migration-local" type="button">ใช้ข้อมูลในเครื่องต่อ</button>
-  </div>
   <div class="auth-message" id="auth-message" role="status"></div>
  </div>
 </section>
@@ -62,7 +60,7 @@ window.setTimeout(()=>{
 </script>
 <script type="module">
 const boot = document.getElementById("boot");
-import("./assets/js/app.js?v=20261211-018").catch(error => {
+import("./assets/js/app.js?v=20261211-019").catch(error => {
   console.error("FlowMoney module load failed:", error);
   if (boot) boot.textContent = "โหลดแอปไม่สำเร็จ: " + (error?.message || "ไม่สามารถโหลด JavaScript ได้") + " · เปิด F12 > Console";
 });
