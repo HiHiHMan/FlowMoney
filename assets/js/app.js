@@ -510,11 +510,11 @@ async function handleFirebaseUser(user){
  currentUser=user||null;cloudReady=false;rootDataReady=false;
  const status=$("#cloud-status"),authButton=$("#auth-open");
  if(!user){
-  db=emptyWorkspace();$("#app").hidden=true;if(status)status.textContent="● ยังไม่ได้เข้าสู่ระบบ";if(authButton)authButton.textContent="เข้าสู่ระบบ";
+  db=emptyWorkspace();$("#app").hidden=true;if(status)status.textContent="● ยังไม่ได้เข้าสู่ระบบ";if(authButton)authButton.innerHTML=`<svg class="auth-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-6"/></svg><span>เข้าสู่ระบบ</span>`;
   setAuthMode("login");openAuth();drawWindows();updateFirebaseConnectionStatus();return;
  }
  if(status)status.textContent="● "+user.email;
- if(authButton)authButton.textContent="ออกจากระบบ";
+ if(authButton)authButton.innerHTML=`<svg class="auth-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-6"/></svg><span>ออกจากระบบ</span>`;
  updateFirebaseConnectionStatus();
  try{
   const remote=await firebaseApi.readRootData(firebaseServices.db);
