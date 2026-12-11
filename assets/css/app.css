@@ -2470,3 +2470,20 @@ body:has(#auth-panel:not([hidden])){
 
 /* Thai baht currency icon */
 #app .account-currency-icon{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;color:var(--muted);font-size:15px;font-weight:600;line-height:1;}
+
+
+/* Account delete button: visible hover feedback */
+#app .account-table .row-actions button[data-account-delete]{
+  color:var(--muted)!important;
+  background:transparent!important;
+  border-color:transparent!important;
+  border-radius:6px;
+  transition:color .16s ease,background-color .16s ease,opacity .16s ease!important;
+}
+#app .account-table .row-actions button[data-account-delete]:hover,
+#app .account-table .row-actions button[data-account-delete]:focus-visible{
+  color:#ff4d5e!important;
+  background:rgba(255,77,94,.12)!important;
+  border-color:rgba(255,77,94,.2)!important;
+  opacity:1!important;
+}
