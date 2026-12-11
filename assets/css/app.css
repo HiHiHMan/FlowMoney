@@ -2228,7 +2228,7 @@ body:has(#auth-panel:not([hidden])){
   padding:28px;
   color:#f1f3f2;
   background-color:#080a0c;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='144' viewBox='0 0 144 144'%3E%3Cdefs%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='0.65'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M-144 144 C-108 108 -72 108 -36 72 C0 36 36 36 72 0 C108 -36 144 -36 180 -72' fill='none' stroke='rgba(255,255,255,0.10)' stroke-width='2.4' filter='url(%23b)'/%3E%3Cpath d='M-144 144 C-108 108 -72 108 -36 72 C0 36 36 36 72 0 C108 -36 144 -36 180 -72' fill='none' stroke='rgba(255,255,255,0.025)' stroke-width='0.8'/%3E%3C/svg%3E");
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 48 48'%3E%3Cpath d='M-48%2048%20C-30%2034%20-18%2014%200%200%20M0%2048%20C18%2034%2030%2014%2048%200%20M48%2048%20C66%2034%2078%2014%2096%200' fill='none' stroke='rgba(255,255,255,0.018)' stroke-width='3'/%3E%3Cpath d='M-48%2048%20C-30%2034%20-18%2014%200%200%20M0%2048%20C18%2034%2030%2014%2048%200%20M48%2048%20C66%2034%2078%2014%2096%200' fill='none' stroke='rgba(255,255,255,0.035)' stroke-width='1'/%3E%3C/svg%3E");
 }
 .auth-panel[hidden]{display:none!important}
 .auth-card{
