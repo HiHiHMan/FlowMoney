@@ -530,11 +530,13 @@ async function handleFirebaseUser(user){
  }
 }
 async function setupFirebase(){
- // Require authentication before allowing access to the workspace.
- setAuthMode();openAuth();
+ // Do not show Login until Firebase has finished restoring its persisted auth state.
+ const status=$("#cloud-status");
+ if(status)status.textContent="● กำลังตรวจสอบสถานะการเข้าสู่ระบบ…";
  try{
   firebaseApi=await import("./firebase.js?v=20261211-005");
   firebaseServices=await firebaseApi.initFirebase();
+  await firebaseServices.auth.authStateReady();
   updateFirebaseConnectionStatus();
   stopConnection=firebaseApi.watchConnection(firebaseServices.db,connected=>{
    firebaseSocketConnected=connected;
@@ -544,26 +546,29 @@ async function setupFirebase(){
    console.error("Firebase connection monitor failed:",error);
    firebaseSocketConnected=false;rootDataReady=false;cloudReady=false;updateFirebaseConnectionStatus();
   });
+  // Auth state is now resolved: only a confirmed null user may see Login.
   firebaseApi.watchAuth(firebaseServices.auth,handleFirebaseUser);
- $("#auth-open").onclick=()=>{
-  if(currentUser){if(confirm("ต้องการออกจากระบบหรือไม่?"))firebaseApi.signOutUser(firebaseServices.auth).catch(e=>toast(e.message))}
-  else{setAuthMode("login");$("#auth-form").hidden=false;openAuth()}
- };
- $("#auth-form").onsubmit=async event=>{
-  event.preventDefault();const form=event.currentTarget,email=form.elements.email.value.trim(),password=form.elements.password.value;
-  try{
-   $("#auth-submit").disabled=true;authMessage("กำลังเข้าสู่ระบบ…");
-   await firebaseApi.signIn(firebaseServices.auth,email,password);
-   form.reset();
-  }catch(error){authMessage(firebaseAuthError(error),true)}
-  finally{$("#auth-submit").disabled=false}
- };
+  $("#auth-open").onclick=()=>{
+   if(currentUser){if(confirm("ต้องการออกจากระบบหรือไม่?"))firebaseApi.signOutUser(firebaseServices.auth).catch(e=>toast(e.message))}
+   else{setAuthMode("login");$("#auth-form").hidden=false;openAuth()}
+  };
+  $("#auth-form").onsubmit=async event=>{
+   event.preventDefault();const form=event.currentTarget,email=form.elements.email.value.trim(),password=form.elements.password.value;
+   try{
+    $("#auth-submit").disabled=true;authMessage("กำลังเข้าสู่ระบบ…");
+    await firebaseApi.signIn(firebaseServices.auth,email,password);
+    form.reset();
+   }catch(error){authMessage(firebaseAuthError(error),true)}
+   finally{$("#auth-submit").disabled=false}
+  };
  }catch(error){
   console.error("Firebase initialization failed:",error);
-  const status=$("#cloud-status");if(status)status.textContent="● Firebase ไม่พร้อม";
+  if(status)status.textContent="● Firebase ไม่พร้อม";
   const connect=$("#status-connect");if(connect){connect.dataset.status="disconnected";connect.textContent="Firebase error: "+(error?.message||"Initialization failed");}
   firebaseSocketConnected=false;rootDataReady=false;
-  authMessage("โหลด Firebase ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรช",true);
+  // Initialization failure is not proof that the user is signed out.
+  authMessage("ตรวจสอบสถานะบัญชีไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่",true);
+  openAuth();
  }
 }
 function firebaseAuthError(error){
