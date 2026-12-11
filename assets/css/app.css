@@ -2362,3 +2362,18 @@ body:has(#auth-panel:not([hidden])){
 @media(prefers-reduced-motion:reduce){
   #auth-form input,.auth-submit{transition:none}
 }
+
+
+/* Login corner override: keep the workspace square, round only auth UI */
+#auth-panel .auth-card{border-radius:34px!important}
+#auth-panel .auth-mark{border-radius:19px!important}
+#auth-panel #auth-form input{border-radius:19px!important}
+#auth-panel .auth-submit{border-radius:19px!important}
+#auth-panel .auth-card:before{border-top-right-radius:34px!important}
+#auth-panel .auth-card:after{border-bottom-left-radius:34px!important}
+@media(max-width:520px){
+  #auth-panel .auth-card{border-radius:29px!important}
+  #auth-panel .auth-card:before{border-top-right-radius:29px!important}
+  #auth-panel .auth-card:after{border-bottom-left-radius:29px!important}
+  #auth-panel #auth-form input,#auth-panel .auth-submit{border-radius:17px!important}
+}
