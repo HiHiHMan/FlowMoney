@@ -2169,3 +2169,24 @@ body[data-theme="light"] .text-orange{
 #app .auth-migration{display:grid;gap:9px}
 #app .auth-message{min-height:18px;margin-top:12px;color:var(--accent);font-size:11px;line-height:1.5}
 #app .auth-message.error{color:var(--red)}
+
+
+/* Make every delete action clearly red. */
+#app .row-actions button[data-account-delete],
+#app .row-actions button[data-budget-delete],
+#app .row-actions button[data-debt-delete],
+#app .row-actions button[data-transaction-delete],
+#app .category-delete,
+#app .tx-delete-btn,
+#app .tx-menu .tx-delete {
+  color: #ff5b65 !important;
+}
+#app .row-actions button[data-account-delete]:hover,
+#app .row-actions button[data-budget-delete]:hover,
+#app .row-actions button[data-debt-delete]:hover,
+#app .row-actions button[data-transaction-delete]:hover,
+#app .category-delete:hover,
+#app .tx-delete-btn:hover,
+#app .tx-menu .tx-delete:hover {
+  color: #ff858c !important;
+}
