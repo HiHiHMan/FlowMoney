@@ -730,7 +730,7 @@ function initAuthDotField(){
      else if(norm<.5)activeColor=mix(cyan,green,(norm-.25)/.25);
      else activeColor=mix(green,base,Math.pow((norm-.5)/.5,1.2));
     }
-    const ease=dist<smoothMouse.radius?.08:.01;
+    const ease=dist < smoothMouse.radius ? 0.08 : 0.01;
     dot.offsetX+=(targetX-dot.offsetX)*ease;
     dot.offsetY+=(targetY-dot.offsetY)*ease;
     dot.currentSize+=(targetSize-dot.currentSize)*ease;
