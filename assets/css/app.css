@@ -2487,3 +2487,11 @@ body:has(#auth-panel:not([hidden])){
   border-color:transparent!important;
   opacity:1!important;
 }
+
+
+/* Account delete button color */
+#app .account-table .row-actions button[data-account-delete],
+#app .account-table .row-actions button[data-account-delete]:hover,
+#app .account-table .row-actions button[data-account-delete]:focus-visible{
+  color:#ff3f51!important;
+}
