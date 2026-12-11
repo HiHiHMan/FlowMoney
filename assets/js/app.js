@@ -34,9 +34,10 @@ const accountIconChoices=[["landmark","ธนาคาร"],["banknote","เง�
 function accountIconSvg(key){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(accountIconPaths[key]||accountIconPaths.landmark)+'</svg>'}
 function accountIcon(account){const name=String(account.name||"").toLowerCase(),type=String(account.type||"").toLowerCase();let key=account.iconKey;if(!key){if(name.includes("wallet")||type.includes("wallet"))key="wallet";else if(name.includes("เงินสด")||type.includes("เงินสด")||type.includes("cash"))key="banknote";else if(name.includes("ร้านค้า")||type.includes("store"))key="store";else key="landmark"}return '<span class="account-kind-icon" aria-hidden="true">'+accountIconSvg(key)+'</span>'}
 function persist(){
- $("#save-state").textContent=cloudReady?"บันทึกแล้ว · Cloud":"เข้าสู่ระบบเพื่อบันทึก";
- if(cloudReady&&currentUser)firebaseApi.writeWorkspace(firebaseServices.db,currentUser.uid,db).catch(error=>{console.error("Firebase save failed:",error);$("#save-state").textContent="ซิงก์ไม่สำเร็จ";toast("บันทึก Workspace ไม่สำเร็จ กรุณาตรวจสอบ Firebase Rules")});
- else if(currentUser)$("#save-state").textContent="ยังไม่ซิงก์";
+ try{localStorage.setItem("flowmoney.workspace",JSON.stringify(db));}catch(error){console.error("Local workspace cache failed:",error);toast("บันทึก Cache ไม่สำเร็จ พื้นที่จัดเก็บอาจเต็ม");}
+ $("#save-state").textContent=cloudReady?"บันทึกแล้ว · Cloud + Cache":"บันทึกในเครื่องแล้ว";
+ if(cloudReady&&currentUser)firebaseApi.writeWorkspace(firebaseServices.db,currentUser.uid,db).catch(error=>{console.error("Firebase save failed:",error);$("#save-state").textContent="ซิงก์ไม่สำเร็จ · Cache ยังอยู่";toast("บันทึก Firebase ไม่สำเร็จ แต่ข้อมูลในเครื่องยังถูกเก็บไว้")});
+ else if(currentUser)$("#save-state").textContent="บันทึกในเครื่องแล้ว · รอซิงก์";
 }
 function toast(s){const el=$("#toast");el.textContent=s;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2000)}
 function total(type,scope){return db.transactions.filter(t=>(!type||t.type===type)&&(!scope||t.scope===scope)).reduce((a,t)=>a+Number(t.amount),0)}
@@ -510,9 +511,27 @@ function firebaseAuthError(error){
  return messages[code]||error?.message||"เกิดข้อผิดพลาด";
 }
 
-function saveLayout(){}
+function saveLayout(){
+ const layout={windows:windows.map(w=>({...w})),active,z,columnWidths};
+ try{localStorage.setItem("flowmoney.layout",JSON.stringify(layout));}catch(error){console.error("Window layout cache failed:",error);}
+}
+function restoreLocalCache(){
+ try{
+  const cached=JSON.parse(localStorage.getItem("flowmoney.workspace")||"null");
+  if(cached&&typeof cached==="object"&&!Array.isArray(cached))db={...structuredClone(seed),...cached};
+ }catch(error){console.warn("Workspace cache could not be restored:",error);}
+ try{
+  const layout=JSON.parse(localStorage.getItem("flowmoney.layout")||"null");
+  if(layout&&Array.isArray(layout.windows)){
+   windows=layout.windows.filter(w=>w&&definitions[w.id]).map(w=>({...w}));
+   active=windows.some(w=>w.id===layout.active&&!w.minimized)?layout.active:windows.find(w=>!w.minimized)?.id||null;
+   z=Number(layout.z)||10;
+   columnWidths=Array.isArray(layout.columnWidths)?layout.columnWidths:[null,null];
+  }
+ }catch(error){console.warn("Window layout cache could not be restored:",error);}
+}
 function applyTheme(theme){const selected=theme==="light"?"light":"dark";document.body.dataset.theme=selected;document.querySelectorAll('input[name="theme"]').forEach(input=>{input.checked=input.value===selected});localStorage.setItem("flowmoney.theme",selected)}
-function start(){db=structuredClone(seed);
+function start(){db=structuredClone(seed);restoreLocalCache();
 // Repair incomplete or outdated local data before rendering any workspace windows.
 for(const key of ["categories","transactions","accounts","priorities","budgets","debts","customTables"]){
  if(!Array.isArray(db[key]))db[key]=structuredClone(seed[key]||[]);
@@ -603,7 +622,7 @@ if(db.transactionSchemaVersion!==4){
 }
 for(const item of db.transactions){normalizeTransaction(item);if(!item.time)item.time="09:00"}
 
-applyTheme(localStorage.getItem("flowmoney.theme")||"dark");setupFirebase();document.querySelectorAll('input[name="theme"]').forEach(input=>input.addEventListener("change",()=>{if(input.checked)applyTheme(input.value)}));$("#boot").remove();$("#app").hidden=false;$("#today").textContent=new Intl.DateTimeFormat("th-TH",{dateStyle:"medium"}).format(new Date());$("#clock").textContent=new Intl.DateTimeFormat("th-TH",{hour:"2-digit",minute:"2-digit"}).format(new Date());$("#app").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b){if(b.dataset.open==="assistant"){const panel=$("#ai-chat-panel");panel.hidden=!panel.hidden;if(!panel.hidden)panel.querySelector("input[name=message]").focus();}else openWindow(b.dataset.open);}if(e.target.closest("[data-chat-close]"))$("#ai-chat-panel").hidden=true;if(e.target.closest('[data-action="reset"]')&&confirm("คืนค่าข้อมูลตัวอย่างทั้งหมด?")){db=structuredClone(seed);persist();drawWindows();toast("คืนค่าข้อมูลตัวอย่างแล้ว")}});$("#ai-chat-panel").hidden=true;$("#ai-chat-panel").querySelector("[data-chat-form]").onsubmit=e=>{e.preventDefault();chatSend(e.currentTarget)};$("#ai-chat-panel").querySelector("[data-receipt-pick]").onclick=()=>$("#receipt-file").click();$("#receipt-file").onchange=e=>{const file=e.target.files?.[0];if(file)processReceipt(file)};openWindow("dashboard");openWindow("transactions") }
+applyTheme(localStorage.getItem("flowmoney.theme")||"dark");setupFirebase();document.querySelectorAll('input[name="theme"]').forEach(input=>input.addEventListener("change",()=>{if(input.checked)applyTheme(input.value)}));$("#boot").remove();$("#app").hidden=false;$("#today").textContent=new Intl.DateTimeFormat("th-TH",{dateStyle:"medium"}).format(new Date());$("#clock").textContent=new Intl.DateTimeFormat("th-TH",{hour:"2-digit",minute:"2-digit"}).format(new Date());$("#app").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b){if(b.dataset.open==="assistant"){const panel=$("#ai-chat-panel");panel.hidden=!panel.hidden;if(!panel.hidden)panel.querySelector("input[name=message]").focus();}else openWindow(b.dataset.open);}if(e.target.closest("[data-chat-close]"))$("#ai-chat-panel").hidden=true;if(e.target.closest('[data-action="reset"]')&&confirm("คืนค่าข้อมูลตัวอย่างทั้งหมด?")){db=structuredClone(seed);persist();drawWindows();toast("คืนค่าข้อมูลตัวอย่างแล้ว")}});$("#ai-chat-panel").hidden=true;$("#ai-chat-panel").querySelector("[data-chat-form]").onsubmit=e=>{e.preventDefault();chatSend(e.currentTarget)};$("#ai-chat-panel").querySelector("[data-receipt-pick]").onclick=()=>$("#receipt-file").click();$("#receipt-file").onchange=e=>{const file=e.target.files?.[0];if(file)processReceipt(file)};if(!windows.length){openWindow("dashboard");openWindow("transactions")}else{drawWindows();saveLayout()} }
 try{start()}catch(error){
  console.error("FlowMoney startup failed:",error);
  const boot=$("#boot"),app=$("#app");
