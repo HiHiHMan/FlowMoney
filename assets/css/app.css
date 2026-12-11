@@ -2246,7 +2246,6 @@ body:has(#auth-panel:not([hidden])){
   border:0;
   border-radius:34px;
   background:#111416;
-  box-shadow:0 28px 90px rgba(0,0,0,.48);
 }
 .auth-card:before,
 .auth-card:after{
@@ -2320,14 +2319,13 @@ body:has(#auth-panel:not([hidden])){
   color:#f1f4f2;
   font:inherit;
   font-size:13px;
-  transition:background .18s ease,border-color .18s ease,box-shadow .18s ease;
+  transition:background .18s ease,border-color .18s ease;
 }
 #auth-form input::placeholder{color:#77827b}
 #auth-form input:hover{background:#1d2420;border-color:#35453b}
 #auth-form input:focus{
   border-color:#789b83;
   background:#1b241e;
-  box-shadow:0 0 0 3px rgba(120,155,131,.12);
 }
 .auth-submit{
   width:100%;
