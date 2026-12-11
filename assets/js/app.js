@@ -1,4 +1,3 @@
-import {seed} from "./data.js?v=20261211-001";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const money=n=>new Intl.NumberFormat("th-TH",{style:"currency",currency:"THB",minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n)||0);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -455,7 +454,7 @@ function openAuth(){const panel=$("#auth-panel");if(panel)panel.hidden=false;aut
 function closeAuth(){const panel=$("#auth-panel");if(!currentUser||!rootDataReady)return;if(panel)panel.hidden=true}
 function setAuthMode(){const form=$("#auth-form");if(form)form.dataset.mode="login";}
 function emptyWorkspace(){
- return {accounts:[],budgets:[],customTables:[],debts:[],priorities:[],transactions:[],categories:[],taxSettings:{},taxSettingsByAccount:{},taxClassifications:{},priorityCategoryVersion:1,shopIncomeSubcategoryVersion:1,priorityColorVersion:3,transactionSchemaVersion:4};
+ return {accounts:[],budgets:[],customTables:[],debts:[],priorities:[],transactions:[],categories:[],taxSettings:{},taxSettingsByAccount:{},taxClassifications:{}};
 }
 function workspaceList(value){
  if(Array.isArray(value))return value;
@@ -480,7 +479,7 @@ function serializeRootData(value){
  const output={};
  for(const key of ["accounts","budgets","customTables","debts","priorities","transactions"])output[key]=Array.isArray(value[key])?value[key]:[];
  output.catalog=Array.isArray(value.categories)?value.categories:[];
- for(const key of ["taxSettings","taxSettingsByAccount","taxClassifications","taxSelectedYear","taxSelectedAccount","priorityCategoryVersion","shopIncomeSubcategoryVersion","priorityColorVersion","transactionSchemaVersion"])if(value[key]!==undefined)output[key]=value[key];
+ for(const key of ["taxSettings","taxSettingsByAccount","taxClassifications","taxSelectedYear","taxSelectedAccount"])if(value[key]!==undefined)output[key]=value[key];
  return output;
 }
 function updateFirebaseConnectionStatus(){
@@ -590,96 +589,33 @@ function restoreLocalCache(){
  }catch(error){console.warn("Window layout cache could not be restored:",error);}
 }
 function applyTheme(theme){const selected=theme==="light"?"light":"dark";document.body.dataset.theme=selected;document.querySelectorAll('input[name="theme"]').forEach(input=>{input.checked=input.value===selected});localStorage.setItem("flowmoney.theme",selected)}
-function start(){db=emptyWorkspace();restoreLocalCache();
-// Start with an empty view. Financial data is populated only after Firebase loads.
-for(const key of ["categories","transactions","accounts","priorities","budgets","debts","customTables"]){
- if(!Array.isArray(db[key]))db[key]=[];
- db[key]=db[key].filter(item=>item&&typeof item==="object"&&!Array.isArray(item));
+function start(){
+ db=emptyWorkspace();
+ restoreLocalCache();
+ applyTheme(localStorage.getItem("flowmoney.theme")||"dark");
+ setupFirebase();
+ document.querySelectorAll('input[name="theme"]').forEach(input=>input.addEventListener("change",()=>{if(input.checked)applyTheme(input.value)}));
+ $("#boot").remove();
+ $("#app").hidden=true;
+ $("#today").textContent=new Intl.DateTimeFormat("th-TH",{dateStyle:"medium"}).format(new Date());
+ $("#clock").textContent=new Intl.DateTimeFormat("th-TH",{hour:"2-digit",minute:"2-digit"}).format(new Date());
+ $("#app").addEventListener("click",e=>{
+  const b=e.target.closest("[data-open]");
+  if(b){
+   if(b.dataset.open==="assistant"){
+    const panel=$("#ai-chat-panel");panel.hidden=!panel.hidden;
+    if(!panel.hidden)panel.querySelector("input[name=message]").focus();
+   }else openWindow(b.dataset.open);
+  }
+  if(e.target.closest("[data-chat-close]"))$("#ai-chat-panel").hidden=true;
+ });
+ $("#ai-chat-panel").hidden=true;
+ $("#ai-chat-panel").querySelector("[data-chat-form]").onsubmit=e=>{e.preventDefault();chatSend(e.currentTarget)};
+ $("#ai-chat-panel").querySelector("[data-receipt-pick]").onclick=()=>$("#receipt-file").click();
+ $("#receipt-file").onchange=e=>{const file=e.target.files?.[0];if(file)processReceipt(file)};
+ if(!windows.length){openWindow("dashboard");openWindow("transactions")}
+ else{drawWindows();saveLayout()}
 }
-db.taxSettings=db.taxSettings&&typeof db.taxSettings==="object"?db.taxSettings:{};db.taxSettingsByAccount=db.taxSettingsByAccount&&typeof db.taxSettingsByAccount==="object"?db.taxSettingsByAccount:{};db.taxClassifications=db.taxClassifications&&typeof db.taxClassifications==="object"?db.taxClassifications:{};
-db.categories=db.categories.map(group=>({...group,children:Array.isArray(group.children)?group.children.filter(child=>child&&typeof child==="object"&&!Array.isArray(child)):[]}));
- // Migrate personal categories to the eight agreed priority groups without dropping shop categories.
- if(db.priorityCategoryVersion!==1){
-  const specs=[
-   {id:"pc1",priorityId:"p1",name:"ค่าใช้จ่ายจำเป็น",color:"#38bdf8",children:["อาหาร","น้ำดื่ม","ค่าน้ำ","ค่าไฟ","อินเทอร์เน็ต"]},
-   {id:"pc2",priorityId:"p2",name:"หนี้สิน",color:"#a78bfa",children:["ค่างวดรถ","บัตรเครดิต","หนี้ส่วนบุคคล","ผ่อนสินค้า"]},
-   {id:"pc3",priorityId:"p3",name:"ครอบครัว",color:"#facc15",children:["ค่าเลี้ยงดูครอบครัว","ค่าเล่าเรียนบุตร","สัตว์เลี้ยง"]},
-   {id:"pc4",priorityId:"p4",name:"สุขภาพ",color:"#ec4899",children:["ค่ายา","ค่ารักษาพยาบาล","ตรวจสุขภาพ","ประกันสุขภาพ"]},
-   {id:"pc5",priorityId:"p5",name:"บ้านและรถ",color:"#22d3ee",children:["บ้าน","ค่าเช่าบ้าน","ค่าซ่อมบ้าน","รถ","ค่าน้ำมัน","ค่าซ่อมรถ","เดินทาง","ประกันรถ"]},
-   {id:"pc6",priorityId:"p6",name:"การพัฒนาตนเอง",color:"#818cf8",children:["คอร์สเรียน","หนังสือ","อบรม"]},
-   {id:"pc7",priorityId:"p7",name:"การเงิน",color:"#c084fc",children:["เงินออม","เงินสำรองฉุกเฉิน","เงินลงทุน"]},
-   {id:"pc8",priorityId:"p8",name:"ไลฟ์สไตล์",color:"#e879f9",children:["ความต้องการส่วนตัว","ช้อปปิ้ง","ท่องเที่ยว","กาแฟและขนม","ความบันเทิง","งานอดิเรก","ของขวัญ","บริจาค"]}
-  ];
-  const oldGroups=db.categories||[],allChildren=oldGroups.flatMap(g=>g.children||[]);
-  const shopGroup=oldGroups.find(g=>g.id==="cg3"||g.name==="ค่าใช้จ่ายร้านค้า");
-  const used=new Set();
-  const groups=specs.map(spec=>{
-   const children=[];
-   for(const name of spec.children){
-    const existing=allChildren.find(c=>c.name===name&&!used.has(c.id));
-    if(existing){used.add(existing.id);children.push({...existing,priorityId:spec.priorityId})}
-    else children.push({id:uid(),name,priorityId:spec.priorityId});
-   }
-   return {...spec,children};
-  });
-  for(const child of allChildren){
-   if(used.has(child.id)||shopGroup?.children?.some(c=>c.id===child.id))continue;
-   groups[7].children.push({...child,priorityId:"p8"});used.add(child.id);
-  }
-  if(shopGroup)groups.push({...shopGroup,name:"ค่าใช้จ่ายร้านค้า"});
-  db.categories=groups;
-  const oldPriorities=db.priorities||seed.priorities||[];
-  db.priorities=specs.map((spec,i)=>{
-   const old=oldPriorities.find(p=>p.id===spec.priorityId)||{};
-   return {...old,id:spec.priorityId,rank:"P"+(i+1),name:spec.name,description:[
-    "ค่าอาหาร น้ำดื่ม และสาธารณูปโภคที่ต้องใช้ในชีวิตประจำวัน",
-    "ภาระผ่อนชำระและหนี้ที่ต้องรับผิดชอบ",
-    "ค่าใช้จ่ายสำหรับครอบครัวและผู้ที่ต้องดูแล",
-    "ค่าใช้จ่ายเพื่อสุขภาพ การรักษา และการป้องกันความเสี่ยง",
-    "ค่าใช้จ่ายเกี่ยวกับที่อยู่อาศัยและยานพาหนะ",
-    "ค่าเรียนรู้ เพิ่มทักษะ และพัฒนาความสามารถ",
-    "เงินออม เงินสำรองฉุกเฉิน และเงินลงทุน",
-    "ค่าใช้จ่ายเพื่อความสุข งานอดิเรก และสังคม"
-   ][i],color:spec.color,budget:Number(old.budget)||0,spent:Number(old.spent)||0};
-  });
-  const shopPriority=oldPriorities.find(p=>p.id==="p9"||p.rank==="P9");
-  if(shopPriority)db.priorities.push({...shopPriority,id:"p9",rank:"P9",name:shopPriority.name||"ค่าใช้จ่ายร้านค้า"});
-  db.priorityCategoryVersion=1;
- }else{
-  db.priorities||=structuredClone(seed.priorities||[]);
- }
- // Put "รายได้" under the existing shop category, migrating the previous main category.
- if(!db.shopIncomeSubcategoryVersion){
-  const shopGroup=db.categories.find(group=>group.id==="cg3"||group.name==="ค่าใช้จ่ายร้านค้า");
-  const oldIncomeGroup=db.categories.find(group=>group.id==="cg5"||group.name==="รายได้");
-  if(shopGroup){
-   if(!Array.isArray(shopGroup.children))shopGroup.children=[];
-   const oldChild=oldIncomeGroup?.children?.find(child=>child.name==="ขายสินค้า"||child.name==="รายได้");
-   if(!shopGroup.children.some(child=>child.name==="รายได้"))shopGroup.children.push({id:"c17",name:"รายได้",color:"#22C55E"});
-   const incomeChild=shopGroup.children.find(child=>child.name==="รายได้");
-   for(const tx of db.transactions||[]){
-    if(tx.type==="income"&&(tx.id==="demo-tx-4"||tx.subcategoryId==="c17"||tx.subcategoryId===oldChild?.id)){
-     tx.subcategoryId=incomeChild.id;tx.scope="business";
-    }
-   }
-  }
-  db.categories=db.categories.filter(group=>group.id!=="cg5"&&group.name!=="รายได้");
-  db.shopIncomeSubcategoryVersion=1;
- }
- // Apply one clearly separated palette to the eight linked category groups.
- if(db.priorityColorVersion!==3){
-  const priorityPalette=["#0EA5E9","#F43F5E","#949494","#14B8A6","#FACC15","#F97316","#84CC16","#6366F1"];
-  for(const group of db.categories||[]){
-   const index=Number(String(group.priorityId||"").replace("p",""))-1;
-   if(index>=0&&index<priorityPalette.length)group.color=priorityPalette[index];
-  }
-  db.priorityColorVersion=3;
- }
- // Do not create sample transactions. An empty Firebase transactions node means no transactions.
-if(db.transactionSchemaVersion!==4)db.transactionSchemaVersion=4;
-for(const item of db.transactions){normalizeTransaction(item);if(!item.time)item.time="09:00"}
-
-applyTheme(localStorage.getItem("flowmoney.theme")||"dark");setupFirebase();document.querySelectorAll('input[name="theme"]').forEach(input=>input.addEventListener("change",()=>{if(input.checked)applyTheme(input.value)}));$("#boot").remove();$("#app").hidden=true;$("#today").textContent=new Intl.DateTimeFormat("th-TH",{dateStyle:"medium"}).format(new Date());$("#clock").textContent=new Intl.DateTimeFormat("th-TH",{hour:"2-digit",minute:"2-digit"}).format(new Date());$("#app").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b){if(b.dataset.open==="assistant"){const panel=$("#ai-chat-panel");panel.hidden=!panel.hidden;if(!panel.hidden)panel.querySelector("input[name=message]").focus();}else openWindow(b.dataset.open);}if(e.target.closest("[data-chat-close]"))$("#ai-chat-panel").hidden=true;if(e.target.closest('[data-action="reset"]')&&confirm("คืนค่าข้อมูลตัวอย่างทั้งหมด?")){db=structuredClone(seed);persist();drawWindows();toast("คืนค่าข้อมูลตัวอย่างแล้ว")}});$("#ai-chat-panel").hidden=true;$("#ai-chat-panel").querySelector("[data-chat-form]").onsubmit=e=>{e.preventDefault();chatSend(e.currentTarget)};$("#ai-chat-panel").querySelector("[data-receipt-pick]").onclick=()=>$("#receipt-file").click();$("#receipt-file").onchange=e=>{const file=e.target.files?.[0];if(file)processReceipt(file)};if(!windows.length){openWindow("dashboard");openWindow("transactions")}else{drawWindows();saveLayout()} }
 
 function initAuthDotField(){
  const canvas=$("#auth-dot-canvas");
