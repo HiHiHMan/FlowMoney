@@ -450,7 +450,17 @@ function chatSend(form){
 }
 
 function authMessage(message,isError=false){const el=$("#auth-message");if(el){el.textContent=message;el.classList.toggle("error",isError)}}
-function openAuth(){const panel=$("#auth-panel");if(panel)panel.hidden=false;authMessage("");}
+function showAuthCheck(title="กำลังตรวจสอบสถานะบัญชี",detail="กำลังเชื่อมต่ออย่างปลอดภัย โปรดรอสักครู่"){
+ const screen=$("#auth-check-screen");
+ if(!screen)return;
+ const heading=screen.querySelector("[data-auth-check-title]");
+ const description=screen.querySelector("[data-auth-check-detail]");
+ if(heading)heading.textContent=title;
+ if(description)description.textContent=detail;
+ screen.hidden=false;
+}
+function hideAuthCheck(){const screen=$("#auth-check-screen");if(screen)screen.hidden=true;}
+function openAuth(){hideAuthCheck();const panel=$("#auth-panel");if(panel)panel.hidden=false;authMessage("");}
 function closeAuth(){const panel=$("#auth-panel");if(!currentUser||!rootDataReady)return;if(panel)panel.hidden=true}
 function setAuthMode(){const form=$("#auth-form");if(form)form.dataset.mode="login";}
 function emptyWorkspace(){
@@ -510,9 +520,10 @@ async function handleFirebaseUser(user){
  currentUser=user||null;cloudReady=false;rootDataReady=false;
  const status=$("#cloud-status"),authButton=$("#auth-open");
  if(!user){
-  db=emptyWorkspace();$("#app").hidden=true;if(status)status.textContent="● ยังไม่ได้เข้าสู่ระบบ";if(authButton)authButton.innerHTML=`<svg class="auth-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-6"/></svg><span>เข้าสู่ระบบ</span>`;
+  hideAuthCheck();db=emptyWorkspace();$("#app").hidden=true;if(status)status.textContent="● ยังไม่ได้เข้าสู่ระบบ";if(authButton)authButton.innerHTML=`<svg class="auth-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-6"/></svg><span>เข้าสู่ระบบ</span>`;
   setAuthMode("login");openAuth();drawWindows();updateFirebaseConnectionStatus();return;
  }
+ showAuthCheck("ยืนยันบัญชีแล้ว","กำลังโหลดข้อมูล Workspace จาก Firebase…");
  if(status)status.textContent="● "+user.email;
  if(authButton)authButton.innerHTML=`<svg class="auth-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-6"/></svg><span>ออกจากระบบ</span>`;
  updateFirebaseConnectionStatus();
@@ -520,18 +531,19 @@ async function handleFirebaseUser(user){
   const remote=await firebaseApi.readRootData(firebaseServices.db);
   if(!currentUser||currentUser.uid!==user.uid)return;
   db=remote&&typeof remote==="object"?normalizeCloudWorkspace(remote):emptyWorkspace();
-  cloudReady=true;rootDataReady=true;watchCloudWorkspace();drawWindows();$("#app").hidden=false;updateFirebaseConnectionStatus();closeAuth();
+  cloudReady=true;rootDataReady=true;watchCloudWorkspace();drawWindows();$("#app").hidden=false;hideAuthCheck();updateFirebaseConnectionStatus();closeAuth();
   if(!remote)toast("เชื่อมต่อแล้ว · ยังไม่มีข้อมูลใน Firebase");
   else toast("โหลดข้อมูลจาก Firebase แล้ว");
  }catch(error){
   console.error("Firebase root read failed:",error);
   rootDataReady=false;cloudReady=false;updateFirebaseConnectionStatus();
-  authMessage("อ่าน Firebase ไม่สำเร็จ: "+(error.message||"ตรวจสอบ Database Rules ของ Root"),true);openAuth();
+  showAuthCheck("โหลดข้อมูลไม่สำเร็จ","บัญชียังเข้าสู่ระบบอยู่ แต่ยังอ่านข้อมูลไม่ได้ กรุณาตรวจสอบการเชื่อมต่อแล้วรีเฟรช");
  }
 }
 async function setupFirebase(){
  // Do not show Login until Firebase has finished restoring its persisted auth state.
  const status=$("#cloud-status");
+ showAuthCheck();
  if(status)status.textContent="● กำลังตรวจสอบสถานะการเข้าสู่ระบบ…";
  try{
   firebaseApi=await import("./firebase.js?v=20261211-005");
@@ -567,8 +579,7 @@ async function setupFirebase(){
   const connect=$("#status-connect");if(connect){connect.dataset.status="disconnected";connect.textContent="Firebase error: "+(error?.message||"Initialization failed");}
   firebaseSocketConnected=false;rootDataReady=false;
   // Initialization failure is not proof that the user is signed out.
-  authMessage("ตรวจสอบสถานะบัญชีไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่",true);
-  openAuth();
+  showAuthCheck("ตรวจสอบสถานะไม่สำเร็จ","ยังไม่สามารถยืนยันสถานะบัญชีได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชอีกครั้ง");
  }
 }
 function firebaseAuthError(error){
