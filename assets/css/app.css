@@ -2533,3 +2533,43 @@ body:has(#auth-panel:not([hidden])){
 #toast{top:16px;right:18px;bottom:auto;min-width:210px;max-width:min(360px,calc(100vw - 36px));padding:11px 15px;border:1px solid #477d6b;border-radius:10px;background:#1d3935;color:#e7f8ef;box-shadow:0 12px 35px #0005;font-size:12px;opacity:0;transform:translateY(-8px);transition:opacity .18s ease,transform .18s ease}
 #toast.show{opacity:1;transform:translateY(0)}
 body[data-theme="light"] #toast{background:#fff!important;color:#23523e!important;border-color:#9bc8b0!important}
+
+
+/* Budget cards: clearer hierarchy, progress and remaining allowance. */
+#app .budget-row.budget-card{
+ display:block;
+ margin:0 0 10px;
+ padding:14px 15px;
+ border:1px solid var(--line);
+ border-radius:13px;
+ background:linear-gradient(115deg,rgba(94,150,129,.10),rgba(127,127,127,.035));
+ transition:border-color .18s ease,transform .18s ease,background .18s ease;
+}
+#app .budget-row.budget-card:hover{
+ border-color:color-mix(in srgb,var(--accent) 48%,var(--line));
+ transform:translateY(-1px);
+}
+#app .budget-card-main{min-width:0}
+#app .budget-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#app .budget-card-title{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+#app .budget-card-title>b{font-size:13px;font-weight:700;overflow-wrap:anywhere}
+#app .budget-scope{font-size:10px;color:var(--muted);padding:3px 8px;border-radius:20px;background:rgba(127,127,127,.12)}
+#app .budget-delete{width:28px;height:28px;flex:0 0 28px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;transition:background .15s,color .15s}
+#app .budget-delete:hover{background:rgba(244,63,94,.12);color:#f04458}
+#app .budget-amount-line{display:flex;align-items:baseline;gap:7px;margin-top:12px}
+#app .budget-amount-line strong{font-size:18px;font-weight:750;letter-spacing:-.3px}
+#app .budget-amount-line span{font-size:10px;color:var(--muted)}
+#app .budget-progress{height:7px;margin-top:9px;border-radius:20px;background:rgba(127,127,127,.18);overflow:hidden}
+#app .budget-progress i{display:block;height:100%;border-radius:inherit;background:var(--accent);transition:width .25s ease}
+#app .budget-card-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:7px;font-size:10px;color:var(--muted)}
+#app .budget-remaining{font-weight:650;color:var(--accent)}
+#app .budget-card.warning .budget-progress i{background:#e5a33b}
+#app .budget-card.warning .budget-remaining{color:#d9952d}
+#app .budget-card.over .budget-progress i{background:#ed5364}
+#app .budget-card.over .budget-remaining{color:#ed5364}
+body[data-theme="light"] #app .budget-row.budget-card{background:linear-gradient(115deg,rgba(64,145,112,.08),#fff);border-color:#dce3df}
+body[data-theme="light"] #app .budget-progress{background:#e6ebe8}
+@media(max-width:520px){
+ #app .budget-row.budget-card{padding:12px}
+ #app .budget-amount-line strong{font-size:16px}
+}
