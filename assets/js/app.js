@@ -203,10 +203,9 @@ function transactionPageMarkup(items,page,pageSize=10){
  return `${transactionTable(rows,true)}<div class="transaction-pagination"><span class="transaction-page-info">แสดง ${total?start+1:0}–${Math.min(start+pageSize,total)} จาก ${total} รายการ</span><div class="transaction-page-controls"><button type="button" class="transaction-page-btn" data-tx-page="${current-1}" ${current===1?"disabled":""} aria-label="หน้าก่อนหน้า">‹</button>${pageButtons}<button type="button" class="transaction-page-btn" data-tx-page="${current+1}" ${current===pages?"disabled":""} aria-label="หน้าถัดไป">›</button></div></div>`;
 }
 function bindTransactionDeleteMenus(container){
- $$(".tx-delete-btn[data-tx-delete]",container).forEach(button=>button.onclick=e=>{e.stopPropagation();const id=button.dataset.txDelete,name=db.transactions.find(t=>String(t.id)===String(id))?.description||"รายการนี้";confirmAction("ยืนยันการลบธุรกรรม",`ต้องการลบ “${name}” ใช่หรือไม่?`,()=>{db.transactions=db.transactions.filter(t=>String(t.id)!==String(id));persist();drawWindows()},"ลบธุรกรรมเรียบร้อยแล้ว",true)});
-  e.stopPropagation();
-  const id=button.dataset.txDelete;
-  if(confirm("ต้องการลบธุรกรรม \""+(db.transactions.find(t=>String(t.id)===String(id))?.description||"รายการนี้")+"\" หรือไม่?")){db.transactions=db.transactions.filter(t=>t.id!==id);persist();drawWindows();}
+ $$(".tx-delete-btn[data-tx-delete]",container).forEach(button=>button.onclick=e=>{
+  e.stopPropagation();const id=button.dataset.txDelete,name=db.transactions.find(t=>String(t.id)===String(id))?.description||"รายการนี้";
+  confirmAction("ยืนยันการลบธุรกรรม",`ต้องการลบ “${name}” ใช่หรือไม่?`,()=>{db.transactions=db.transactions.filter(t=>String(t.id)!==String(id));persist();drawWindows()},"ลบธุรกรรมเรียบร้อยแล้ว",true);
  });
 }
 function bindWindows(){
