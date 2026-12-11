@@ -2465,3 +2465,9 @@ body:has(#auth-panel:not([hidden])){
   border-color:transparent!important;
   opacity:1!important;
 }
+
+
+/* Account balance status */
+#app .account-status{display:block;margin-top:5px;font-size:10px;font-weight:600;line-height:1.5;}
+#app .account-status-positive{color:var(--accent);}
+#app .account-status-negative{color:var(--red);}
