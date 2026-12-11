@@ -21,4 +21,5 @@ export const watchAuth=(auth,callback)=>onAuthStateChanged(auth,callback);
 const rootRef=db=>ref(db);
 export async function readRootData(db){const snapshot=await get(rootRef(db));return snapshot.exists()?snapshot.val():null}
 export function writeRootData(db,value){return update(rootRef(db),value)}
-export function watchRootData(db,callback,onError){return onValue(rootRef(db),snapshot=>callback(snapshot.exists()?snapshot.val():null),onError)}\nexport function watchConnection(db,callback,onError){return onValue(ref(db,".info/connected"),snapshot=>callback(snapshot.val()===true),onError)}
+export function watchRootData(db,callback,onError){return onValue(rootRef(db),snapshot=>callback(snapshot.exists()?snapshot.val():null),onError)}
+export function watchConnection(db,callback,onError){return onValue(ref(db,".info/connected"),snapshot=>callback(snapshot.val()===true),onError)}
