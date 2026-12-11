@@ -17,7 +17,7 @@ function bindCustomSelects(root){
 }
 const date=()=>new Date().toISOString().slice(0,10),time=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`},uid=()=>Math.random().toString(36).slice(2,9);
 let db,windows=[],z=10,active=null,drag=null,columnWidths=[null,null];
-let firebaseServices=null,firebaseApi=null,currentUser=null,cloudReady=false,stopWorkspace=null,stopCatalog=null,stopPriorities=null;
+let firebaseServices=null,firebaseApi=null,currentUser=null,cloudReady=false,stopWorkspace=null;
 const definitions={
  dashboard:["▦","ภาพรวมการเงิน",760,500],transactions:["⇄","ธุรกรรม",800,500],categories:["◉","จัดการหมวดหมู่",700,520],priority:["↟","Priority",620,440],budgets:["◫","งบประมาณ",600,410],accounts:["▣","บัญชี",580,390],debts:["▤","หนี้สิน",650,420],business:["▧","การเงินร้านค้า",680,440],tax:["฿","คำนวณภาษี",900,680]
 };
@@ -33,18 +33,10 @@ const accountIconPaths={
 const accountIconChoices=[["landmark","ธนาคาร"],["banknote","เงินสด"],["store","ร้านค้า"],["wallet","วอลเล็ต"],["credit-card","บัตร"],["coins","เหรียญ"],["piggy-bank","กระปุก"]];
 function accountIconSvg(key){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(accountIconPaths[key]||accountIconPaths.landmark)+'</svg>'}
 function accountIcon(account){const name=String(account.name||"").toLowerCase(),type=String(account.type||"").toLowerCase();let key=account.iconKey;if(!key){if(name.includes("wallet")||type.includes("wallet"))key="wallet";else if(name.includes("เงินสด")||type.includes("เงินสด")||type.includes("cash"))key="banknote";else if(name.includes("ร้านค้า")||type.includes("store"))key="store";else key="landmark"}return '<span class="account-kind-icon" aria-hidden="true">'+accountIconSvg(key)+'</span>'}
-function firebaseList(value){
- if(Array.isArray(value))return value.filter(item=>item&&typeof item==="object");
- if(value&&typeof value==="object")return Object.keys(value).sort((a,b)=>Number(a)-Number(b)).map(key=>value[key]).filter(item=>item&&typeof item==="object");
- return null;
-}
-function firebaseIndexedObject(items){return Object.fromEntries((items||[]).map((item,index)=>[String(index),item]));}
 function persist(){
  $("#save-state").textContent=cloudReady?"บันทึกแล้ว · Cloud":"เข้าสู่ระบบเพื่อบันทึก";
- if(cloudReady&&currentUser){
-  const database=firebaseServices.db;
-  Promise.all([firebaseApi.writeWorkspace(database,currentUser.uid,db),firebaseApi.writeCatalog(database,firebaseIndexedObject(db.categories)),firebaseApi.writePriorities(database,firebaseIndexedObject(db.priorities))]).catch(error=>{console.error("Firebase save failed:",error);$("#save-state").textContent="ซิงก์ไม่สำเร็จ";toast("บันทึก Firebase ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ฐานข้อมูล")});
- }else if(currentUser)$("#save-state").textContent="ยังไม่ซิงก์";
+ if(cloudReady&&currentUser)firebaseApi.writeWorkspace(firebaseServices.db,currentUser.uid,db).catch(error=>{console.error("Firebase save failed:",error);$("#save-state").textContent="ซิงก์ไม่สำเร็จ";toast("บันทึก Workspace ไม่สำเร็จ กรุณาตรวจสอบ Firebase Rules")});
+ else if(currentUser)$("#save-state").textContent="ยังไม่ซิงก์";
 }
 function toast(s){const el=$("#toast");el.textContent=s;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2000)}
 function total(type,scope){return db.transactions.filter(t=>(!type||t.type===type)&&(!scope||t.scope===scope)).reduce((a,t)=>a+Number(t.amount),0)}
@@ -464,31 +456,22 @@ function openAuth(){const panel=$("#auth-panel");panel.hidden=false;authMessage(
 function closeAuth(){const panel=$("#auth-panel");if(panel)panel.hidden=true}
 function setAuthMode(mode){const signup=mode==="signup";$("#auth-title").textContent=signup?"สร้างบัญชี FlowMoney":"เข้าสู่ระบบ FlowMoney";$("#auth-submit").textContent=signup?"สมัครสมาชิก":"เข้าสู่ระบบ";$("#auth-mode-toggle").textContent=signup?"มีบัญชีอยู่แล้ว? เข้าสู่ระบบ":"ยังไม่มีบัญชี? สมัครสมาชิก";$("#auth-form").dataset.mode=mode;$("#auth-name-field").hidden=!signup;authMessage("")}
 function watchCloudWorkspace(){
- [stopWorkspace,stopCatalog,stopPriorities].forEach(stop=>{if(stop)stop()});
+ if(stopWorkspace)stopWorkspace();
  stopWorkspace=firebaseApi.watchWorkspace(firebaseServices.db,currentUser.uid,value=>{
   if(!value)return;
-  db={...db,...value};cloudReady=true;drawWindows();$("#save-state").textContent="เชื่อมต่อ Firebase แล้ว";
+  db={...structuredClone(seed),...value};cloudReady=true;drawWindows();$("#save-state").textContent="เชื่อมต่อ Firebase แล้ว";
  });
- stopCatalog=firebaseApi.watchCatalog(firebaseServices.db,value=>{const items=firebaseList(value);if(items){db.categories=items.map(group=>({...group,children:Array.isArray(group.children)?group.children:(firebaseList(group.children)||[])}));drawWindows();}});
- stopPriorities=firebaseApi.watchPriorities(firebaseServices.db,value=>{const items=firebaseList(value);if(items){db.priorities=items;drawWindows();}});
 }
 async function handleFirebaseUser(user){
- [stopWorkspace,stopCatalog,stopPriorities].forEach(stop=>{if(stop)stop()});stopWorkspace=stopCatalog=stopPriorities=null;
+ if(stopWorkspace){stopWorkspace();stopWorkspace=null}
  currentUser=user||null;cloudReady=false;
  const status=$("#cloud-status"),authButton=$("#auth-open");
  if(!user){db=structuredClone(seed);cloudReady=false;if(status)status.textContent="● ยังไม่ได้เข้าสู่ระบบ";if(authButton)authButton.textContent="เข้าสู่ระบบ";drawWindows();return}
  if(status)status.textContent="● "+user.email;
  if(authButton)authButton.textContent="ออกจากระบบ";
  try{
-  const database=firebaseServices.db;
-  const [remote,remoteCatalog,remotePriorities]=await Promise.all([firebaseApi.readWorkspace(database,user.uid),firebaseApi.readCatalog(database),firebaseApi.readPriorities(database)]);
-  if(remote){
-   db={...structuredClone(seed),...remote};
-   const catalogItems=firebaseList(remoteCatalog),priorityItems=firebaseList(remotePriorities);
-   if(catalogItems)db.categories=catalogItems.map(group=>({...group,children:Array.isArray(group.children)?group.children:(firebaseList(group.children)||[])}));
-   if(priorityItems)db.priorities=priorityItems;
-   cloudReady=true;watchCloudWorkspace();drawWindows();$("#save-state").textContent="เชื่อมต่อ Firebase แล้ว";closeAuth();toast("โหลดข้อมูลจาก Firebase แล้ว");
-  }
+  const remote=await firebaseApi.readWorkspace(firebaseServices.db,user.uid);
+  if(remote){db={...structuredClone(seed),...remote};cloudReady=true;watchCloudWorkspace();drawWindows();$("#save-state").textContent="เชื่อมต่อ Firebase แล้ว";closeAuth();toast("โหลด Workspace จาก Firebase แล้ว")}
   else{
    openAuth();$("#auth-title").textContent="เริ่มใช้งาน Firebase";$("#auth-form").hidden=true;
   }
