@@ -2275,3 +2275,10 @@ body:has(.auth-panel:not([hidden])){min-height:100vh;background:#0b1118}
 .auth-message{min-height:18px;margin-top:13px;color:#9be0c4;font-size:11px;line-height:1.5}
 .auth-message.error{color:#ff8585}
 @media(max-width:480px){.auth-card{padding:30px 24px}}
+
+
+/* Interactive ambient dot field on the standalone login screen. */
+.auth-panel{isolation:isolate;overflow:hidden}
+.auth-dot-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.88}
+.auth-card{z-index:1;position:relative}
+@media(prefers-reduced-motion:reduce){.auth-dot-canvas{opacity:.48}}
