@@ -458,11 +458,19 @@ function setAuthMode(mode){const signup=mode==="signup";$("#auth-title").textCon
 function emptyWorkspace(){
  return {accounts:[],budgets:[],customTables:[],debts:[],priorities:[],transactions:[],categories:[],taxSettings:{},taxSettingsByAccount:{},taxClassifications:{},priorityCategoryVersion:1,shopIncomeSubcategoryVersion:1,priorityColorVersion:3,transactionSchemaVersion:4};
 }
+function workspaceList(value){
+ if(Array.isArray(value))return value;
+ if(value&&typeof value==="object")return Object.entries(value).map(([key,item])=>{
+  if(!item||typeof item!=="object"||Array.isArray(item))return item;
+  return item.id===undefined?{...item,id:key}:item;
+ });
+ return [];
+}
 function normalizeCloudWorkspace(value){
  const remote=value&&typeof value==="object"?value:{};
  const normalized={...emptyWorkspace(),...remote};
- normalized.categories=Array.isArray(remote.catalog)?remote.catalog:(Array.isArray(remote.categories)?remote.categories:[]);
- for(const key of ["accounts","budgets","customTables","debts","priorities","transactions"])normalized[key]=Array.isArray(remote[key])?remote[key]:[];
+ normalized.categories=workspaceList(remote.catalog??remote.categories);
+ for(const key of ["accounts","budgets","customTables","debts","priorities","transactions"])normalized[key]=workspaceList(remote[key]);
  normalized.taxSettings=remote.taxSettings&&typeof remote.taxSettings==="object"?remote.taxSettings:{};
  normalized.taxSettingsByAccount=remote.taxSettingsByAccount&&typeof remote.taxSettingsByAccount==="object"?remote.taxSettingsByAccount:{};
  normalized.taxClassifications=remote.taxClassifications&&typeof remote.taxClassifications==="object"?remote.taxClassifications:{};
