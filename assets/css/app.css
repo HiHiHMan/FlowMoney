@@ -2243,7 +2243,7 @@ body:has(#auth-panel:not([hidden])){
   width:min(100%,400px);
   box-sizing:border-box;
   padding:38px 36px 30px;
-  border:1px solid transparent;
+  border:0;
   border-radius:34px;
   background:#111416;
   box-shadow:0 28px 90px rgba(0,0,0,.48);
