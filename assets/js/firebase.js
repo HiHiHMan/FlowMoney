@@ -1,5 +1,5 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updateProfile} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updateProfile,setPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 import {getDatabase,ref,get,update,onValue} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
 
 const firebaseConfig={
@@ -13,7 +13,7 @@ const firebaseConfig={
  measurementId:"G-DL37MY3QDE"
 };
 const app=initializeApp(firebaseConfig);
-export const initFirebase=()=>({auth:getAuth(app),db:getDatabase(app)});
+export const initFirebase=async()=>{const auth=getAuth(app);await setPersistence(auth,browserLocalPersistence);return {auth,db:getDatabase(app)}};
 export const signIn=(auth,email,password)=>signInWithEmailAndPassword(auth,email,password);
 export const signUp=async(auth,email,password,displayName)=>{const credential=await createUserWithEmailAndPassword(auth,email,password);if(displayName)await updateProfile(credential.user,{displayName});return credential};
 export const signOutUser=auth=>signOut(auth);
