@@ -2397,3 +2397,9 @@ body:has(#auth-panel:not([hidden])){
   #auth-panel .auth-card:after{border-bottom-left-radius:29px!important}
   #auth-panel #auth-form input,#auth-panel .auth-submit{border-radius:17px!important}
 }
+
+/* Account action button */
+.taskbar-right .cloud-status#auth-open{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:5px 9px;border:0!important;border-radius:7px;background:transparent;color:var(--accent);font-size:10px;font-weight:600;line-height:1.2;box-shadow:none;transition:color .18s ease,background-color .18s ease}
+.taskbar-right .cloud-status#auth-open .auth-action-icon{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.taskbar-right .cloud-status#auth-open:hover{background:#83d6c114;color:#b0f0df}
+.taskbar-right .cloud-status#auth-open:focus-visible{outline:2px solid #83d6c188;outline-offset:2px}
