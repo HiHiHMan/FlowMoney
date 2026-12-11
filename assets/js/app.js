@@ -38,12 +38,6 @@ function persist(){
  $("#save-state").textContent="กำลังบันทึก Firebase…";
  firebaseApi.writeRootData(firebaseServices.db,serializeRootData(db)).then(()=>{$("#save-state").textContent="บันทึก Firebase แล้ว"}).catch(error=>{console.error("Firebase save failed:",error);$("#save-state").textContent="บันทึก Firebase ไม่สำเร็จ";toast("บันทึก Firebase ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ฐานข้อมูล")});
 }
-function persist(){
- persistLocalOnly();
- $("#save-state").textContent=cloudReady?"บันทึกแล้ว · Cloud + Cache":"บันทึกในเครื่องแล้ว";
- if(cloudReady&&currentUser)firebaseApi.writeWorkspace(firebaseServices.db,currentUser.uid,db).catch(error=>{console.error("Firebase save failed:",error);$("#save-state").textContent="ซิงก์ไม่สำเร็จ · Cache ยังอยู่";toast("บันทึก Firebase ไม่สำเร็จ แต่ข้อมูลในเครื่องยังถูกเก็บไว้")});
- else if(currentUser)$("#save-state").textContent="บันทึกในเครื่องแล้ว · รอซิงก์";
-}
 function toast(s){const el=$("#toast");el.textContent=s;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2000)}
 function total(type,scope){return db.transactions.filter(t=>(!type||t.type===type)&&(!scope||t.scope===scope)).reduce((a,t)=>a+Number(t.amount),0)}
 function openWindow(id){let w=windows.find(x=>x.id===id);if(w){w.minimized=false;w.maximized=false;w.z=++z;active=id;drawWindows();saveLayout();return}
@@ -534,7 +528,8 @@ function saveLayout(){
  try{localStorage.setItem("flowmoney.layout",JSON.stringify(layout));}catch(error){console.error("Window layout cache failed:",error);}
 }
 function restoreLocalCache(){
- // Financial records are loaded from Firebase only. Local storage is reserved for window layout and theme.
+ // Remove the previous financial-data cache; only window layout and theme remain local.
+ localStorage.removeItem("flowmoney.workspace");
  try{
   const layout=JSON.parse(localStorage.getItem("flowmoney.layout")||"null");
   if(layout&&Array.isArray(layout.windows)){
