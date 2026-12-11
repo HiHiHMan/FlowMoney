@@ -455,11 +455,17 @@ function authMessage(message,isError=false){const el=$("#auth-message");if(el){e
 function openAuth(){const panel=$("#auth-panel");panel.hidden=false;authMessage("");}
 function closeAuth(){const panel=$("#auth-panel");if(panel)panel.hidden=true}
 function setAuthMode(mode){const signup=mode==="signup";$("#auth-title").textContent=signup?"สร้างบัญชี FlowMoney":"เข้าสู่ระบบ FlowMoney";$("#auth-submit").textContent=signup?"สมัครสมาชิก":"เข้าสู่ระบบ";$("#auth-mode-toggle").textContent=signup?"มีบัญชีอยู่แล้ว? เข้าสู่ระบบ":"ยังไม่มีบัญชี? สมัครสมาชิก";$("#auth-form").dataset.mode=mode;$("#auth-name-field").hidden=!signup;authMessage("")}
+function emptyWorkspace(){
+ return {accounts:[],budgets:[],customTables:[],debts:[],priorities:[],transactions:[],categories:[],taxSettings:{},taxSettingsByAccount:{},taxClassifications:{},priorityCategoryVersion:1,shopIncomeSubcategoryVersion:1,priorityColorVersion:3,transactionSchemaVersion:4};
+}
 function normalizeCloudWorkspace(value){
  const remote=value&&typeof value==="object"?value:{};
- const normalized={...structuredClone(seed),...remote};
+ const normalized={...emptyWorkspace(),...remote};
  normalized.categories=Array.isArray(remote.catalog)?remote.catalog:(Array.isArray(remote.categories)?remote.categories:[]);
  for(const key of ["accounts","budgets","customTables","debts","priorities","transactions"])normalized[key]=Array.isArray(remote[key])?remote[key]:[];
+ normalized.taxSettings=remote.taxSettings&&typeof remote.taxSettings==="object"?remote.taxSettings:{};
+ normalized.taxSettingsByAccount=remote.taxSettingsByAccount&&typeof remote.taxSettingsByAccount==="object"?remote.taxSettingsByAccount:{};
+ normalized.taxClassifications=remote.taxClassifications&&typeof remote.taxClassifications==="object"?remote.taxClassifications:{};
  delete normalized.catalog;
  return normalized;
 }
@@ -481,7 +487,7 @@ async function handleFirebaseUser(user){
  if(stopWorkspace){stopWorkspace();stopWorkspace=null}
  currentUser=user||null;cloudReady=false;
  const status=$("#cloud-status"),authButton=$("#auth-open");
- if(!user){if(status)status.textContent="● ยังไม่ได้เข้าสู่ระบบ";if(authButton)authButton.textContent="เข้าสู่ระบบ";drawWindows();return}
+ if(!user){db=emptyWorkspace();if(status)status.textContent="● ยังไม่ได้เข้าสู่ระบบ";if(authButton)authButton.textContent="เข้าสู่ระบบ";drawWindows();return}
  if(status)status.textContent="● "+user.email;
  if(authButton)authButton.textContent="ออกจากระบบ";
  try{
@@ -524,7 +530,7 @@ function firebaseAuthError(error){
 }
 
 function saveLayout(){
- const layout={windows:windows.map(w=>({...w})),active,z,columnWidths};
+ const layout={windows:windows.map(w=>({id:w.id,x:w.x,y:w.y,width:w.width,height:w.height}))};
  try{localStorage.setItem("flowmoney.layout",JSON.stringify(layout));}catch(error){console.error("Window layout cache failed:",error);}
 }
 function restoreLocalCache(){
@@ -533,18 +539,17 @@ function restoreLocalCache(){
  try{
   const layout=JSON.parse(localStorage.getItem("flowmoney.layout")||"null");
   if(layout&&Array.isArray(layout.windows)){
-   windows=layout.windows.filter(w=>w&&definitions[w.id]).map(w=>({...w}));
-   active=windows.some(w=>w.id===layout.active&&!w.minimized)?layout.active:windows.find(w=>!w.minimized)?.id||null;
-   z=Number(layout.z)||10;
-   columnWidths=Array.isArray(layout.columnWidths)?layout.columnWidths:[null,null];
+   windows=layout.windows.filter(w=>w&&definitions[w.id]).map(w=>({id:w.id,x:Number(w.x)||0,y:Number(w.y)||0,width:Number(w.width)||definitions[w.id][2],height:Number(w.height)||definitions[w.id][3],z:++z,minimized:false,maximized:false,restore:null}));
+   active=null;
+   columnWidths=[null,null];
   }
  }catch(error){console.warn("Window layout cache could not be restored:",error);}
 }
 function applyTheme(theme){const selected=theme==="light"?"light":"dark";document.body.dataset.theme=selected;document.querySelectorAll('input[name="theme"]').forEach(input=>{input.checked=input.value===selected});localStorage.setItem("flowmoney.theme",selected)}
-function start(){db=structuredClone(seed);restoreLocalCache();
-// Repair incomplete or outdated local data before rendering any workspace windows.
+function start(){db=emptyWorkspace();restoreLocalCache();
+// Start with an empty view. Financial data is populated only after Firebase loads.
 for(const key of ["categories","transactions","accounts","priorities","budgets","debts","customTables"]){
- if(!Array.isArray(db[key]))db[key]=structuredClone(seed[key]||[]);
+ if(!Array.isArray(db[key]))db[key]=[];
  db[key]=db[key].filter(item=>item&&typeof item==="object"&&!Array.isArray(item));
 }
 db.taxSettings=db.taxSettings&&typeof db.taxSettings==="object"?db.taxSettings:{};db.taxSettingsByAccount=db.taxSettingsByAccount&&typeof db.taxSettingsByAccount==="object"?db.taxSettingsByAccount:{};db.taxClassifications=db.taxClassifications&&typeof db.taxClassifications==="object"?db.taxClassifications:{};
