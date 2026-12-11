@@ -2245,7 +2245,7 @@ body:has(#auth-panel:not([hidden])){
   padding:38px 36px 30px;
   border:0;
   border-radius:34px;
-  background:#111416;
+  background:#040404e0;
 }
 .auth-card:before,
 .auth-card:after{
