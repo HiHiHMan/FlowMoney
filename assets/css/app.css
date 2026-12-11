@@ -2228,13 +2228,7 @@ body:has(#auth-panel:not([hidden])){
   padding:28px;
   color:#f1f3f2;
   background-color:#080a0c;
-  background-image:repeating-linear-gradient(
-    45deg,
-    rgba(255,255,255,.035) 0,
-    rgba(255,255,255,.035) 1px,
-    transparent 1px,
-    transparent 48px
-  );
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 68 68'%3E%3Cpath d='M-34 68 C-15 54 14 15 34 0' fill='none' stroke='white' stroke-opacity='.035' stroke-width='1'/%3E%3C/svg%3E");
 }
 .auth-panel[hidden]{display:none!important}
 .auth-card{
