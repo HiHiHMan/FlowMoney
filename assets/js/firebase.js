@@ -23,11 +23,3 @@ export async function readWorkspace(db,uid){const snapshot=await get(workspaceRe
 export function writeWorkspace(db,uid,value){return set(workspaceRef(db,uid),value)}
 export function watchWorkspace(db,uid,callback){return onValue(workspaceRef(db,uid),snapshot=>callback(snapshot.exists()?snapshot.val():null))}
 
-const catalogRef=db=>ref(db,"catalog");
-const prioritiesRef=db=>ref(db,"priorities");
-export async function readCatalog(db){const s=await get(catalogRef(db));return s.exists()?s.val():null}
-export async function readPriorities(db){const s=await get(prioritiesRef(db));return s.exists()?s.val():null}
-export function writeCatalog(db,value){return set(catalogRef(db),value)}
-export function writePriorities(db,value){return set(prioritiesRef(db),value)}
-export function watchCatalog(db,callback){return onValue(catalogRef(db),snapshot=>callback(snapshot.exists()?snapshot.val():null))}
-export function watchPriorities(db,callback){return onValue(prioritiesRef(db),snapshot=>callback(snapshot.exists()?snapshot.val():null))}
