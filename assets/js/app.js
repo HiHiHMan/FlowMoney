@@ -17,6 +17,8 @@ function bindCustomSelects(root){
 const date=()=>new Date().toISOString().slice(0,10),time=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`},uid=()=>Math.random().toString(36).slice(2,9);
 let db,windows=[],z=10,active=null,drag=null,columnWidths=[null,null];
 let firebaseServices=null,firebaseApi=null,currentUser=null,cloudReady=false,stopWorkspace=null,stopConnection=null,firebaseSocketConnected=false,rootDataReady=false;
+let authCheckStartedAt=Date.now();
+function waitAuthCheckMinimum(){const remaining=2000-(Date.now()-authCheckStartedAt);return remaining>0?new Promise(resolve=>setTimeout(resolve,remaining)):Promise.resolve();}
 const definitions={
  dashboard:["▦","ภาพรวมการเงิน",760,500],transactions:["⇄","ธุรกรรม",800,500],categories:["◉","จัดการหมวดหมู่",700,520],priority:["↟","Priority",620,440],budgets:["◫","งบประมาณ",600,410],accounts:["▣","บัญชี",580,390],debts:["▤","หนี้สิน",650,420],business:["▧","การเงินร้านค้า",680,440],tax:["฿","คำนวณภาษี",900,680]
 };
@@ -520,6 +522,8 @@ async function handleFirebaseUser(user){
  currentUser=user||null;cloudReady=false;rootDataReady=false;
  const status=$("#cloud-status"),authButton=$("#auth-open");
  if(!user){
+  await waitAuthCheckMinimum();
+  if(currentUser)return;
   hideAuthCheck();db=emptyWorkspace();$("#app").hidden=true;if(status)status.textContent="● ยังไม่ได้เข้าสู่ระบบ";if(authButton)authButton.innerHTML=`<svg class="auth-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-6"/></svg><span>เข้าสู่ระบบ</span>`;
   setAuthMode("login");openAuth();drawWindows();updateFirebaseConnectionStatus();return;
  }
@@ -531,6 +535,8 @@ async function handleFirebaseUser(user){
   const remote=await firebaseApi.readRootData(firebaseServices.db);
   if(!currentUser||currentUser.uid!==user.uid)return;
   db=remote&&typeof remote==="object"?normalizeCloudWorkspace(remote):emptyWorkspace();
+  await waitAuthCheckMinimum();
+  if(!currentUser||currentUser.uid!==user.uid)return;
   cloudReady=true;rootDataReady=true;watchCloudWorkspace();drawWindows();$("#app").hidden=false;hideAuthCheck();updateFirebaseConnectionStatus();closeAuth();
   if(!remote)toast("เชื่อมต่อแล้ว · ยังไม่มีข้อมูลใน Firebase");
   else toast("โหลดข้อมูลจาก Firebase แล้ว");
@@ -543,6 +549,7 @@ async function handleFirebaseUser(user){
 async function setupFirebase(){
  // Do not show Login until Firebase has finished restoring its persisted auth state.
  const status=$("#cloud-status");
+ authCheckStartedAt=Date.now();
  showAuthCheck();
  if(status)status.textContent="● กำลังตรวจสอบสถานะการเข้าสู่ระบบ…";
  try{
