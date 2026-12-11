@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101722"><title>FlowMoney — Workspace</title>
-<link rel="stylesheet" href="./assets/css/app.css?v=20261211-014">
+<link rel="stylesheet" href="./assets/css/app.css?v=20261211-015">
 </head>
 <body>
 <div class="boot" id="boot">กำลังเปิด FlowMoney Workspace…</div>
@@ -35,6 +35,7 @@
 <div class="toast" id="toast"></div>
 </div>
 <section class="auth-panel" id="auth-panel">
+ <canvas class="auth-dot-canvas" id="auth-dot-canvas" aria-hidden="true"></canvas>
  <div class="auth-card">
   <div class="auth-mark" aria-hidden="true">F</div>
   <h1>เข้าสู่ระบบ</h1>
@@ -60,7 +61,7 @@ window.setTimeout(()=>{
 </script>
 <script type="module">
 const boot = document.getElementById("boot");
-import("./assets/js/app.js?v=20261211-019").catch(error => {
+import("./assets/js/app.js?v=20261211-020").catch(error => {
   console.error("FlowMoney module load failed:", error);
   if (boot) boot.textContent = "โหลดแอปไม่สำเร็จ: " + (error?.message || "ไม่สามารถโหลด JavaScript ได้") + " · เปิด F12 > Console";
 });
