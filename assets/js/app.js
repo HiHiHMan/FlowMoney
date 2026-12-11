@@ -456,11 +456,6 @@ function authMessage(message,isError=false){const el=$("#auth-message");if(el){e
 function openAuth(){const panel=$("#auth-panel");panel.hidden=false;authMessage("");}
 function closeAuth(){const panel=$("#auth-panel");if(panel)panel.hidden=true}
 function setAuthMode(mode){const signup=mode==="signup";$("#auth-title").textContent=signup?"สร้างบัญชี FlowMoney":"เข้าสู่ระบบ FlowMoney";$("#auth-submit").textContent=signup?"สมัครสมาชิก":"เข้าสู่ระบบ";$("#auth-mode-toggle").textContent=signup?"มีบัญชีอยู่แล้ว? เข้าสู่ระบบ":"ยังไม่มีบัญชี? สมัครสมาชิก";$("#auth-form").dataset.mode=mode;$("#auth-name-field").hidden=!signup;authMessage("")}
-async function uploadLocalToCloud(){
- if(!currentUser||!firebaseServices)return;
- try{await firebaseApi.writeWorkspace(firebaseServices.db,currentUser.uid,db);cloudReady=true;watchCloudWorkspace();authMessage("ส่งข้อมูลขึ้น Firebase แล้ว");$("#save-state").textContent="ซิงก์กับ Firebase แล้ว";toast("เชื่อมต่อและซิงก์ข้อมูลแล้ว")}
- catch(error){authMessage(error.message||"ส่งข้อมูลไม่สำเร็จ",true)}
-}
 function watchCloudWorkspace(){
  if(stopWorkspace)stopWorkspace();
  stopWorkspace=firebaseApi.watchWorkspace(firebaseServices.db,currentUser.uid,value=>{
