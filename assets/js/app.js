@@ -63,7 +63,7 @@ function confirmAction(title,message,action,successMessage="ดำเนิน�
  document.body.append(overlay);
  const close=()=>overlay.remove();overlay.querySelector("[data-confirm-cancel]").onclick=close;
  overlay.onclick=event=>{if(event.target===overlay)close()};
- overlay.querySelector("[data-confirm-accept]").onclick=()=>{close();nextPersistMessage=successMessage;action()};
+ overlay.querySelector("[data-confirm-accept]").onclick=()=>{close();nextPersistMessage=successMessage;action();nextPersistMessage=null};
 }
 function total(type,scope){return db.transactions.filter(t=>(!type||t.type===type)&&(!scope||t.scope===scope)).reduce((a,t)=>a+Number(t.amount),0)}
 function accountBalance(accountId){return db.transactions.filter(t=>String(t.accountId)===String(accountId)).reduce((sum,t)=>sum+(t.type==="income"?1:-1)*Math.abs(Number(t.amount)||0),0)}
