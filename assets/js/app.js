@@ -56,6 +56,15 @@ function persist(){
  if(!cloudReady||!currentUser){toast("ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase");return;}
  firebaseApi.writeRootData(firebaseServices.db,serializeRootData(db)).then(()=>toast(successMessage)).catch(error=>{console.error("Firebase save failed:",error);toast("บันทึก Firebase ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ฐานข้อมูล");});
 }
+function toast(s){const el=$("#toast");el.textContent=s;el.classList.add("show");clearTimeout(el._hideTimer);el._hideTimer=setTimeout(()=>el.classList.remove("show"),1000)}
+function confirmAction(title,message,action,successMessage="ดำเนินการเรียบร้อยแล้ว",danger=false){
+ const overlay=document.createElement("div");overlay.className="dialog-backdrop action-confirm-backdrop";
+ overlay.innerHTML='<section class="dialog action-confirm-dialog" role="alertdialog" aria-modal="true"><div class="action-confirm-icon '+(danger?"danger":"")+'" aria-hidden="true">'+(danger?"!":"✓")+'</div><h3>'+esc(title)+'</h3><p>'+esc(message)+'</p><div class="dialog-actions"><button type="button" class="btn" data-confirm-cancel>ยกเลิก</button><button type="button" class="btn primary '+(danger?"danger":"")+'" data-confirm-accept>'+(danger?"ยืนยันการลบ":"ยืนยัน")+'</button></div></section>';
+ document.body.append(overlay);
+ const close=()=>overlay.remove();overlay.querySelector("[data-confirm-cancel]").onclick=close;
+ overlay.onclick=event=>{if(event.target===overlay)close()};
+ overlay.querySelector("[data-confirm-accept]").onclick=()=>{close();nextPersistMessage=successMessage;action()};
+}
 function total(type,scope){return db.transactions.filter(t=>(!type||t.type===type)&&(!scope||t.scope===scope)).reduce((a,t)=>a+Number(t.amount),0)}
 function accountBalance(accountId){return db.transactions.filter(t=>String(t.accountId)===String(accountId)).reduce((sum,t)=>sum+(t.type==="income"?1:-1)*Math.abs(Number(t.amount)||0),0)}
 function openWindow(id){let w=windows.find(x=>x.id===id);if(w){w.minimized=false;w.maximized=false;w.z=++z;active=id;drawWindows();saveLayout();return}
