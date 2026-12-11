@@ -533,8 +533,8 @@ async function setupFirebase(){
  // Require authentication before allowing access to the workspace.
  setAuthMode();openAuth();
  try{
-  firebaseApi=await import("./firebase.js?v=20261211-004");
-  firebaseServices=firebaseApi.initFirebase();
+  firebaseApi=await import("./firebase.js?v=20261211-005");
+  firebaseServices=await firebaseApi.initFirebase();
   updateFirebaseConnectionStatus();
   stopConnection=firebaseApi.watchConnection(firebaseServices.db,connected=>{
    firebaseSocketConnected=connected;
