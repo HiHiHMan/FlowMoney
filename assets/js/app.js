@@ -453,7 +453,7 @@ function chatSend(form){
 function authMessage(message,isError=false){const el=$("#auth-message");if(el){el.textContent=message;el.classList.toggle("error",isError)}}
 function openAuth(){const panel=$("#auth-panel");if(panel)panel.hidden=false;authMessage("");}
 function closeAuth(){const panel=$("#auth-panel");if(!currentUser||!rootDataReady)return;if(panel)panel.hidden=true}
-function setAuthMode(mode){const signup=mode==="signup";$("#auth-title").textContent=signup?"สร้างบัญชี FlowMoney":"เข้าสู่ระบบ FlowMoney";$("#auth-submit").textContent=signup?"สมัครสมาชิก":"เข้าสู่ระบบ";$("#auth-mode-toggle").textContent=signup?"มีบัญชีอยู่แล้ว? เข้าสู่ระบบ":"ยังไม่มีบัญชี? สมัครสมาชิก";$("#auth-form").dataset.mode=mode;$("#auth-name-field").hidden=!signup;authMessage("")}
+function setAuthMode(){const form=$("#auth-form");if(form)form.dataset.mode="login";}
 function emptyWorkspace(){
  return {accounts:[],budgets:[],customTables:[],debts:[],priorities:[],transactions:[],categories:[],taxSettings:{},taxSettingsByAccount:{},taxClassifications:{},priorityCategoryVersion:1,shopIncomeSubcategoryVersion:1,priorityColorVersion:3,transactionSchemaVersion:4};
 }
@@ -532,7 +532,7 @@ async function handleFirebaseUser(user){
 }
 async function setupFirebase(){
  // Require authentication before allowing access to the workspace.
- setAuthMode("login");$("#auth-mode-toggle").hidden=true;$("#auth-name-field").hidden=true;$("#auth-close").hidden=true;openAuth();
+ setAuthMode();openAuth();
  try{
   firebaseApi=await import("./firebase.js?v=20261211-004");
   firebaseServices=firebaseApi.initFirebase();
@@ -550,14 +550,11 @@ async function setupFirebase(){
   if(currentUser){if(confirm("ต้องการออกจากระบบหรือไม่?"))firebaseApi.signOutUser(firebaseServices.auth).catch(e=>toast(e.message))}
   else{setAuthMode("login");$("#auth-form").hidden=false;openAuth()}
  };
- $("#auth-close").onclick=closeAuth;
- $("#auth-mode-toggle").onclick=()=>setAuthMode($("#auth-form").dataset.mode==="signup"?"login":"signup");
  $("#auth-form").onsubmit=async event=>{
-  event.preventDefault();const form=event.currentTarget,mode=form.dataset.mode,email=form.elements.email.value.trim(),password=form.elements.password.value;
+  event.preventDefault();const form=event.currentTarget,email=form.elements.email.value.trim(),password=form.elements.password.value;
   try{
-   $("#auth-submit").disabled=true;authMessage("กำลังดำเนินการ…");
-   if(mode==="signup")await firebaseApi.signUp(firebaseServices.auth,email,password,form.elements.displayName.value.trim());
-   else await firebaseApi.signIn(firebaseServices.auth,email,password);
+   $("#auth-submit").disabled=true;authMessage("กำลังเข้าสู่ระบบ…");
+   await firebaseApi.signIn(firebaseServices.auth,email,password);
    form.reset();
   }catch(error){authMessage(firebaseAuthError(error),true)}
   finally{$("#auth-submit").disabled=false}
