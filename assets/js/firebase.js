@@ -29,3 +29,5 @@ export async function readCatalog(db){const s=await get(catalogRef(db));return s
 export async function readPriorities(db){const s=await get(prioritiesRef(db));return s.exists()?s.val():null}
 export function writeCatalog(db,value){return set(catalogRef(db),value)}
 export function writePriorities(db,value){return set(prioritiesRef(db),value)}
+export function watchCatalog(db,callback){return onValue(catalogRef(db),snapshot=>callback(snapshot.exists()?snapshot.val():null))}
+export function watchPriorities(db,callback){return onValue(prioritiesRef(db),snapshot=>callback(snapshot.exists()?snapshot.val():null))}
