@@ -532,7 +532,7 @@ async function handleFirebaseUser(user){
 }
 async function setupFirebase(){
  try{
-  firebaseApi=await import("./firebase.js?v=20261211-003");
+  firebaseApi=await import("./firebase.js?v=20261211-004");
   firebaseServices=firebaseApi.initFirebase();
   updateFirebaseConnectionStatus();
   stopConnection=firebaseApi.watchConnection(firebaseServices.db,connected=>{
@@ -562,7 +562,9 @@ async function setupFirebase(){
  };
  }catch(error){
   console.error("Firebase initialization failed:",error);
-  const status=$("#cloud-status");if(status)status.textContent="● Firebase ไม่พร้อม";firebaseSocketConnected=false;rootDataReady=false;updateFirebaseConnectionStatus();
+  const status=$("#cloud-status");if(status)status.textContent="● Firebase ไม่พร้อม";
+  const connect=$("#status-connect");if(connect){connect.dataset.status="disconnected";connect.textContent="Firebase error: "+(error?.message||"Initialization failed");}
+  firebaseSocketConnected=false;rootDataReady=false;
   authMessage("โหลด Firebase ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรช",true);
  }
 }
