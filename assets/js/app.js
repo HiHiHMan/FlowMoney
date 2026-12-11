@@ -34,9 +34,9 @@ const accountIconChoices=[["landmark","ธนาคาร"],["banknote","เง�
 function accountIconSvg(key){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(accountIconPaths[key]||accountIconPaths.landmark)+'</svg>'}
 function accountIcon(account){const name=String(account.name||"").toLowerCase(),type=String(account.type||"").toLowerCase();let key=account.iconKey;if(!key){if(name.includes("wallet")||type.includes("wallet"))key="wallet";else if(name.includes("เงินสด")||type.includes("เงินสด")||type.includes("cash"))key="banknote";else if(name.includes("ร้านค้า")||type.includes("store"))key="store";else key="landmark"}return '<span class="account-kind-icon" aria-hidden="true">'+accountIconSvg(key)+'</span>'}
 function persist(){
- if(!cloudReady||!currentUser){$("#save-state").textContent="ยังไม่ได้เชื่อมต่อ Firebase";return;}
- $("#save-state").textContent="กำลังบันทึก Firebase…";
- firebaseApi.writeRootData(firebaseServices.db,serializeRootData(db)).then(()=>{$("#save-state").textContent="บันทึก Firebase แล้ว"}).catch(error=>{console.error("Firebase save failed:",error);$("#save-state").textContent="บันทึก Firebase ไม่สำเร็จ";toast("บันทึก Firebase ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ฐานข้อมูล")});
+ if(!cloudReady||!currentUser){$("#status-connect").textContent="ยังไม่ได้เชื่อมต่อ Firebase";return;}
+ $("#status-connect").textContent="กำลังบันทึก Firebase…";
+ firebaseApi.writeRootData(firebaseServices.db,serializeRootData(db)).then(()=>{$("#status-connect").textContent="บันทึก Firebase แล้ว"}).catch(error=>{console.error("Firebase save failed:",error);$("#status-connect").textContent="บันทึก Firebase ไม่สำเร็จ";toast("บันทึก Firebase ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ฐานข้อมูล")});
 }
 function toast(s){const el=$("#toast");el.textContent=s;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2000)}
 function total(type,scope){return db.transactions.filter(t=>(!type||t.type===type)&&(!scope||t.scope===scope)).reduce((a,t)=>a+Number(t.amount),0)}
@@ -488,7 +488,7 @@ function watchCloudWorkspace(){
  if(stopWorkspace)stopWorkspace();
  stopWorkspace=firebaseApi.watchRootData(firebaseServices.db,value=>{
   if(!value||typeof value!=="object")return;
-  db=normalizeCloudWorkspace(value);cloudReady=true;drawWindows();$("#save-state").textContent="เชื่อมต่อ Firebase แล้ว";
+  db=normalizeCloudWorkspace(value);cloudReady=true;drawWindows();$("#status-connect").textContent="เชื่อมต่อ Firebase แล้ว";
  });
 }
 async function handleFirebaseUser(user){
@@ -500,7 +500,7 @@ async function handleFirebaseUser(user){
  if(authButton)authButton.textContent="ออกจากระบบ";
  try{
   const remote=await firebaseApi.readRootData(firebaseServices.db);
-  if(remote){db=normalizeCloudWorkspace(remote);cloudReady=true;watchCloudWorkspace();drawWindows();$("#save-state").textContent="อ่านข้อมูลจาก Firebase แล้ว";closeAuth();toast("โหลดข้อมูลจาก Firebase ตามโครงสร้างเดิมแล้ว")}
+  if(remote){db=normalizeCloudWorkspace(remote);cloudReady=true;watchCloudWorkspace();drawWindows();$("#status-connect").textContent="อ่านข้อมูลจาก Firebase แล้ว";closeAuth();toast("โหลดข้อมูลจาก Firebase ตามโครงสร้างเดิมแล้ว")}
   else{authMessage("ไม่พบข้อมูลที่ Root ของ Realtime Database",true);openAuth()}
  }catch(error){console.error(error);rootDataReady=false;cloudReady=false;updateFirebaseConnectionStatus();authMessage("อ่าน Firebase ไม่สำเร็จ: "+(error.message||"ตรวจสอบ Database Rules ของ Root"),true);openAuth()}
 }
