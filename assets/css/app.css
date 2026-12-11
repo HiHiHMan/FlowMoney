@@ -2518,3 +2518,18 @@ body:has(#auth-panel:not([hidden])){
   border-color:transparent!important;
   opacity:.72;
 }
+
+
+/* Centered confirmation dialog for create/delete actions */
+.action-confirm-backdrop{z-index:2600}
+.action-confirm-dialog{width:min(390px,100%);padding:26px 24px 20px;text-align:center;background:linear-gradient(155deg,#202f40,#172332 72%);border:1px solid #52677d;border-radius:16px;box-shadow:0 28px 90px #000b,0 0 0 1px #83d6c11a}
+.action-confirm-icon{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 13px;border:1px solid #477d6b;border-radius:50%;background:#24483d;color:#a5e6cc;font-size:20px;font-weight:700}
+.action-confirm-icon.danger{border-color:#8b4b55;background:#482a32;color:#ff9aa5}
+.action-confirm-dialog h3{margin:0 0 8px;font-size:16px;font-weight:700;color:var(--text)}
+.action-confirm-dialog p{margin:0;color:var(--muted);font-size:12px;line-height:1.7}
+.action-confirm-dialog .dialog-actions{margin-top:22px;padding-top:15px;border-top:1px solid var(--line);gap:9px}
+.action-confirm-dialog .dialog-actions .btn{min-width:100px;min-height:36px}
+.action-confirm-dialog .dialog-actions .btn.danger{background:#a63f4c!important;border-color:#a63f4c!important;color:#fff!important}
+#toast{top:16px;right:18px;bottom:auto;min-width:210px;max-width:min(360px,calc(100vw - 36px));padding:11px 15px;border:1px solid #477d6b;border-radius:10px;background:#1d3935;color:#e7f8ef;box-shadow:0 12px 35px #0005;font-size:12px;opacity:0;transform:translateY(-8px);transition:opacity .18s ease,transform .18s ease}
+#toast.show{opacity:1;transform:translateY(0)}
+body[data-theme="light"] #toast{background:#fff!important;color:#23523e!important;border-color:#9bc8b0!important}
