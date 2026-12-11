@@ -2210,3 +2210,21 @@ body[data-theme="light"] .text-orange{
   transition: none !important;
 }
 #app .category-delete:hover { opacity: .58 !important; }
+
+
+/* Subtle text-only feedback on delete actions. */
+#app .row-actions button[data-account-delete]:hover,
+#app .row-actions button[data-budget-delete]:hover,
+#app .row-actions button[data-debt-delete]:hover,
+#app .row-actions button[data-transaction-delete]:hover,
+#app .category-delete:hover,
+#app .tx-delete-btn:hover,
+#app .tx-menu .tx-delete:hover {
+  color: #ff858c !important;
+  text-shadow: 0 0 7px rgba(255, 91, 101, .42) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+}
