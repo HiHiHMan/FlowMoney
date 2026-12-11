@@ -33,8 +33,11 @@ const accountIconPaths={
 const accountIconChoices=[["landmark","ธนาคาร"],["banknote","เงินสด"],["store","ร้านค้า"],["wallet","วอลเล็ต"],["credit-card","บัตร"],["coins","เหรียญ"],["piggy-bank","กระปุก"]];
 function accountIconSvg(key){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(accountIconPaths[key]||accountIconPaths.landmark)+'</svg>'}
 function accountIcon(account){const name=String(account.name||"").toLowerCase(),type=String(account.type||"").toLowerCase();let key=account.iconKey;if(!key){if(name.includes("wallet")||type.includes("wallet"))key="wallet";else if(name.includes("เงินสด")||type.includes("เงินสด")||type.includes("cash"))key="banknote";else if(name.includes("ร้านค้า")||type.includes("store"))key="store";else key="landmark"}return '<span class="account-kind-icon" aria-hidden="true">'+accountIconSvg(key)+'</span>'}
+function persistLocalOnly(){
+ try{localStorage.setItem("flowmoney.workspace",JSON.stringify(db));}catch(error){console.error("Local workspace cache failed:",error);}
+}
 function persist(){
- try{localStorage.setItem("flowmoney.workspace",JSON.stringify(db));}catch(error){console.error("Local workspace cache failed:",error);toast("บันทึก Cache ไม่สำเร็จ พื้นที่จัดเก็บอาจเต็ม");}
+ persistLocalOnly();
  $("#save-state").textContent=cloudReady?"บันทึกแล้ว · Cloud + Cache":"บันทึกในเครื่องแล้ว";
  if(cloudReady&&currentUser)firebaseApi.writeWorkspace(firebaseServices.db,currentUser.uid,db).catch(error=>{console.error("Firebase save failed:",error);$("#save-state").textContent="ซิงก์ไม่สำเร็จ · Cache ยังอยู่";toast("บันทึก Firebase ไม่สำเร็จ แต่ข้อมูลในเครื่องยังถูกเก็บไว้")});
  else if(currentUser)$("#save-state").textContent="บันทึกในเครื่องแล้ว · รอซิงก์";
@@ -456,11 +459,21 @@ function authMessage(message,isError=false){const el=$("#auth-message");if(el){e
 function openAuth(){const panel=$("#auth-panel");panel.hidden=false;authMessage("");}
 function closeAuth(){const panel=$("#auth-panel");if(panel)panel.hidden=true}
 function setAuthMode(mode){const signup=mode==="signup";$("#auth-title").textContent=signup?"สร้างบัญชี FlowMoney":"เข้าสู่ระบบ FlowMoney";$("#auth-submit").textContent=signup?"สมัครสมาชิก":"เข้าสู่ระบบ";$("#auth-mode-toggle").textContent=signup?"มีบัญชีอยู่แล้ว? เข้าสู่ระบบ":"ยังไม่มีบัญชี? สมัครสมาชิก";$("#auth-form").dataset.mode=mode;$("#auth-name-field").hidden=!signup;authMessage("")}
+function normalizeCloudWorkspace(value){
+ const remote=value&&typeof value==="object"?value:{};
+ const normalized={...structuredClone(seed),...remote};
+ if(!Array.isArray(remote.categories)&&Array.isArray(remote.catalog))normalized.categories=remote.catalog;
+ for(const key of ["accounts","budgets","customTables","debts","priorities","transactions"]){
+  if(Array.isArray(remote[key]))normalized[key]=remote[key];
+ }
+ delete normalized.catalog;
+ return normalized;
+}
 function watchCloudWorkspace(){
  if(stopWorkspace)stopWorkspace();
  stopWorkspace=firebaseApi.watchWorkspace(firebaseServices.db,currentUser.uid,value=>{
   if(!value)return;
-  db={...structuredClone(seed),...value};cloudReady=true;drawWindows();$("#save-state").textContent="เชื่อมต่อ Firebase แล้ว";
+  db=normalizeCloudWorkspace(value);cloudReady=true;persistLocalOnly();drawWindows();$("#save-state").textContent="เชื่อมต่อ Firebase แล้ว";
  });
 }
 async function handleFirebaseUser(user){
@@ -472,7 +485,7 @@ async function handleFirebaseUser(user){
  if(authButton)authButton.textContent="ออกจากระบบ";
  try{
   const remote=await firebaseApi.readWorkspace(firebaseServices.db,user.uid);
-  if(remote){db={...structuredClone(seed),...remote};cloudReady=true;watchCloudWorkspace();drawWindows();$("#save-state").textContent="เชื่อมต่อ Firebase แล้ว";closeAuth();toast("โหลด Workspace จาก Firebase แล้ว")}
+  if(remote){db=normalizeCloudWorkspace(remote);cloudReady=true;watchCloudWorkspace();persistLocalOnly();drawWindows();$("#save-state").textContent="เชื่อมต่อ Firebase แล้ว";closeAuth();toast("โหลดข้อมูลทั้งหมดจาก Firebase แล้ว")}
   else{
    openAuth();$("#auth-title").textContent="เริ่มใช้งาน Firebase";$("#auth-form").hidden=true;
   }
@@ -583,6 +596,8 @@ db.categories=db.categories.map(group=>({...group,children:Array.isArray(group.c
     "ค่าใช้จ่ายเพื่อความสุข งานอดิเรก และสังคม"
    ][i],color:spec.color,budget:Number(old.budget)||0,spent:Number(old.spent)||0};
   });
+  const shopPriority=oldPriorities.find(p=>p.id==="p9"||p.rank==="P9");
+  if(shopPriority)db.priorities.push({...shopPriority,id:"p9",rank:"P9",name:shopPriority.name||"ค่าใช้จ่ายร้านค้า"});
   db.priorityCategoryVersion=1;
  }else{
   db.priorities||=structuredClone(seed.priorities||[]);
