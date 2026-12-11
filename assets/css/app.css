@@ -2374,6 +2374,27 @@ body:has(#auth-panel:not([hidden])){
 #auth-panel .auth-mark{border-radius:19px!important}
 #auth-panel #auth-form input{border-radius:19px!important}
 #auth-panel .auth-submit{border-radius:19px!important}
+/* Keep the login submit button independent from the global button palette */
+#auth-panel .auth-submit{
+  background-color:#367c59!important;
+  background-image:none!important;
+  border-color:#367c59!important;
+  color:#f4fff7!important;
+}
+#auth-panel .auth-submit:hover:not(:disabled){
+  background-color:#438e68!important;
+  border-color:#438e68!important;
+  color:#ffffff!important;
+}
+#auth-panel .auth-submit:active:not(:disabled){
+  background-color:#2b6849!important;
+  border-color:#2b6849!important;
+}
+#auth-panel .auth-submit:disabled{
+  background-color:#28513b!important;
+  border-color:#28513b!important;
+  color:#b8c9be!important;
+}
 #auth-panel .auth-card:before{border-top-right-radius:34px!important}
 #auth-panel .auth-card:after{border-bottom-left-radius:34px!important}
 @media(max-width:520px){
