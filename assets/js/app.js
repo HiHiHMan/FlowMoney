@@ -1,5 +1,4 @@
 import {seed} from "./data.js?v=20261211-001";
-const KEY="flowmoney.workspace.v1",LAYOUT="flowmoney.workspace.layout.v1";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const money=n=>new Intl.NumberFormat("th-TH",{style:"currency",currency:"THB",minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n)||0);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -18,7 +17,7 @@ function bindCustomSelects(root){
 }
 const date=()=>new Date().toISOString().slice(0,10),time=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`},uid=()=>Math.random().toString(36).slice(2,9);
 let db,windows=[],z=10,active=null,drag=null,columnWidths=[null,null];
-let firebaseServices=null,firebaseApi=null,currentUser=null,cloudReady=false,stopWorkspace=null,localDataBeforeAuth=false;
+let firebaseServices=null,firebaseApi=null,currentUser=null,cloudReady=false,stopWorkspace=null;
 const definitions={
  dashboard:["▦","ภาพรวมการเงิน",760,500],transactions:["⇄","ธุรกรรม",800,500],categories:["◉","จัดการหมวดหมู่",700,520],priority:["↟","Priority",620,440],budgets:["◫","งบประมาณ",600,410],accounts:["▣","บัญชี",580,390],debts:["▤","หนี้สิน",650,420],business:["▧","การเงินร้านค้า",680,440],tax:["฿","คำนวณภาษี",900,680]
 };
@@ -35,7 +34,7 @@ const accountIconChoices=[["landmark","ธนาคาร"],["banknote","เง�
 function accountIconSvg(key){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(accountIconPaths[key]||accountIconPaths.landmark)+'</svg>'}
 function accountIcon(account){const name=String(account.name||"").toLowerCase(),type=String(account.type||"").toLowerCase();let key=account.iconKey;if(!key){if(name.includes("wallet")||type.includes("wallet"))key="wallet";else if(name.includes("เงินสด")||type.includes("เงินสด")||type.includes("cash"))key="banknote";else if(name.includes("ร้านค้า")||type.includes("store"))key="store";else key="landmark"}return '<span class="account-kind-icon" aria-hidden="true">'+accountIconSvg(key)+'</span>'}
 function persist(){
- localStorage.setItem(KEY,JSON.stringify(db));
+ 
  $("#save-state").textContent=cloudReady?"บันทึกแล้ว · Cloud":"บันทึกในเครื่อง";
  if(cloudReady&&currentUser)firebaseApi.writeWorkspace(firebaseServices.db,currentUser.uid,db).catch(error=>{console.error("Firebase save failed:",error);$("#save-state").textContent="ซิงก์ไม่สำเร็จ"});
  else if(currentUser)$("#save-state").textContent="ยังไม่ซิงก์";
@@ -466,7 +465,7 @@ function watchCloudWorkspace(){
  if(stopWorkspace)stopWorkspace();
  stopWorkspace=firebaseApi.watchWorkspace(firebaseServices.db,currentUser.uid,value=>{
   if(!value)return;
-  db=value;localStorage.setItem(KEY,JSON.stringify(db));cloudReady=true;drawWindows();
+  db=value;cloudReady=true;drawWindows();
   $("#save-state").textContent="เชื่อมต่อ Firebase แล้ว";
  });
 }
@@ -474,16 +473,14 @@ async function handleFirebaseUser(user){
  if(stopWorkspace){stopWorkspace();stopWorkspace=null}
  currentUser=user||null;cloudReady=false;
  const status=$("#cloud-status"),authButton=$("#auth-open");
- if(!user){if(status)status.textContent="● Local data";if(authButton)authButton.textContent="เข้าสู่ระบบ";return}
+ if(!user){db=structuredClone(seed);cloudReady=false;if(status)status.textContent="● ยังไม่ได้เข้าสู่ระบบ";if(authButton)authButton.textContent="เข้าสู่ระบบ";drawWindows();return}
  if(status)status.textContent="● "+user.email;
  if(authButton)authButton.textContent="ออกจากระบบ";
  try{
   const remote=await firebaseApi.readWorkspace(firebaseServices.db,user.uid);
-  if(remote){db=remote;localStorage.setItem(KEY,JSON.stringify(db));cloudReady=true;watchCloudWorkspace();drawWindows();$("#save-state").textContent="เชื่อมต่อ Firebase แล้ว";closeAuth();toast("โหลดข้อมูลจาก Firebase แล้ว")}
+  if(remote){db=remote;cloudReady=true;watchCloudWorkspace();drawWindows();$("#save-state").textContent="เชื่อมต่อ Firebase แล้ว";closeAuth();toast("โหลดข้อมูลจาก Firebase แล้ว")}
   else{
    openAuth();$("#auth-title").textContent="เริ่มใช้งาน Firebase";$("#auth-form").hidden=true;
-   $("#auth-migration").hidden=false;
-   authMessage(localDataBeforeAuth?"พบข้อมูลในเครื่อง ต้องการส่งขึ้น Firebase หรือไม่?":"บัญชีพร้อมใช้งาน ยังไม่มีข้อมูลบน Firebase");
   }
  }catch(error){console.error(error);authMessage("เชื่อมต่อฐานข้อมูลไม่ได้: "+(error.message||"ตรวจสอบ Database Rules"),true);openAuth()}
 }
@@ -493,9 +490,8 @@ async function setupFirebase(){
   firebaseServices=firebaseApi.initFirebase();
   firebaseApi.watchAuth(firebaseServices.auth,handleFirebaseUser);
  $("#auth-open").onclick=()=>{
-  if(currentUser&&!cloudReady){$("#auth-title").textContent="เริ่มใช้งาน Firebase";$("#auth-form").hidden=true;$("#auth-migration").hidden=false;openAuth();return}
   if(currentUser){if(confirm("ต้องการออกจากระบบหรือไม่?"))firebaseApi.signOutUser(firebaseServices.auth).catch(e=>toast(e.message))}
-  else{setAuthMode("login");$("#auth-form").hidden=false;$("#auth-migration").hidden=true;openAuth()}
+  else{setAuthMode("login");$("#auth-form").hidden=false;openAuth()}
  };
  $("#auth-close").onclick=closeAuth;
  $("#auth-mode-toggle").onclick=()=>setAuthMode($("#auth-form").dataset.mode==="signup"?"login":"signup");
@@ -509,8 +505,6 @@ async function setupFirebase(){
   }catch(error){authMessage(firebaseAuthError(error),true)}
   finally{$("#auth-submit").disabled=false}
  };
- $("#auth-migration-upload").onclick=()=>uploadLocalToCloud();
- $("#auth-migration-local").onclick=()=>{cloudReady=false;$("#auth-migration").hidden=true;closeAuth();$("#save-state").textContent="ข้อมูลอยู่ในเครื่อง · ยังไม่ซิงก์"};
  }catch(error){
   console.error("Firebase initialization failed:",error);
   const status=$("#cloud-status");if(status)status.textContent="● Firebase ไม่พร้อม";
@@ -523,10 +517,9 @@ function firebaseAuthError(error){
  return messages[code]||error?.message||"เกิดข้อผิดพลาด";
 }
 
-function loadLayout(){try{return JSON.parse(localStorage.getItem(LAYOUT))||[]}catch{return []}}
-function saveLayout(){localStorage.setItem(LAYOUT,JSON.stringify(windows.map(({id,height,minimized,maximized})=>({id,height,minimized,maximized}))));localStorage.setItem("flowmoney.workspace.columns.v1",JSON.stringify(columnWidths))}
+function saveLayout(){}
 function applyTheme(theme){const selected=theme==="light"?"light":"dark";document.body.dataset.theme=selected;document.querySelectorAll('input[name="theme"]').forEach(input=>{input.checked=input.value===selected});localStorage.setItem("flowmoney.theme",selected)}
-function start(){try{const saved=JSON.parse(localStorage.getItem(KEY));localDataBeforeAuth=!!(saved&&typeof saved==="object"&&!Array.isArray(saved));db=localDataBeforeAuth?saved:structuredClone(seed)}catch{db=structuredClone(seed)}
+function start(){db=structuredClone(seed);
 // Repair incomplete or outdated local data before rendering any workspace windows.
 for(const key of ["categories","transactions","accounts","priorities","budgets","debts","customTables"]){
  if(!Array.isArray(db[key]))db[key]=structuredClone(seed[key]||[]);
@@ -616,8 +609,8 @@ if(db.transactionSchemaVersion!==4){
  db.transactionSchemaVersion=4;
 }
 for(const item of db.transactions){normalizeTransaction(item);if(!item.time)item.time="09:00"}
-localStorage.setItem(KEY,JSON.stringify(db));
-applyTheme(localStorage.getItem("flowmoney.theme")||"dark");setupFirebase();document.querySelectorAll('input[name="theme"]').forEach(input=>input.addEventListener("change",()=>{if(input.checked)applyTheme(input.value)}));$("#boot").remove();$("#app").hidden=false;$("#today").textContent=new Intl.DateTimeFormat("th-TH",{dateStyle:"medium"}).format(new Date());$("#clock").textContent=new Intl.DateTimeFormat("th-TH",{hour:"2-digit",minute:"2-digit"}).format(new Date());$("#app").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b){if(b.dataset.open==="assistant"){const panel=$("#ai-chat-panel");panel.hidden=!panel.hidden;if(!panel.hidden)panel.querySelector("input[name=message]").focus();}else openWindow(b.dataset.open);}if(e.target.closest("[data-chat-close]"))$("#ai-chat-panel").hidden=true;if(e.target.closest('[data-action="reset"]')&&confirm("คืนค่าข้อมูลตัวอย่างทั้งหมด?")){db=structuredClone(seed);persist();drawWindows();toast("คืนค่าข้อมูลตัวอย่างแล้ว")}});$("#ai-chat-panel").hidden=true;$("#ai-chat-panel").querySelector("[data-chat-form]").onsubmit=e=>{e.preventDefault();chatSend(e.currentTarget)};$("#ai-chat-panel").querySelector("[data-receipt-pick]").onclick=()=>$("#receipt-file").click();$("#receipt-file").onchange=e=>{const file=e.target.files?.[0];if(file)processReceipt(file)};const saved=loadLayout();try{const cols=JSON.parse(localStorage.getItem("flowmoney.workspace.columns.v1"));if(Array.isArray(cols)&&cols.length===2)columnWidths=cols.map(v=>Number.isFinite(v)?v:null)}catch{}if(Array.isArray(saved)&&saved.length){windows=saved.filter(w=>w&&typeof w==="object"&&definitions[w.id]);active=windows.find(w=>!w.minimized)?.id||null;z=windows.length+10;drawWindows()}else{openWindow("dashboard");openWindow("transactions")} }
+
+applyTheme(localStorage.getItem("flowmoney.theme")||"dark");setupFirebase();document.querySelectorAll('input[name="theme"]').forEach(input=>input.addEventListener("change",()=>{if(input.checked)applyTheme(input.value)}));$("#boot").remove();$("#app").hidden=false;$("#today").textContent=new Intl.DateTimeFormat("th-TH",{dateStyle:"medium"}).format(new Date());$("#clock").textContent=new Intl.DateTimeFormat("th-TH",{hour:"2-digit",minute:"2-digit"}).format(new Date());$("#app").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b){if(b.dataset.open==="assistant"){const panel=$("#ai-chat-panel");panel.hidden=!panel.hidden;if(!panel.hidden)panel.querySelector("input[name=message]").focus();}else openWindow(b.dataset.open);}if(e.target.closest("[data-chat-close]"))$("#ai-chat-panel").hidden=true;if(e.target.closest('[data-action="reset"]')&&confirm("คืนค่าข้อมูลตัวอย่างทั้งหมด?")){db=structuredClone(seed);persist();drawWindows();toast("คืนค่าข้อมูลตัวอย่างแล้ว")}});$("#ai-chat-panel").hidden=true;$("#ai-chat-panel").querySelector("[data-chat-form]").onsubmit=e=>{e.preventDefault();chatSend(e.currentTarget)};$("#ai-chat-panel").querySelector("[data-receipt-pick]").onclick=()=>$("#receipt-file").click();$("#receipt-file").onchange=e=>{const file=e.target.files?.[0];if(file)processReceipt(file)};openWindow("dashboard");openWindow("transactions") }
 try{start()}catch(error){
  console.error("FlowMoney startup failed:",error);
  const boot=$("#boot"),app=$("#app");
