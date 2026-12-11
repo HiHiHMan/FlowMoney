@@ -17,7 +17,7 @@ function bindCustomSelects(root){
 }
 const date=()=>new Date().toISOString().slice(0,10),time=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`},uid=()=>Math.random().toString(36).slice(2,9);
 let db,windows=[],z=10,active=null,drag=null,columnWidths=[null,null];
-let firebaseServices=null,firebaseApi=null,currentUser=null,cloudReady=false,stopWorkspace=null;
+let firebaseServices=null,firebaseApi=null,currentUser=null,cloudReady=false,stopWorkspace=null,stopConnection=null,firebaseSocketConnected=false,rootDataReady=false;
 const definitions={
  dashboard:["▦","ภาพรวมการเงิน",760,500],transactions:["⇄","ธุรกรรม",800,500],categories:["◉","จัดการหมวดหมู่",700,520],priority:["↟","Priority",620,440],budgets:["◫","งบประมาณ",600,410],accounts:["▣","บัญชี",580,390],debts:["▤","หนี้สิน",650,420],business:["▧","การเงินร้านค้า",680,440],tax:["฿","คำนวณภาษี",900,680]
 };
@@ -502,7 +502,7 @@ async function handleFirebaseUser(user){
   const remote=await firebaseApi.readRootData(firebaseServices.db);
   if(remote){db=normalizeCloudWorkspace(remote);cloudReady=true;watchCloudWorkspace();drawWindows();$("#save-state").textContent="อ่านข้อมูลจาก Firebase แล้ว";closeAuth();toast("โหลดข้อมูลจาก Firebase ตามโครงสร้างเดิมแล้ว")}
   else{authMessage("ไม่พบข้อมูลที่ Root ของ Realtime Database",true);openAuth()}
- }catch(error){console.error(error);authMessage("อ่าน Firebase ไม่สำเร็จ: "+(error.message||"ตรวจสอบ Database Rules ของ Root"),true);openAuth()}
+ }catch(error){console.error(error);rootDataReady=false;cloudReady=false;updateFirebaseConnectionStatus();authMessage("อ่าน Firebase ไม่สำเร็จ: "+(error.message||"ตรวจสอบ Database Rules ของ Root"),true);openAuth()}
 }
 async function setupFirebase(){
  try{
@@ -527,7 +527,7 @@ async function setupFirebase(){
  };
  }catch(error){
   console.error("Firebase initialization failed:",error);
-  const status=$("#cloud-status");if(status)status.textContent="● Firebase ไม่พร้อม";
+  const status=$("#cloud-status");if(status)status.textContent="● Firebase ไม่พร้อม";firebaseSocketConnected=false;rootDataReady=false;updateFirebaseConnectionStatus();
   authMessage("โหลด Firebase ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรช",true);
  }
 }
