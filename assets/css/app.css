@@ -2474,16 +2474,16 @@ body:has(#auth-panel:not([hidden])){
 
 /* Account delete button: visible hover feedback */
 #app .account-table .row-actions button[data-account-delete]{
-  color:var(--muted)!important;
+  color:#ff4d5e!important;
   background:transparent!important;
   border-color:transparent!important;
   border-radius:6px;
-  transition:color .16s ease,background-color .16s ease,opacity .16s ease!important;
+  transition:color .16s ease,opacity .16s ease!important;
 }
 #app .account-table .row-actions button[data-account-delete]:hover,
 #app .account-table .row-actions button[data-account-delete]:focus-visible{
-  color:#ff4d5e!important;
-  background:rgba(255,77,94,.12)!important;
-  border-color:rgba(255,77,94,.2)!important;
+  color:#ff7b86!important;
+  background:transparent!important;
+  border-color:transparent!important;
   opacity:1!important;
 }
