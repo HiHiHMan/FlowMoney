@@ -532,7 +532,7 @@ async function handleFirebaseUser(user){
 }
 async function setupFirebase(){
  // Require authentication before allowing access to the workspace.
- setAuthMode("login");$("#auth-mode-toggle").hidden=true;$("#auth-name-field").hidden=true;openAuth();
+ setAuthMode("login");$("#auth-mode-toggle").hidden=true;$("#auth-name-field").hidden=true;$("#auth-close").hidden=true;openAuth();
  try{
   firebaseApi=await import("./firebase.js?v=20261211-004");
   firebaseServices=firebaseApi.initFirebase();
