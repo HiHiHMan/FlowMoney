@@ -467,7 +467,7 @@ async function handleFirebaseUser(user){
  if(stopWorkspace){stopWorkspace();stopWorkspace=null}
  currentUser=user||null;cloudReady=false;
  const status=$("#cloud-status"),authButton=$("#auth-open");
- if(!user){db=structuredClone(seed);cloudReady=false;if(status)status.textContent="● ยังไม่ได้เข้าสู่ระบบ";if(authButton)authButton.textContent="เข้าสู่ระบบ";drawWindows();return}
+ if(!user){cloudReady=false;if(status)status.textContent="● ยังไม่ได้เข้าสู่ระบบ";if(authButton)authButton.textContent="เข้าสู่ระบบ";drawWindows();return}
  if(status)status.textContent="● "+user.email;
  if(authButton)authButton.textContent="ออกจากระบบ";
  try{
