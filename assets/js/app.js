@@ -33,8 +33,10 @@ const accountIconPaths={
 const accountIconChoices=[["landmark","ธนาคาร"],["banknote","เงินสด"],["store","ร้านค้า"],["wallet","วอลเล็ต"],["credit-card","บัตร"],["coins","เหรียญ"],["piggy-bank","กระปุก"]];
 function accountIconSvg(key){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(accountIconPaths[key]||accountIconPaths.landmark)+'</svg>'}
 function accountIcon(account){const name=String(account.name||"").toLowerCase(),type=String(account.type||"").toLowerCase();let key=account.iconKey;if(!key){if(name.includes("wallet")||type.includes("wallet"))key="wallet";else if(name.includes("เงินสด")||type.includes("เงินสด")||type.includes("cash"))key="banknote";else if(name.includes("ร้านค้า")||type.includes("store"))key="store";else key="landmark"}return '<span class="account-kind-icon" aria-hidden="true">'+accountIconSvg(key)+'</span>'}
-function persistLocalOnly(){
- try{localStorage.setItem("flowmoney.workspace",JSON.stringify(db));}catch(error){console.error("Local workspace cache failed:",error);}
+function persist(){
+ if(!cloudReady||!currentUser){$("#save-state").textContent="ยังไม่ได้เชื่อมต่อ Firebase";return;}
+ $("#save-state").textContent="กำลังบันทึก Firebase…";
+ firebaseApi.writeRootData(firebaseServices.db,serializeRootData(db)).then(()=>{$("#save-state").textContent="บันทึก Firebase แล้ว"}).catch(error=>{console.error("Firebase save failed:",error);$("#save-state").textContent="บันทึก Firebase ไม่สำเร็จ";toast("บันทึก Firebase ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ฐานข้อมูล")});
 }
 function persist(){
  persistLocalOnly();
@@ -462,38 +464,41 @@ function setAuthMode(mode){const signup=mode==="signup";$("#auth-title").textCon
 function normalizeCloudWorkspace(value){
  const remote=value&&typeof value==="object"?value:{};
  const normalized={...structuredClone(seed),...remote};
- if(!Array.isArray(remote.categories)&&Array.isArray(remote.catalog))normalized.categories=remote.catalog;
- for(const key of ["accounts","budgets","customTables","debts","priorities","transactions"]){
-  if(Array.isArray(remote[key]))normalized[key]=remote[key];
- }
+ normalized.categories=Array.isArray(remote.catalog)?remote.catalog:(Array.isArray(remote.categories)?remote.categories:[]);
+ for(const key of ["accounts","budgets","customTables","debts","priorities","transactions"])normalized[key]=Array.isArray(remote[key])?remote[key]:[];
  delete normalized.catalog;
  return normalized;
 }
+function serializeRootData(value){
+ const output={};
+ for(const key of ["accounts","budgets","customTables","debts","priorities","transactions"])output[key]=Array.isArray(value[key])?value[key]:[];
+ output.catalog=Array.isArray(value.categories)?value.categories:[];
+ for(const key of ["taxSettings","taxSettingsByAccount","taxClassifications","taxSelectedYear","taxSelectedAccount","priorityCategoryVersion","shopIncomeSubcategoryVersion","priorityColorVersion","transactionSchemaVersion"])if(value[key]!==undefined)output[key]=value[key];
+ return output;
+}
 function watchCloudWorkspace(){
  if(stopWorkspace)stopWorkspace();
- stopWorkspace=firebaseApi.watchWorkspace(firebaseServices.db,currentUser.uid,value=>{
-  if(!value)return;
-  db=normalizeCloudWorkspace(value);cloudReady=true;persistLocalOnly();drawWindows();$("#save-state").textContent="เชื่อมต่อ Firebase แล้ว";
+ stopWorkspace=firebaseApi.watchRootData(firebaseServices.db,value=>{
+  if(!value||typeof value!=="object")return;
+  db=normalizeCloudWorkspace(value);cloudReady=true;drawWindows();$("#save-state").textContent="เชื่อมต่อ Firebase แล้ว";
  });
 }
 async function handleFirebaseUser(user){
  if(stopWorkspace){stopWorkspace();stopWorkspace=null}
  currentUser=user||null;cloudReady=false;
  const status=$("#cloud-status"),authButton=$("#auth-open");
- if(!user){cloudReady=false;if(status)status.textContent="● ยังไม่ได้เข้าสู่ระบบ";if(authButton)authButton.textContent="เข้าสู่ระบบ";drawWindows();return}
+ if(!user){if(status)status.textContent="● ยังไม่ได้เข้าสู่ระบบ";if(authButton)authButton.textContent="เข้าสู่ระบบ";drawWindows();return}
  if(status)status.textContent="● "+user.email;
  if(authButton)authButton.textContent="ออกจากระบบ";
  try{
-  const remote=await firebaseApi.readWorkspace(firebaseServices.db,user.uid);
-  if(remote){db=normalizeCloudWorkspace(remote);cloudReady=true;watchCloudWorkspace();persistLocalOnly();drawWindows();$("#save-state").textContent="เชื่อมต่อ Firebase แล้ว";closeAuth();toast("โหลดข้อมูลทั้งหมดจาก Firebase แล้ว")}
-  else{
-   openAuth();$("#auth-title").textContent="เริ่มใช้งาน Firebase";$("#auth-form").hidden=true;
-  }
- }catch(error){console.error(error);authMessage("เชื่อมต่อฐานข้อมูลไม่ได้: "+(error.message||"ตรวจสอบ Database Rules"),true);openAuth()}
+  const remote=await firebaseApi.readRootData(firebaseServices.db);
+  if(remote){db=normalizeCloudWorkspace(remote);cloudReady=true;watchCloudWorkspace();drawWindows();$("#save-state").textContent="อ่านข้อมูลจาก Firebase แล้ว";closeAuth();toast("โหลดข้อมูลจาก Firebase ตามโครงสร้างเดิมแล้ว")}
+  else{authMessage("ไม่พบข้อมูลที่ Root ของ Realtime Database",true);openAuth()}
+ }catch(error){console.error(error);authMessage("อ่าน Firebase ไม่สำเร็จ: "+(error.message||"ตรวจสอบ Database Rules ของ Root"),true);openAuth()}
 }
 async function setupFirebase(){
  try{
-  firebaseApi=await import("./firebase.js?v=20261211-001");
+  firebaseApi=await import("./firebase.js?v=20261211-002");
   firebaseServices=firebaseApi.initFirebase();
   firebaseApi.watchAuth(firebaseServices.auth,handleFirebaseUser);
  $("#auth-open").onclick=()=>{
@@ -529,10 +534,7 @@ function saveLayout(){
  try{localStorage.setItem("flowmoney.layout",JSON.stringify(layout));}catch(error){console.error("Window layout cache failed:",error);}
 }
 function restoreLocalCache(){
- try{
-  const cached=JSON.parse(localStorage.getItem("flowmoney.workspace")||"null");
-  if(cached&&typeof cached==="object"&&!Array.isArray(cached))db={...structuredClone(seed),...cached};
- }catch(error){console.warn("Workspace cache could not be restored:",error);}
+ // Financial records are loaded from Firebase only. Local storage is reserved for window layout and theme.
  try{
   const layout=JSON.parse(localStorage.getItem("flowmoney.layout")||"null");
   if(layout&&Array.isArray(layout.windows)){
@@ -629,12 +631,8 @@ db.categories=db.categories.map(group=>({...group,children:Array.isArray(group.c
   }
   db.priorityColorVersion=3;
  }
- // Seed demo transactions once after the category-ID schema migration. Never refill after users delete records.
-if(db.transactionSchemaVersion!==4){
- const onlyOldDemo=db.transactions.length>0&&db.transactions.length<=5&&db.transactions.every(item=>String(item.id||"").startsWith("demo-tx-"));
- if(!db.transactions.length||onlyOldDemo)db.transactions=createDemoTransactions();
- db.transactionSchemaVersion=4;
-}
+ // Do not create sample transactions. An empty Firebase transactions node means no transactions.
+if(db.transactionSchemaVersion!==4)db.transactionSchemaVersion=4;
 for(const item of db.transactions){normalizeTransaction(item);if(!item.time)item.time="09:00"}
 
 applyTheme(localStorage.getItem("flowmoney.theme")||"dark");setupFirebase();document.querySelectorAll('input[name="theme"]').forEach(input=>input.addEventListener("change",()=>{if(input.checked)applyTheme(input.value)}));$("#boot").remove();$("#app").hidden=false;$("#today").textContent=new Intl.DateTimeFormat("th-TH",{dateStyle:"medium"}).format(new Date());$("#clock").textContent=new Intl.DateTimeFormat("th-TH",{hour:"2-digit",minute:"2-digit"}).format(new Date());$("#app").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b){if(b.dataset.open==="assistant"){const panel=$("#ai-chat-panel");panel.hidden=!panel.hidden;if(!panel.hidden)panel.querySelector("input[name=message]").focus();}else openWindow(b.dataset.open);}if(e.target.closest("[data-chat-close]"))$("#ai-chat-panel").hidden=true;if(e.target.closest('[data-action="reset"]')&&confirm("คืนค่าข้อมูลตัวอย่างทั้งหมด?")){db=structuredClone(seed);persist();drawWindows();toast("คืนค่าข้อมูลตัวอย่างแล้ว")}});$("#ai-chat-panel").hidden=true;$("#ai-chat-panel").querySelector("[data-chat-form]").onsubmit=e=>{e.preventDefault();chatSend(e.currentTarget)};$("#ai-chat-panel").querySelector("[data-receipt-pick]").onclick=()=>$("#receipt-file").click();$("#receipt-file").onchange=e=>{const file=e.target.files?.[0];if(file)processReceipt(file)};if(!windows.length){openWindow("dashboard");openWindow("transactions")}else{drawWindows();saveLayout()} }
