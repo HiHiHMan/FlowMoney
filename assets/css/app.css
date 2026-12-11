@@ -2437,3 +2437,12 @@ body:has(#auth-panel:not([hidden])){
 @keyframes auth-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @keyframes auth-progress{0%{transform:translateX(-130%)}100%{transform:translateX(340%)}}
 @media(prefers-reduced-motion:reduce){.auth-check-screen:after,.auth-check-orbit:before,.auth-check-orbit:after,.auth-check-core,.auth-check-progress span,.auth-check-content{animation:none!important;transition:none!important}}
+
+/* Semantic finance icons */
+#app .window-icon{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;flex:0 0 19px}
+#app .window-icon svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app .metric{position:relative;padding-right:40px}
+#app .metric-icon{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:22px;height:22px;color:var(--muted);opacity:.9}
+#app .metric-icon svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app .metric:has(.positive) .metric-icon{color:var(--accent)}
+#app .metric:has(.negative) .metric-icon{color:var(--red)}
