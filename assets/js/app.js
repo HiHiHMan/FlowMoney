@@ -34,9 +34,8 @@ const accountIconChoices=[["landmark","ธนาคาร"],["banknote","เง�
 function accountIconSvg(key){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(accountIconPaths[key]||accountIconPaths.landmark)+'</svg>'}
 function accountIcon(account){const name=String(account.name||"").toLowerCase(),type=String(account.type||"").toLowerCase();let key=account.iconKey;if(!key){if(name.includes("wallet")||type.includes("wallet"))key="wallet";else if(name.includes("เงินสด")||type.includes("เงินสด")||type.includes("cash"))key="banknote";else if(name.includes("ร้านค้า")||type.includes("store"))key="store";else key="landmark"}return '<span class="account-kind-icon" aria-hidden="true">'+accountIconSvg(key)+'</span>'}
 function persist(){
- if(!cloudReady||!currentUser){$("#status-connect").textContent="ยังไม่ได้เชื่อมต่อ Firebase";return;}
- $("#status-connect").textContent="กำลังบันทึก Firebase…";
- firebaseApi.writeRootData(firebaseServices.db,serializeRootData(db)).then(()=>{$("#status-connect").textContent="บันทึก Firebase แล้ว"}).catch(error=>{console.error("Firebase save failed:",error);$("#status-connect").textContent="บันทึก Firebase ไม่สำเร็จ";toast("บันทึก Firebase ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ฐานข้อมูล")});
+ if(!cloudReady||!currentUser){toast("ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase");return;}
+ firebaseApi.writeRootData(firebaseServices.db,serializeRootData(db)).then(()=>toast("บันทึกข้อมูลลง Firebase แล้ว")).catch(error=>{console.error("Firebase save failed:",error);toast("บันทึก Firebase ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ฐานข้อมูล");});
 }
 function toast(s){const el=$("#toast");el.textContent=s;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2000)}
 function total(type,scope){return db.transactions.filter(t=>(!type||t.type===type)&&(!scope||t.scope===scope)).reduce((a,t)=>a+Number(t.amount),0)}
@@ -484,30 +483,66 @@ function serializeRootData(value){
  for(const key of ["taxSettings","taxSettingsByAccount","taxClassifications","taxSelectedYear","taxSelectedAccount","priorityCategoryVersion","shopIncomeSubcategoryVersion","priorityColorVersion","transactionSchemaVersion"])if(value[key]!==undefined)output[key]=value[key];
  return output;
 }
+function updateFirebaseConnectionStatus(){
+ const el=$("#status-connect");if(!el)return;
+ let status="connecting",label="Connecting";
+ if(!firebaseServices){status="disconnected";label="Firebase unavailable";}
+ else if(firebaseSocketConnected===false){status="disconnected";label="Disconnected";}
+ else if(firebaseSocketConnected===true){
+  if(!currentUser){status="connected";label="Connected · ยังไม่ได้เข้าสู่ระบบ";}
+  else if(!rootDataReady){status="connecting";label="Connected · กำลังตรวจสอบข้อมูล";}
+  else{status="connected";label="Connected";}
+ }
+ el.dataset.status=status;el.textContent=label;
+}
 function watchCloudWorkspace(){
  if(stopWorkspace)stopWorkspace();
  stopWorkspace=firebaseApi.watchRootData(firebaseServices.db,value=>{
-  if(!value||typeof value!=="object")return;
-  db=normalizeCloudWorkspace(value);cloudReady=true;drawWindows();$("#status-connect").textContent="เชื่อมต่อ Firebase แล้ว";
+  db=value&&typeof value==="object"?normalizeCloudWorkspace(value):emptyWorkspace();
+  cloudReady=!!currentUser;rootDataReady=true;
+  drawWindows();updateFirebaseConnectionStatus();
+ },error=>{
+  console.error("Firebase root listener failed:",error);
+  rootDataReady=false;cloudReady=false;updateFirebaseConnectionStatus();
  });
 }
 async function handleFirebaseUser(user){
  if(stopWorkspace){stopWorkspace();stopWorkspace=null}
- currentUser=user||null;cloudReady=false;
+ currentUser=user||null;cloudReady=false;rootDataReady=false;
  const status=$("#cloud-status"),authButton=$("#auth-open");
- if(!user){db=emptyWorkspace();if(status)status.textContent="● ยังไม่ได้เข้าสู่ระบบ";if(authButton)authButton.textContent="เข้าสู่ระบบ";drawWindows();return}
+ if(!user){
+  db=emptyWorkspace();if(status)status.textContent="● ยังไม่ได้เข้าสู่ระบบ";if(authButton)authButton.textContent="เข้าสู่ระบบ";
+  drawWindows();updateFirebaseConnectionStatus();return;
+ }
  if(status)status.textContent="● "+user.email;
  if(authButton)authButton.textContent="ออกจากระบบ";
+ updateFirebaseConnectionStatus();
  try{
   const remote=await firebaseApi.readRootData(firebaseServices.db);
-  if(remote){db=normalizeCloudWorkspace(remote);cloudReady=true;watchCloudWorkspace();drawWindows();$("#status-connect").textContent="อ่านข้อมูลจาก Firebase แล้ว";closeAuth();toast("โหลดข้อมูลจาก Firebase ตามโครงสร้างเดิมแล้ว")}
-  else{authMessage("ไม่พบข้อมูลที่ Root ของ Realtime Database",true);openAuth()}
- }catch(error){console.error(error);rootDataReady=false;cloudReady=false;updateFirebaseConnectionStatus();authMessage("อ่าน Firebase ไม่สำเร็จ: "+(error.message||"ตรวจสอบ Database Rules ของ Root"),true);openAuth()}
+  if(!currentUser||currentUser.uid!==user.uid)return;
+  db=remote&&typeof remote==="object"?normalizeCloudWorkspace(remote):emptyWorkspace();
+  cloudReady=true;rootDataReady=true;watchCloudWorkspace();drawWindows();updateFirebaseConnectionStatus();closeAuth();
+  if(!remote)toast("เชื่อมต่อแล้ว · ยังไม่มีข้อมูลใน Firebase");
+  else toast("โหลดข้อมูลจาก Firebase แล้ว");
+ }catch(error){
+  console.error("Firebase root read failed:",error);
+  rootDataReady=false;cloudReady=false;updateFirebaseConnectionStatus();
+  authMessage("อ่าน Firebase ไม่สำเร็จ: "+(error.message||"ตรวจสอบ Database Rules ของ Root"),true);openAuth();
+ }
 }
 async function setupFirebase(){
  try{
   firebaseApi=await import("./firebase.js?v=20261211-003");
   firebaseServices=firebaseApi.initFirebase();
+  updateFirebaseConnectionStatus();
+  stopConnection=firebaseApi.watchConnection(firebaseServices.db,connected=>{
+   firebaseSocketConnected=connected;
+   if(!connected){rootDataReady=false;cloudReady=false;}
+   updateFirebaseConnectionStatus();
+  },error=>{
+   console.error("Firebase connection monitor failed:",error);
+   firebaseSocketConnected=false;rootDataReady=false;cloudReady=false;updateFirebaseConnectionStatus();
+  });
   firebaseApi.watchAuth(firebaseServices.auth,handleFirebaseUser);
  $("#auth-open").onclick=()=>{
   if(currentUser){if(confirm("ต้องการออกจากระบบหรือไม่?"))firebaseApi.signOutUser(firebaseServices.auth).catch(e=>toast(e.message))}
