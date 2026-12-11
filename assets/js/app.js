@@ -451,8 +451,8 @@ function chatSend(form){
 }
 
 function authMessage(message,isError=false){const el=$("#auth-message");if(el){el.textContent=message;el.classList.toggle("error",isError)}}
-function openAuth(){const panel=$("#auth-panel");panel.hidden=false;authMessage("");}
-function closeAuth(){const panel=$("#auth-panel");if(panel)panel.hidden=true}
+function openAuth(){const panel=$("#auth-panel");if(panel)panel.hidden=false;authMessage("");}
+function closeAuth(){const panel=$("#auth-panel");if(!currentUser||!rootDataReady)return;if(panel)panel.hidden=true}
 function setAuthMode(mode){const signup=mode==="signup";$("#auth-title").textContent=signup?"สร้างบัญชี FlowMoney":"เข้าสู่ระบบ FlowMoney";$("#auth-submit").textContent=signup?"สมัครสมาชิก":"เข้าสู่ระบบ";$("#auth-mode-toggle").textContent=signup?"มีบัญชีอยู่แล้ว? เข้าสู่ระบบ":"ยังไม่มีบัญชี? สมัครสมาชิก";$("#auth-form").dataset.mode=mode;$("#auth-name-field").hidden=!signup;authMessage("")}
 function emptyWorkspace(){
  return {accounts:[],budgets:[],customTables:[],debts:[],priorities:[],transactions:[],categories:[],taxSettings:{},taxSettingsByAccount:{},taxClassifications:{},priorityCategoryVersion:1,shopIncomeSubcategoryVersion:1,priorityColorVersion:3,transactionSchemaVersion:4};
@@ -512,7 +512,7 @@ async function handleFirebaseUser(user){
  const status=$("#cloud-status"),authButton=$("#auth-open");
  if(!user){
   db=emptyWorkspace();if(status)status.textContent="● ยังไม่ได้เข้าสู่ระบบ";if(authButton)authButton.textContent="เข้าสู่ระบบ";
-  drawWindows();updateFirebaseConnectionStatus();return;
+  setAuthMode("login");openAuth();drawWindows();updateFirebaseConnectionStatus();return;
  }
  if(status)status.textContent="● "+user.email;
  if(authButton)authButton.textContent="ออกจากระบบ";
@@ -531,6 +531,8 @@ async function handleFirebaseUser(user){
  }
 }
 async function setupFirebase(){
+ // Require authentication before allowing access to the workspace.
+ setAuthMode("login");$("#auth-mode-toggle").hidden=true;$("#auth-name-field").hidden=true;openAuth();
  try{
   firebaseApi=await import("./firebase.js?v=20261211-004");
   firebaseServices=firebaseApi.initFirebase();
