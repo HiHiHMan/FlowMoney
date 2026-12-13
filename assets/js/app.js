@@ -70,10 +70,15 @@ function translateText(value){
  return value;
 }
 function dateLocale(){return db?.language==="en"?"en-US":"th-TH"}
+function updateClockLanguage(){
+ const today=$("#today"),clock=$("#clock"),locale=dateLocale(),now=new Date();
+ if(today)today.textContent=new Intl.DateTimeFormat(locale,{dateStyle:"medium"}).format(now);
+ if(clock)clock.textContent=new Intl.DateTimeFormat(locale,{hour:"2-digit",minute:"2-digit"}).format(now);
+}
 function applyLanguage(root=document){
  const language=db?.language==="en"?"en":"th";
  const dictionary=languageDictionary();
- const languageButton=$("#language-toggle");if(languageButton){languageButton.textContent=language.toUpperCase();languageButton.title=language==="en"?"Switch to Thai":"Switch to English";languageButton.setAttribute("aria-label",languageButton.title)}
+ const languageButton=$("#language-toggle");if(languageButton){languageButton.textContent=language.toUpperCase();languageButton.title=language==="en"?"Switch to Thai":"เปลี่ยนเป็นภาษาอังกฤษ";languageButton.setAttribute("aria-label",languageButton.title)}
  document.documentElement.lang=language;
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
@@ -742,7 +747,7 @@ function applyTheme(theme){const selected=theme==="light"?"light":"dark";documen
 function start(){
  db=emptyWorkspace();
  const languageButton=$("#language-toggle");
- if(languageButton)languageButton.onclick=()=>{db.language=db.language==="en"?"th":"en";persist();drawWindows();applyLanguage(document);$("#today").textContent=new Intl.DateTimeFormat(dateLocale(),{dateStyle:"medium"}).format(new Date());$("#clock").textContent=new Intl.DateTimeFormat(dateLocale(),{hour:"2-digit",minute:"2-digit"}).format(new Date());languageButton.textContent=db.language==="en"?"EN":"TH";applyLanguage(document);};
+ if(languageButton)languageButton.onclick=()=>{db.language=db.language==="en"?"th":"en";persist();drawWindows();applyLanguage(document);updateClockLanguage();languageButton.textContent=db.language==="en"?"EN":"TH";applyLanguage(document);};
  restoreLocalCache();
  applyTheme(localStorage.getItem("flowmoney.theme")||"dark");
  if(languageButton)languageButton.textContent=db.language==="en"?"EN":"TH";
