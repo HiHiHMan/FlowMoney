@@ -578,7 +578,7 @@ function showDialog(title,fields,onSave,item={}){
   payment?.addEventListener("input",()=>{paymentAuto=false});
   principal?.addEventListener("input",()=>{if(remainingAuto&&remaining)remaining.value=principal.value;if(paymentAuto&&payment)payment.value=principal.value});
  }
- overlay.querySelector("[data-cancel]").onclick=()=>overlay.remove();
+ overlay.querySelectorAll("[data-cancel]").forEach(button=>{button.onclick=event=>{event.preventDefault();event.stopPropagation();overlay.remove();};});
  overlay.querySelectorAll("[data-form-select]").forEach(select=>{
   const trigger=select.querySelector(".form-select-trigger"),menu=select.querySelector(".form-select-menu"),value=select.querySelector('input[type="hidden"]');
   trigger.onclick=()=>{
