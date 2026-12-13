@@ -811,7 +811,7 @@ function chatSend(form){
      const yes=document.createElement("button");yes.type="button";yes.className="btn primary";yes.textContent="ยืนยันบันทึก";
      const no=document.createElement("button");no.type="button";no.className="btn";no.textContent="ยกเลิก";
      yes.onclick=()=>confirmAction("ยืนยันการเพิ่มธุรกรรม","ต้องการบันทึก “"+transaction.description+"” ในหมวด “"+candidate.subcategoryName+"” ใช่หรือไม่?",()=>{
-      db.transactions.push(transaction);persist();drawWindows();actions.remove();
+      db.transactions.push(transaction);persist();drawWindows();actions.remove();heading.remove();list.remove();
       detail.replaceChildren();detail.className="chat-match-details chat-receipt";
       const receiptHead=document.createElement("div");receiptHead.className="chat-receipt-head";
       const receiptMark=document.createElement("span");receiptMark.className="chat-receipt-mark";receiptMark.textContent="✓";
