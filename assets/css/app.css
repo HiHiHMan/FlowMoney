@@ -2743,3 +2743,8 @@ body[data-theme="light"] #app .budget-row.debt-card{background:linear-gradient(1
 @media(max-width:760px){
   #app .language-toggle{width:66px!important;min-width:66px!important;height:32px!important}
 }
+
+
+/* Language selector reuses the exact theme radio control */
+#app .language-radio{gap:2px!important;padding:3px!important}
+#app .language-radio .theme-radio-option span{min-width:34px!important;padding:6px 9px!important;font:700 10px Manrope,sans-serif!important;letter-spacing:.4px!important}
