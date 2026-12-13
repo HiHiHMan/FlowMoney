@@ -172,7 +172,7 @@ function drawWindows(){
  host.innerHTML=[...maximized.map(w=>`<div class="window-maximized-row">${renderWindow(w,windows.indexOf(w))}</div>`),...[0,1].map(column=>`<div class="window-column" data-window-column="${column}">${visible.map((w)=>({w,i:windows.indexOf(w)})).filter(item=>item.i%2===column).map(({w,i})=>renderWindow(w,i)).join("")}</div>`) ].join("");
  $("#taskbar-windows").innerHTML=windows.map(w=>`<button class="task-window ${w.id===active&&!w.minimized?"active":""}" data-restore="${w.id}">${definitions[w.id][1]}</button>`).join("")+(windows.length?`<button class="taskbar-close-all" type="button" data-close-all title="ปิดหน้าต่างทั้งหมด" aria-label="ปิดหน้าต่างทั้งหมด"><span></span></button>`:"");
  bindWindows();
- applyLanguage(document);
+ applyLanguage(document);updateClockLanguage();
 }
 function taxYear(){return Number(db.taxSelectedYear||$("#windows [data-tax-year]")?.value||new Date().getFullYear())}
 function taxAccount(){const accounts=Array.isArray(db.accounts)?db.accounts:[];const selected=String(db.taxSelectedAccount||"");return accounts.some(a=>String(a.id)===selected)?selected:String(accounts[0]?.id||"")}
@@ -756,8 +756,7 @@ function start(){
  document.querySelectorAll('input[name="theme"]').forEach(input=>input.addEventListener("change",()=>{if(input.checked)applyTheme(input.value)}));
  $("#boot").remove();
  $("#app").hidden=true;
- $("#today").textContent=new Intl.DateTimeFormat(dateLocale(),{dateStyle:"medium"}).format(new Date());
- $("#clock").textContent=new Intl.DateTimeFormat(dateLocale(),{hour:"2-digit",minute:"2-digit"}).format(new Date());
+  updateClockLanguage();
  $("#app").addEventListener("click",e=>{
   const b=e.target.closest("[data-open]");
   if(b){
