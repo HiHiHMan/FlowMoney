@@ -549,7 +549,7 @@ document.addEventListener("pointercancel",()=>{if(!drag)return;drag=null;$$("[da
 
 function addForm(kind){const schemas={
  transaction:["เพิ่มธุรกรรม",[["description","รายละเอียด","text"],["type","ประเภท","select:income,expense,transfer"],["amount","จำนวนเงิน","number"],["subcategoryId","หมวดหมู่ย่อย","subcategory"],["accountId","บัญชีที่ใช้ดำเนินธุรกรรม","account-select"],["fromAccountId","บัญชีต้นทาง","account-select-from"],["toAccountId","บัญชีปลายทาง","account-select-to"],["date","วันที่","date"],["time","เวลา","time"]]],
- budget:["เพิ่มงบประมาณ",[["name","ชื่องบ","text"],["scope","ขอบเขต","select:personal,business"],["periodType","รูปแบบงบ","select:month,year"],["period","เดือน/ปีที่ใช้งบ","text"],["limit","วงเงิน","number"]]],
+ budget:["เพิ่มงบประมาณ",[["name","ชื่องบ","text"],["scope","ขอบเขต","select:personal,business"],["periodType","รูปแบบงบ","select:month,year"],["period","ช่วงเวลาของงบ","budget-period"],["limit","วงเงิน","number"]]],
  account:["เพิ่มบัญชี",[["name","ชื่อบัญชี","text"],["type","ประเภทบัญชี","select:ธนาคาร,เงินสด,Wallet,บัตร"],["scope","ขอบเขตการใช้งาน","select:personal,business"],["owner","เจ้าของบัญชี","text"],["iconKey","สัญลักษณ์บัญชี","account-icon"]]],
  debt:["เพิ่มหนี้",[["name","ชื่อหนี้","text"],["person","ผู้รับผิดชอบ","text"],["principal","ยอดเริ่มต้น","number"],["remaining","ยอดคงเหลือ","number"],["payment","ค่างวด","number"],["due","วันครบกำหนด","date"]]],
  };const [title,fields]=schemas[kind];const defaults=kind==="budget"?{periodType:"month",period:(()=>{const now=new Date();return now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")})()}:kind==="debt"?{due:(()=>{const now=new Date(),last=new Date(now.getFullYear(),now.getMonth()+1,0);return last.getFullYear()+"-"+String(last.getMonth()+1).padStart(2,"0")+"-"+String(last.getDate()).padStart(2,"0")})()}:{};showDialog(title,fields,values=>{const id=uid();{const target={transaction:"transactions",budget:"budgets",account:"accounts",debt:"debts"}[kind];const record={id,...values};for(const [k,,type] of fields)if(type==="number")record[k]=Number(record[k]||0);if(kind==="transaction"){record.accountId=record.accountId||db.accounts[0]?.id||"";const selectedAccount=db.accounts.find(account=>String(account.id)===String(record.accountId));record.scope=selectedAccount?.scope==="business"?"business":"personal";if(record.type==="transfer"){record.accountId=record.fromAccountId||record.accountId;record.scope=db.accounts.find(account=>String(account.id)===String(record.accountId))?.scope==="business"?"business":"personal";delete record.subcategoryId;if(!record.fromAccountId||!record.toAccountId||String(record.fromAccountId)===String(record.toAccountId)){toast("กรุณาเลือกบัญชีต้นทางและปลายทางให้แตกต่างกัน");return}}else{delete record.fromAccountId;delete record.toAccountId;}}if(kind==="budget"){record.periodType=record.periodType==="year"?"year":"month";record.period=String(record.period||"").trim();if(record.periodType==="month"?!/^\d{4}-\d{2}$/.test(record.period):!/^\d{4}$/.test(record.period)){toast("กรุณาระบุเดือนเป็น YYYY-MM หรือปีเป็น YYYY ให้ถูกต้อง");return}delete record.used;}if(kind==="debt"){const group=debtCategory();if(!group){toast("ไม่พบหมวดหมู่หลัก หนี้สิน กรุณาตรวจสอบหมวดหมู่ก่อน");return}group.children=Array.isArray(group.children)?group.children:[];let child=group.children.find(item=>String(item.name||"").trim().toLowerCase()===String(record.name||"").trim().toLowerCase());if(!child){child={id:uid(),name:String(record.name||"").trim()};group.children.push(child)}record.name=child.name;record.subcategoryId=child.id;}db[target].push(record)}persist();drawWindows()},defaults)}
@@ -582,6 +582,14 @@ function showDialog(title,fields,onSave,item={}){
    const control=formSelect(k,opts,item[k]||(isTransactionForm&&k==="type"?"":opts[0]?.value));
    return isAccount?'<label class="field account-form-field"><span>'+label+'</span>'+control+'<small>'+accountHelp[k][1]+'</small></label>':'<label class="field dialog-form-field"'+(k==="scope"?' data-transaction-field="scope"':"")+'><span>'+label+'</span>'+control+'<small>'+fieldHelp[k]+'</small></label>';
   }
+  if(kind==="budget-period"){
+   const now=new Date(),currentYear=now.getFullYear(),stored=String(item.period||""),initialType=item.periodType==="year"?"year":"month",parts=stored.split("-"),selectedYear=Number(initialType==="year"?stored:parts[0])||currentYear,selectedMonth=Number(parts[1])||now.getMonth()+1;
+   const years=Array.from({length:11},(_,i)=>currentYear+2-i),known=(db.transactions||[]).map(t=>Number(String(t.date||"").slice(0,4))).filter(y=>y>0);years.push(...known);const uniqueYears=[...new Set(years)].sort((a,b)=>b-a);
+   const monthChoices=Array.from({length:12},(_,i)=>({value:String(i+1).padStart(2,"0"),label:new Date(2020,i,1).toLocaleDateString(dateLocale(),{month:"long"})}));
+   const yearChoices=uniqueYears.map(y=>({value:String(y),label:String(uiLanguage==="th"?y+543:y)}));
+   const monthValue=String(selectedMonth).padStart(2,"0");
+   return '<div class="field dialog-form-field budget-period-field" data-budget-period><span>'+label+'</span><div class="budget-period-controls"><div data-budget-month>'+formSelect("budgetMonth",monthChoices,monthValue)+'</div><div data-budget-year>'+formSelect("budgetYear",yearChoices,String(selectedYear))+'</div><input type="hidden" name="period" value="'+(initialType==="year"?selectedYear:selectedYear+"-"+monthValue)+'"></div><small>เลือกเดือนหรือปีตามรูปแบบงบประมาณด้านบน</small></div>';
+  }
   if(kind==="date"){
    const selected=String(item[k]||"");
    return '<label class="field dialog-form-field date-picker-field"><span>'+label+'</span><div class="fm-date-picker" data-date-picker><input class="fm-date-value" name="'+k+'" type="date" value="'+esc(selected)+'" required aria-label="'+label+'"><button type="button" class="fm-date-trigger" aria-haspopup="dialog" aria-expanded="false"><span class="fm-date-label">'+(selected?new Date(selected+"T00:00:00").toLocaleDateString(dateLocale(),{day:"numeric",month:"short",year:"numeric"}):"เลือกวันที่")+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><div class="fm-date-panel" role="dialog" aria-label="เลือกวันที่" hidden><div class="fm-calendar-head"><button type="button" data-date-month="-1" aria-label="เดือนก่อนหน้า">‹</button><strong data-date-title></strong><button type="button" data-date-month="1" aria-label="เดือนถัดไป">›</button></div><div class="fm-calendar-grid fm-calendar-week"><span>อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span></div><div class="fm-calendar-grid" data-date-days></div><button type="button" class="fm-calendar-today" data-date-today>วันนี้</button></div></div><small>'+fieldHelp[k]+'</small></label>';
@@ -604,6 +612,21 @@ function showDialog(title,fields,onSave,item={}){
   principal?.addEventListener("input",()=>{if(remainingAuto&&remaining)remaining.value=principal.value;if(paymentAuto&&payment)payment.value=principal.value});
  }
  overlay.querySelectorAll("[data-cancel]").forEach(button=>{button.onclick=event=>{event.preventDefault();event.stopPropagation();overlay.remove();};});
+ const budgetPeriod=overlay.querySelector("[data-budget-period]");
+ if(budgetPeriod){
+  const typeInput=overlay.querySelector('input[name="periodType"]'),periodInput=budgetPeriod.querySelector('input[name="period"]');
+  const monthWrap=budgetPeriod.querySelector("[data-budget-month]"),yearWrap=budgetPeriod.querySelector("[data-budget-year]");
+  const monthValue=monthWrap.querySelector('input[type="hidden"]'),yearValue=yearWrap.querySelector('input[type="hidden"]');
+  const syncBudgetPeriod=()=>{
+   const yearly=typeInput?.value==="year";
+   monthWrap.hidden=yearly;
+   periodInput.value=yearly?yearValue.value:yearValue.value+"-"+monthValue.value;
+  };
+  syncBudgetPeriod();
+  const typeSelect=typeInput?.closest("[data-form-select]");
+  typeSelect?.querySelectorAll(".form-select-option").forEach(option=>option.addEventListener("click",()=>setTimeout(syncBudgetPeriod,0)));
+  [monthWrap,yearWrap].forEach(wrap=>wrap.querySelectorAll(".form-select-option").forEach(option=>option.addEventListener("click",()=>setTimeout(syncBudgetPeriod,0))));
+ }
  overlay.querySelectorAll("[data-form-select]").forEach(select=>{
   const trigger=select.querySelector(".form-select-trigger"),menu=select.querySelector(".form-select-menu"),value=select.querySelector('input[type="hidden"]');
   trigger.onclick=()=>{
