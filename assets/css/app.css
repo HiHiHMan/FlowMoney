@@ -2148,7 +2148,10 @@ body[data-theme="light"] .text-orange{
 /* Transaction table pagination */
 #app .transaction-pagination{display:flex;align-items:center;justify-content:flex-end;min-height:38px;padding:14px 2px 4px;}
 #app .transaction-page-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-left:auto;}
-#app .transaction-page-status{min-width:42px;color:var(--text,#f3f5f7);font-size:13px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;}
+#app .transaction-page-status{display:inline-flex;align-items:center;gap:3px;min-width:42px;color:var(--text,#f3f5f7);font-size:13px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;}
+#app .transaction-page-input{width:24px;height:25px;padding:0;border:0;border-radius:5px;outline:none;background:transparent;color:inherit;text-align:center;font:inherit;font-variant-numeric:tabular-nums;appearance:textfield;}
+#app .transaction-page-input::-webkit-inner-spin-button,#app .transaction-page-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+#app .transaction-page-input:focus{background:var(--surface-hover,rgba(255,255,255,.08));box-shadow:0 0 0 1px var(--accent,#38bdf8);}
 #app .transaction-page-btn{display:inline-flex;align-items:center;justify-content:center;width:30px;min-width:30px;height:30px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--text,#f3f5f7);cursor:pointer;font:inherit;font-size:20px;line-height:1;}
 #app .transaction-page-btn:hover:not(:disabled){background:var(--surface-hover,rgba(255,255,255,.08));}
 #app .transaction-page-btn:disabled{opacity:.3;cursor:not-allowed;}
