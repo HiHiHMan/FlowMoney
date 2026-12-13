@@ -2560,7 +2560,7 @@ body[data-theme="light"] #toast{background:#fff!important;color:#23523e!importan
 #app .budget-scope{font-size:10px;color:var(--muted);padding:3px 8px;border-radius:20px;background:rgba(127,127,127,.12)}
 #app .budget-delete{width:28px;height:28px;flex:0 0 28px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;transition:background .15s,color .15s}
 #app .budget-delete:hover{background:rgba(244,63,94,.12);color:#f04458}
-#app .budget-amount-line{display:flex;align-items:baseline;gap:7px;margin-top:12px}
+#app .budget-meta-line{margin-top:5px;font-size:10px;color:var(--muted)}.budget-amount-line{display:flex;align-items:baseline;gap:7px;margin-top:12px}
 #app .budget-amount-line strong{font-size:18px;font-weight:750;letter-spacing:-.3px}
 #app .budget-amount-line span{font-size:10px;color:var(--muted)}
 #app .budget-progress{height:7px;margin-top:9px;border-radius:20px;background:rgba(127,127,127,.18);overflow:hidden}
