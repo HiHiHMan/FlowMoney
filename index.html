@@ -2,23 +2,23 @@
 <html lang="th">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101722"><title>FlowMoney — Workspace</title>
-<link rel="stylesheet" href="./assets/css/app.css?v=20261211-050">
+<meta name="theme-color" content="#101722"><title>FlowMoney — พื้นที่ทำงาน</title>
+<link rel="stylesheet" href="./assets/css/app.css?v=20261213-011">
 </head>
 <body>
 <div class="boot" id="boot">กำลังเปิด FlowMoney Workspace…</div>
 <div id="app" class="app" hidden>
 <header class="topbar">
-  <a class="brand" href="#" aria-label="FlowMoney home"><span class="brand-mark">F</span><span>flow<strong>money</strong></span></a>
-  <div class="top-center"><span class="live-dot"></span> PERSONAL WORKSPACE <span class="top-date" id="today"></span></div>
-  <div class="top-actions"><span class="status-connect" id="status-connect">Firebase Connection</span><div class="theme-radio language-radio" id="language-toggle" role="radiogroup" aria-label="Language"><label class="theme-radio-option"><input type="radio" name="language" value="th" checked><span>TH</span></label><label class="theme-radio-option"><input type="radio" name="language" value="en"><span>EN</span></label></div><div class="theme-radio" role="radiogroup" aria-label="เลือกธีม"><label class="theme-radio-option"><input type="radio" name="theme" value="dark" checked><span>Dark</span></label><label class="theme-radio-option"><input type="radio" name="theme" value="light"><span>Light</span></label></div><button class="avatar" title="Workspace">N</button></div>
+  <a class="brand" href="#" aria-label="หน้าแรก FlowMoney"><span class="brand-mark">F</span><span>flow<strong>money</strong></span></a>
+  <div class="top-center"><span class="live-dot"></span> พื้นที่ทำงานส่วนตัว <span class="top-date" id="today"></span></div>
+  <div class="top-actions"><span class="status-connect" id="status-connect">สถานะการเชื่อมต่อ Firebase</span><div class="theme-radio language-radio" id="language-toggle" role="radiogroup" aria-label="Language"><label class="theme-radio-option"><input type="radio" name="language" value="th" checked><span>TH</span></label><label class="theme-radio-option"><input type="radio" name="language" value="en"><span>EN</span></label></div><div class="theme-radio" role="radiogroup" aria-label="เลือกธีม"><label class="theme-radio-option"><input type="radio" name="theme" value="dark" checked><span>โหมดมืด</span></label><label class="theme-radio-option"><input type="radio" name="theme" value="light"><span>โหมดสว่าง</span></label></div><button class="avatar" title="พื้นที่ทำงาน">N</button></div>
 </header>
 <aside class="dock">
-  <div class="dock-label">WORKSPACE</div>
+  <div class="dock-label">พื้นที่ทำงาน</div>
   <button class="dock-item active" data-open="dashboard"><span>▦</span><small>ภาพรวม</small></button>
   <button class="dock-item" data-open="transactions"><span>⇄</span><small>ธุรกรรม</small></button>
   <button class="dock-item" data-open="categories"><span>◉</span><small>หมวดหมู่</small></button>
-  <button class="dock-item" data-open="priority"><span>↟</span><small>Priority</small></button>
+  <button class="dock-item" data-open="priority"><span>↟</span><small>จัดลำดับความสำคัญ</small></button>
   <button class="dock-item" data-open="budgets"><span>◫</span><small>งบประมาณ</small></button>
   <button class="dock-item" data-open="accounts"><span>▣</span><small>บัญชี</small></button>
   <button class="dock-item" data-open="debts"><span>▤</span><small>หนี้สิน</small></button>
@@ -27,10 +27,10 @@
   <div class="dock-spacer"></div>
 </aside>
 <main class="desktop" id="desktop">
-  <div class="desktop-welcome" id="desktop-welcome"><div class="workspace-intro"><div><span class="eyebrow">YOUR MONEY, YOUR SPACE</span><h1>พื้นที่จัดการการเงิน <em>ในแบบของคุณ</em></h1><p>จัดหน้าต่างเป็นสองคอลัมน์ ลากหัวหน้าต่างเพื่อสลับตำแหน่ง หรือขยายเต็มพื้นที่ทำงาน</p></div><div class="welcome-tip">ลากหน้าต่างไปวางบนอีกหน้าต่างเพื่อสลับตำแหน่ง<br>ปุ่ม □ เพื่อขยายเต็มพื้นที่ และกดอีกครั้งเพื่อคืนค่า</div></div><div id="windows"></div></div>
+  <div class="desktop-welcome" id="desktop-welcome"><div class="workspace-intro"><div><span class="eyebrow">การเงินของคุณ พื้นที่ของคุณ</span><h1>พื้นที่จัดการการเงิน <em>ในแบบของคุณ</em></h1><p>จัดหน้าต่างเป็นสองคอลัมน์ ลากหัวหน้าต่างเพื่อสลับตำแหน่ง หรือขยายเต็มพื้นที่ทำงาน</p></div><div class="welcome-tip">ลากหน้าต่างไปวางบนอีกหน้าต่างเพื่อสลับตำแหน่ง<br>ปุ่ม □ เพื่อขยายเต็มพื้นที่ และกดอีกครั้งเพื่อคืนค่า</div></div><div id="windows"></div></div>
 </main>
-<footer class="taskbar"><div class="taskbar-left"><span class="taskbar-mark">F</span><span>FlowMoney</span></div><div class="taskbar-windows" id="taskbar-windows"></div><div class="taskbar-right"><button class="cloud-status" id="auth-open" type="button"><svg class="auth-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-6"/></svg><span>เข้าสู่ระบบ</span></button><span class="cloud-status" id="cloud-status">● Local data</span><span id="clock"></span></div></footer>
-<section class="ai-chat-panel" id="ai-chat-panel" aria-label="AI Chat" hidden><header class="ai-chat-head"><div class="ai-chat-brand"><span>✦</span><div><b>FlowMoney</b><small><i class="chat-status-dot"></i> ผู้ช่วยการเงิน</small></div></div><button class="ai-chat-close" type="button" data-chat-close aria-label="ปิดแชต">×</button></header><div class="ai-chat-body chat-panel-body"><div class="chat-log" data-chat-log><div class="bubble bot">สวัสดีครับ 👋<br>วันนี้ให้ช่วยจัดการเรื่องการเงินอะไรดีครับ<br><br>คุณสามารถพิมพ์คำสั่ง หรือแนบสลิปเพื่อบันทึกรายการได้เลย</div></div><div class="receipt-preview" data-receipt-preview hidden></div></div><input id="receipt-file" type="file" accept="image/*" hidden><form class="chat-input ai-chat-input" data-chat-form><button class="chat-attach" type="button" data-receipt-pick aria-label="แนบสลิป" title="แนบสลิป">＋</button><input name="message" placeholder="ส่งข้อความถึง FlowMoney..." autocomplete="off"><button class="chat-send" aria-label="ส่งข้อความ" title="ส่ง">↑</button></form><div class="ai-chat-hint">AI อาจอ่านข้อมูลผิดพลาด โปรดตรวจสอบก่อนบันทึก · ไม่เก็บภาพสลิปถาวร</div></section><button class="ai-launcher" data-open="assistant" type="button" aria-label="เปิด AI Chat" title="เปิด AI Chat"><span>✦</span><small>AI</small></button>
+<footer class="taskbar"><div class="taskbar-left"><span class="taskbar-mark">F</span><span>FlowMoney</span></div><div class="taskbar-windows" id="taskbar-windows"></div><div class="taskbar-right"><button class="cloud-status" id="auth-open" type="button"><svg class="auth-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-6"/></svg><span>เข้าสู่ระบบ</span></button><span class="cloud-status" id="cloud-status">● ข้อมูลในเครื่อง</span><span id="clock"></span></div></footer>
+<section class="ai-chat-panel" id="ai-chat-panel" aria-label="แชต AI" hidden><header class="ai-chat-head"><div class="ai-chat-brand"><span>✦</span><div><b>FlowMoney</b><small><i class="chat-status-dot"></i> ผู้ช่วยการเงิน</small></div></div><button class="ai-chat-close" type="button" data-chat-close aria-label="ปิดแชต">×</button></header><div class="ai-chat-body chat-panel-body"><div class="chat-log" data-chat-log><div class="bubble bot">สวัสดีครับ 👋<br>วันนี้ให้ช่วยจัดการเรื่องการเงินอะไรดีครับ<br><br>คุณสามารถพิมพ์คำสั่ง หรือแนบสลิปเพื่อบันทึกรายการได้เลย</div></div><div class="receipt-preview" data-receipt-preview hidden></div></div><input id="receipt-file" type="file" accept="image/*" hidden><form class="chat-input ai-chat-input" data-chat-form><button class="chat-attach" type="button" data-receipt-pick aria-label="แนบสลิป" title="แนบสลิป">＋</button><input name="message" placeholder="ส่งข้อความถึง FlowMoney..." autocomplete="off"><button class="chat-send" aria-label="ส่งข้อความ" title="ส่ง">↑</button></form><div class="ai-chat-hint">AI อาจอ่านข้อมูลผิดพลาด โปรดตรวจสอบก่อนบันทึก · ไม่เก็บภาพสลิปถาวร</div></section><button class="ai-launcher" data-open="assistant" type="button" aria-label="เปิด AI Chat" title="เปิดแชต AI"><span>✦</span><small>AI</small></button>
 
 <div class="toast" id="toast"></div>
 </div>
@@ -41,7 +41,7 @@
   <h1 data-auth-check-title>กำลังตรวจสอบสถานะบัญชี</h1>
   <p data-auth-check-detail>กำลังเชื่อมต่ออย่างปลอดภัย โปรดรอสักครู่</p>
   <div class="auth-check-progress" aria-hidden="true"><span></span></div>
-  <small>SECURE PERSONAL WORKSPACE</small>
+  <small>พื้นที่ทำงานส่วนตัวที่ปลอดภัย</small>
  </div>
 </section>
 <section class="auth-panel" id="auth-panel" hidden>
@@ -50,7 +50,7 @@
   <h1>เข้าสู่ระบบ</h1>
   <p class="auth-subtitle">FlowMoney</p>
   <form id="auth-form" data-mode="login">
-   <label>ชื่อบัญชี
+   <label>อีเมลสำหรับเข้าสู่ระบบ
     <input name="email" type="email" autocomplete="username" required placeholder="อีเมลที่ใช้เข้าสู่ระบบ">
    </label>
    <label>รหัสผ่าน
@@ -65,14 +65,14 @@
 <script>
 window.setTimeout(()=>{
  const boot=document.getElementById("boot");
- if(boot)boot.textContent="โหลดแอปไม่สำเร็จ: ไฟล์ JavaScript ไม่เริ่มทำงานภายใน 12 วินาที · เปิด F12 > Console เพื่อตรวจสอบ";
+ if(boot)boot.textContent="โหลดแอปไม่สำเร็จ: ไฟล์ JavaScript ไม่เริ่มทำงานภายใน 12 วินาที · เปิด F12 > คอนโซลเพื่อตรวจสอบ";
 },12000);
 </script>
 <script type="module">
 const boot = document.getElementById("boot");
-import("./assets/js/app.js?v=20261213-010").catch(error => {
+import("./assets/js/app.js?v=20261213-011").catch(error => {
   console.error("FlowMoney module load failed:", error);
-  if (boot) boot.textContent = "โหลดแอปไม่สำเร็จ: " + (error?.message || "ไม่สามารถโหลด JavaScript ได้") + " · เปิด F12 > Console";
+  if (boot) boot.textContent = "โหลดแอปไม่สำเร็จ: " + (error?.message || "ไม่สามารถโหลด JavaScript ได้") + " · เปิด F12 > คอนโซล";
 });
 </script>
 </body></html>
