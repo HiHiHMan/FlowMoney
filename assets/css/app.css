@@ -2962,15 +2962,32 @@ body[data-theme="light"] #app .budget-row.debt-card{background:linear-gradient(1
 
 
 /* Transaction form: two-step creation flow. */
-#app .transaction-step{display:flex;flex-direction:column;gap:18px}
+/* Transaction form: refined two-step layout. */
+#app .dialog.dialog-form:has([data-transaction-step]){width:min(620px,100%);padding:28px 30px 24px}
+#app .dialog.dialog-form:has([data-transaction-step]) .dialog-form-heading{margin-bottom:22px;padding-bottom:17px}
 #app .transaction-step[hidden]{display:none!important}
-#app .transaction-step-heading{display:flex;align-items:center;gap:10px;color:var(--text)}
-#app .transaction-step-heading>span{font-size:12px;color:var(--muted);font-weight:600}
-#app .transaction-step-heading>strong{font-size:16px;font-weight:700}
-#app .transaction-type-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-#app .transaction-type-option{min-height:88px;padding:16px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;font-weight:650;cursor:pointer;transition:border-color .18s,background .18s,transform .18s}
-#app .transaction-type-option:hover{border-color:var(--accent);transform:translateY(-1px)}
-#app .transaction-type-option.is-selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
-#app .transaction-step-footer,#app .transaction-step-actions{display:flex;justify-content:flex-start}
+#app .transaction-step{display:flex;flex-direction:column;gap:22px}
+#app .transaction-step-intro{padding:4px 2px 0}
+#app .transaction-step-kicker{display:inline-block;margin-bottom:9px;color:#83d6c1;font-size:10px;font-weight:750;letter-spacing:1.2px}
+#app .transaction-step-intro h4,#app .transaction-step-detail-head h4{margin:0;color:#f0f5f8;font-size:20px;font-weight:700;letter-spacing:-.35px}
+#app .transaction-step-intro p,#app .transaction-step-detail-head p{margin:6px 0 0;color:#91a3b5;font-size:12px;line-height:1.6}
+#app .transaction-type-options{display:grid;grid-template-columns:1fr;gap:10px}
+#app .transaction-type-option{display:flex;align-items:center;gap:15px;width:100%;min-height:82px;padding:13px 17px;border:1px solid #35475a;border-radius:13px;background:#1a2939;color:#eaf0f5;text-align:left;font:inherit;cursor:pointer;transition:background .18s,border-color .18s,transform .18s,box-shadow .18s}
+#app .transaction-type-option:hover{transform:translateY(-1px);border-color:#688a91;background:#203344;box-shadow:0 7px 20px #08121d55}
+#app .transaction-type-icon{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:12px}
+#app .transaction-type-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app .transaction-income .transaction-type-icon{background:#173c35;color:#77d9b2}
+#app .transaction-expense .transaction-type-icon{background:#422c35;color:#f19aa0}
+#app .transaction-transfer .transaction-type-icon{background:#263750;color:#9fc2ff}
+#app .transaction-type-copy{display:flex;flex:1;flex-direction:column;gap:4px}
+#app .transaction-type-copy strong{font-size:14px;font-weight:700}
+#app .transaction-type-copy small{color:#91a3b5;font-size:11px;font-weight:400}
+#app .transaction-type-arrow{color:#7f91a3;font-size:24px;line-height:1}
+#app .transaction-step-footer{display:flex;justify-content:flex-end;padding-top:2px}
+#app .transaction-step-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid #35475a}
+#app .transaction-step-detail-head .transaction-step-kicker{margin-bottom:7px}
+#app .transaction-change-type{flex:none;padding:7px 10px;border:1px solid #405268;border-radius:8px;background:#1a2939;color:#b7c7d5;font-size:11px;font-weight:600}
+#app .transaction-change-type:hover{border-color:#83d6c1;color:#83d6c1}
 #app .transaction-step-details .field-grid{margin-top:0}
-@media(max-width:560px){#app .transaction-type-options{grid-template-columns:1fr;gap:8px}#app .transaction-type-option{min-height:58px}}
+#app .transaction-step-details .dialog-form-field[hidden]{display:none!important}
+@media(max-width:560px){#app .dialog.dialog-form:has([data-transaction-step]){padding:22px 17px 18px}#app .transaction-step-intro h4,#app .transaction-step-detail-head h4{font-size:18px}#app .transaction-type-option{min-height:72px;padding:11px 13px}#app .transaction-step-detail-head{align-items:flex-start}}
