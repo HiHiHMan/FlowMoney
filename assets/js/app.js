@@ -810,7 +810,30 @@ function chatSend(form){
      const actions=document.createElement("div");actions.className="chat-match-actions";
      const yes=document.createElement("button");yes.type="button";yes.className="btn primary";yes.textContent="ยืนยันบันทึก";
      const no=document.createElement("button");no.type="button";no.className="btn";no.textContent="ยกเลิก";
-     yes.onclick=()=>confirmAction("ยืนยันการเพิ่มธุรกรรม","ต้องการบันทึก “"+transaction.description+"” ในหมวด “"+candidate.subcategoryName+"” ใช่หรือไม่?",()=>{db.transactions.push(transaction);persist();drawWindows();actions.remove();if(sentBubble){const status=document.createElement("small");status.className="chat-save-status";status.setAttribute("aria-label","บันทึกรายการแล้ว");const check=document.createElement("span");check.className="chat-save-check";check.setAttribute("aria-hidden","true");check.textContent="✓";const label=document.createElement("span");label.textContent="บันทึกรายการแล้ว";status.append(check,label);sentBubble.append(status)}},"เพิ่มธุรกรรมเรียบร้อยแล้ว");
+     yes.onclick=()=>confirmAction("ยืนยันการเพิ่มธุรกรรม","ต้องการบันทึก “"+transaction.description+"” ในหมวด “"+candidate.subcategoryName+"” ใช่หรือไม่?",()=>{
+      db.transactions.push(transaction);persist();drawWindows();actions.remove();
+      detail.replaceChildren();detail.className="chat-match-details chat-receipt";
+      const receiptHead=document.createElement("div");receiptHead.className="chat-receipt-head";
+      const receiptMark=document.createElement("span");receiptMark.className="chat-receipt-mark";receiptMark.textContent="✓";
+      const receiptTitle=document.createElement("div");receiptTitle.className="chat-receipt-title";
+      const receiptTitleStrong=document.createElement("strong");receiptTitleStrong.textContent="บันทึกสำเร็จ";
+      const receiptTitleSmall=document.createElement("small");receiptTitleSmall.textContent="บันทึกธุรกรรมลงบัญชีแล้ว";
+      receiptTitle.append(receiptTitleStrong,receiptTitleSmall);receiptHead.append(receiptMark,receiptTitle);
+      const receiptAmount=document.createElement("div");receiptAmount.className="chat-receipt-amount "+(type==="income"?"is-income":"is-expense");
+      const receiptAmountLabel=document.createElement("small");receiptAmountLabel.textContent=type==="income"?"รายรับ":"รายจ่าย";
+      const receiptAmountValue=document.createElement("strong");receiptAmountValue.textContent=(type==="income"?"+":"−")+money(transaction.amount);
+      receiptAmount.append(receiptAmountLabel,receiptAmountValue);
+      const receiptRows=document.createElement("div");receiptRows.className="chat-receipt-rows";
+      const addReceiptRow=(label,value)=>{const row=document.createElement("div");row.className="chat-receipt-row";const key=document.createElement("span");key.textContent=label;const val=document.createElement("strong");val.textContent=value||"—";row.append(key,val);receiptRows.append(row)};
+      addReceiptRow("รายการ",transaction.description);
+      addReceiptRow("หมวดหมู่",candidate.categoryName+" / "+candidate.subcategoryName);
+      addReceiptRow("บัญชี",account?.name||account?.accountName||"ไม่ระบุบัญชี");
+      addReceiptRow("วันที่",transaction.date);
+      addReceiptRow("เวลา",transaction.time);
+      if(phraseKey)addReceiptRow("การเรียนรู้","จดจำหมวดหมู่นี้ไว้แล้ว");
+      detail.append(receiptHead,receiptAmount,receiptRows);applyLanguage(detail);
+      if(sentBubble){const status=document.createElement("small");status.className="chat-save-status";status.setAttribute("aria-label","บันทึกรายการแล้ว");const check=document.createElement("span");check.className="chat-save-check";check.setAttribute("aria-hidden","true");check.textContent="✓";const label=document.createElement("span");label.textContent="บันทึกรายการแล้ว";status.append(check,label);sentBubble.append(status)}
+     },"เพิ่มธุรกรรมเรียบร้อยแล้ว");
      no.onclick=()=>{detail.textContent="ยกเลิกการบันทึกธุรกรรมแล้ว แต่ระบบยังจดจำหมวดหมู่ที่คุณเลือกไว้สำหรับครั้งต่อไป";actions.remove();applyLanguage(detail)};
      actions.append(yes,no);box.append(detail,actions);applyLanguage(box);
     };
