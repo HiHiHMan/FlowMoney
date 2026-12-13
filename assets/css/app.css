@@ -2868,3 +2868,41 @@ body[data-theme="light"] #app .budget-row.debt-card{background:linear-gradient(1
   }
 }
 
+
+
+/* Disabled transaction selectors use a neutral gray theme. */
+#app .dialog.dialog-form:has(input[name="type"]) .dialog-form-field.is-disabled .form-select{
+  opacity:1!important;
+  border-color:#454d56!important;
+  background:#252b32!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+#app .dialog.dialog-form:has(input[name="type"]) .dialog-form-field.is-disabled .form-select-trigger{
+  color:#a0a8b1!important;
+  border-color:#454d56!important;
+  background:#252b32!important;
+  box-shadow:none!important;
+  cursor:not-allowed!important;
+}
+#app .dialog.dialog-form:has(input[name="type"]) .dialog-form-field.is-disabled .form-select-trigger>span:before{
+  background:#89939e!important;
+  box-shadow:none!important;
+}
+#app .dialog.dialog-form:has(input[name="type"]) .dialog-form-field.is-disabled .form-select-trigger>i{
+  border-color:#59636e!important;
+  background:#343c45!important;
+}
+#app .dialog.dialog-form:has(input[name="type"]) .dialog-form-field.is-disabled .form-select-trigger>i:before{
+  border-color:#9aa4ae!important;
+}
+#app .dialog.dialog-form:has(input[name="type"]) .dialog-form-field.is-disabled .form-select-menu{
+  border-color:#454d56!important;
+  background:#252b32!important;
+  box-shadow:none!important;
+}
+#app .dialog.dialog-form:has(input[name="type"]) .dialog-form-field.is-disabled .form-select-option{
+  color:#89939e!important;
+  background:transparent!important;
+  cursor:not-allowed!important;
+}
