@@ -762,9 +762,17 @@ function chatCategoryMatches(message){
  })).filter(item=>item.score>0||item.isLearned).sort((a,b)=>b.rankScore-a.rankScore||b.score-a.score||b.wordScore-a.wordScore||a.subcategoryName.length-b.subcategoryName.length);
 }
 function chatTransactionType(message){
- if(/โอน|ย้ายเงิน|โอนเงิน/.test(message))return "transfer";
- if(/รายรับ|รับเงิน|ได้เงิน|เงินเข้า|ขายได้|รับชำระ/.test(message))return "income";
- if(/รายจ่าย|จ่าย|ซื้อ|ชำระ|ค่า/.test(message))return "expense";
+ const text=String(message||"").toLocaleLowerCase("th").normalize("NFC");
+ if(/โอน|ย้ายเงิน|โอนเงิน/.test(text))return "transfer";
+ const income=/รายรับ|รับเงิน|ได้รับ|ได้เงิน|เงินเข้า|ขายได้|รับชำระ|(?<!ไม่)ได้/.test(text);
+ const expense=/รายจ่าย|จ่าย|ซื้อ|ชำระ|เสียเงิน|เงินออก|ค่าใช้จ่าย/.test(text);
+ if(income&&!expense)return "income";
+ if(expense&&!income)return "expense";
+ if(income&&expense){
+  const incomeIndex=Math.max(text.lastIndexOf("รายรับ"),text.lastIndexOf("รับเงิน"),text.lastIndexOf("ได้รับ"),text.lastIndexOf("ได้เงิน"),text.lastIndexOf("เงินเข้า"),text.lastIndexOf("ขายได้"),text.lastIndexOf("รับชำระ"),text.search(/(?<!ไม่)ได้/));
+  const expenseIndex=Math.max(text.lastIndexOf("รายจ่าย"),text.lastIndexOf("จ่าย"),text.lastIndexOf("ซื้อ"),text.lastIndexOf("ชำระ"),text.lastIndexOf("เสียเงิน"),text.lastIndexOf("เงินออก"),text.lastIndexOf("ค่าใช้จ่าย"));
+  return incomeIndex>expenseIndex?"income":"expense";
+ }
  return "expense";
 }
 function chatSend(form){
