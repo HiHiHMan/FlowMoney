@@ -31,7 +31,7 @@ Object.assign(translations,{
 });
 
 function languageDictionary(){
- const language=db?.language==="en"?"en":"th";
+ const language=uiLanguage;
  return language==="en"?translations:Object.fromEntries(Object.entries(translations).map(([thai,english])=>[english,thai]));
 }
 function translateText(value){
@@ -69,7 +69,7 @@ function translateText(value){
  for(const [pattern,replacement] of patterns)if(pattern.test(value))return value.replace(pattern,replacement);
  return value;
 }
-function dateLocale(){return db?.language==="en"?"en-US":"th-TH"}
+function dateLocale(){return uiLanguage==="en"?"en-US":"th-TH"}
 function updateClockLanguage(){
  const today=$("#today"),clock=$("#clock"),locale=dateLocale(),now=new Date();
  if(today)today.textContent=new Intl.DateTimeFormat(locale,{dateStyle:"medium"}).format(now);
@@ -103,7 +103,7 @@ function bindCustomSelects(root){
 }
 const date=()=>new Date().toISOString().slice(0,10),time=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`},uid=()=>Math.random().toString(36).slice(2,9);
 const formatDateDisplay=value=>{const parts=String(value||"").split("-");return parts.length===3&&parts.every(Boolean)?`${parts[2]}-${parts[1]}-${parts[0]}`:"—"};
-let db,windows=[],z=10,active=null,drag=null,columnWidths=[null,null];
+let db,uiLanguage="th",windows=[],z=10,active=null,drag=null,columnWidths=[null,null];
 let firebaseServices=null,firebaseApi=null,currentUser=null,cloudReady=false,stopWorkspace=null,stopConnection=null,firebaseSocketConnected=false,rootDataReady=false;
 let authCheckStartedAt=Date.now();
 function waitAuthCheckMinimum(){const remaining=2000-(Date.now()-authCheckStartedAt);return remaining>0?new Promise(resolve=>setTimeout(resolve,remaining)):Promise.resolve();}
@@ -598,7 +598,7 @@ function openAuth(){hideAuthCheck();const panel=$("#auth-panel");if(panel)panel.
 function closeAuth(){const panel=$("#auth-panel");if(!currentUser||!rootDataReady)return;if(panel)panel.hidden=true}
 function setAuthMode(){const form=$("#auth-form");if(form)form.dataset.mode="login";}
 function emptyWorkspace(){
- return {language:"th",accounts:[],budgets:[],customTables:[],debts:[],priorities:[],transactions:[],categories:[],taxSettings:{},taxSettingsByAccount:{},taxClassifications:{}};
+ return {accounts:[],budgets:[],customTables:[],debts:[],priorities:[],transactions:[],categories:[],taxSettings:{},taxSettingsByAccount:{},taxClassifications:{}};
 }
 function workspaceList(value){
  if(Array.isArray(value))return value;
@@ -623,7 +623,7 @@ function serializeRootData(value){
  const output={};
  for(const key of ["accounts","budgets","customTables","debts","priorities","transactions"])output[key]=Array.isArray(value[key])?value[key]:[];
  output.categories=Array.isArray(value.categories)?value.categories:[];
- for(const key of ["language","taxSettings","taxSettingsByAccount","taxClassifications","taxSelectedYear","taxSelectedAccount"])if(value[key]!==undefined)output[key]=value[key];
+ for(const key of ["taxSettings","taxSettingsByAccount","taxClassifications","taxSelectedYear","taxSelectedAccount"])if(value[key]!==undefined)output[key]=value[key];
  return output;
 }
 function updateFirebaseConnectionStatus(){
@@ -747,10 +747,10 @@ function applyTheme(theme){const selected=theme==="light"?"light":"dark";documen
 function start(){
  db=emptyWorkspace();
  const languageGroup=$("#language-toggle");
- languageGroup?.querySelectorAll('input[name="language"]').forEach(input=>input.onchange=()=>{if(!input.checked)return;db.language=input.value;persist();drawWindows();applyLanguage(document);updateClockLanguage();});
+ languageGroup?.querySelectorAll('input[name="language"]').forEach(input=>input.onchange=()=>{if(!input.checked)return;uiLanguage=input.value;localStorage.setItem("flowmoney.language",uiLanguage);drawWindows();applyLanguage(document);updateClockLanguage();});
  restoreLocalCache();
- applyTheme(localStorage.getItem("flowmoney.theme")||"dark");
- languageGroup?.querySelectorAll('input[name="language"]').forEach(input=>{input.checked=input.value===(db.language==="en"?"en":"th")});
+ uiLanguage=localStorage.getItem("flowmoney.language")==="en"?"en":"th";\n  applyTheme(localStorage.getItem("flowmoney.theme")||"dark");
+ languageGroup?.querySelectorAll('input[name="language"]').forEach(input=>{input.checked=input.value===uiLanguage});
  applyLanguage(document);
  setupFirebase();
  document.querySelectorAll('input[name="theme"]').forEach(input=>input.addEventListener("change",()=>{if(input.checked)applyTheme(input.value)}));
