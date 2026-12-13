@@ -3973,3 +3973,72 @@ body[data-theme="light"] @media(max-width:760px){}
  .dock.is-open{transform:translateX(0)}
  .dock-menu-toggle{display:none!important}
 }
+
+
+/* Mobile transaction toolbar: give search the full row and usable width */
+@media(max-width:760px){
+ #app .window .window-body .transaction-toolbar{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:stretch;
+  gap:9px;
+  width:100%;
+  margin:0 0 14px;
+  padding:0;
+ }
+ #app .window .window-body .transaction-toolbar>[data-search]{
+  grid-column:1/-1;
+  display:block;
+  width:100%!important;
+  min-width:0!important;
+  min-height:46px;
+  box-sizing:border-box;
+  padding:11px 14px;
+  font-size:14px;
+  border-radius:11px;
+ }
+ #app .window .window-body .transaction-toolbar .transaction-toolbar-filter{
+  grid-column:1;
+  min-width:0;
+  width:100%;
+ }
+ #app .window .window-body .transaction-toolbar .transaction-toolbar-filter>*{
+  width:100%;
+  min-width:0;
+ }
+ #app .window .window-body .transaction-toolbar .transaction-toolbar-filter button,
+ #app .window .window-body .transaction-toolbar .transaction-toolbar-filter select{
+  width:100%;
+  min-width:0;
+  min-height:42px;
+  box-sizing:border-box;
+ }
+ #app .window .window-body .transaction-toolbar .financial-year-field{
+  grid-column:2;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:7px;
+  min-width:0;
+  margin:0;
+  white-space:nowrap;
+ }
+ #app .window .window-body .transaction-toolbar .financial-year-select{
+  flex:1;
+  min-width:0;
+  max-width:100%;
+  height:42px;
+  box-sizing:border-box;
+ }
+ #app .window .window-body .transaction-toolbar>[data-add="transaction"]{
+  grid-column:1/-1;
+  width:100%;
+  min-height:44px;
+  justify-content:center;
+  margin:0;
+ }
+}
+@media(max-width:380px){
+ #app .window .window-body .transaction-toolbar .financial-year-field>span{font-size:11px}
+ #app .window .window-body .transaction-toolbar{column-gap:7px}
+}
