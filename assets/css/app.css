@@ -2957,14 +2957,8 @@ body[data-theme="light"] #app .budget-row.debt-card{background:linear-gradient(1
 }
 
 
-/* Inactive transaction inputs: subtle desaturation and reduced opacity. */
-#app .dialog-form-field.is-disabled input,
-#app .dialog-form-field.is-disabled select,
-#app .dialog-form-field.is-disabled textarea,
-#app .dialog-form-field.is-disabled .form-select,
-#app .dialog-form-field.is-disabled .form-select-trigger,
-#app .dialog-form-field.is-disabled .date-picker-field,
-#app .dialog-form-field.is-disabled .fm-date-trigger{
-  filter:grayscale(10%)!important;
-  opacity:.5!important;
+/* Inactive transaction fields. */
+#app .dialog-form-field.is-disabled{
+  filter:grayscale(10%);
+  opacity:.5;
 }
