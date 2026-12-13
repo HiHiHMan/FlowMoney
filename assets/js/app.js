@@ -584,8 +584,8 @@ function showAuthCheck(title="กำลังตรวจสอบสถาน�
  if(!screen)return;
  const heading=screen.querySelector("[data-auth-check-title]");
  const description=screen.querySelector("[data-auth-check-detail]");
- if(heading)heading.textContent=title;
- if(description)description.textContent=detail;
+ if(heading){heading.textContent=title;applyLanguage(heading)}
+ if(description){description.textContent=detail;applyLanguage(description)}
  screen.hidden=false;
 }
 function hideAuthCheck(){const screen=$("#auth-check-screen");if(screen)screen.hidden=true;}
@@ -651,7 +651,7 @@ async function handleFirebaseUser(user){
  if(!user){
   await waitAuthCheckMinimum();
   if(currentUser)return;
-  hideAuthCheck();db=emptyWorkspace();$("#app").hidden=true;if(status){status.textContent="● ยังไม่ได้เข้าสู่ระบบ";applyLanguage(status)}if(authButton){authButton.innerHTML=`<svg class="auth-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-6"/></svg><span>เข้าสู่ระบบ</span>`;
+  hideAuthCheck();db=emptyWorkspace();$("#app").hidden=true;if(status){status.textContent="● ยังไม่ได้เข้าสู่ระบบ";applyLanguage(status)}if(authButton){authButton.innerHTML=`<svg class="auth-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-6"/></svg><span>เข้าสู่ระบบ</span>`;applyLanguage(authButton)}
   setAuthMode("login");openAuth();drawWindows();updateFirebaseConnectionStatus();return;
  }
  showAuthCheck("ยืนยันบัญชีแล้ว","กำลังโหลดข้อมูล Workspace จาก Firebase…");
