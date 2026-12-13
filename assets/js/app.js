@@ -1,4 +1,4 @@
-const $=(s,r=document)=>r.querySelector(s),$=(s,r=document)=>[...r.querySelectorAll(s)];
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const translations={
  "ภาพรวม":"Overview","ภาพรวมการเงิน":"Financial Overview","ธุรกรรม":"Transactions","จัดการหมวดหมู่":"Manage Categories","Priority":"Priority","งบประมาณ":"Budgets","บัญชี":"Accounts","หนี้สิน":"Debts","การเงินร้านค้า":"Business Finance","ร้านค้า":"Shop","คำนวณภาษี":"Tax Calculator",
  "พื้นที่จัดการการเงิน":"Your Finance Workspace","ในแบบของคุณ":"Your Way","จัดหน้าต่างเป็นสองคอลัมน์ ลากหัวหน้าต่างเพื่อสลับตำแหน่ง หรือขยายเต็มพื้นที่ทำงาน":"Arrange windows in two columns, drag headers to reorder, or maximize your workspace.","ลากหน้าต่างไปวางบนอีกหน้าต่างเพื่อสลับตำแหน่ง":"Drag a window onto another to swap positions","ปุ่ม □ เพื่อขยายเต็มพื้นที่ และกดอีกครั้งเพื่อคืนค่า":"Use □ to maximize, then again to restore",
