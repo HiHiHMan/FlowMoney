@@ -35,7 +35,7 @@ function languageDictionary(){
  return language==="en"?translations:Object.fromEntries(Object.entries(translations).map(([thai,english])=>[english,thai]));
 }
 function translateText(value){
- const dictionary=languageDictionary(),language=db?.language==="en"?"en":"th";
+ const dictionary=languageDictionary(),language=uiLanguage==="en"?"en":"th";
  if(dictionary[value]!==undefined)return dictionary[value];
  const patterns=language==="en"?[
   [/^(\d+) รายการ$/,"$1 records"],
@@ -76,7 +76,7 @@ function updateClockLanguage(){
  if(clock)clock.textContent=new Intl.DateTimeFormat(locale,{hour:"2-digit",minute:"2-digit"}).format(now);
 }
 function applyLanguage(root=document){
- const language=db?.language==="en"?"en":"th";
+ const language=uiLanguage==="en"?"en":"th";
  const dictionary=languageDictionary();
  const languageOptions=$("#language-toggle")?.querySelectorAll('input[name="language"]');languageOptions?.forEach(input=>{input.checked=input.value===language});const languageGroup=$("#language-toggle");if(languageGroup)languageGroup.setAttribute("aria-label",language==="en"?"Language":"ภาษา");
  document.documentElement.lang=language;
