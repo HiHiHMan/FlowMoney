@@ -728,7 +728,7 @@ async function processReceipt(file){
  }catch(error){status.textContent=error.message+" · ภาพยังไม่ถูกบันทึก กรุณาลองใหม่เมื่อเชื่อมต่อบริการ OCR";applyLanguage(status);status.classList.add("error")}
 }
 function normalizeChatMatchText(value){
- return String(value||"").toLocaleLowerCase("th").normalize("NFC").replace(/[0-9][0-9,]*(?:\.[0-9]{1,2})?/g,"").replace(/บาท|บันทึกรายการ|บันทึก|รายการ|จำนวน/g,"").replace(/[\s.,!?、，。:;'"“”‘’()[\]{}<>_\-\/\\]+/g,"").trim();
+ return String(value||"").toLocaleLowerCase("th").normalize("NFC").replace(/[0-9][0-9,]*(?:\.[0-9]{1,2})?/g,"").replace(/บาท|บันทึกรายการ|บันทึก|รายการ|จำนวน|ซื้อ|จ่าย|ชำระ/g,"").replace(/[\s.,!?、，。:;'"“”‘’()[\]{}<>_\-\/\\]+/g,"").trim();
 }
 function chatCharacterScore(query,candidate){
  const source=Array.from(query),target=Array.from(candidate);
@@ -740,7 +740,7 @@ function chatCharacterScore(query,candidate){
  return matched/source.length;
 }
 function chatLearningKey(message){
- return normalizeChatMatchText(message).replace(/ซื้อ|จ่าย|ชำระ|บันทึก|เก็บเงิน|ออมเงิน|ออม|ลงทุน|รับเงิน|ได้เงิน|เงินเข้า|ขายได้|รับชำระ|รายรับ|รายจ่าย/g,"").slice(0,80);
+ return normalizeChatMatchText(message).slice(0,80);
 }
 function chatCategoryMatches(message){
  const query=normalizeChatMatchText(message),learningKey=chatLearningKey(message);
