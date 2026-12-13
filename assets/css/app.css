@@ -3704,9 +3704,14 @@ body[data-theme="light"] #app .budget-progress{background:rgba(40,60,50,.13)}
 #app .finance-chart-legend i{width:8px;height:8px;border-radius:3px;display:inline-block}
 #app .finance-chart-legend i.income{background:#27b77a}#app .finance-chart-legend i.expense{background:#ef5350}
 #app .finance-chart-scroll{width:100%;overflow-x:auto;overflow-y:hidden}
-#app .finance-chart-svg{display:block;width:100%;min-width:620px;height:auto;max-height:250px;overflow:visible}
+#app .finance-chart-svg{display:block;width:100%;min-width:620px;height:auto;max-height:300px;overflow:visible}
 #app .finance-chart-grid{stroke:var(--border);stroke-width:1;stroke-dasharray:3 4}
-#app .finance-chart-axis{fill:var(--muted);font-size:9px}
-#app .finance-chart-label{fill:var(--muted);font-size:9px}
-#app .finance-chart-income{fill:#27b77a}#app .finance-chart-expense{fill:#ef5350}
+#app .finance-chart-axis{fill:var(--muted);font-size:10px}
+#app .finance-chart-axis-line{stroke:var(--muted);stroke-width:1.2;opacity:.8}
+#app .finance-chart-label{fill:var(--muted);font-size:10px}
+#app .finance-chart-line{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#app .finance-chart-line.income{stroke:#27b77a}#app .finance-chart-line.expense{stroke:#ef5350}
+#app .finance-chart-point{stroke:var(--surface);stroke-width:1.5}
+#app .finance-chart-point.income{fill:#27b77a}#app .finance-chart-point.expense{fill:#ef5350}
+#app .finance-chart-axis-caption{display:flex;justify-content:space-between;margin:2px 4px 0;color:var(--muted);font-size:10px}
 @media(max-width:600px){#app .finance-chart-card{padding:12px}#app .finance-chart-head{display:block}#app .finance-chart-controls{margin-top:12px;justify-content:space-between}}
