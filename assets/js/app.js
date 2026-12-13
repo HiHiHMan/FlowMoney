@@ -30,6 +30,45 @@ Object.assign(translations,{
  "บันทึกรายการเรียบร้อยแล้ว":"Record saved successfully","บันทึกรายการแล้ว":"Record saved","รายการจากสลิป":"Receipt transaction","กรุณาตรวจสอบรายการและจำนวนเงิน":"Please review the description and amount","ยืนยันการเพิ่มธุรกรรม":"Confirm Add Transaction","เพิ่มธุรกรรมเรียบร้อยแล้ว":"Transaction added successfully","กรุณาเลือกไฟล์ภาพสลิป":"Please select a receipt image","รองรับ JPG, PNG, WEBP":"JPG, PNG, and WEBP supported","กำลังส่งภาพให้ระบบอ่านข้อมูล…":"Sending image for processing…","อ่านข้อมูลเสร็จแล้ว กรุณาตรวจสอบก่อนยืนยันบันทึก":"Extraction complete. Review before confirming","ยืนยันการเพิ่มข้อมูล":"Confirm Add Record","เพิ่มข้อมูล":"Add Record","บันทึกการแก้ไข":"Save Changes","เรียบร้อยแล้ว":"Done","ต้องการออกจากระบบหรือไม่?":"Sign out?","กำลังเข้าสู่ระบบ…":"Signing in…","Firebase ไม่พร้อม":"Firebase unavailable"
 });
 
+Object.assign(translations,{
+ "จัดลำดับความสำคัญ":"Priority",
+ "หมวดหมู่พิเศษ":"Special",
+ "พื้นที่ทำงานส่วนตัว":"PERSONAL WORKSPACE",
+ "พื้นที่ทำงาน":"WORKSPACE",
+ "การเงินของคุณ พื้นที่ของคุณ":"YOUR MONEY, YOUR SPACE",
+ "สถานะการเชื่อมต่อ Firebase":"Firebase Connection",
+ "โหมดมืด":"Dark",
+ "โหมดสว่าง":"Light",
+ "ข้อมูลในเครื่อง":"Local data",
+ "พื้นที่ทำงานส่วนตัวที่ปลอดภัย":"SECURE PERSONAL WORKSPACE",
+ "หน้าแรก FlowMoney":"FlowMoney home",
+ "แชต AI":"AI Chat",
+ "อีเมลสำหรับเข้าสู่ระบบ":"Account Email",
+ "ชื่อบัญชี":"Account name",
+ "กำลังเชื่อมต่อ":"Connecting",
+ "ไม่ได้เชื่อมต่อ":"Disconnected",
+ "เชื่อมต่อแล้ว":"Connected",
+ "เชื่อมต่อแล้ว · ยังไม่ได้เข้าสู่ระบบ":"Connected · Signed out",
+ "เชื่อมต่อแล้ว · กำลังตรวจสอบข้อมูล":"Connected · Checking data",
+ "● กำลังตรวจสอบสถานะการเข้าสู่ระบบ…":"● Checking sign-in status…",
+ "● Firebase ไม่พร้อม":"● Firebase unavailable",
+ "● ข้อมูลในเครื่อง":"● Local data",
+ "● ยังไม่ได้เข้าสู่ระบบ":"● Signed out",
+ "40(1) เงินเดือน":"40(1) Salary",
+ "40(8) ธุรกิจ / ค้าขาย":"40(8) Business / Trading",
+ "กรุณาเลือกบัญชีต้นทางและปลายทางให้แตกต่างกัน":"Please choose different source and destination accounts.",
+ "กรุณาเลือกประเภทก่อนบันทึก":"Please select a transaction type before saving.",
+ "ปิด":"Close",
+ "ยังไม่ระบุ":"Not specified",
+ "เลือกสี":"Choose color",
+ "บัญชีที่เลือก:":"Selected account:",
+ "· เจ้าของบัญชี:":"· Account owner:",
+ "· แสดงเฉพาะรายการรายรับที่ผูกกับบัญชีนี้":"· Only income transactions linked to this account",
+ "รูปแบบผลลัพธ์ไม่ถูกต้อง":"Invalid response format",
+ "ระบบอ่านสลิปไม่สำเร็จ":"Receipt processing failed",
+ "· ภาพยังไม่ถูกบันทึก กรุณาลองใหม่เมื่อเชื่อมต่อบริการ OCR":"· The image was not saved. Try again when the OCR service is connected."
+});
+
 function languageDictionary(){
  const language=uiLanguage;
  return language==="en"?translations:Object.fromEntries(Object.entries(translations).map(([thai,english])=>[english,thai]));
@@ -80,6 +119,7 @@ function applyLanguage(root=document){
  const dictionary=languageDictionary();
  const languageOptions=$("#language-toggle")?.querySelectorAll('input[name="language"]');languageOptions?.forEach(input=>{input.checked=input.value===language});const languageGroup=$("#language-toggle");if(languageGroup)languageGroup.setAttribute("aria-label",language==="en"?"Language":"ภาษา");
  document.documentElement.lang=language;
+ document.title=translateText(document.title);
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
  for(const node of nodes){const raw=node.nodeValue,trimmed=raw.trim();const translated=translateText(trimmed);if(translated!==trimmed)node.nodeValue=raw.replace(trimmed,translated);}
@@ -108,7 +148,7 @@ let firebaseServices=null,firebaseApi=null,currentUser=null,cloudReady=false,sto
 let authCheckStartedAt=Date.now();
 function waitAuthCheckMinimum(){const remaining=2000-(Date.now()-authCheckStartedAt);return remaining>0?new Promise(resolve=>setTimeout(resolve,remaining)):Promise.resolve();}
 const definitions={
- dashboard:["chart","ภาพรวมการเงิน",760,500],transactions:["receipt","ธุรกรรม",800,500],categories:["tags","จัดการหมวดหมู่",700,520],priority:["list-checks","Priority",620,440],budgets:["wallet","งบประมาณ",600,410],accounts:["landmark","บัญชี",580,390],debts:["hand-coins","หนี้สิน",650,420],business:["store","การเงินร้านค้า",680,440],tax:["calculator","คำนวณภาษี",900,680]
+ dashboard:["chart","ภาพรวมการเงิน",760,500],transactions:["receipt","ธุรกรรม",800,500],categories:["tags","จัดการหมวดหมู่",700,520],priority:["list-checks","จัดลำดับความสำคัญ",620,440],budgets:["wallet","งบประมาณ",600,410],accounts:["landmark","บัญชี",580,390],debts:["hand-coins","หนี้สิน",650,420],business:["store","การเงินร้านค้า",680,440],tax:["calculator","คำนวณภาษี",900,680]
 };
 const semanticIconPaths={
  chart:'<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-5 5"/><path d="M15 9h4v4"/>',
@@ -228,7 +268,7 @@ function content(id){
   const renderCategoryGroup=group=>`<section class="category-group" style="border-left-color:${esc(group.color||"#64748b")}"><div class="category-group-head"><div class="category-group-title"><span class="category-badge category-badge-group">${esc(group.name)}</span></div><label class="category-color-control" title="เปลี่ยนสีหมวดหมู่หลัก"><input type="color" value="${esc(group.color||"#38bdf8")}" data-category-group-color="${group.id}" aria-label="เลือกสี ${esc(group.name)}"></label>${isDebtCategory(group)?"":`<button class="btn" data-category-add-child="${group.id}">＋ เพิ่มหมวดหมู่ย่อย</button><button type="button" class="category-delete category-delete-group" data-category-delete-group="${group.id}" aria-label="ลบหมวดหมู่หลัก ${esc(group.name)} และหมวดหมู่ย่อยทั้งหมด" title="ลบหมวดหมู่หลัก ${esc(group.name)} และหมวดหมู่ย่อยทั้งหมด">×</button>`}</div><div class="category-children">${(group.children||[]).map(child=>`<div class="category-child"><span class="category-badge category-badge-child"><span class="category-color-dot" aria-hidden="true" style="--dot-color:${esc(group.color||"#64748b")};display:inline-block;width:10px;height:10px;min-width:10px;border-radius:50%;background-color:${esc(group.color||"#64748b")};margin-right:7px;vertical-align:middle"></span>${esc(child.name)}</span>${isDebtCategory(group)?"":`<button type="button" class="category-delete category-delete-child" data-category-delete="${group.id}:${child.id}" aria-label="ลบหมวดหมู่ย่อย ${esc(child.name)}" title="ลบหมวดหมู่ย่อย ${esc(child.name)}">×</button>`}</div>`).join("")||`<div class="muted category-empty">ยังไม่มีหมวดหมู่ย่อย</div>`}</div></section>`;
   const categories=db.categories||[];
   const debtCategory=categories.find(isDebtCategory);
-  return `<h2>จัดการหมวดหมู่</h2><div class="subline">จัดการหมวดหมู่หลัก 8 ด้านและหมวดหมู่ย่อยสำหรับวางแผนการเงิน</div><div class="section-title"><h3>หมวดหมู่ทั้งหมด</h3><button type="button" class="btn primary add-button" data-category-add-group>＋ เพิ่มหมวดหมู่หลัก</button></div><div class="category-groups">${categories.filter(group=>!isDebtCategory(group)).map(renderCategoryGroup).join("")}</div>${debtCategory?`<div class="category-special-divider"><span>special</span></div><div class="category-groups-special">${renderCategoryGroup(debtCategory)}</div>`:""}`;
+  return `<h2>จัดการหมวดหมู่</h2><div class="subline">จัดการหมวดหมู่หลัก 8 ด้านและหมวดหมู่ย่อยสำหรับวางแผนการเงิน</div><div class="section-title"><h3>หมวดหมู่ทั้งหมด</h3><button type="button" class="btn primary add-button" data-category-add-group>＋ เพิ่มหมวดหมู่หลัก</button></div><div class="category-groups">${categories.filter(group=>!isDebtCategory(group)).map(renderCategoryGroup).join("")}</div>${debtCategory?`<div class="category-special-divider"><span>หมวดหมู่พิเศษ</span></div><div class="category-groups-special">${renderCategoryGroup(debtCategory)}</div>`:""}`;
  }
  if(id==="priority"){
   const priorities=(db.priorities||[]).filter(item=>String(item.id)!=="p9").slice().sort((a,b)=>(parseInt(String(a.rank||"").replace("P",""),10)||0)-(parseInt(String(b.rank||"").replace("P",""),10)||0));
@@ -562,14 +602,14 @@ function showReceiptDraft(data,log){
  const item=receiptDraft(data),box=document.createElement("div");box.className="confirm-box";
  const fields=[["description","รายการ",item.description],["amount","จำนวนเงิน",item.amount],["date","วันที่",item.date],["time","เวลา",item.time]];
  box.innerHTML='<b>ตรวจสอบข้อมูลจากสลิป</b><div class="receipt-fields">'+fields.map(([key,label,value])=>'<label>'+label+'<input data-field="'+key+'" value="'+esc(value)+'" '+(key==="amount"?'type="number" step="0.01" min="0"':'')+'></label>').join("")+'</div><div class="receipt-actions"><button class="btn primary" type="button" data-receipt-confirm>ยืนยันบันทึก</button><button class="btn" type="button" data-receipt-cancel>ยกเลิก</button></div>';
- applyLanguage(box);box.querySelector("[data-receipt-confirm]").onclick=()=>{for(const [key] of fields){const input=box.querySelector('[data-field="'+key+'"]');item[key]=key==="amount"?Number(input.value):input.value}if(!item.description||!(item.amount>0)){toast("กรุณาตรวจสอบรายการและจำนวนเงิน");return}confirmAction("ยืนยันการเพิ่มธุรกรรม",`ต้องการบันทึก “${item.description}” ใช่หรือไม่?`,()=>{db.transactions.push(item);persist();drawWindows();box.innerHTML="<b>บันทึกรายการเรียบร้อยแล้ว</b>"},"เพิ่มธุรกรรมเรียบร้อยแล้ว")};
+ applyLanguage(box);box.querySelector("[data-receipt-confirm]").onclick=()=>{for(const [key] of fields){const input=box.querySelector('[data-field="'+key+'"]');item[key]=key==="amount"?Number(input.value):input.value}if(!item.description||!(item.amount>0)){toast("กรุณาตรวจสอบรายการและจำนวนเงิน");return}confirmAction("ยืนยันการเพิ่มธุรกรรม",`ต้องการบันทึก “${item.description}” ใช่หรือไม่?`,()=>{db.transactions.push(item);persist();drawWindows();box.innerHTML="<b>บันทึกรายการเรียบร้อยแล้ว</b>";applyLanguage(box)},"เพิ่มธุรกรรมเรียบร้อยแล้ว")};
  box.querySelector("[data-receipt-cancel]").onclick=()=>box.remove();log.append(box);applyLanguage(box);log.scrollTop=log.scrollHeight;
 }
 async function processReceipt(file){
- const log=$("[data-chat-log]"),bubble=(s,cls="bot")=>{const el=document.createElement("div");el.className="bubble "+cls;el.textContent=s;log.append(el);return el};
+ const log=$("[data-chat-log]"),bubble=(s,cls="bot")=>{const el=document.createElement("div");el.className="bubble "+cls;el.textContent=s;applyLanguage(el);log.append(el);return el};
  if(!file||!file.type.startsWith("image/")){toast("กรุณาเลือกไฟล์ภาพสลิป");return}
  const preview=$("[data-receipt-preview]"),url=URL.createObjectURL(file);
- preview.hidden=false;preview.innerHTML='<img alt="ตัวอย่างสลิป" src="'+url+'"><button type="button" class="btn" data-remove-receipt>เอาไฟล์ออก</button>';
+ preview.hidden=false;preview.innerHTML='<img alt="ตัวอย่างสลิป" src="'+url+'"><button type="button" class="btn" data-remove-receipt>เอาไฟล์ออก</button>';applyLanguage(preview);
  $("[data-receipt-name]").textContent=file.name;
  preview.querySelector("[data-remove-receipt]").onclick=()=>{pendingReceipt=null;preview.hidden=true;preview.replaceChildren();$("#receipt-file").value="";$("[data-receipt-name]").textContent="รองรับ JPG, PNG, WEBP";URL.revokeObjectURL(url)};
  bubble("แนบไฟล์แล้ว: "+file.name,"user");
@@ -581,7 +621,7 @@ async function processReceipt(file){
   const result=await response.json();status.remove();
   if(!result||typeof result!=="object")throw new Error("รูปแบบผลลัพธ์ไม่ถูกต้อง");
   showReceiptDraft(result,log);bubble("อ่านข้อมูลเสร็จแล้ว กรุณาตรวจสอบก่อนยืนยันบันทึก");
- }catch(error){status.textContent=error.message+" · ภาพยังไม่ถูกบันทึก กรุณาลองใหม่เมื่อเชื่อมต่อบริการ OCR";status.classList.add("error")}
+ }catch(error){status.textContent=error.message+" · ภาพยังไม่ถูกบันทึก กรุณาลองใหม่เมื่อเชื่อมต่อบริการ OCR";applyLanguage(status);status.classList.add("error")}
 }
 function chatSend(form){
  const input=form.elements.message,text=input.value.trim();if(!text&&!pendingReceipt)return;
@@ -589,7 +629,7 @@ function chatSend(form){
  if(text){bubble(text,"user");input.value=""}
  if(pendingReceipt){const file=pendingReceipt;pendingReceipt=null;processReceipt(file);return}
  const match=text.match(/([0-9][0-9,]*(?:\\.[0-9]{1,2})?)/);
- if(/บันทึก|จ่าย|ซื้อ|ค่า/.test(text)&&match){const info=subcategoryInfo(defaultSubcategoryId("personal"));const item={id:uid(),description:text.replace(match[0],"").replace(/บันทึก|บาท/g,"").trim()||"รายการจากแชท",amount:Number(match[0].replace(/,/g,"")),type:"expense",subcategoryId:info.subcategoryId,date:date(),time:time(),scope:info.scope,accountId:db.accounts.find(a=>a.scope===info.scope)?.id||db.accounts[0]?.id};const box=document.createElement("div");box.className="confirm-box";box.innerHTML='ตรวจพบ '+esc(item.description)+' จำนวน '+money(item.amount)+'<br><button class="btn primary" type="button">ยืนยันบันทึก</button> <button class="btn" type="button">ยกเลิก</button>';const [yes,no]=box.querySelectorAll("button");yes.onclick=()=>confirmAction("ยืนยันการเพิ่มธุรกรรม",`ต้องการบันทึก “${item.description}” ใช่หรือไม่?`,()=>{db.transactions.push(item);persist();drawWindows();box.textContent="บันทึกรายการแล้ว"},"เพิ่มธุรกรรมเรียบร้อยแล้ว");no.onclick=()=>box.remove();log.append(box)}
+ if(/บันทึก|จ่าย|ซื้อ|ค่า/.test(text)&&match){const info=subcategoryInfo(defaultSubcategoryId("personal"));const item={id:uid(),description:text.replace(match[0],"").replace(/บันทึก|บาท/g,"").trim()||"รายการจากแชท",amount:Number(match[0].replace(/,/g,"")),type:"expense",subcategoryId:info.subcategoryId,date:date(),time:time(),scope:info.scope,accountId:db.accounts.find(a=>a.scope===info.scope)?.id||db.accounts[0]?.id};const box=document.createElement("div");box.className="confirm-box";box.innerHTML='ตรวจพบ '+esc(item.description)+' จำนวน '+money(item.amount)+'<br><button class="btn primary" type="button">ยืนยันบันทึก</button> <button class="btn" type="button">ยกเลิก</button>';applyLanguage(box);const [yes,no]=box.querySelectorAll("button");yes.onclick=()=>confirmAction("ยืนยันการเพิ่มธุรกรรม",`ต้องการบันทึก “${item.description}” ใช่หรือไม่?`,()=>{db.transactions.push(item);persist();drawWindows();box.textContent="บันทึกรายการแล้ว";applyLanguage(box)},"เพิ่มธุรกรรมเรียบร้อยแล้ว");no.onclick=()=>box.remove();log.append(box)}
  else if(/สรุป|รายรับ|รายจ่าย|เหลือ/.test(text))bubble("รายรับ "+money(total("income"))+" · รายจ่าย "+money(total("expense"))+" · คงเหลือ "+money(total("income")-total("expense")),"bot");
  else bubble("ผู้ช่วยข้อความยังอยู่ในโหมดตัวอย่าง สามารถแนบสลิปเพื่อส่งไปยังบริการ OCR ได้เมื่อเชื่อมต่อ Backend","bot");
  log.scrollTop=log.scrollHeight;
@@ -641,13 +681,13 @@ function serializeRootData(value){
 }
 function updateFirebaseConnectionStatus(){
  const el=$("#status-connect");if(!el)return;
- let status="connecting",label="Connecting";
- if(!firebaseServices){status="disconnected";label="Firebase unavailable";}
- else if(firebaseSocketConnected===false){status="disconnected";label="Disconnected";}
+ let status="connecting",label="กำลังเชื่อมต่อ";
+ if(!firebaseServices){status="disconnected";label="Firebase ไม่พร้อม";}
+ else if(firebaseSocketConnected===false){status="disconnected";label="ไม่ได้เชื่อมต่อ";}
  else if(firebaseSocketConnected===true){
-  if(!currentUser){status="connected";label="Connected · ยังไม่ได้เข้าสู่ระบบ";}
-  else if(!rootDataReady){status="connecting";label="Connected · กำลังตรวจสอบข้อมูล";}
-  else{status="connected";label="Connected";}
+  if(!currentUser){status="connected";label="เชื่อมต่อแล้ว · ยังไม่ได้เข้าสู่ระบบ";}
+  else if(!rootDataReady){status="connecting";label="เชื่อมต่อแล้ว · กำลังตรวจสอบข้อมูล";}
+  else{status="connected";label="เชื่อมต่อแล้ว";}
  }
  el.dataset.status=status;el.textContent=label;applyLanguage(el);
 }
