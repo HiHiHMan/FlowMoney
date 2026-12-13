@@ -3393,3 +3393,9 @@ body[data-theme="light"] .dialog-backdrop .transaction-step-details .transaction
 /* Keep hidden dialog steps and actions hidden despite their flex layouts. */
 .dialog-backdrop .transaction-step[hidden],
 .dialog-backdrop .dialog-actions[hidden]{display:none!important}
+
+
+/* Transaction account controls: display source/destination only for transfer. */
+.dialog-backdrop .transaction-step-details .dialog-form-field[hidden]{
+ display:none!important;
+}
