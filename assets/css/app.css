@@ -3399,3 +3399,143 @@ body[data-theme="light"] .dialog-backdrop .transaction-step-details .transaction
 .dialog-backdrop .transaction-step-details .dialog-form-field[hidden]{
  display:none!important;
 }
+
+
+
+/* Transaction type selector: 3 × 3 grid, no step kicker labels. */
+.dialog-backdrop .transaction-step-kicker{display:none!important}
+.dialog-backdrop .transaction-step-type{gap:25px}
+.dialog-backdrop .transaction-step-type .transaction-step-intro h4{
+ font-size:24px;
+ font-weight:650;
+ letter-spacing:-.55px;
+}
+.dialog-backdrop .transaction-step-type .transaction-step-intro p{
+ margin-top:8px;
+}
+.dialog-backdrop .transaction-step-type .transaction-type-options{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ grid-template-rows:34px minmax(82px,1fr) 38px;
+ gap:10px 12px;
+ height:202px;
+ align-items:stretch;
+}
+.dialog-backdrop .transaction-step-type .transaction-type-option{
+ min-width:0;
+ min-height:0;
+ height:100%;
+ display:grid;
+ grid-template-columns:minmax(0,1fr) 36px;
+ grid-template-rows:34px minmax(82px,1fr) 38px;
+ align-items:stretch;
+ gap:10px 6px;
+ padding:15px 15px 13px;
+ border-radius:17px;
+}
+.dialog-backdrop .transaction-step-type .transaction-type-option:nth-child(1){grid-area:1/1/4/2}
+.dialog-backdrop .transaction-step-type .transaction-type-option:nth-child(2){grid-area:1/2/4/3}
+.dialog-backdrop .transaction-step-type .transaction-type-option:nth-child(3){grid-area:1/3/4/4}
+.dialog-backdrop .transaction-step-type .transaction-type-topline{display:contents}
+.dialog-backdrop .transaction-step-type .transaction-type-topline>span:first-child{
+ grid-column:1;
+ grid-row:1;
+ align-self:center;
+ justify-self:start;
+ font-size:10px;
+}
+.dialog-backdrop .transaction-step-type .transaction-type-icon{
+ grid-column:2;
+ grid-row:1;
+ justify-self:end;
+ align-self:center;
+ width:36px;
+ height:36px;
+ border-radius:12px;
+}
+.dialog-backdrop .transaction-step-type .transaction-type-icon svg{width:18px;height:18px}
+.dialog-backdrop .transaction-step-type .transaction-type-copy{
+ grid-column:1/-1;
+ grid-row:2;
+ align-self:center;
+ gap:7px;
+}
+.dialog-backdrop .transaction-step-type .transaction-type-copy strong{
+ font-size:17px;
+ line-height:1.35;
+}
+.dialog-backdrop .transaction-step-type .transaction-type-copy small{
+ font-size:10px;
+ line-height:1.55;
+}
+.dialog-backdrop .transaction-step-type .transaction-type-action{
+ grid-column:1/-1;
+ grid-row:3;
+ align-self:end;
+ justify-content:space-between;
+ gap:8px;
+ padding-top:9px;
+ border-top:1px solid rgba(145,177,192,.17);
+ font-size:10px;
+}
+.dialog-backdrop .transaction-step-type .transaction-type-action b{
+ width:25px;
+ height:25px;
+ font-size:13px;
+}
+.dialog-backdrop .transaction-step-type .transaction-type-option:hover{
+ transform:translateY(-3px);
+}
+.dialog-backdrop .transaction-step-type .transaction-step-footer{margin-top:1px}
+@media(max-width:620px){
+ .dialog-backdrop .transaction-step-type{gap:19px}
+ .dialog-backdrop .transaction-step-type .transaction-step-intro h4{font-size:21px}
+ .dialog-backdrop .transaction-step-type .transaction-type-options{
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:repeat(3,minmax(76px,auto));
+  height:auto;
+  gap:9px;
+ }
+ .dialog-backdrop .transaction-step-type .transaction-type-option{
+  grid-area:auto!important;
+  grid-column:1;
+  grid-row:auto;
+  grid-template-columns:39px minmax(0,1fr) 30px;
+  grid-template-rows:auto;
+  min-height:78px;
+  height:auto;
+  align-items:center;
+  gap:10px;
+  padding:11px 13px;
+  border-radius:14px;
+ }
+ .dialog-backdrop .transaction-step-type .transaction-type-topline>span:first-child{display:none}
+ .dialog-backdrop .transaction-step-type .transaction-type-icon{
+  grid-column:1;
+  grid-row:1;
+  justify-self:start;
+  width:39px;
+  height:39px;
+ }
+ .dialog-backdrop .transaction-step-type .transaction-type-copy{
+  grid-column:2;
+  grid-row:1;
+  align-self:center;
+  gap:4px;
+ }
+ .dialog-backdrop .transaction-step-type .transaction-type-copy strong{font-size:14px}
+ .dialog-backdrop .transaction-step-type .transaction-type-copy small{font-size:10px}
+ .dialog-backdrop .transaction-step-type .transaction-type-action{
+  grid-column:3;
+  grid-row:1;
+  align-self:center;
+  justify-content:center;
+  padding:0;
+  border:0;
+  font-size:0;
+ }
+ .dialog-backdrop .transaction-step-type .transaction-type-action b{width:27px;height:27px}
+}
+@media(prefers-reduced-motion:reduce){
+ .dialog-backdrop .transaction-step-type .transaction-type-option{transition:none}
+}
