@@ -2816,3 +2816,55 @@ body[data-theme="light"] #app .budget-row.debt-card{background:linear-gradient(1
   #app .dialog.dialog-form:has(input[name="type"]) .field-grid>.dialog-form-field:first-child{grid-column:auto}
 }
 
+/* Transaction dialog: arrange inputs into clear, balanced pairs. */
+#app .dialog.dialog-form:has(input[name="type"]) .field-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;
+  column-gap:18px;
+  row-gap:14px;
+}
+#app .dialog.dialog-form:has(input[name="type"]) .field-grid>.dialog-form-field:nth-child(1){
+  grid-column:1/-1;
+}
+#app .dialog.dialog-form:has(input[name="type"]) .field-grid>.dialog-form-field:nth-child(2),
+#app .dialog.dialog-form:has(input[name="type"]) .field-grid>.dialog-form-field:nth-child(4),
+#app .dialog.dialog-form:has(input[name="type"]) .field-grid>.dialog-form-field:nth-child(6),
+#app .dialog.dialog-form:has(input[name="type"]) .field-grid>.dialog-form-field:nth-child(8){
+  grid-column:1;
+}
+#app .dialog.dialog-form:has(input[name="type"]) .field-grid>.dialog-form-field:nth-child(3),
+#app .dialog.dialog-form:has(input[name="type"]) .field-grid>.dialog-form-field:nth-child(5),
+#app .dialog.dialog-form:has(input[name="type"]) .field-grid>.dialog-form-field:nth-child(7),
+#app .dialog.dialog-form:has(input[name="type"]) .field-grid>.dialog-form-field:nth-child(9){
+  grid-column:2;
+}
+#app .dialog.dialog-form:has(input[name="type"]) .field-grid>.dialog-form-field:nth-child(4),
+#app .dialog.dialog-form:has(input[name="type"]) .field-grid>.dialog-form-field:nth-child(6),
+#app .dialog.dialog-form:has(input[name="type"]) .field-grid>.dialog-form-field:nth-child(8){
+  padding-top:12px;
+  border-top:1px solid color-mix(in srgb,var(--line) 78%,transparent);
+}
+#app .dialog.dialog-form:has(input[name="type"]) .field-grid>.dialog-form-field:nth-child(5),
+#app .dialog.dialog-form:has(input[name="type"]) .field-grid>.dialog-form-field:nth-child(7),
+#app .dialog.dialog-form:has(input[name="type"]) .field-grid>.dialog-form-field:nth-child(9){
+  padding-top:12px;
+  border-top:1px solid color-mix(in srgb,var(--line) 78%,transparent);
+}
+#app .dialog.dialog-form:has(input[name="type"]) .dialog-form-field .form-select,
+#app .dialog.dialog-form:has(input[name="type"]) .dialog-form-field input{
+  width:100%;
+  min-width:0;
+}
+@media(max-width:560px){
+  #app .dialog.dialog-form:has(input[name="type"]) .field-grid{
+    grid-template-columns:minmax(0,1fr);
+    row-gap:12px;
+  }
+  #app .dialog.dialog-form:has(input[name="type"]) .field-grid>.dialog-form-field{
+    grid-column:1!important;
+    padding-top:0;
+    border-top:0;
+  }
+}
+
