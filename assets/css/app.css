@@ -2610,7 +2610,7 @@ body[data-theme="light"] #app .budget-progress{background:#e6ebe8}
  display:block;
  height:100%;
  border-radius:20px!important;
- background:linear-gradient(90deg,#ef5350 0%,#f28c45 38%,#e8c84a 68%,#35bd83 100%);
+ background:linear-gradient(90deg,#35bd83 0%,#e8c84a 42%,#f28c45 72%,#ef5350 100%);
  box-shadow:0 0 12px rgba(75,203,157,.22);
  transition:width .3s ease;
 }
@@ -3673,8 +3673,6 @@ body[data-theme="light"] #app .budget-row.budget-card{
  box-shadow:0 0 12px rgba(75,203,157,.22);
  transition:width .3s ease;
 }
-#app .budget-card.warning .budget-progress i{background:#e5a33b;box-shadow:0 0 10px rgba(229,163,59,.2)}
-#app .budget-card.over .budget-progress i{background:#ed5364;box-shadow:0 0 10px rgba(237,83,100,.2)}
 #app .budget-card-footer{
  display:flex;
  justify-content:space-between;
