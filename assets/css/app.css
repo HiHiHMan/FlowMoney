@@ -3632,3 +3632,23 @@ body[data-theme="light"] .dialog-backdrop .transaction-step-details .transaction
 #app .financial-year-select{min-width:88px;height:36px;padding:0 28px 0 10px;border:1px solid var(--border,#343a42);border-radius:9px;background:var(--input-bg,#15171d);color:var(--text,#f3f5f7);font:inherit;font-size:13px;cursor:pointer;}
 #app .financial-year-select:focus{outline:none;border-color:var(--accent,#38bdf8);}
 #app .transaction-toolbar .financial-year-field{margin-left:auto;}
+
+
+/* Match regular budget cards to the debt-card visual treatment. */
+#app .budget-row.budget-card{
+ margin:0 0 12px;
+ padding:16px;
+ border:1px solid var(--line);
+ border-radius:14px;
+ background:linear-gradient(135deg,rgb(8 19 26 / 88%),rgb(0 0 0 / 72%));
+}
+#app .budget-row.budget-card:hover{
+ background:linear-gradient(135deg,rgb(8 19 26 / 92%),rgb(0 0 0 / 78%));
+}
+body[data-theme="light"] #app .budget-row.budget-card{
+ background:linear-gradient(135deg,#fff,#f3f8f5);
+ border-color:#d8e3dd;
+}
+@media(max-width:520px){
+ #app .budget-row.budget-card{padding:13px}
+}
