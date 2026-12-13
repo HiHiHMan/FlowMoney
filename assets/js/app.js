@@ -34,7 +34,41 @@ function languageDictionary(){
  const language=db?.language==="en"?"en":"th";
  return language==="en"?translations:Object.fromEntries(Object.entries(translations).map(([thai,english])=>[english,thai]));
 }
-function translateText(value){return languageDictionary()[value]??value}
+function translateText(value){
+ const dictionary=languageDictionary(),language=db?.language==="en"?"en":"th";
+ if(dictionary[value]!==undefined)return dictionary[value];
+ const patterns=language==="en"?[
+  [/^(\\d+) รายการ$/,"$1 records"],
+  [/^แสดง (\\d+)–(\\d+) จาก (\\d+) รายการ$/,"Showing $1–$2 of $3 records"],
+  [/^ใช้ไป (\\d+)%$/,"Spent $1%"],
+  [/^เหลือ (.+)$/,"Remaining $1"],
+  [/^เกิน (.+)$/,"Over $1"],
+  [/^ใช้จาก (.+)$/,"of $1"],
+  [/^เจ้าของ: (.+)$/,"Owner: $1"],
+  [/^ลบธุรกรรม (.+)$/,"Delete transaction $1"],
+  [/^ต้องการลบ “(.+)” ใช่หรือไม่\\?$/,"Delete “$1”?"],
+  [/^ต้องการลบบัญชี “(.+)” ใช่หรือไม่\\?$/,"Delete account “$1”?"],
+  [/^ต้องการลบงบประมาณ “(.+)” ใช่หรือไม่\\?$/,"Delete budget “$1”?"],
+  [/^ต้องการลบรายการ “(.+)” ใช่หรือไม่\\?$/,"Delete item “$1”?"],
+  [/^ต้องการบันทึก “(.+)” ใช่หรือไม่\\?$/,"Save “$1”?"]
+ ]:[
+  [/^(\\d+) records?$/,"$1 รายการ"],
+  [/^Showing (\\d+)–(\\d+) of (\\d+) records$/,"แสดง $1–$2 จาก $3 รายการ"],
+  [/^Spent (\\d+)%$/,"ใช้ไป $1%"],
+  [/^Remaining (.+)$/,"เหลือ $1"],
+  [/^Over (.+)$/,"เกิน $1"],
+  [/^of (.+)$/,"ใช้จาก $1"],
+  [/^Owner: (.+)$/,"เจ้าของ: $1"],
+  [/^Delete transaction (.+)$/,"ลบธุรกรรม $1"],
+  [/^Delete “(.+)”\\?$/,"ต้องการลบ “$1” ใช่หรือไม่?"],
+  [/^Delete account “(.+)”\\?$/,"ต้องการลบบัญชี “$1” ใช่หรือไม่?"],
+  [/^Delete budget “(.+)”\\?$/,"ต้องการลบงบประมาณ “$1” ใช่หรือไม่?"],
+  [/^Delete item “(.+)”\\?$/,"ต้องการลบรายการ “$1” ใช่หรือไม่?"],
+  [/^Save “(.+)”\\?$/,"ต้องการบันทึก “$1” ใช่หรือไม่?"]
+ ];
+ for(const [pattern,replacement] of patterns)if(pattern.test(value))return value.replace(pattern,replacement);
+ return value;
+}
 function dateLocale(){return db?.language==="en"?"en-US":"th-TH"}
 function applyLanguage(root=document){
  const language=db?.language==="en"?"en":"th";
@@ -43,9 +77,9 @@ function applyLanguage(root=document){
  document.documentElement.lang=language;
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
- for(const node of nodes){const raw=node.nodeValue,trimmed=raw.trim();if(dictionary[trimmed])node.nodeValue=raw.replace(trimmed,dictionary[trimmed]);}
+ for(const node of nodes){const raw=node.nodeValue,trimmed=raw.trim();const translated=translateText(trimmed);if(translated!==trimmed)node.nodeValue=raw.replace(trimmed,translated);}
  const attrs=["placeholder","title","aria-label"];
- root.querySelectorAll?.("*").forEach(el=>attrs.forEach(attr=>{const value=el.getAttribute(attr);if(value&&dictionary[value])el.setAttribute(attr,dictionary[value])}));
+ root.querySelectorAll?.("*").forEach(el=>attrs.forEach(attr=>{const value=el.getAttribute(attr);if(value){const translated=translateText(value);if(translated!==value)el.setAttribute(attr,translated)}}));
 }
 const money=n=>new Intl.NumberFormat("th-TH",{style:"currency",currency:"THB",minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n)||0);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -511,8 +545,8 @@ function showReceiptDraft(data,log){
  const item=receiptDraft(data),box=document.createElement("div");box.className="confirm-box";
  const fields=[["description","รายการ",item.description],["amount","จำนวนเงิน",item.amount],["date","วันที่",item.date],["time","เวลา",item.time]];
  box.innerHTML='<b>ตรวจสอบข้อมูลจากสลิป</b><div class="receipt-fields">'+fields.map(([key,label,value])=>'<label>'+label+'<input data-field="'+key+'" value="'+esc(value)+'" '+(key==="amount"?'type="number" step="0.01" min="0"':'')+'></label>').join("")+'</div><div class="receipt-actions"><button class="btn primary" type="button" data-receipt-confirm>ยืนยันบันทึก</button><button class="btn" type="button" data-receipt-cancel>ยกเลิก</button></div>';
- box.querySelector("[data-receipt-confirm]").onclick=()=>{for(const [key] of fields){const input=box.querySelector('[data-field="'+key+'"]');item[key]=key==="amount"?Number(input.value):input.value}if(!item.description||!(item.amount>0)){toast("กรุณาตรวจสอบรายการและจำนวนเงิน");return}confirmAction("ยืนยันการเพิ่มธุรกรรม",`ต้องการบันทึก “${item.description}” ใช่หรือไม่?`,()=>{db.transactions.push(item);persist();drawWindows();box.innerHTML="<b>บันทึกรายการเรียบร้อยแล้ว</b>"},"เพิ่มธุรกรรมเรียบร้อยแล้ว")};
- box.querySelector("[data-receipt-cancel]").onclick=()=>box.remove();log.append(box);log.scrollTop=log.scrollHeight;
+ applyLanguage(box);box.querySelector("[data-receipt-confirm]").onclick=()=>{for(const [key] of fields){const input=box.querySelector('[data-field="'+key+'"]');item[key]=key==="amount"?Number(input.value):input.value}if(!item.description||!(item.amount>0)){toast("กรุณาตรวจสอบรายการและจำนวนเงิน");return}confirmAction("ยืนยันการเพิ่มธุรกรรม",`ต้องการบันทึก “${item.description}” ใช่หรือไม่?`,()=>{db.transactions.push(item);persist();drawWindows();box.innerHTML="<b>บันทึกรายการเรียบร้อยแล้ว</b>"},"เพิ่มธุรกรรมเรียบร้อยแล้ว")};
+ box.querySelector("[data-receipt-cancel]").onclick=()=>box.remove();log.append(box);applyLanguage(box);log.scrollTop=log.scrollHeight;
 }
 async function processReceipt(file){
  const log=$("[data-chat-log]"),bubble=(s,cls="bot")=>{const el=document.createElement("div");el.className="bubble "+cls;el.textContent=s;log.append(el);return el};
@@ -534,7 +568,7 @@ async function processReceipt(file){
 }
 function chatSend(form){
  const input=form.elements.message,text=input.value.trim();if(!text&&!pendingReceipt)return;
- const log=$("[data-chat-log]"),bubble=(s,cls)=>{const el=document.createElement("div");el.className="bubble "+cls;el.textContent=s;log.append(el)};
+ const log=$("[data-chat-log]"),bubble=(s,cls)=>{const el=document.createElement("div");el.className="bubble "+cls;el.textContent=s;if(cls!=="user")applyLanguage(el);log.append(el)};
  if(text){bubble(text,"user");input.value=""}
  if(pendingReceipt){const file=pendingReceipt;pendingReceipt=null;processReceipt(file);return}
  const match=text.match(/([0-9][0-9,]*(?:\\.[0-9]{1,2})?)/);
