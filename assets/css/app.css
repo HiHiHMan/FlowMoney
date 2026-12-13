@@ -2957,8 +2957,8 @@ body[data-theme="light"] #app .budget-row.debt-card{background:linear-gradient(1
 }
 
 
-/* Inactive transaction fields. */
-#app .dialog-form-field.is-disabled{
+/* Disabled state utility. */
+#app .is-disabled{
   filter:grayscale(10%);
   opacity:.5;
 }
