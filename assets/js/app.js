@@ -455,15 +455,15 @@ function showDialog(title,fields,onSave,item={}){
    const selected=item[k]||"landmark";
    return '<div class="field account-icon-field"><div class="account-icon-heading"><span>'+label+'</span><small>เลือกสัญลักษณ์ที่สื่อถึงบัญชีนี้</small></div><input type="hidden" name="'+k+'" value="'+selected+'"><div class="account-icon-options">'+accountIconChoices.map(([key,name])=>'<button type="button" class="account-icon-option '+(selected===key?"is-selected":"")+'" data-icon-choice="'+key+'" aria-label="'+name+'">'+accountIconSvg(key)+'<small>'+name+'</small><i aria-hidden="true">✓</i></button>').join("")+'</div></div>';
   }
-  if(kind==="account-select"){const choices=db.accounts.map(account=>({value:account.id,label:account.name}));const selected=item[k]||choices[0]?.value||"";return '<label class="field dialog-form-field"><span>'+label+'</span>'+formSelect(k,choices,selected)+'<small>เลือกบัญชีที่เกี่ยวข้องกับรายการนี้</small></label>'}
+  if(kind==="account-select"){const choices=db.accounts.map(account=>({value:account.id,label:account.name}));const selected=item[k]||choices[0]?.value||"";return '<label class="field dialog-form-field" data-transaction-field="'+k+'"><span>'+label+'</span>'+formSelect(k,choices,selected)+'<small>เลือกบัญชีที่เกี่ยวข้องกับรายการนี้</small></label>'}
   if(kind==="subcategory"){
    const selected=item[k]||defaultSubcategoryId(item.scope),options=subcategoryOptions(),choices=options.map(option=>({value:option.id,label:option.label}));
-   return '<label class="field dialog-form-field"><span>'+label+'</span>'+formSelect(k,choices,selected)+'<small>'+fieldHelp[k]+'</small></label>';
+   return '<label class="field dialog-form-field" data-transaction-field="subcategoryId"><span>'+label+'</span>'+formSelect(k,choices,selected)+'<small>'+fieldHelp[k]+'</small></label>';
   }
   if(kind==="select"){
    const opts=parts[1].split(",").map(o=>({value:o,label:o==="personal"?"ส่วนตัว":o==="business"?"ร้านค้า":o==="income"?"รายรับ":o==="expense"?"รายจ่าย":o==="transfer"?"โอนเงิน":o}));
    const control=formSelect(k,opts,item[k]||opts[0]?.value);
-   return isAccount?'<label class="field account-form-field"><span>'+label+'</span>'+control+'<small>'+accountHelp[k][1]+'</small></label>':'<label class="field dialog-form-field"><span>'+label+'</span>'+control+'<small>'+fieldHelp[k]+'</small></label>';
+   return isAccount?'<label class="field account-form-field"><span>'+label+'</span>'+control+'<small>'+accountHelp[k][1]+'</small></label>':'<label class="field dialog-form-field"'+(k==="scope"?' data-transaction-field="scope"':"")+'><span>'+label+'</span>'+control+'<small>'+fieldHelp[k]+'</small></label>';
   }
   if(kind==="date"){
    const selected=String(item[k]||"");
@@ -499,7 +499,14 @@ function showDialog(title,fields,onSave,item={}){
    menu.hidden=true;trigger.setAttribute("aria-expanded","false");
   });
  });
- overlay.querySelectorAll("[data-date-picker]").forEach(picker=>{
+ const transactionType=overlay.querySelector('input[name="type"]');
+  if(transactionType){
+   const refreshTransactionFields=()=>{const transfer=transactionType.value==="transfer";const categoryField=overlay.querySelector('[data-transaction-field="subcategoryId"]'),destinationField=overlay.querySelector('[data-transaction-field="toAccountId"]');if(categoryField)categoryField.hidden=transfer;if(destinationField)destinationField.hidden=!transfer;};
+   const typeSelect=transactionType.closest("[data-form-select]");
+   typeSelect?.querySelectorAll(".form-select-option").forEach(option=>option.addEventListener("click",refreshTransactionFields));
+   refreshTransactionFields();
+  }
+  overlay.querySelectorAll("[data-date-picker]").forEach(picker=>{
   const input=picker.querySelector(".fm-date-value"),trigger=picker.querySelector(".fm-date-trigger"),label=picker.querySelector(".fm-date-label"),panel=picker.querySelector(".fm-date-panel"),title=picker.querySelector("[data-date-title]"),days=picker.querySelector("[data-date-days]");
   const today=new Date(),parse=value=>{if(!value)return new Date(today.getFullYear(),today.getMonth(),1);const [y,m]=value.split("-").map(Number);return new Date(y,m-1,1)};
   let month=parse(input.value);
