@@ -3626,3 +3626,9 @@ body[data-theme="light"] .dialog-backdrop .transaction-step-details .transaction
  .dialog-backdrop .transaction-step-type .transaction-type-copy strong{font-size:14px}
  .dialog-backdrop .transaction-step-type .transaction-type-copy small{font-size:10px}
 }
+/* Financial year selector */
+#app .dashboard-year-toolbar{display:flex;justify-content:flex-end;align-items:center;margin:0 0 14px;}
+#app .financial-year-field{display:inline-flex;align-items:center;gap:8px;color:var(--muted,#9ca3af);font-size:12px;white-space:nowrap;}
+#app .financial-year-select{min-width:88px;height:36px;padding:0 28px 0 10px;border:1px solid var(--border,#343a42);border-radius:9px;background:var(--input-bg,#15171d);color:var(--text,#f3f5f7);font:inherit;font-size:13px;cursor:pointer;}
+#app .financial-year-select:focus{outline:none;border-color:var(--accent,#38bdf8);}
+#app .transaction-toolbar .financial-year-field{margin-left:auto;}
