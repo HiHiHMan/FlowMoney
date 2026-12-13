@@ -878,6 +878,7 @@ body[data-theme="light"] .table-wrap tbody tr:last-child>*{border-bottom:0!impor
 .table-wrap .tx-type.expense{color:#fb3649!important}
 body[data-theme="light"] .table-wrap .tx-type.income{color:#16834a!important}
 body[data-theme="light"] .table-wrap .tx-type.expense{color:#fb3649!important}
+.table-wrap .tx-type.transfer{color:var(--muted)!important}
 
 
 /* Make create/add actions stand out */
