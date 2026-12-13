@@ -727,18 +727,74 @@ async function processReceipt(file){
   showReceiptDraft(result,log);bubble("อ่านข้อมูลเสร็จแล้ว กรุณาตรวจสอบก่อนยืนยันบันทึก");
  }catch(error){status.textContent=error.message+" · ภาพยังไม่ถูกบันทึก กรุณาลองใหม่เมื่อเชื่อมต่อบริการ OCR";applyLanguage(status);status.classList.add("error")}
 }
+function normalizeChatMatchText(value){
+ return String(value||"").toLocaleLowerCase("th").normalize("NFC").replace(/[0-9][0-9,]*(?:\.[0-9]{1,2})?/g,"").replace(/บาท|บันทึกรายการ|บันทึก|รายการ|จำนวน/g,"").replace(/[\s.,!?、，。:;'"“”‘’()[\]{}<>_\-\/\\]+/g,"").trim();
+}
+function chatCharacterScore(query,candidate){
+ const source=Array.from(query),target=Array.from(candidate);
+ if(!source.length||!target.length)return 0;
+ const counts=new Map();
+ target.forEach(char=>counts.set(char,(counts.get(char)||0)+1));
+ let matched=0;
+ source.forEach(char=>{const count=counts.get(char)||0;if(count>0){matched++;counts.set(char,count-1)}});
+ return matched/source.length;
+}
+function chatCategoryMatches(message){
+ const query=normalizeChatMatchText(message);
+ if(!query)return [];
+ return (db.categories||[]).flatMap(group=>(group.children||[]).map(child=>{
+  const name=String(child.name||"");
+  const words=Array.isArray(child.words)?child.words.filter(Boolean).map(String):[name];
+  const chars=Array.isArray(child.characters)&&child.characters.length?Array.from(child.characters.join("")):Array.from(name);
+  const matchedWords=words.filter(word=>query.includes(normalizeChatMatchText(word)));
+  const totalWeight=words.reduce((sum,word)=>sum+Math.max(1,Array.from(normalizeChatMatchText(word)).length),0);
+  const matchedWeight=matchedWords.reduce((sum,word)=>sum+Math.max(1,Array.from(normalizeChatMatchText(word)).length),0);
+  const wordScore=totalWeight?matchedWeight/totalWeight:0;
+  const charScore=chatCharacterScore(query,chars.join(""));
+  const exactName=normalizeChatMatchText(name)===query;
+  const score=(wordScore*.7+charScore*.3)*100+(exactName?5:0);
+  return {categoryId:group.id,categoryName:group.name,subcategoryId:child.id,subcategoryName:name,scope:group.id==="cg3"||group.name==="ค่าใช้จ่ายร้านค้า"?"business":"personal",score:Math.min(100,score),wordScore:wordScore*100,charScore:charScore*100,matchedWords};
+ })).filter(item=>item.score>0).sort((a,b)=>b.score-a.score||b.wordScore-a.wordScore||a.subcategoryName.length-b.subcategoryName.length);
+}
+function chatTransactionType(message){
+ if(/โอน|ย้ายเงิน|โอนเงิน/.test(message))return "transfer";
+ if(/รายรับ|รับเงิน|ได้เงิน|เงินเข้า|ขายได้|รับชำระ/.test(message))return "income";
+ if(/รายจ่าย|จ่าย|ซื้อ|ชำระ|ค่า/.test(message))return "expense";
+ return "expense";
+}
 function chatSend(form){
  const input=form.elements.message,text=input.value.trim();if(!text&&!pendingReceipt)return;
  const log=$("[data-chat-log]"),bubble=(s,cls)=>{const el=document.createElement("div");el.className="bubble "+cls;el.textContent=s;if(cls!=="user")applyLanguage(el);log.append(el)};
  if(text){bubble(text,"user");input.value=""}
  if(pendingReceipt){const file=pendingReceipt;pendingReceipt=null;processReceipt(file);return}
- const match=text.match(/([0-9][0-9,]*(?:\\.[0-9]{1,2})?)/);
- if(/บันทึก|จ่าย|ซื้อ|ค่า/.test(text)&&match){const info=subcategoryInfo(defaultSubcategoryId("personal"));const item={id:uid(),description:text.replace(match[0],"").replace(/บันทึก|บาท/g,"").trim()||"รายการจากแชท",amount:Number(match[0].replace(/,/g,"")),type:"expense",subcategoryId:info.subcategoryId,date:date(),time:time(),scope:info.scope,accountId:db.accounts.find(a=>a.scope===info.scope)?.id||db.accounts[0]?.id};const box=document.createElement("div");box.className="confirm-box";box.innerHTML='ตรวจพบ '+esc(item.description)+' จำนวน '+money(item.amount)+'<br><button class="btn primary" type="button">ยืนยันบันทึก</button> <button class="btn" type="button">ยกเลิก</button>';applyLanguage(box);const [yes,no]=box.querySelectorAll("button");yes.onclick=()=>confirmAction("ยืนยันการเพิ่มธุรกรรม",`ต้องการบันทึก “${item.description}” ใช่หรือไม่?`,()=>{db.transactions.push(item);persist();drawWindows();box.textContent="บันทึกรายการแล้ว";applyLanguage(box)},"เพิ่มธุรกรรมเรียบร้อยแล้ว");no.onclick=()=>box.remove();log.append(box)}
- else if(/สรุป|รายรับ|รายจ่าย|เหลือ/.test(text))bubble("รายรับ "+money(total("income"))+" · รายจ่าย "+money(total("expense"))+" · คงเหลือ "+money(total("income")-total("expense")),"bot");
- else bubble("ผู้ช่วยข้อความยังอยู่ในโหมดตัวอย่าง สามารถแนบสลิปเพื่อส่งไปยังบริการ OCR ได้เมื่อเชื่อมต่อระบบหลังบ้าน","bot");
+ const match=text.match(/([0-9][0-9,]*(?:\.[0-9]{1,2})?)/);
+ if(match&&/โอน|ย้ายเงิน/.test(text)){
+  bubble("ตรวจพบคำสั่งโอนเงิน แต่ยังต้องระบุบัญชีต้นทางและบัญชีปลายทางก่อนบันทึก กรุณาใช้หน้าธุรกรรมสำหรับการโอนเงิน","bot");
+ }else if(match&&(/บันทึก|จ่าย|ซื้อ|ค่า|ออม|ลงทุน|เก็บเงิน|รับเงิน|รายรับ|ได้เงิน|เงินเข้า|ขายได้|รับชำระ/.test(text))){
+  const ranked=chatCategoryMatches(text),best=ranked[0],second=ranked[1],margin=best?best.score-(second?.score||0):0;
+  if(!best||best.score<58||(second&&margin<5&&best.score<85)){
+   const suggestions=ranked.slice(0,3).map(item=>item.categoryName+" / "+item.subcategoryName+" ("+Math.round(item.score)+"%)").join("\n");
+   bubble(suggestions?"ยังไม่มั่นใจว่าควรเลือกหมวดใด กรุณาระบุเพิ่ม:\n"+suggestions:"ยังไม่พบหมวดหมู่ที่ตรงกับข้อความนี้ กรุณาพิมพ์ชื่อรายการหรือหมวดหมู่ให้ชัดเจนขึ้น","bot");
+  }else{
+   const info=subcategoryInfo(best.subcategoryId),type=chatTransactionType(text),amount=Number(match[0].replace(/,/g,""));
+   const description=text.replace(match[0],"").replace(/บันทึก|บาท/g,"").trim()||best.subcategoryName;
+   const account=db.accounts.find(a=>a.scope===best.scope)||db.accounts.find(a=>a.scope==="personal")||db.accounts[0];
+   const item={id:uid(),description,amount,type,subcategoryId:info.subcategoryId,date:date(),time:time(),scope:info.scope,accountId:account?.id};
+   const box=document.createElement("div");box.className="confirm-box";
+   const detail=document.createElement("div");detail.className="chat-match-details";
+   detail.textContent="รายการ: "+item.description+"\nจำนวนเงิน: "+money(item.amount)+"\nประเภท: "+(type==="income"?"รายรับ":"รายจ่าย")+"\nหมวดหมู่: "+best.categoryName+" / "+best.subcategoryName+"\nความตรงกัน: "+Math.round(best.score)+"%";
+   box.append(detail);
+   const actions=document.createElement("div");actions.className="chat-match-actions";
+   const yes=document.createElement("button");yes.type="button";yes.className="btn primary";yes.textContent="ยืนยันบันทึก";
+   const no=document.createElement("button");no.type="button";no.className="btn";no.textContent="ยกเลิก";
+   actions.append(yes,no);box.append(actions);applyLanguage(box);
+   yes.onclick=()=>confirmAction("ยืนยันการเพิ่มธุรกรรม","ต้องการบันทึก “"+item.description+"” ในหมวด “"+best.subcategoryName+"” ใช่หรือไม่?",()=>{db.transactions.push(item);persist();drawWindows();box.textContent="บันทึกรายการแล้ว";applyLanguage(box)},"เพิ่มธุรกรรมเรียบร้อยแล้ว");
+   no.onclick=()=>box.remove();log.append(box);
+  }
+ }else if(/สรุป|รายรับ|รายจ่าย|เหลือ/.test(text))bubble("รายรับ "+money(total("income"))+" · รายจ่าย "+money(total("expense"))+" · คงเหลือ "+money(total("income")-total("expense")),"bot");
+ else bubble("ลองพิมพ์คำสั่งพร้อมจำนวนเงิน เช่น “ออมเงิน 50”, “ซื้ออาหาร 120” หรือ “รับเงิน 500” ระบบจะค้นหาหมวดหมู่จากคำและอักษรในชื่อหมวดหมู่ที่มีอยู่","bot");
  log.scrollTop=log.scrollHeight;
 }
-
 function authMessage(message,isError=false){const el=$("#auth-message");if(el){el.textContent=message;applyLanguage(el);el.classList.toggle("error",isError)}}
 function showAuthCheck(title="กำลังตรวจสอบสถานะบัญชี",detail="กำลังเชื่อมต่ออย่างปลอดภัย โปรดรอสักครู่"){
  const screen=$("#auth-check-screen");
