@@ -78,7 +78,7 @@ function updateClockLanguage(){
 function applyLanguage(root=document){
  const language=db?.language==="en"?"en":"th";
  const dictionary=languageDictionary();
- const languageButton=$("#language-toggle");if(languageButton){languageButton.dataset.language=language;languageButton.title=language==="en"?"Switch to Thai":"เปลี่ยนเป็นภาษาอังกฤษ";languageButton.setAttribute("aria-label",languageButton.title)}
+ const languageOptions=$("#language-toggle")?.querySelectorAll('input[name="language"]');languageOptions?.forEach(input=>{input.checked=input.value===language});const languageGroup=$("#language-toggle");if(languageGroup)languageGroup.setAttribute("aria-label",language==="en"?"Language":"ภาษา");
  document.documentElement.lang=language;
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
@@ -746,11 +746,11 @@ function restoreLocalCache(){
 function applyTheme(theme){const selected=theme==="light"?"light":"dark";document.body.dataset.theme=selected;document.querySelectorAll('input[name="theme"]').forEach(input=>{input.checked=input.value===selected});localStorage.setItem("flowmoney.theme",selected)}
 function start(){
  db=emptyWorkspace();
- const languageButton=$("#language-toggle");
- if(languageButton)languageButton.onclick=()=>{db.language=db.language==="en"?"th":"en";persist();drawWindows();applyLanguage(document);updateClockLanguage();applyLanguage(document);};
+ const languageGroup=$("#language-toggle");
+ languageGroup?.querySelectorAll('input[name="language"]').forEach(input=>input.onchange=()=>{if(!input.checked)return;db.language=input.value;persist();drawWindows();applyLanguage(document);updateClockLanguage();});
  restoreLocalCache();
  applyTheme(localStorage.getItem("flowmoney.theme")||"dark");
- if(languageButton)languageButton.dataset.language=db.language==="en"?"en":"th";
+ languageGroup?.querySelectorAll('input[name="language"]').forEach(input=>{input.checked=input.value===(db.language==="en"?"en":"th")});
  applyLanguage(document);
  setupFirebase();
  document.querySelectorAll('input[name="theme"]').forEach(input=>input.addEventListener("change",()=>{if(input.checked)applyTheme(input.value)}));
