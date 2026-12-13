@@ -382,8 +382,8 @@ function transactionPageMarkup(items,page,pageSize=10){
  const total=items.length,pages=Math.max(1,Math.ceil(total/pageSize));
  const current=Math.max(1,Math.min(pages,Number(page)||1)),start=(current-1)*pageSize;
  const rows=items.slice(start,start+pageSize);
- const pageButtons=Array.from({length:pages},(_,i)=>i+1).map(n=>`<button type="button" class="transaction-page-btn ${n===current?"active":""}" data-tx-page="${n}" aria-current="${n===current?"page":"false"}">${n}</button>`).join("");
- return `${transactionTable(rows,true)}<div class="transaction-pagination"><span class="transaction-page-info">แสดง ${total?start+1:0}–${Math.min(start+pageSize,total)} จาก ${total} รายการ</span><div class="transaction-page-controls"><button type="button" class="transaction-page-btn" data-tx-page="${current-1}" ${current===1?"disabled":""} aria-label="หน้าก่อนหน้า">‹</button>${pageButtons}<button type="button" class="transaction-page-btn" data-tx-page="${current+1}" ${current===pages?"disabled":""} aria-label="หน้าถัดไป">›</button></div></div>`;
+ const previousLabel=uiLanguage==="en"?"Previous page":"หน้าก่อนหน้า",nextLabel=uiLanguage==="en"?"Next page":"หน้าถัดไป";
+ return `${transactionTable(rows,true)}<div class="transaction-pagination"><div class="transaction-page-controls"><button type="button" class="transaction-page-btn" data-tx-page="${current-1}" ${current===1?"disabled":""}>‹ <span>${previousLabel}</span></button><button type="button" class="transaction-page-btn" data-tx-page="${current+1}" ${current===pages?"disabled":""}><span>${nextLabel}</span> ›</button></div></div>`;
 }
 function bindTransactionDeleteMenus(container){
  $$(".tx-delete-btn[data-tx-delete]",container).forEach(button=>button.onclick=e=>{
