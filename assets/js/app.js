@@ -127,7 +127,7 @@ function taxPage(){
  <div class="tax-breakdown"><div><span>เงินได้ 40(1)</span><b>${taxMoney(summary.salary)}</b></div><div><span>หักค่าใช้จ่าย 40(1) (50% ไม่เกิน 100,000 บาท)</span><b>− ${taxMoney(summary.salaryExpense)}</b></div><div><span>เงินได้ 40(8)</span><b>${taxMoney(summary.business)}</b></div><div><span>หักค่าใช้จ่าย 40(8)</span><b>− ${taxMoney(settings.businessExpenses)}</b></div><div><span>หักค่าลดหย่อนรวม</span><b>− ${taxMoney(settings.allowance+settings.otherDeductions)}</b></div><div class="tax-breakdown-total"><span>เงินได้สุทธิประมาณการ</span><b>${taxMoney(summary.taxable)}</b></div><div><span>ภาษีตามอัตราก้าวหน้า</span><b>${taxMoney(summary.tax)}</b></div><div><span>ภาษีหัก ณ ที่จ่าย</span><b>− ${taxMoney(settings.withholding)}</b></div><div class="tax-breakdown-result"><span>${summary.refund>0?"ภาษีที่อาจขอคืน":"ภาษีที่ต้องจ่ายเพิ่ม"}</span><b>${taxMoney(summary.refund||summary.due)}</b></div></div>
  <p class="tax-note">ยังไม่รวมการคำนวณภาษีขั้นต่ำ/วิธีอื่น เงื่อนไขเฉพาะเงินได้ และข้อจำกัดสิทธิลดหย่อนบางรายการ ตัวเลขนี้เป็นประมาณการ ไม่ใช่แบบยื่นภาษี</p></section></div>`;
 }
-function debtCategory(){return (db.categories||[]).find(group=>String(group.id) === "cg3")||null}
+function debtCategory(){return (db.categories||[]).find(group=>String(group.id)==="pc2")||null}
 function debtChildFor(record){const group=debtCategory();if(!group)return null;if(record?.subcategoryId){const linked=(group.children||[]).find(child=>String(child.id)===String(record.subcategoryId));if(linked)return linked}const matches=(group.children||[]).filter(child=>String(child.name||"").trim().toLowerCase()===String(record?.name||"").trim().toLowerCase());return matches.length===1?matches[0]:null}
 function content(id){
  if(id==="tax")return taxPage();
