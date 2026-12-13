@@ -350,7 +350,7 @@ function dashboardChartMarkup(){
  const mode=dashboardChartMode,year=financialYear(),month=dashboardChartMonth.startsWith(String(year)+"-")?dashboardChartMonth:String(year)+"-"+String(new Date().getMonth()+1).padStart(2,"0");
  dashboardChartMonth=month;
  const data=dashboardChartData(mode,year,month),max=Math.max(1,...data.flatMap(d=>[d.income,d.expense]));
- const width=Math.max(620,data.length*38+52),height=260,left=62,right=14,top=18,bottom=42,plotW=width-left-right,plotH=height-top-bottom,step=plotW/Math.max(1,data.length-1);
+ const width=1000,height=260,left=62,right=14,top=18,bottom=42,plotW=width-left-right,plotH=height-top-bottom,step=plotW/Math.max(1,data.length-1);
  const niceMax=Math.pow(10,Math.floor(Math.log10(max)))*Math.ceil(max/Math.pow(10,Math.floor(Math.log10(max)))/5)*5;
  const yMax=Math.max(niceMax,max),yTicks=5;
  const yPos=v=>top+plotH-(v/yMax)*plotH,xPos=i=>left+(data.length<=1?plotW/2:i*step);
