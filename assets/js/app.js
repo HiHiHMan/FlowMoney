@@ -749,7 +749,8 @@ function start(){
  const languageGroup=$("#language-toggle");
  languageGroup?.querySelectorAll('input[name="language"]').forEach(input=>input.onchange=()=>{if(!input.checked)return;uiLanguage=input.value;localStorage.setItem("flowmoney.language",uiLanguage);drawWindows();applyLanguage(document);updateClockLanguage();});
  restoreLocalCache();
- uiLanguage=localStorage.getItem("flowmoney.language")==="en"?"en":"th";\n  applyTheme(localStorage.getItem("flowmoney.theme")||"dark");
+ uiLanguage=localStorage.getItem("flowmoney.language")==="en"?"en":"th";
+  applyTheme(localStorage.getItem("flowmoney.theme")||"dark");
  languageGroup?.querySelectorAll('input[name="language"]').forEach(input=>{input.checked=input.value===uiLanguage});
  applyLanguage(document);
  setupFirebase();
