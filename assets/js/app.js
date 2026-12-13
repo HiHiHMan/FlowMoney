@@ -85,7 +85,7 @@ function persist(){
  if(!cloudReady||!currentUser){toast("ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase");return;}
  firebaseApi.writeRootData(firebaseServices.db,serializeRootData(db)).then(()=>toast(successMessage)).catch(error=>{console.error("Firebase save failed:",error);toast("บันทึก Firebase ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ฐานข้อมูล");});
 }
-function toast(s){const el=$("#toast");el.textContent=s;el.classList.add("show");clearTimeout(el._hideTimer);el._hideTimer=setTimeout(()=>el.classList.remove("show"),1000)}
+function toast(s){const el=$("#toast");const language=db?.language==="en"?"en":"th";const dictionary=language==="en"?translations:Object.fromEntries(Object.entries(translations).map(([thai,english])=>[english,thai]));el.textContent=dictionary[s]||s;el.classList.add("show");clearTimeout(el._hideTimer);el._hideTimer=setTimeout(()=>el.classList.remove("show"),1000)}
 function confirmAction(title,message,action,successMessage="ดำเนินการเรียบร้อยแล้ว",danger=false){
  const overlay=document.createElement("div");overlay.className="dialog-backdrop action-confirm-backdrop";
  overlay.innerHTML='<section class="dialog action-confirm-dialog" role="alertdialog" aria-modal="true"><div class="action-confirm-icon '+(danger?"danger":"")+'" aria-hidden="true">'+(danger?"!":"✓")+'</div><h3>'+esc(title)+'</h3><p>'+esc(message)+'</p><div class="dialog-actions"><button type="button" class="btn" data-confirm-cancel>ยกเลิก</button><button type="button" class="btn primary '+(danger?"danger":"")+'" data-confirm-accept>'+(danger?"ยืนยันการลบ":"ยืนยัน")+'</button></div></section>';
@@ -418,6 +418,7 @@ function showDialog(title,fields,onSave,item={}){
  const heading=isAccount?'<div class="account-dialog-intro"><div><h3>'+title+'</h3><p>เพิ่มบัญชีที่คุณใช้เก็บหรือรับจ่ายเงิน กรอกข้อมูลพื้นฐานแล้วเลือกสัญลักษณ์</p></div></div>':'<div class="dialog-form-heading"><h3>'+title+'</h3><p>'+(isEdit?"ปรับปรุงรายละเอียดให้เป็นข้อมูลล่าสุด":"กรอกข้อมูลด้านล่างให้ครบถ้วน")+'</p></div>';
  overlay.innerHTML='<form class="dialog '+(isEdit?"dialog-edit ":"")+(isAccount?"dialog-account":"dialog-form")+'">'+heading+'<div class="field-grid '+(isAccount?"account-form-grid":"")+'">'+markup+'</div><div class="dialog-actions"><button type="button" class="btn" data-cancel>ยกเลิก</button><button class="btn primary">'+(isAccount?"เพิ่มบัญชี":isEdit?"บันทึกการแก้ไข":"เพิ่มข้อมูล")+'</button></div></form>';
  document.body.append(overlay);
+ applyLanguage(overlay);
  if(title==="เพิ่มหนี้"){
   const principal=overlay.querySelector('input[name="principal"]'),remaining=overlay.querySelector('input[name="remaining"]'),payment=overlay.querySelector('input[name="payment"]');
   let remainingAuto=true,paymentAuto=true;
