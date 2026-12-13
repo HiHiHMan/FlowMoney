@@ -2906,3 +2906,52 @@ body[data-theme="light"] #app .budget-row.debt-card{background:linear-gradient(1
   background:transparent!important;
   cursor:not-allowed!important;
 }
+
+
+/* Hard override: disabled custom-select controls must never use the accent green. */
+#app .dialog-form-field.is-disabled .form-select button.form-select-trigger,
+#app .dialog-form-field.is-disabled .form-select button.form-select-trigger:hover,
+#app .dialog-form-field.is-disabled .form-select button.form-select-trigger:focus,
+#app .dialog-form-field.is-disabled .form-select button.form-select-trigger:focus-visible,
+#app .dialog-form-field.is-disabled .form-select button.form-select-trigger[aria-expanded="true"],
+#app .dialog-form-field.is-disabled .form-select button.form-select-trigger:disabled{
+  color:#aab2bb!important;
+  border:1px solid #4a535e!important;
+  background:#29313a!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  outline:0!important;
+  cursor:not-allowed!important;
+  transform:none!important;
+}
+#app .dialog-form-field.is-disabled .form-select .form-select-trigger>span:before{
+  background:#929ca7!important;
+  box-shadow:none!important;
+}
+#app .dialog-form-field.is-disabled .form-select .form-select-trigger>i,
+#app .dialog-form-field.is-disabled .form-select .form-select-trigger[aria-expanded="true"]>i{
+  border-color:#56616d!important;
+  background:#353e48!important;
+  transform:none!important;
+}
+#app .dialog-form-field.is-disabled .form-select .form-select-trigger>i:before,
+#app .dialog-form-field.is-disabled .form-select .form-select-trigger[aria-expanded="true"]>i:before{
+  border-color:#aab2bb!important;
+}
+#app .dialog-form-field.is-disabled .form-select-menu button.form-select-option,
+#app .dialog-form-field.is-disabled .form-select-menu button.form-select-option:hover,
+#app .dialog-form-field.is-disabled .form-select-menu button.form-select-option.is-selected{
+  color:#aab2bb!important;
+  border-color:transparent!important;
+  background:#29313a!important;
+  box-shadow:none!important;
+  transform:none!important;
+  cursor:not-allowed!important;
+}
+#app .dialog-form-field.is-disabled .form-select-menu button.form-select-option:before{
+  background:#929ca7!important;
+  box-shadow:none!important;
+}
+#app .dialog-form-field.is-disabled .form-select-menu button.form-select-option.is-selected:after{
+  display:none!important;
+}
