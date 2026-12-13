@@ -739,9 +739,13 @@ function chatCharacterScore(query,candidate){
  source.forEach(char=>{const count=counts.get(char)||0;if(count>0){matched++;counts.set(char,count-1)}});
  return matched/source.length;
 }
+function chatLearningKey(message){
+ return normalizeChatMatchText(message).replace(/ซื้อ|จ่าย|ชำระ|บันทึก|เก็บเงิน|ออมเงิน|ออม|ลงทุน|รับเงิน|ได้เงิน|เงินเข้า|ขายได้|รับชำระ|รายรับ|รายจ่าย/g,"").slice(0,80);
+}
 function chatCategoryMatches(message){
- const query=normalizeChatMatchText(message);
+ const query=normalizeChatMatchText(message),learningKey=chatLearningKey(message);
  if(!query)return [];
+ const learned=db.chatMatches&&learningKey?db.chatMatches[learningKey]:null;
  return (db.categories||[]).flatMap(group=>(group.children||[]).map(child=>{
   const name=String(child.name||"");
   const words=Array.isArray(child.words)?child.words.filter(Boolean).map(String):[name];
@@ -752,9 +756,10 @@ function chatCategoryMatches(message){
   const wordScore=totalWeight?matchedWeight/totalWeight:0;
   const charScore=chatCharacterScore(query,chars.join(""));
   const exactName=normalizeChatMatchText(name)===query;
-  const score=(wordScore*.7+charScore*.3)*100+(exactName?5:0);
-  return {categoryId:group.id,categoryName:group.name,subcategoryId:child.id,subcategoryName:name,scope:group.id==="cg3"||group.name==="ค่าใช้จ่ายร้านค้า"?"business":"personal",score:Math.min(100,score),wordScore:wordScore*100,charScore:charScore*100,matchedWords};
- })).filter(item=>item.score>0).sort((a,b)=>b.score-a.score||b.wordScore-a.wordScore||a.subcategoryName.length-b.subcategoryName.length);
+  const score=Math.min(100,(wordScore*.7+charScore*.3)*100+(exactName?5:0));
+  const isLearned=!!(learned&&String(learned.subcategoryId)===String(child.id));
+  return {categoryId:group.id,categoryName:group.name,subcategoryId:child.id,subcategoryName:name,scope:group.id==="cg3"||group.name==="ค่าใช้จ่ายร้านค้า"?"business":"personal",score,rankScore:score+(isLearned?100:0),wordScore:wordScore*100,charScore:charScore*100,matchedWords,isLearned};
+ })).filter(item=>item.score>0||item.isLearned).sort((a,b)=>b.rankScore-a.rankScore||b.score-a.score||b.wordScore-a.wordScore||a.subcategoryName.length-b.subcategoryName.length);
 }
 function chatTransactionType(message){
  if(/โอน|ย้ายเงิน|โอนเงิน/.test(message))return "transfer";
@@ -771,28 +776,49 @@ function chatSend(form){
  if(match&&/โอน|ย้ายเงิน/.test(text)){
   bubble("ตรวจพบคำสั่งโอนเงิน แต่ยังต้องระบุบัญชีต้นทางและบัญชีปลายทางก่อนบันทึก กรุณาใช้หน้าธุรกรรมสำหรับการโอนเงิน","bot");
  }else if(match&&(chatCategoryMatches(text).length||/บันทึก|จ่าย|ซื้อ|ค่า|ออม|ลงทุน|เก็บเงิน|รับเงิน|รายรับ|ได้เงิน|เงินเข้า|ขายได้|รับชำระ/.test(text))){
-  const ranked=chatCategoryMatches(text),best=ranked[0],second=ranked[1],margin=best?best.score-(second?.score||0):0;
-  if(!best||best.score<58||(second&&margin<5&&best.score<85)){
-   const suggestions=ranked.slice(0,3).map(item=>item.categoryName+" / "+item.subcategoryName+" ("+Math.round(item.score)+"%)").join("\n");
-   bubble(suggestions?"ยังไม่มั่นใจว่าควรเลือกหมวดใด กรุณาระบุเพิ่ม:\n"+suggestions:"ยังไม่พบหมวดหมู่ที่ตรงกับข้อความนี้ กรุณาพิมพ์ชื่อรายการหรือหมวดหมู่ให้ชัดเจนขึ้น","bot");
+  const ranked=chatCategoryMatches(text),top=ranked.slice(0,3),amount=Number(match[0].replace(/,/g,""));
+  if(!top.length){
+   bubble("ยังไม่พบหมวดหมู่ที่ตรงกับข้อความนี้ กรุณาพิมพ์ชื่อรายการหรือหมวดหมู่ให้ชัดเจนขึ้น","bot");
   }else{
-   const info=subcategoryInfo(best.subcategoryId),type=chatTransactionType(text),amount=Number(match[0].replace(/,/g,""));
-   const description=text.replace(match[0],"").replace(/บันทึก|บาท/g,"").trim()||best.subcategoryName;
-   const account=db.accounts.find(a=>a.scope===best.scope)||db.accounts.find(a=>a.scope==="personal")||db.accounts[0];
-   const item={id:uid(),description,amount,type,subcategoryId:info.subcategoryId,date:date(),time:time(),scope:info.scope,accountId:account?.id};
+   const description=text.replace(match[0],"").replace(/บันทึก|บาท/g,"").trim()||top[0].subcategoryName;
+   const type=chatTransactionType(text),phraseKey=chatLearningKey(text);
    const box=document.createElement("div");box.className="confirm-box";
-   const detail=document.createElement("div");detail.className="chat-match-details";
-   detail.textContent="รายการ: "+item.description+"\nจำนวนเงิน: "+money(item.amount)+"\nประเภท: "+(type==="income"?"รายรับ":"รายจ่าย")+"\nหมวดหมู่: "+best.categoryName+" / "+best.subcategoryName+"\nความตรงกัน: "+Math.round(best.score)+"%";
-   box.append(detail);
-   const actions=document.createElement("div");actions.className="chat-match-actions";
-   const yes=document.createElement("button");yes.type="button";yes.className="btn primary";yes.textContent="ยืนยันบันทึก";
-   const no=document.createElement("button");no.type="button";no.className="btn";no.textContent="ยกเลิก";
-   actions.append(yes,no);box.append(actions);applyLanguage(box);
-   yes.onclick=()=>confirmAction("ยืนยันการเพิ่มธุรกรรม","ต้องการบันทึก “"+item.description+"” ในหมวด “"+best.subcategoryName+"” ใช่หรือไม่?",()=>{db.transactions.push(item);persist();drawWindows();box.textContent="บันทึกรายการแล้ว";applyLanguage(box)},"เพิ่มธุรกรรมเรียบร้อยแล้ว");
-   no.onclick=()=>box.remove();log.append(box);
+   const heading=document.createElement("div");heading.className="chat-match-heading";
+   heading.textContent="เลือกหมวดหมู่ที่ตรงกับรายการนี้ · "+money(amount);
+   box.append(heading);
+   const list=document.createElement("div");list.className="chat-match-options";
+   top.forEach((candidate,index)=>{
+    const option=document.createElement("button");option.type="button";option.className="chat-match-option"+(index===0?" is-top":"");
+    const title=document.createElement("span");title.className="chat-match-option-title";title.textContent=candidate.categoryName+" / "+candidate.subcategoryName;
+    const score=document.createElement("strong");score.className="chat-match-option-score";score.textContent=Math.round(candidate.score)+"%";
+    const hint=document.createElement("small");hint.textContent=candidate.isLearned?"เคยเลือกหมวดนี้":"ตัวเลือก "+(index+1);
+    option.append(title,score,hint);
+    option.onclick=()=>{
+     if(phraseKey){
+      const previous=db.chatMatches&&db.chatMatches[phraseKey];
+      db.chatMatches=db.chatMatches||{};
+      db.chatMatches[phraseKey]={subcategoryId:candidate.subcategoryId,categoryId:candidate.categoryId,count:Number(previous?.count||0)+1,updatedAt:new Date().toISOString()};
+      persist();
+     }
+     const info=subcategoryInfo(candidate.subcategoryId);
+     const account=db.accounts.find(item=>item.scope===info.scope)||db.accounts.find(item=>item.scope==="personal")||db.accounts[0];
+     const transaction={id:uid(),description,amount,type,subcategoryId:info.subcategoryId,date:date(),time:time(),scope:info.scope,accountId:account?.id};
+     list.querySelectorAll("button").forEach(button=>button.disabled=true);
+     const detail=document.createElement("div");detail.className="chat-match-details";
+     detail.textContent="รายการ: "+transaction.description+"\nจำนวนเงิน: "+money(transaction.amount)+"\nประเภท: "+(type==="income"?"รายรับ":"รายจ่าย")+"\nหมวดหมู่: "+candidate.categoryName+" / "+candidate.subcategoryName+"\n"+(phraseKey?"จดจำการเลือกนี้ไว้ใช้ครั้งต่อไป":"");
+     const actions=document.createElement("div");actions.className="chat-match-actions";
+     const yes=document.createElement("button");yes.type="button";yes.className="btn primary";yes.textContent="ยืนยันบันทึก";
+     const no=document.createElement("button");no.type="button";no.className="btn";no.textContent="ยกเลิก";
+     yes.onclick=()=>confirmAction("ยืนยันการเพิ่มธุรกรรม","ต้องการบันทึก “"+transaction.description+"” ในหมวด “"+candidate.subcategoryName+"” ใช่หรือไม่?",()=>{db.transactions.push(transaction);persist();drawWindows();box.textContent="บันทึกรายการแล้ว";applyLanguage(box)},"เพิ่มธุรกรรมเรียบร้อยแล้ว");
+     no.onclick=()=>{detail.textContent="ยกเลิกการบันทึกธุรกรรมแล้ว แต่ระบบยังจดจำหมวดหมู่ที่คุณเลือกไว้สำหรับครั้งต่อไป";actions.remove();applyLanguage(detail)};
+     actions.append(yes,no);box.append(detail,actions);applyLanguage(box);
+    };
+    list.append(option);
+   });
+   box.append(list);applyLanguage(box);log.append(box);
   }
  }else if(/สรุป|รายรับ|รายจ่าย|เหลือ/.test(text))bubble("รายรับ "+money(total("income"))+" · รายจ่าย "+money(total("expense"))+" · คงเหลือ "+money(total("income")-total("expense")),"bot");
- else bubble("ลองพิมพ์คำสั่งพร้อมจำนวนเงิน เช่น “ออมเงิน 50”, “ซื้ออาหาร 120” หรือ “รับเงิน 500” ระบบจะค้นหาหมวดหมู่จากคำและอักษรในชื่อหมวดหมู่ที่มีอยู่","bot");
+ else bubble("ลองพิมพ์คำสั่งพร้อมจำนวนเงิน เช่น “ออมเงิน 50”, “ซื้ออาหาร 120” หรือ “รับเงิน 500” ระบบจะแสดง 3 หมวดที่ตรงที่สุดให้เลือก","bot");
  log.scrollTop=log.scrollHeight;
 }
 function authMessage(message,isError=false){const el=$("#auth-message");if(el){el.textContent=message;applyLanguage(el);el.classList.toggle("error",isError)}}
@@ -810,7 +836,7 @@ function openAuth(){hideAuthCheck();const panel=$("#auth-panel");if(panel)panel.
 function closeAuth(){const panel=$("#auth-panel");if(!currentUser||!rootDataReady)return;if(panel)panel.hidden=true}
 function setAuthMode(){const form=$("#auth-form");if(form)form.dataset.mode="login";}
 function emptyWorkspace(){
- return {accounts:[],budgets:[],customTables:[],debts:[],priorities:[],transactions:[],categories:[],taxSettings:{},taxSettingsByAccount:{},taxClassifications:{}};
+ return {accounts:[],budgets:[],customTables:[],debts:[],priorities:[],transactions:[],categories:[],chatMatches:{},taxSettings:{},taxSettingsByAccount:{},taxClassifications:{}};
 }
 function workspaceList(value){
  if(Array.isArray(value))return value;
@@ -824,6 +850,7 @@ function normalizeCloudWorkspace(value){
  const remote=value&&typeof value==="object"?value:{};
  const normalized={...emptyWorkspace(),...remote};
  normalized.categories=workspaceList(remote.categories??remote.catalog);
+ normalized.chatMatches=remote.chatMatches&&typeof remote.chatMatches==="object"?remote.chatMatches:{};
  for(const key of ["accounts","budgets","customTables","debts","priorities","transactions"])normalized[key]=workspaceList(remote[key]);
  normalized.transactions.forEach(item=>{const account=normalized.accounts.find(entry=>String(entry.id)===String(item.accountId));if(account)item.scope=account.scope==="business"?"business":"personal";});
  normalized.taxSettings=remote.taxSettings&&typeof remote.taxSettings==="object"?remote.taxSettings:{};
@@ -836,6 +863,7 @@ function serializeRootData(value){
  const output={};
  for(const key of ["accounts","budgets","customTables","debts","priorities","transactions"])output[key]=Array.isArray(value[key])?value[key]:[];
  output.categories=Array.isArray(value.categories)?value.categories:[];
+ output.chatMatches=value.chatMatches&&typeof value.chatMatches==="object"?value.chatMatches:{};
  for(const key of ["taxSettings","taxSettingsByAccount","taxClassifications","taxSelectedYear","taxSelectedAccount","financialSelectedYear"])if(value[key]!==undefined)output[key]=value[key];
  return output;
 }
