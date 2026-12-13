@@ -3948,7 +3948,18 @@ body[data-theme="light"] @media(max-width:760px){}
   transform:translateX(0);
  }
  .topbar .top-actions .status-connect{display:block;white-space:normal}
- .topbar .top-actions .theme-radio{display:flex;justify-content:stretch;flex-wrap:wrap}
+ .topbar .top-actions .theme-radio{
+  display:inline-flex;
+  width:max-content;
+  max-width:100%;
+  align-self:flex-start;
+  justify-content:flex-start;
+  flex-wrap:nowrap;
+  flex:0 0 auto;
+ }
+ .topbar .top-actions .theme-radio-option{flex:0 0 auto}
+ .topbar .top-actions .theme-radio-option span{min-width:54px;white-space:nowrap}
+ .topbar .top-actions .language-radio .theme-radio-option span{min-width:34px}
  .dock{
   position:fixed;
   top:52px;
