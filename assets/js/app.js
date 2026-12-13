@@ -68,6 +68,7 @@ Object.assign(translations,{
  "ระบบอ่านสลิปไม่สำเร็จ":"Receipt processing failed",
  "· ภาพยังไม่ถูกบันทึก กรุณาลองใหม่เมื่อเชื่อมต่อบริการ OCR":"· The image was not saved. Try again when the OCR service is connected.",
  "FlowMoney — พื้นที่ทำงาน":"FlowMoney — Workspace",
+ "กำลังเปิด FlowMoney Workspace…":"Starting FlowMoney Workspace…",
  "เปิดแชต AI":"Open AI Chat",
  "ส่งข้อความ":"Send message",
  "กรุณาเปิด Email/Password ใน Firebase Authentication":"Please enable Email/Password in Firebase Authentication."
@@ -115,6 +116,7 @@ function translateText(value){
   [/^ต้องการลบ “(.+)” พร้อมหมวดหมู่ย่อยทั้งหมดใช่หรือไม่\?$/,"Delete “$1” and all subcategories?"],
   [/^ต้องการลบ “(.+)” ใช่หรือไม่\? ธุรกรรมย้อนหลังจะยังคงอยู่และแสดงชื่อหมวดหมู่เดิม$/,"Delete “$1”? Historical transactions will remain and keep their original category names."],
   [/^ต้องการ(เพิ่ม.+)ใช่หรือไม่\?$/,(match,action)=>"Would you like to "+translateText(action).toLowerCase()+"?"],
+  [/^ระบบอ่านสลิปไม่สำเร็จ \((\d+)\)$/,"Receipt processing failed ($1)"],
   [/^เกิดข้อผิดพลาด Firebase: (.+)$/,"Firebase error: $1"],
   [/^เปิดพื้นที่ทำงานไม่สำเร็จ: (.+) · เปิดคอนโซลสำหรับนักพัฒนาเพื่อดูรายละเอียด$/,"Could not open Workspace: $1 · Open Developer Console for details"]
  ]:[
@@ -147,7 +149,8 @@ function translateText(value){
   [/^Choose color: (.+)$/,"เลือกสี $1"],
   [/^Delete “(.+)” and all subcategories\?$/,"ต้องการลบ “$1” พร้อมหมวดหมู่ย่อยทั้งหมดใช่หรือไม่?"],
   [/^Delete “(.+)”\? Historical transactions will remain and keep their original category names\.$/,"ต้องการลบ “$1” ใช่หรือไม่? ธุรกรรมย้อนหลังจะยังคงอยู่และแสดงชื่อหมวดหมู่เดิม"],
-  [/^Would you like to (.+)\?$/,(match,action)=>"ต้องการ"+translateText(action)+"ใช่หรือไม่?"],
+  [/^Would you like to (.+)\?$/,(match,action)=>"ต้องการ"+translateText(action.replace(/\b[a-z]/g,letter=>letter.toUpperCase()))+"ใช่หรือไม่?"],
+  [/^Receipt processing failed \((\d+)\)$/,"ระบบอ่านสลิปไม่สำเร็จ ($1)"],
   [/^Firebase error: (.+)$/,"เกิดข้อผิดพลาด Firebase: $1"],
   [/^Could not open Workspace: (.+) · Open Developer Console for details$/,"เปิดพื้นที่ทำงานไม่สำเร็จ: $1 · เปิดคอนโซลสำหรับนักพัฒนาเพื่อดูรายละเอียด"]
  ];
