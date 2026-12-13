@@ -2782,7 +2782,8 @@ body[data-theme="light"] #app .budget-row.debt-card{background:linear-gradient(1
   min-height:43px;
 }
 #app .dialog.dialog-form:has(input[name="type"]) .dialog-form-field.is-disabled{
-  opacity:.58;
+  filter:grayscale(10%);
+  opacity:.5;
 }
 #app .dialog.dialog-form:has(input[name="type"]) .dialog-form-field.is-disabled>span,
 #app .dialog.dialog-form:has(input[name="type"]) .dialog-form-field.is-disabled>small{
@@ -2957,8 +2958,4 @@ body[data-theme="light"] #app .budget-row.debt-card{background:linear-gradient(1
 }
 
 
-/* Disabled state utility. */
-#app .is-disabled{
-  filter:grayscale(10%);
-  opacity:.5;
-}
+
