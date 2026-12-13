@@ -770,7 +770,7 @@ function chatSend(form){
  const match=text.match(/([0-9][0-9,]*(?:\.[0-9]{1,2})?)/);
  if(match&&/โอน|ย้ายเงิน/.test(text)){
   bubble("ตรวจพบคำสั่งโอนเงิน แต่ยังต้องระบุบัญชีต้นทางและบัญชีปลายทางก่อนบันทึก กรุณาใช้หน้าธุรกรรมสำหรับการโอนเงิน","bot");
- }else if(match&&(/บันทึก|จ่าย|ซื้อ|ค่า|ออม|ลงทุน|เก็บเงิน|รับเงิน|รายรับ|ได้เงิน|เงินเข้า|ขายได้|รับชำระ/.test(text))){
+ }else if(match&&(chatCategoryMatches(text).length||/บันทึก|จ่าย|ซื้อ|ค่า|ออม|ลงทุน|เก็บเงิน|รับเงิน|รายรับ|ได้เงิน|เงินเข้า|ขายได้|รับชำระ/.test(text))){
   const ranked=chatCategoryMatches(text),best=ranked[0],second=ranked[1],margin=best?best.score-(second?.score||0):0;
   if(!best||best.score<58||(second&&margin<5&&best.score<85)){
    const suggestions=ranked.slice(0,3).map(item=>item.categoryName+" / "+item.subcategoryName+" ("+Math.round(item.score)+"%)").join("\n");
