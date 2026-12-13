@@ -3388,3 +3388,8 @@ body[data-theme="light"] .dialog-backdrop .transaction-step-details .transaction
  .dialog-backdrop .transaction-step-type .transaction-type-action b{transition:none}
  .dialog-backdrop .transaction-step-type .transaction-type-option:hover{transform:none}
 }
+
+
+/* Keep hidden dialog steps and actions hidden despite their flex layouts. */
+.dialog-backdrop .transaction-step[hidden],
+.dialog-backdrop .dialog-actions[hidden]{display:none!important}
