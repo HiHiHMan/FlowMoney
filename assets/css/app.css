@@ -3669,7 +3669,7 @@ body[data-theme="light"] #app .budget-row.budget-card{
  display:block;
  height:100%;
  border-radius:20px!important;
- background:linear-gradient(90deg,#ef5350 0%,#f28c45 38%,#e8c84a 68%,#35bd83 100%);
+ background:linear-gradient(90deg,#35bd83 0%,#8fce70 32%,#e8c84a 58%,#f28c45 78%,#ef5350 100%);
  box-shadow:0 0 12px rgba(75,203,157,.22);
  transition:width .3s ease;
 }
@@ -3683,3 +3683,8 @@ body[data-theme="light"] #app .budget-row.budget-card{
  color:var(--muted);
 }
 body[data-theme="light"] #app .budget-progress{background:rgba(40,60,50,.13)}
+
+
+/* Budget progress colors follow the full bar scale: green at 0%, red at 100%. */
+#app .budget-progress i{background-image:linear-gradient(90deg,#35bd83 0%,#8fce70 32%,#e8c84a 58%,#f28c45 78%,#ef5350 100%)!important;background-repeat:no-repeat!important;background-position:left center!important;}
+#app .budget-remaining{color:var(--muted)!important;font-weight:600;}
