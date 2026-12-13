@@ -325,7 +325,7 @@ function debtCategory(){return (db.categories||[]).find(group=>String(group.id)=
 function debtChildFor(record){const group=debtCategory();if(!group)return null;if(record?.subcategoryId){const linked=(group.children||[]).find(child=>String(child.id)===String(record.subcategoryId));if(linked)return linked}const matches=(group.children||[]).filter(child=>String(child.name||"").trim().toLowerCase()===String(record?.name||"").trim().toLowerCase());return matches.length===1?matches[0]:null}
 function debtTransactionTotals(record){const child=debtChildFor(record);const principal=Math.max(0,Number(record?.principal)||0);if(!child)return {principal,paid:0,remaining:principal};const rows=(db.transactions||[]).filter(tx=>String(tx.subcategoryId)===String(child.id)&&String(subcategoryInfo(tx.subcategoryId).categoryId)===String(debtCategory()?.id));const paid=rows.filter(tx=>tx.type==="expense").reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0);return {principal,paid,remaining:Math.max(0,principal-paid)}}
 
-let dashboardChartMode="month";
+let dashboardChartMode="day";
 let dashboardChartMonth=String(new Date().getFullYear())+"-"+String(new Date().getMonth()+1).padStart(2,"0");
 function dashboardChartData(mode,year,month){
  const rows=(db.transactions||[]).filter(t=>t.type==="income"||t.type==="expense");
