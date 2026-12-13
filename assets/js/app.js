@@ -656,7 +656,7 @@ async function handleFirebaseUser(user){
  }
  showAuthCheck("ยืนยันบัญชีแล้ว","กำลังโหลดข้อมูล Workspace จาก Firebase…");
  if(status)status.textContent="● "+user.email;
- if(authButton)authButton.innerHTML=`<svg class="auth-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-6"/></svg><span>ออกจากระบบ</span>`;
+ if(authButton){authButton.innerHTML=`<svg class="auth-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-6"/></svg><span>ออกจากระบบ</span>`;applyLanguage(authButton)}
  updateFirebaseConnectionStatus();
  try{
   const remote=await firebaseApi.readRootData(firebaseServices.db);
