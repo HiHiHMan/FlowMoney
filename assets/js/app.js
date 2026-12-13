@@ -769,8 +769,9 @@ function chatTransactionType(message){
 }
 function chatSend(form){
  const input=form.elements.message,text=input.value.trim();if(!text&&!pendingReceipt)return;
- const log=$("[data-chat-log]"),bubble=(s,cls)=>{const el=document.createElement("div");el.className="bubble "+cls;el.textContent=s;if(cls!=="user")applyLanguage(el);log.append(el)};
- if(text){bubble(text,"user");input.value=""}
+ const log=$("[data-chat-log]"),bubble=(s,cls)=>{const el=document.createElement("div");el.className="bubble "+cls;el.textContent=s;if(cls!=="user")applyLanguage(el);log.append(el);return el};
+ const sentBubble=text?bubble(text,"user"):null;
+ if(text)input.value="";
  if(pendingReceipt){const file=pendingReceipt;pendingReceipt=null;processReceipt(file);return}
  const match=text.match(/([0-9][0-9,]*(?:\.[0-9]{1,2})?)/);
  if(match&&/โอน|ย้ายเงิน/.test(text)){
@@ -809,7 +810,7 @@ function chatSend(form){
      const actions=document.createElement("div");actions.className="chat-match-actions";
      const yes=document.createElement("button");yes.type="button";yes.className="btn primary";yes.textContent="ยืนยันบันทึก";
      const no=document.createElement("button");no.type="button";no.className="btn";no.textContent="ยกเลิก";
-     yes.onclick=()=>confirmAction("ยืนยันการเพิ่มธุรกรรม","ต้องการบันทึก “"+transaction.description+"” ในหมวด “"+candidate.subcategoryName+"” ใช่หรือไม่?",()=>{db.transactions.push(transaction);persist();drawWindows();box.textContent="บันทึกรายการแล้ว";applyLanguage(box)},"เพิ่มธุรกรรมเรียบร้อยแล้ว");
+     yes.onclick=()=>confirmAction("ยืนยันการเพิ่มธุรกรรม","ต้องการบันทึก “"+transaction.description+"” ในหมวด “"+candidate.subcategoryName+"” ใช่หรือไม่?",()=>{db.transactions.push(transaction);persist();drawWindows();box.textContent="บันทึกรายการแล้ว";applyLanguage(box);if(sentBubble){const status=document.createElement("small");status.className="chat-save-status";status.setAttribute("aria-label","บันทึกรายการแล้ว");const check=document.createElement("span");check.className="chat-save-check";check.setAttribute("aria-hidden","true");check.textContent="✓";const label=document.createElement("span");label.textContent="บันทึกรายการแล้ว";status.append(check,label);sentBubble.append(status)}},"เพิ่มธุรกรรมเรียบร้อยแล้ว");
      no.onclick=()=>{detail.textContent="ยกเลิกการบันทึกธุรกรรมแล้ว แต่ระบบยังจดจำหมวดหมู่ที่คุณเลือกไว้สำหรับครั้งต่อไป";actions.remove();applyLanguage(detail)};
      actions.append(yes,no);box.append(detail,actions);applyLanguage(box);
     };
@@ -1010,6 +1011,8 @@ function start(){
   if(e.target.closest("[data-chat-close]"))$("#ai-chat-panel").hidden=true;
  });
  $("#ai-chat-panel").hidden=true;
+ const chatLog=$("#ai-chat-panel").querySelector("[data-chat-log]");
+ if(chatLog&&!chatLog.dataset.autoScroll){chatLog.dataset.autoScroll="true";const observer=new MutationObserver(()=>requestAnimationFrame(()=>{chatLog.scrollTop=chatLog.scrollHeight}));observer.observe(chatLog,{childList:true,subtree:true,characterData:true});}
  $("#ai-chat-panel").querySelector("[data-chat-form]").onsubmit=e=>{e.preventDefault();chatSend(e.currentTarget)};
  $("#ai-chat-panel").querySelector("[data-receipt-pick]").onclick=()=>$("#receipt-file").click();
  $("#receipt-file").onchange=e=>{const file=e.target.files?.[0];if(file)processReceipt(file)};
