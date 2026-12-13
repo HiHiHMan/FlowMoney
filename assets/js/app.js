@@ -244,9 +244,10 @@ function confirmAction(title,message,action,successMessage="ดำเนิน�
  overlay.innerHTML='<section class="dialog action-confirm-dialog" role="alertdialog" aria-modal="true"><div class="action-confirm-icon '+(danger?"danger":"")+'" aria-hidden="true">'+(danger?"!":"✓")+'</div><h3>'+esc(title)+'</h3><p>'+esc(message)+'</p><div class="dialog-actions"><button type="button" class="btn" data-confirm-cancel>ยกเลิก</button><button type="button" class="btn primary '+(danger?"danger":"")+'" data-confirm-accept>'+(danger?"ยืนยันการลบ":"ยืนยัน")+'</button></div></section>';
  document.body.append(overlay);
  applyLanguage(overlay);
- const close=()=>overlay.remove();overlay.querySelector("[data-confirm-cancel]").onclick=close;
+ const close=()=>overlay.remove(),acceptButton=overlay.querySelector("[data-confirm-accept]");overlay.querySelector("[data-confirm-cancel]").onclick=close;
  overlay.onclick=event=>{if(event.target===overlay)close()};
- overlay.querySelector("[data-confirm-accept]").onclick=()=>{close();nextPersistMessage=successMessage;action();nextPersistMessage=null};
+ acceptButton.onclick=()=>{close();nextPersistMessage=successMessage;action();nextPersistMessage=null};
+ requestAnimationFrame(()=>acceptButton.focus());
 }
 function financialYear(){return Number(db.financialSelectedYear)||new Date().getFullYear()}
 function financialYearOptions(){const years=new Set([new Date().getFullYear(),financialYear()]);(db.transactions||[]).forEach(tx=>{const year=Number(String(tx.date||"").slice(0,4));if(Number.isInteger(year)&&year>1900)years.add(year)});return [...years].sort((a,b)=>b-a)}
