@@ -1052,8 +1052,8 @@ function start(){
   if(e.target.closest("[data-chat-close]"))$("#ai-chat-panel").hidden=true;
  });
  $("#ai-chat-panel").hidden=true;
- const chatLog=$("#ai-chat-panel").querySelector("[data-chat-log]");
- if(chatLog&&!chatLog.dataset.autoScroll){chatLog.dataset.autoScroll="true";const scrollToBottom=()=>{chatLog.scrollTop=chatLog.scrollHeight};const observer=new MutationObserver(records=>{if(records.some(record=>record.addedNodes.length))scrollToBottom()});observer.observe(chatLog,{childList:true,subtree:true});scrollToBottom();}
+ const chatPanel=$("#ai-chat-panel"),chatLog=chatPanel.querySelector("[data-chat-log]");
+ if(chatLog&&!chatLog.dataset.autoScroll){chatLog.dataset.autoScroll="true";let scrollFrame=0;const scrollToBottom=()=>{cancelAnimationFrame(scrollFrame);scrollFrame=requestAnimationFrame(()=>{chatLog.scrollTop=chatLog.scrollHeight;requestAnimationFrame(()=>{chatLog.scrollTop=chatLog.scrollHeight;const last=chatLog.lastElementChild;if(last)last.scrollIntoView({block:"end",behavior:"auto"})})})};const observer=new MutationObserver(records=>{if(records.some(record=>record.addedNodes.length||record.type==="characterData"))scrollToBottom()});observer.observe(chatLog,{childList:true,subtree:true,characterData:true});const panelObserver=new MutationObserver(()=>{if(!chatPanel.hidden)scrollToBottom()});panelObserver.observe(chatPanel,{attributes:true,attributeFilter:["hidden"]});chatLog.addEventListener("load",scrollToBottom,true);scrollToBottom();}
  $("#ai-chat-panel").querySelector("[data-chat-form]").onsubmit=e=>{e.preventDefault();chatSend(e.currentTarget)};
  $("#ai-chat-panel").querySelector("[data-receipt-pick]").onclick=()=>$("#receipt-file").click();
  $("#receipt-file").onchange=e=>{const file=e.target.files?.[0];if(file)processReceipt(file)};
