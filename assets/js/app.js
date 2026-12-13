@@ -73,7 +73,7 @@ function dateLocale(){return db?.language==="en"?"en-US":"th-TH"}
 function applyLanguage(root=document){
  const language=db?.language==="en"?"en":"th";
  const dictionary=languageDictionary();
- const languageButton=$("#language-toggle");if(languageButton)languageButton.textContent=language.toUpperCase();
+ const languageButton=$("#language-toggle");if(languageButton){languageButton.textContent=language.toUpperCase();languageButton.title=language==="en"?"Switch to Thai":"Switch to English";languageButton.setAttribute("aria-label",languageButton.title)}
  document.documentElement.lang=language;
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
@@ -81,7 +81,7 @@ function applyLanguage(root=document){
  const attrs=["placeholder","title","aria-label"];
  root.querySelectorAll?.("*").forEach(el=>attrs.forEach(attr=>{const value=el.getAttribute(attr);if(value){const translated=translateText(value);if(translated!==value)el.setAttribute(attr,translated)}}));
 }
-const money=n=>new Intl.NumberFormat("th-TH",{style:"currency",currency:"THB",minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n)||0);
+const money=n=>new Intl.NumberFormat(dateLocale(),{style:"currency",currency:"THB",minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n)||0);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function makeCustomSelect(name,choices,selected,extra=""){
@@ -518,7 +518,7 @@ function showDialog(title,fields,onSave,item={}){
   panel.querySelectorAll("[data-date-month]").forEach(button=>button.onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()+Number(button.dataset.dateMonth),1);render()});
   days.onclick=event=>{const button=event.target.closest("[data-date-value]");if(!button)return;input.value=button.dataset.dateValue;input.dispatchEvent(new Event("change",{bubbles:true}));label.textContent=new Date(input.value+"T00:00:00").toLocaleDateString(dateLocale(),{day:"numeric",month:"short",year:"numeric"});month=parse(input.value);close();render()};
   picker.querySelector("[data-date-today]").onclick=()=>{input.value=key(today);input.dispatchEvent(new Event("change",{bubbles:true}));label.textContent=today.toLocaleDateString(dateLocale(),{day:"numeric",month:"short",year:"numeric"});month=parse(input.value);close();render()};
-  input.addEventListener("change",()=>{label.textContent=input.value?new Date(input.value+"T00:00:00").toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"numeric"}):"เลือกวันที่";month=parse(input.value);render()});
+  input.addEventListener("change",()=>{label.textContent=input.value?new Date(input.value+"T00:00:00").toLocaleDateString(dateLocale(),{day:"numeric",month:"short",year:"numeric"}):translateText("เลือกวันที่");month=parse(input.value);render()});
  });
  overlay.querySelectorAll("[data-icon-choice]").forEach(button=>button.onclick=()=>{
   overlay.querySelector('input[name="iconKey"]').value=button.dataset.iconChoice;
@@ -651,7 +651,7 @@ async function handleFirebaseUser(user){
  if(!user){
   await waitAuthCheckMinimum();
   if(currentUser)return;
-  hideAuthCheck();db=emptyWorkspace();$("#app").hidden=true;if(status){status.textContent="● ยังไม่ได้เข้าสู่ระบบ";applyLanguage(status)}if(authButton)authButton.innerHTML=`<svg class="auth-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-6"/></svg><span>เข้าสู่ระบบ</span>`;
+  hideAuthCheck();db=emptyWorkspace();$("#app").hidden=true;if(status){status.textContent="● ยังไม่ได้เข้าสู่ระบบ";applyLanguage(status)}if(authButton){authButton.innerHTML=`<svg class="auth-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-6"/></svg><span>เข้าสู่ระบบ</span>`;
   setAuthMode("login");openAuth();drawWindows();updateFirebaseConnectionStatus();return;
  }
  showAuthCheck("ยืนยันบัญชีแล้ว","กำลังโหลดข้อมูล Workspace จาก Firebase…");
@@ -742,7 +742,7 @@ function applyTheme(theme){const selected=theme==="light"?"light":"dark";documen
 function start(){
  db=emptyWorkspace();
  const languageButton=$("#language-toggle");
- if(languageButton)languageButton.onclick=()=>{db.language=db.language==="en"?"th":"en";persist();drawWindows();applyLanguage(document);languageButton.textContent=db.language==="en"?"EN":"TH";applyLanguage(document);};
+ if(languageButton)languageButton.onclick=()=>{db.language=db.language==="en"?"th":"en";persist();drawWindows();applyLanguage(document);$("#today").textContent=new Intl.DateTimeFormat(dateLocale(),{dateStyle:"medium"}).format(new Date());$("#clock").textContent=new Intl.DateTimeFormat(dateLocale(),{hour:"2-digit",minute:"2-digit"}).format(new Date());languageButton.textContent=db.language==="en"?"EN":"TH";applyLanguage(document);};
  restoreLocalCache();
  applyTheme(localStorage.getItem("flowmoney.theme")||"dark");
  if(languageButton)languageButton.textContent=db.language==="en"?"EN":"TH";
@@ -751,8 +751,8 @@ function start(){
  document.querySelectorAll('input[name="theme"]').forEach(input=>input.addEventListener("change",()=>{if(input.checked)applyTheme(input.value)}));
  $("#boot").remove();
  $("#app").hidden=true;
- $("#today").textContent=new Intl.DateTimeFormat("th-TH",{dateStyle:"medium"}).format(new Date());
- $("#clock").textContent=new Intl.DateTimeFormat("th-TH",{hour:"2-digit",minute:"2-digit"}).format(new Date());
+ $("#today").textContent=new Intl.DateTimeFormat(dateLocale(),{dateStyle:"medium"}).format(new Date());
+ $("#clock").textContent=new Intl.DateTimeFormat(dateLocale(),{hour:"2-digit",minute:"2-digit"}).format(new Date());
  $("#app").addEventListener("click",e=>{
   const b=e.target.closest("[data-open]");
   if(b){
