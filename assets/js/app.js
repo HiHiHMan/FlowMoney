@@ -1042,7 +1042,13 @@ function start(){
  $("#boot").remove();
  $("#app").hidden=true;
   updateClockLanguage();
+ const dock=$("#app .dock"),topMenu=$("#app .mobile-top-menu"),topActions=$("#app .top-actions"),dockToggle=$("#app .dock-menu-toggle"),authButton=$("#auth-open");
+ if(dock&&authButton&&!dock.contains(authButton))dock.append(authButton);
  $("#app").addEventListener("click",e=>{
+  if(e.target.closest(".dock-menu-toggle")){const opened=dock.classList.toggle("is-open");dockToggle.setAttribute("aria-expanded",String(opened));return;}
+  if(e.target.closest(".mobile-top-menu")){const opened=$("#app .topbar").classList.toggle("top-actions-open");topMenu.setAttribute("aria-expanded",String(opened));return;}
+  if(!e.target.closest(".dock")){dock?.classList.remove("is-open");dockToggle?.setAttribute("aria-expanded","false");}
+  if(!e.target.closest(".topbar")){$("#app .topbar")?.classList.remove("top-actions-open");topMenu?.setAttribute("aria-expanded","false");}
   const b=e.target.closest("[data-open]");
   if(b){
    if(b.dataset.open==="assistant"){
