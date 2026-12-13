@@ -3695,10 +3695,13 @@ body[data-theme="light"] #app .budget-progress{background:rgba(40,60,50,.13)}
 #app .finance-chart-head h3{margin:0;font-size:15px;font-weight:750}
 #app .finance-chart-head p{margin:4px 0 0;color:var(--muted);font-size:11px}
 #app .finance-chart-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#app .finance-chart-control-label{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
 #app .finance-chart-tabs{display:flex;gap:3px;padding:3px;border-radius:11px;background:var(--surface-2,rgba(127,127,127,.09))}
-#app .finance-chart-tabs button{border:0;border-radius:8px;padding:7px 11px;background:transparent;color:var(--muted);font:inherit;font-size:11px;font-weight:650;cursor:pointer}
+#app .finance-chart-tabs button{border:0;border-radius:8px;padding:7px 11px;background:transparent;color:var(--muted);font:inherit;font-size:11px;font-weight:650;cursor:pointer;white-space:nowrap}
 #app .finance-chart-tabs button.active{background:var(--surface,rgba(127,127,127,.15));color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+#app .finance-chart-month-wrap{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px;font-weight:650;white-space:nowrap}
 #app .finance-chart-month{min-height:34px;padding:0 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2,transparent);color:var(--text);font:inherit;font-size:11px}
+#app .finance-chart-hint{margin:10px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
 #app .finance-chart-legend{display:flex;gap:16px;margin:15px 0 5px}
 #app .finance-chart-legend span{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px}
 #app .finance-chart-legend i{width:8px;height:8px;border-radius:3px;display:inline-block}
@@ -3712,4 +3715,4 @@ body[data-theme="light"] #app .budget-progress{background:rgba(40,60,50,.13)}
 #app .finance-chart-line{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 #app .finance-chart-line.income{stroke:#27b77a}#app .finance-chart-line.expense{stroke:#ef5350}
 #app .finance-chart-axis-caption{display:flex;justify-content:space-between;margin:2px 4px 0;color:var(--muted);font-size:10px}
-@media(max-width:600px){#app .finance-chart-card{padding:12px}#app .finance-chart-head{display:block}#app .finance-chart-controls{margin-top:12px;justify-content:space-between}}
+@media(max-width:600px){#app .finance-chart-card{padding:12px}#app .finance-chart-head{display:block}#app .finance-chart-controls{margin-top:12px;justify-content:flex-start;gap:7px}#app .finance-chart-control-label{width:100%}#app .finance-chart-tabs button{padding:7px 10px}}
