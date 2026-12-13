@@ -447,6 +447,7 @@ function formSelect(name,choices,selected){
 function showDialog(title,fields,onSave,item={}){
  const overlay=document.createElement("div"),isAccount=title==="เพิ่มบัญชี",isEdit=title==="แก้ไขข้อมูล";
  overlay.className="dialog-backdrop";
+ const isTransactionForm=fields.some(([key])=>key==="accountId");
  const accountHelp={name:["ตั้งชื่อให้จำได้ง่าย","เช่น บัญชีธนาคารหลัก หรือ เงินสด"],owner:["ระบุชื่อบุคคลเจ้าของเงินจริงของบัญชี","เช่น คุณ A หรือ คุณ B (ใช้ชื่อเดียวกันเพื่อรวมภาษี)"],type:["ระบุชนิดของบัญชี","เช่น ธนาคาร, เงินสด หรือ E-Wallet"],scope:["เลือกว่าบัญชีนี้ใช้กับส่วนไหน","ส่วนตัว หรือ ใช้สำหรับร้านค้า"]};
  const fieldHelp={owner:"ระบุชื่อเจ้าของบัญชี หากเป็นคนเดียวกันให้ใช้ชื่อเดียวกันทุกบัญชี",description:"ตั้งชื่อรายการให้สังเกตได้ง่าย",amount:"ระบุจำนวนเงินเป็นบาท",type:"เลือกประเภทรายการที่ต้องการบันทึก",subcategoryId:"เลือกหมวดหมู่ย่อยที่ตรงกับรายการ",date:"วันที่เกิดรายการ",time:"เวลาที่ทำรายการ",accountId:"เลือกบัญชีที่รับเงินหรือจ่ายเงิน",name:"ตั้งชื่อให้เข้าใจได้ทันที",scope:"เลือกว่าใช้กับการเงินส่วนตัวหรือร้านค้า",limit:"วงเงินสูงสุดที่ต้องการกำหนด",used:"ยอดที่ใช้ไปแล้วในปัจจุบัน",person:"ชื่อผู้รับผิดชอบหรือเจ้าของหนี้",principal:"ยอดหนี้ตั้งต้นก่อนชำระ",remaining:"ยอดหนี้ที่ยังต้องชำระ",payment:"จำนวนเงินที่ต้องจ่ายในแต่ละงวด",due:"วันที่ครบกำหนดชำระ"};
  const markup=fields.map(([k,label,type])=>{
@@ -462,7 +463,8 @@ function showDialog(title,fields,onSave,item={}){
   }
   if(kind==="select"){
    const opts=parts[1].split(",").map(o=>({value:o,label:o==="personal"?"ส่วนตัว":o==="business"?"ร้านค้า":o==="income"?"รายรับ":o==="expense"?"รายจ่าย":o==="transfer"?"โอนเงิน":o}));
-   const control=formSelect(k,opts,item[k]||opts[0]?.value);
+   if(isTransactionForm&&k==="type")opts.unshift({value:"",label:"เลือกประเภท"});
+   const control=formSelect(k,opts,item[k]||(isTransactionForm&&k==="type"?"":opts[0]?.value));
    return isAccount?'<label class="field account-form-field"><span>'+label+'</span>'+control+'<small>'+accountHelp[k][1]+'</small></label>':'<label class="field dialog-form-field"'+(k==="scope"?' data-transaction-field="scope"':"")+'><span>'+label+'</span>'+control+'<small>'+fieldHelp[k]+'</small></label>';
   }
   if(kind==="date"){
@@ -500,8 +502,9 @@ function showDialog(title,fields,onSave,item={}){
   });
  });
  const transactionType=overlay.querySelector('input[name="type"]');
-  if(transactionType){
-   const refreshTransactionFields=()=>{const transfer=transactionType.value==="transfer";const toggle=(selector,visible)=>{const field=overlay.querySelector(selector);if(field){field.hidden=!visible;field.style.display=visible?"":"none";}};toggle('[data-transaction-field="subcategoryId"]',!transfer);toggle('[data-transaction-field="accountId"]',!transfer);toggle('[data-transaction-field="fromAccountId"]',transfer);toggle('[data-transaction-field="toAccountId"]',transfer);};
+  if(transactionType&&isTransactionForm){
+   const setFieldEnabled=(key,enabled)=>{const field=overlay.querySelector(`[data-transaction-field="${key}"]`);if(!field)return;field.classList.toggle("is-disabled",!enabled);field.querySelectorAll(".form-select-trigger,.form-select-option").forEach(control=>{control.disabled=!enabled;control.setAttribute("aria-disabled",String(!enabled));});};
+   const refreshTransactionFields=()=>{const type=transactionType.value,transfer=type==="transfer",chosen=Boolean(type);setFieldEnabled("subcategoryId",chosen&&!transfer);setFieldEnabled("accountId",chosen&&!transfer);setFieldEnabled("fromAccountId",chosen&&transfer);setFieldEnabled("toAccountId",chosen&&transfer);};
    const typeSelect=transactionType.closest("[data-form-select]");
    typeSelect?.querySelectorAll(".form-select-option").forEach(option=>option.addEventListener("click",refreshTransactionFields));
    refreshTransactionFields();
@@ -537,7 +540,7 @@ function showDialog(title,fields,onSave,item={}){
   overlay.querySelectorAll("[data-icon-choice]").forEach(option=>option.classList.toggle("is-selected",option===button));
  });
  overlay.onclick=e=>{if(e.target===overlay)overlay.remove()};
- overlay.querySelector("form").onsubmit=e=>{e.preventDefault();const dateInput=e.currentTarget.querySelector(".fm-date-value");if(dateInput&&!dateInput.value){toast("กรุณาเลือกวันที่");dateInput.focus();return}const values=Object.fromEntries(new FormData(e.currentTarget));overlay.remove();if(isEdit){onSave(values);toast("แก้ไขข้อมูลเรียบร้อยแล้ว")}else confirmAction("ยืนยันการเพิ่มข้อมูล",`ต้องการ${title}ใช่หรือไม่?`,()=>onSave(values),title+"เรียบร้อยแล้ว")};
+ overlay.querySelector("form").onsubmit=e=>{e.preventDefault();if(isTransactionForm&&!transactionType?.value){toast("กรุณาเลือกประเภทก่อนบันทึก");return}const dateInput=e.currentTarget.querySelector(".fm-date-value");if(dateInput&&!dateInput.value){toast("กรุณาเลือกวันที่");dateInput.focus();return}const values=Object.fromEntries(new FormData(e.currentTarget));overlay.remove();if(isEdit){onSave(values);toast("แก้ไขข้อมูลเรียบร้อยแล้ว")}else confirmAction("ยืนยันการเพิ่มข้อมูล",`ต้องการ${title}ใช่หรือไม่?`,()=>onSave(values),title+"เรียบร้อยแล้ว")};
 }
 let pendingReceipt=null;
 function receiptDraft(data){
