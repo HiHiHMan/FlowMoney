@@ -244,7 +244,11 @@ function confirmAction(title,message,action,successMessage="ดำเนิน�
 }
 function financialYear(){return Number(db.financialSelectedYear)||new Date().getFullYear()}
 function financialYearOptions(){const years=new Set([new Date().getFullYear(),financialYear()]);(db.transactions||[]).forEach(tx=>{const year=Number(String(tx.date||"").slice(0,4));if(Number.isInteger(year)&&year>1900)years.add(year)});return [...years].sort((a,b)=>b-a)}
-function financialYearSelect(){const year=financialYear(),label=uiLanguage==="en"?"Year":"ปี";return '<label class="financial-year-field"><span>'+label+'</span><select class="financial-year-select" data-financial-year>'+financialYearOptions().map(value=>'<option value="'+value+'" '+(value===year?"selected":"")+">'+(uiLanguage==="en"?value:value+543)+"</option>").join("")+"</select></label>"}
+function financialYearSelect(){
+ const year=financialYear(),label=uiLanguage==="en"?"Year":"ปี";
+ const options=financialYearOptions().map(value=>`<option value="${value}" ${value===year?"selected":""}>${uiLanguage==="en"?value:value+543}</option>`).join("");
+ return `<label class="financial-year-field"><span>${label}</span><select class="financial-year-select" data-financial-year>${options}</select></label>`;
+}
 function total(type,scope,year=financialYear()){return db.transactions.filter(t=>String(t.date||"").slice(0,4)===String(year)&&t.type!=="transfer"&&(!type||t.type===type)&&(!scope||t.scope===scope)).reduce((a,t)=>a+Number(t.amount),0)}
 function accountBalance(accountId){return db.transactions.reduce((sum,t)=>{const amount=Math.abs(Number(t.amount)||0);if(t.type==="transfer")return sum+(String(t.accountId)===String(accountId)?-amount:String(t.toAccountId)===String(accountId)?amount:0);return sum+(String(t.accountId)===String(accountId)?(t.type==="income"?amount:-amount):0)},0)}
 function openWindow(id){let w=windows.find(x=>x.id===id);if(w){w.minimized=false;w.maximized=false;w.z=++z;active=id;drawWindows();saveLayout();return}
