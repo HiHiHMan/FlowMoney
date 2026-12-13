@@ -796,11 +796,15 @@ function chatSend(form){
    heading.textContent="เลือกหมวดหมู่ที่ตรงกับรายการนี้ · "+money(amount);
    box.append(heading);
    const list=document.createElement("div");list.className="chat-match-options";
-   top.forEach((candidate,index)=>{
+   let optionOffset=0;
+   const otherOptions=document.createElement("button");otherOptions.type="button";otherOptions.className="chat-match-more";otherOptions.textContent="ดูตัวเลือกอื่น";otherOptions.hidden=ranked.length<=3;
+   const renderOptions=()=>{
+    list.replaceChildren();
+    ranked.slice(optionOffset,optionOffset+3).forEach((candidate,index)=>{
     const option=document.createElement("button");option.type="button";option.className="chat-match-option"+(index===0?" is-top":"");
     const title=document.createElement("span");title.className="chat-match-option-title";title.textContent=candidate.categoryName+" / "+candidate.subcategoryName;
     const score=document.createElement("strong");score.className="chat-match-option-score";score.textContent=Math.round(candidate.score)+"%";
-    const hint=document.createElement("small");hint.textContent=candidate.isLearned?"เคยเลือกหมวดนี้":"ตัวเลือก "+(index+1);
+    const hint=document.createElement("small");hint.textContent=candidate.isLearned?"เคยเลือกหมวดนี้":"ตัวเลือก "+(optionOffset+index+1);
     option.append(title,score,hint);
     option.onclick=()=>{
      if(phraseKey){
@@ -819,7 +823,7 @@ function chatSend(form){
      const yes=document.createElement("button");yes.type="button";yes.className="btn primary";yes.textContent="ยืนยันบันทึก";
      const no=document.createElement("button");no.type="button";no.className="btn";no.textContent="ยกเลิก";
      yes.onclick=()=>confirmAction("ยืนยันการเพิ่มธุรกรรม","ต้องการบันทึก “"+transaction.description+"” ในหมวด “"+candidate.subcategoryName+"” ใช่หรือไม่?",()=>{
-      db.transactions.push(transaction);persist();drawWindows();actions.remove();heading.remove();list.remove();
+      db.transactions.push(transaction);persist();drawWindows();actions.remove();heading.remove();list.remove();otherOptions.remove();
       detail.replaceChildren();detail.className="chat-match-details chat-receipt";
       const receiptHead=document.createElement("div");receiptHead.className="chat-receipt-head";
       const receiptMark=document.createElement("span");receiptMark.className="chat-receipt-mark";receiptMark.textContent="✓";
@@ -846,8 +850,14 @@ function chatSend(form){
      actions.append(yes,no);box.append(detail,actions);applyLanguage(box);
     };
     list.append(option);
-   });
-   box.append(list);applyLanguage(box);log.append(box);
+    });
+   };
+   renderOptions();
+   otherOptions.onclick=()=>{
+    optionOffset=optionOffset+3>=ranked.length?0:optionOffset+3;
+    renderOptions();
+   };
+   box.append(list,otherOptions);applyLanguage(box);log.append(box);
   }
  }else if(/สรุป|รายรับ|รายจ่าย|เหลือ/.test(text))bubble("รายรับ "+money(total("income"))+" · รายจ่าย "+money(total("expense"))+" · คงเหลือ "+money(total("income")-total("expense")),"bot");
  else bubble("ลองพิมพ์คำสั่งพร้อมจำนวนเงิน เช่น “ออมเงิน 50”, “ซื้ออาหาร 120” หรือ “รับเงิน 500” ระบบจะแสดง 3 หมวดที่ตรงที่สุดให้เลือก","bot");
