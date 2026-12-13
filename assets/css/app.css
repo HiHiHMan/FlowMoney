@@ -3021,3 +3021,370 @@ body[data-theme="light"] #app .budget-row.debt-card{background:linear-gradient(1
 #app .transaction-step-type .transaction-step-footer{align-items:center;justify-content:space-between;gap:12px;padding-top:0}
 #app .transaction-step-type .transaction-step-footer>span{color:var(--muted);font-size:10px}
 @media(max-width:620px){#app .dialog.dialog-form:has([data-transaction-step="type"]){padding:22px 17px 18px}#app .transaction-type-options{grid-template-columns:1fr;gap:9px}#app .transaction-type-option{min-height:104px;display:grid;grid-template-columns:42px 1fr auto;grid-template-rows:auto;align-items:center;gap:12px;padding:12px 14px}#app .transaction-type-topline{display:contents}#app .transaction-type-topline>span:first-child{display:none}#app .transaction-type-icon{grid-column:1;grid-row:1}#app .transaction-type-copy{grid-column:2;grid-row:1}#app .transaction-type-action{grid-column:3;grid-row:1;align-self:stretch;flex-direction:column;justify-content:center;gap:5px;padding:0;border:0;font-size:0}#app .transaction-step-type .transaction-step-intro h4{font-size:20px}#app .transaction-step-type .transaction-step-footer>span{max-width:65%;line-height:1.5}}
+
+
+
+/* Smooth High-Tech transaction type picker.
+   The dialog is mounted directly under body, so these selectors intentionally
+   target the dialog backdrop instead of #app. */
+.dialog-backdrop:has([data-transaction-step="type"]){
+ background:rgba(4,10,18,.78);
+ -webkit-backdrop-filter:blur(15px) saturate(125%);
+ backdrop-filter:blur(15px) saturate(125%);
+}
+.dialog-backdrop .dialog.dialog-form:has([data-transaction-step="type"]){
+ position:relative;
+ isolation:isolate;
+ width:min(690px,calc(100vw - 28px));
+ max-height:min(88dvh,790px);
+ overflow:auto;
+ padding:32px 34px 26px;
+ border:1px solid rgba(132,177,190,.3);
+ border-radius:23px;
+ background:
+  radial-gradient(ellipse at 92% 0%,rgba(88,177,177,.13),transparent 34%),
+  radial-gradient(ellipse at 0% 100%,rgba(77,125,176,.11),transparent 36%),
+  linear-gradient(145deg,#1c2c3c 0%,#172536 52%,#142131 100%);
+ box-shadow:0 34px 100px rgba(0,0,0,.58),0 0 0 1px rgba(125,215,202,.045),inset 0 1px rgba(255,255,255,.055);
+}
+.dialog-backdrop .dialog.dialog-form:has([data-transaction-step="type"]):before{
+ top:0;left:8%;right:8%;height:1px;
+ border-radius:0 0 100% 100%;
+ background:linear-gradient(90deg,transparent,rgba(143,224,211,.9),rgba(135,177,235,.55),transparent);
+ opacity:.9;
+}
+.dialog-backdrop .dialog.dialog-form:has([data-transaction-step="type"]) .dialog-form-heading{
+ margin-bottom:26px;
+ padding-bottom:18px;
+ border-color:rgba(150,180,203,.16);
+}
+.dialog-backdrop .dialog.dialog-form:has([data-transaction-step="type"]) .dialog-form-heading h3{
+ color:#f2f7fa;
+ font-size:17px;
+ font-weight:650;
+ letter-spacing:.1px;
+}
+.dialog-backdrop .dialog.dialog-form:has([data-transaction-step="type"]) .dialog-form-heading p{
+ color:#91a5b7;
+}
+.dialog-backdrop .transaction-step-type{
+ display:flex;
+ flex-direction:column;
+ gap:23px;
+}
+.dialog-backdrop .transaction-step-type .transaction-step-intro{
+ padding:0 1px;
+}
+.dialog-backdrop .transaction-step-type .transaction-step-kicker{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ margin:0 0 15px;
+ color:#91a9bb;
+ font:600 9px/1.2 Manrope,sans-serif;
+ letter-spacing:1.5px;
+}
+.dialog-backdrop .transaction-step-count{
+ display:inline-grid;
+ place-items:center;
+ width:27px;
+ height:27px;
+ border:1px solid rgba(133,211,202,.35);
+ border-radius:9px;
+ background:linear-gradient(145deg,rgba(131,214,193,.16),rgba(131,214,193,.035));
+ color:#a5e8d9;
+ font-size:10px;
+ letter-spacing:0;
+ box-shadow:inset 0 1px rgba(255,255,255,.07),0 0 18px rgba(131,214,193,.07);
+}
+.dialog-backdrop .transaction-step-type .transaction-step-intro h4{
+ margin:0;
+ color:#f1f6f9;
+ font-size:23px;
+ font-weight:650;
+ letter-spacing:-.5px;
+}
+.dialog-backdrop .transaction-step-type .transaction-step-intro p{
+ margin:7px 0 0;
+ color:#91a5b7;
+ font-size:12px;
+ line-height:1.65;
+}
+.dialog-backdrop .transaction-step-type .transaction-type-options{
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+ gap:10px;
+}
+.dialog-backdrop .transaction-step-type .transaction-type-option{
+ position:relative;
+ isolation:isolate;
+ display:grid;
+ grid-template-columns:30px 48px minmax(0,1fr) 112px;
+ align-items:center;
+ gap:15px;
+ width:100%;
+ min-width:0;
+ min-height:91px;
+ padding:14px 19px;
+ overflow:hidden;
+ border:1px solid rgba(139,169,191,.2);
+ border-radius:16px;
+ background:linear-gradient(105deg,rgba(34,54,72,.9),rgba(24,41,58,.92) 58%,rgba(23,37,53,.94));
+ color:#edf4f8;
+ text-align:left;
+ font:inherit;
+ box-shadow:inset 0 1px rgba(255,255,255,.035),0 5px 16px rgba(0,0,0,.08);
+ transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .28s ease,background .28s ease,box-shadow .28s ease;
+}
+.dialog-backdrop .transaction-step-type .transaction-type-option:before{
+ content:"";
+ position:absolute;
+ z-index:-1;
+ inset:0;
+ opacity:.42;
+ pointer-events:none;
+ transition:opacity .3s ease;
+}
+.dialog-backdrop .transaction-step-type .transaction-income:before{
+ background:radial-gradient(ellipse at 0% 50%,rgba(67,205,157,.19),transparent 52%);
+}
+.dialog-backdrop .transaction-step-type .transaction-expense:before{
+ background:radial-gradient(ellipse at 0% 50%,rgba(235,124,137,.17),transparent 52%);
+}
+.dialog-backdrop .transaction-step-type .transaction-transfer:before{
+ background:radial-gradient(ellipse at 0% 50%,rgba(114,164,241,.19),transparent 52%);
+}
+.dialog-backdrop .transaction-step-type .transaction-type-option:hover{
+ transform:translateY(-2px);
+ border-color:rgba(139,218,208,.58);
+ background:linear-gradient(105deg,rgba(39,65,80,.98),rgba(26,47,65,.98) 62%,rgba(23,40,58,.98));
+ box-shadow:inset 0 1px rgba(255,255,255,.07),0 12px 30px rgba(0,0,0,.22),0 0 22px rgba(116,202,192,.075);
+}
+.dialog-backdrop .transaction-step-type .transaction-type-option:hover:before{opacity:.9}
+.dialog-backdrop .transaction-step-type .transaction-type-option:focus-visible{
+ outline:2px solid #9de4d6;
+ outline-offset:3px;
+}
+.dialog-backdrop .transaction-step-type .transaction-type-topline{display:contents}
+.dialog-backdrop .transaction-step-type .transaction-type-topline>span:first-child{
+ grid-column:1;
+ grid-row:1;
+ color:#71899d;
+ font:600 10px Manrope,sans-serif;
+ letter-spacing:1px;
+}
+.dialog-backdrop .transaction-step-type .transaction-type-icon{
+ grid-column:2;
+ grid-row:1;
+ display:grid;
+ place-items:center;
+ width:46px;
+ height:46px;
+ border:1px solid rgba(160,190,206,.2);
+ border-radius:15px;
+ background:rgba(255,255,255,.035);
+ box-shadow:inset 0 1px rgba(255,255,255,.07),0 5px 13px rgba(0,0,0,.12);
+ transition:transform .28s ease,box-shadow .28s ease;
+}
+.dialog-backdrop .transaction-step-type .transaction-type-icon svg{
+ width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+}
+.dialog-backdrop .transaction-step-type .transaction-income .transaction-type-icon{color:#83dfbb;border-color:rgba(103,211,165,.25);background:linear-gradient(145deg,rgba(57,182,133,.17),rgba(57,182,133,.045))}
+.dialog-backdrop .transaction-step-type .transaction-expense .transaction-type-icon{color:#f0a0a4;border-color:rgba(237,139,148,.25);background:linear-gradient(145deg,rgba(202,91,109,.17),rgba(202,91,109,.045))}
+.dialog-backdrop .transaction-step-type .transaction-transfer .transaction-type-icon{color:#a7c8ff;border-color:rgba(137,177,246,.25);background:linear-gradient(145deg,rgba(94,139,213,.18),rgba(94,139,213,.045))}
+.dialog-backdrop .transaction-step-type .transaction-type-option:hover .transaction-type-icon{
+ transform:scale(1.045);
+ box-shadow:inset 0 1px rgba(255,255,255,.1),0 0 20px rgba(126,212,202,.1);
+}
+.dialog-backdrop .transaction-step-type .transaction-type-copy{
+ grid-column:3;
+ grid-row:1;
+ display:flex;
+ flex-direction:column;
+ gap:5px;
+ min-width:0;
+}
+.dialog-backdrop .transaction-step-type .transaction-type-copy strong{
+ color:#edf4f8;
+ font-size:15px;
+ font-weight:650;
+ letter-spacing:0;
+}
+.dialog-backdrop .transaction-step-type .transaction-type-copy small{
+ color:#90a5b7;
+ font-size:11px;
+ font-weight:400;
+ line-height:1.45;
+}
+.dialog-backdrop .transaction-step-type .transaction-type-action{
+ grid-column:4;
+ grid-row:1;
+ display:flex;
+ align-items:center;
+ justify-content:flex-end;
+ gap:12px;
+ padding:0;
+ border:0;
+ color:#829aad;
+ font-size:10px;
+ white-space:nowrap;
+}
+.dialog-backdrop .transaction-step-type .transaction-type-action b{
+ display:grid;
+ place-items:center;
+ width:29px;
+ height:29px;
+ border:1px solid rgba(144,177,194,.22);
+ border-radius:50%;
+ background:rgba(255,255,255,.035);
+ color:#b3d1dc;
+ font-size:15px;
+ font-weight:400;
+ transition:transform .28s ease,background .28s ease,border-color .28s ease;
+}
+.dialog-backdrop .transaction-step-type .transaction-type-option:hover .transaction-type-action b{
+ transform:translate(2px,-2px);
+ border-color:rgba(143,222,211,.55);
+ background:rgba(131,214,193,.12);
+}
+.dialog-backdrop .transaction-step-type .transaction-step-footer{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:14px;
+ padding-top:1px;
+}
+.dialog-backdrop .transaction-step-type .transaction-step-footer>span{
+ color:#7f95a8;
+ font-size:10px;
+ line-height:1.5;
+}
+.dialog-backdrop .transaction-step-type .transaction-step-footer .btn{
+ min-height:36px;
+ padding:7px 15px;
+ border:1px solid rgba(145,171,190,.2);
+ border-radius:10px;
+ background:rgba(255,255,255,.035);
+ color:#afc0cd;
+ transition:background .2s ease,border-color .2s ease,color .2s ease;
+}
+.dialog-backdrop .transaction-step-type .transaction-step-footer .btn:hover{
+ border-color:rgba(164,198,207,.4);
+ background:rgba(255,255,255,.07);
+ color:#f0f6f8;
+}
+.dialog-backdrop .transaction-step-details{
+ display:flex;
+ flex-direction:column;
+ gap:20px;
+}
+.dialog-backdrop .transaction-step-details .transaction-step-detail-head{
+ display:flex;
+ align-items:flex-start;
+ justify-content:space-between;
+ gap:14px;
+ padding-bottom:16px;
+ border-bottom:1px solid rgba(145,177,192,.2);
+}
+.dialog-backdrop .transaction-step-details .transaction-step-kicker{
+ display:inline-block;
+ margin-bottom:8px;
+ color:#91b8b8;
+ font:600 9px Manrope,sans-serif;
+ letter-spacing:1.35px;
+}
+.dialog-backdrop .transaction-step-details .transaction-step-detail-head h4{
+ margin:0;color:#eff5f8;font-size:19px;font-weight:650;
+}
+.dialog-backdrop .transaction-step-details .transaction-step-detail-head p{
+ margin:6px 0 0;color:#91a5b7;font-size:11px;
+}
+.dialog-backdrop .transaction-step-details .transaction-change-type{
+ padding:8px 12px;
+ border:1px solid rgba(143,183,195,.23);
+ border-radius:10px;
+ background:rgba(255,255,255,.035);
+ color:#a9c0ce;
+ font-size:11px;
+ transition:all .2s ease;
+}
+.dialog-backdrop .transaction-step-details .transaction-change-type:hover{
+ border-color:rgba(143,222,211,.55);
+ background:rgba(131,214,193,.09);
+ color:#b9eee2;
+}
+body[data-theme="light"] .dialog-backdrop:has([data-transaction-step="type"]){background:rgba(35,46,58,.32)}
+body[data-theme="light"] .dialog-backdrop .dialog.dialog-form:has([data-transaction-step="type"]){
+ border-color:rgba(110,140,158,.3);
+ background:
+  radial-gradient(ellipse at 92% 0%,rgba(90,171,161,.1),transparent 34%),
+  linear-gradient(145deg,#ffffff 0%,#f7fafb 58%,#edf3f5 100%);
+ box-shadow:0 28px 80px rgba(31,50,65,.2),0 0 0 1px rgba(110,140,158,.04),inset 0 1px #fff;
+}
+body[data-theme="light"] .dialog-backdrop .dialog.dialog-form:has([data-transaction-step="type"]) .dialog-form-heading h3,
+body[data-theme="light"] .dialog-backdrop .transaction-step-type .transaction-step-intro h4,
+body[data-theme="light"] .dialog-backdrop .transaction-step-details .transaction-step-detail-head h4{color:#253544}
+body[data-theme="light"] .dialog-backdrop .dialog.dialog-form:has([data-transaction-step="type"]) .dialog-form-heading p,
+body[data-theme="light"] .dialog-backdrop .transaction-step-type .transaction-step-intro p,
+body[data-theme="light"] .dialog-backdrop .transaction-step-details .transaction-step-detail-head p{color:#657b8c}
+body[data-theme="light"] .dialog-backdrop .transaction-step-type .transaction-step-kicker,
+body[data-theme="light"] .dialog-backdrop .transaction-step-details .transaction-step-kicker{color:#648c8b}
+body[data-theme="light"] .dialog-backdrop .transaction-step-count{color:#367f72;background:#e4f5f1;border-color:#b7ddd4}
+body[data-theme="light"] .dialog-backdrop .transaction-step-type .transaction-type-option{
+ border-color:rgba(95,128,147,.2);
+ background:linear-gradient(110deg,#fff,#f3f7f9);
+ box-shadow:inset 0 1px #fff,0 5px 18px rgba(37,59,77,.045);
+ color:#293c4a;
+}
+body[data-theme="light"] .dialog-backdrop .transaction-step-type .transaction-type-option:hover{
+ border-color:rgba(70,153,139,.5);
+ background:linear-gradient(110deg,#f8fffd,#edf7f5);
+ box-shadow:inset 0 1px #fff,0 10px 26px rgba(35,90,83,.1);
+}
+body[data-theme="light"] .dialog-backdrop .transaction-step-type .transaction-type-topline>span:first-child{color:#8397a4}
+body[data-theme="light"] .dialog-backdrop .transaction-step-type .transaction-type-copy strong{color:#293c4a}
+body[data-theme="light"] .dialog-backdrop .transaction-step-type .transaction-type-copy small,
+body[data-theme="light"] .dialog-backdrop .transaction-step-type .transaction-type-action{color:#718796}
+body[data-theme="light"] .dialog-backdrop .transaction-step-type .transaction-type-action b{
+ color:#557b85;border-color:rgba(99,139,151,.22);background:#f3f8f9;
+}
+body[data-theme="light"] .dialog-backdrop .transaction-step-type .transaction-step-footer>span{color:#7b909c}
+body[data-theme="light"] .dialog-backdrop .transaction-step-type .transaction-step-footer .btn,
+body[data-theme="light"] .dialog-backdrop .transaction-step-details .transaction-change-type{
+ color:#536d7b;border-color:rgba(99,139,151,.25);background:rgba(255,255,255,.65);
+}
+body[data-theme="light"] .dialog-backdrop .transaction-step-type .transaction-step-footer .btn:hover,
+body[data-theme="light"] .dialog-backdrop .transaction-step-details .transaction-change-type:hover{
+ color:#2e655d;background:#e9f5f2;border-color:#9dcfc5;
+}
+@media(max-width:620px){
+ .dialog-backdrop .dialog.dialog-form:has([data-transaction-step="type"]){width:calc(100vw - 24px);padding:23px 18px 19px;border-radius:19px}
+ .dialog-backdrop .transaction-step-type{gap:19px}
+ .dialog-backdrop .transaction-step-type .transaction-step-intro h4{font-size:20px}
+ .dialog-backdrop .transaction-step-type .transaction-type-option{
+  grid-template-columns:39px minmax(0,1fr) 30px;
+  min-height:79px;
+  gap:11px;
+  padding:11px 12px;
+  border-radius:14px;
+ }
+ .dialog-backdrop .transaction-step-type .transaction-type-topline{display:contents}
+ .dialog-backdrop .transaction-step-type .transaction-type-topline>span:first-child{display:none}
+ .dialog-backdrop .transaction-step-type .transaction-type-icon{
+  grid-column:1;grid-row:1;width:39px;height:39px;border-radius:13px;
+ }
+ .dialog-backdrop .transaction-step-type .transaction-type-copy{grid-column:2;grid-row:1}
+ .dialog-backdrop .transaction-step-type .transaction-type-copy strong{font-size:14px}
+ .dialog-backdrop .transaction-step-type .transaction-type-action{
+  grid-column:3;grid-row:1;justify-content:center;font-size:0;
+ }
+ .dialog-backdrop .transaction-step-type .transaction-type-action b{width:27px;height:27px}
+ .dialog-backdrop .transaction-step-type .transaction-step-footer>span{max-width:68%}
+ .dialog-backdrop .transaction-step-details .transaction-step-detail-head{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ .dialog-backdrop .transaction-step-type .transaction-type-option,
+ .dialog-backdrop .transaction-step-type .transaction-type-icon,
+ .dialog-backdrop .transaction-step-type .transaction-type-action b{transition:none}
+ .dialog-backdrop .transaction-step-type .transaction-type-option:hover{transform:none}
+}
