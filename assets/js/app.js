@@ -450,7 +450,8 @@ function showDialog(title,fields,onSave,item={}){
  const isTransactionForm=fields.some(([key])=>key==="accountId");
  const accountHelp={name:["ตั้งชื่อให้จำได้ง่าย","เช่น บัญชีธนาคารหลัก หรือ เงินสด"],owner:["ระบุชื่อบุคคลเจ้าของเงินจริงของบัญชี","เช่น คุณ A หรือ คุณ B (ใช้ชื่อเดียวกันเพื่อรวมภาษี)"],type:["ระบุชนิดของบัญชี","เช่น ธนาคาร, เงินสด หรือ E-Wallet"],scope:["เลือกว่าบัญชีนี้ใช้กับส่วนไหน","ส่วนตัว หรือ ใช้สำหรับร้านค้า"]};
  const fieldHelp={owner:"ระบุชื่อเจ้าของบัญชี หากเป็นคนเดียวกันให้ใช้ชื่อเดียวกันทุกบัญชี",description:"ตั้งชื่อรายการให้สังเกตได้ง่าย",amount:"ระบุจำนวนเงินเป็นบาท",type:"เลือกประเภทรายการที่ต้องการบันทึก",subcategoryId:"เลือกหมวดหมู่ย่อยที่ตรงกับรายการ",date:"วันที่เกิดรายการ",time:"เวลาที่ทำรายการ",accountId:"เลือกบัญชีที่รับเงินหรือจ่ายเงิน",name:"ตั้งชื่อให้เข้าใจได้ทันที",scope:"เลือกว่าใช้กับการเงินส่วนตัวหรือร้านค้า",limit:"วงเงินสูงสุดที่ต้องการกำหนด",used:"ยอดที่ใช้ไปแล้วในปัจจุบัน",person:"ชื่อผู้รับผิดชอบหรือเจ้าของหนี้",principal:"ยอดหนี้ตั้งต้นก่อนชำระ",remaining:"ยอดหนี้ที่ยังต้องชำระ",payment:"จำนวนเงินที่ต้องจ่ายในแต่ละงวด",due:"วันที่ครบกำหนดชำระ"};
- const markup=fields.map(([k,label,type])=>{
+ const isNewTransactionForm=isTransactionForm&&!isEdit;
+ const markup=fields.filter(([k])=>!(isNewTransactionForm&&k==="type")).map(([k,label,type])=>{
   const parts=type.split(":"),kind=parts[0];
   if(kind==="account-icon"){
    const selected=item[k]||"landmark";
@@ -475,8 +476,10 @@ function showDialog(title,fields,onSave,item={}){
   const control='<input name="'+k+'" type="'+kind+'" value="'+esc(item[k]??"")+'" '+(placeholder?'placeholder="'+placeholder+'"':"")+(kind==="number"?' min="0" step="0.01"':"")+' required>';
   return isAccount?'<label class="field account-form-field"><span>'+label+'</span>'+control+'<small>'+accountHelp[k][1]+'</small></label>':'<label class="field dialog-form-field"><span>'+label+'</span>'+control+(fieldHelp[k]?'<small>'+fieldHelp[k]+'</small>':"")+'</label>';
  }).join("");
- const heading=isAccount?'<div class="account-dialog-intro"><div><h3>'+title+'</h3><p>เพิ่มบัญชีที่คุณใช้เก็บหรือรับจ่ายเงิน กรอกข้อมูลพื้นฐานแล้วเลือกสัญลักษณ์</p></div></div>':'<div class="dialog-form-heading"><h3>'+title+'</h3><p>'+(isEdit?"ปรับปรุงรายละเอียดให้เป็นข้อมูลล่าสุด":"กรอกข้อมูลด้านล่างให้ครบถ้วน")+'</p></div>';
- overlay.innerHTML='<form class="dialog '+(isEdit?"dialog-edit ":"")+(isAccount?"dialog-account":"dialog-form")+'">'+heading+'<div class="field-grid '+(isAccount?"account-form-grid":"")+'">'+markup+'</div><div class="dialog-actions"><button type="button" class="btn" data-cancel>ยกเลิก</button><button class="btn primary">'+(isAccount?"เพิ่มบัญชี":isEdit?"บันทึกการแก้ไข":"เพิ่มข้อมูล")+'</button></div></form>';
+ const heading=isAccount?'<div class="account-dialog-intro"><div><h3>'+title+'</h3><p>เพิ่มบัญชีที่คุณใช้เก็บหรือรับจ่ายเงิน กรอกข้อมูลพื้นฐานแล้วเลือกสัญลักษณ์</p></div></div>':'<div class="dialog-form-heading"><h3>'+title+'</h3><p>'+(isEdit?"ปรับปรุงรายละเอียดให้เป็นข้อมูลล่าสุด":isNewTransactionForm?"เลือกประเภทก่อน แล้วกรอกรายละเอียด":"กรอกข้อมูลด้านล่างให้ครบถ้วน")+'</p></div>';
+ const typeStep=isNewTransactionForm?'<section class="transaction-step" data-transaction-step="type"><div class="transaction-step-heading"><span>ขั้นตอนที่ 1</span><strong>เลือกประเภท</strong></div><input type="hidden" name="type" value=""><div class="transaction-type-options"><button type="button" class="transaction-type-option" data-transaction-type="income"><span>รายรับ</span></button><button type="button" class="transaction-type-option" data-transaction-type="expense"><span>รายจ่าย</span></button><button type="button" class="transaction-type-option" data-transaction-type="transfer"><span>โอนเงิน</span></button></div></section>':'';
+ const detailStep=isNewTransactionForm?'<section class="transaction-step transaction-step-details" data-transaction-step="details" hidden><div class="transaction-step-heading"><span>ขั้นตอนที่ 2</span><strong>กรอกรายละเอียด</strong></div><div class="field-grid">'+markup+'</div><div class="transaction-step-actions"><button type="button" class="btn" data-transaction-back>ย้อนกลับ</button></div></section>':'<div class="field-grid '+(isAccount?"account-form-grid":"")+'">'+markup+'</div>';
+ overlay.innerHTML='<form class="dialog '+(isEdit?"dialog-edit ":"")+(isAccount?"dialog-account":"dialog-form")+'">'+heading+(isNewTransactionForm?typeStep+detailStep:detailStep)+'<div class="dialog-actions" '+(isNewTransactionForm?'hidden':'')+'><button type="button" class="btn" data-cancel>ยกเลิก</button><button class="btn primary">'+(isAccount?"เพิ่มบัญชี":isEdit?"บันทึกการแก้ไข":"เพิ่มข้อมูล")+'</button></div></form>';
  document.body.append(overlay);
  applyLanguage(overlay);
  if(title==="เพิ่มหนี้"){
@@ -502,13 +505,21 @@ function showDialog(title,fields,onSave,item={}){
   });
  });
  const transactionType=overlay.querySelector('input[name="type"]');
-  if(transactionType&&isTransactionForm){
-   const setFieldEnabled=(key,enabled)=>{const field=overlay.querySelector(`[data-transaction-field="${key}"]`);if(!field)return;field.classList.toggle("is-disabled",!enabled);field.querySelectorAll(".form-select-trigger,.form-select-option").forEach(control=>{control.disabled=!enabled;control.setAttribute("aria-disabled",String(!enabled));});};
-   const refreshTransactionFields=()=>{const type=transactionType.value,transfer=type==="transfer",chosen=Boolean(type);setFieldEnabled("subcategoryId",chosen&&!transfer);setFieldEnabled("accountId",chosen&&!transfer);setFieldEnabled("fromAccountId",chosen&&transfer);setFieldEnabled("toAccountId",chosen&&transfer);};
-   const typeSelect=transactionType.closest("[data-form-select]");
-   typeSelect?.querySelectorAll(".form-select-option").forEach(option=>option.addEventListener("click",refreshTransactionFields));
-   refreshTransactionFields();
-  }
+ if(isNewTransactionForm&&transactionType){
+  const typeStep=overlay.querySelector('[data-transaction-step="type"]'),detailStep=overlay.querySelector('[data-transaction-step="details"]'),actions=overlay.querySelector(".dialog-actions"),typeButtons=overlay.querySelectorAll("[data-transaction-type]");
+  const chooseType=type=>{
+   transactionType.value=type;
+   typeButtons.forEach(button=>button.classList.toggle("is-selected",button.dataset.transactionType===type));
+   typeStep.hidden=true;detailStep.hidden=false;actions.hidden=false;
+   const transfer=type==="transfer";
+   ["subcategoryId","accountId","fromAccountId","toAccountId"].forEach(key=>{
+    const field=overlay.querySelector('[data-transaction-field="'+key+'"]');
+    if(field)field.hidden=(key==="subcategoryId"||key==="accountId")?transfer:!transfer;
+   });
+  };
+  typeButtons.forEach(button=>button.addEventListener("click",()=>chooseType(button.dataset.transactionType)));
+  overlay.querySelector("[data-transaction-back]").onclick=()=>{detailStep.hidden=true;actions.hidden=true;typeStep.hidden=false;};
+ }
   overlay.querySelectorAll("[data-date-picker]").forEach(picker=>{
   const input=picker.querySelector(".fm-date-value"),trigger=picker.querySelector(".fm-date-trigger"),label=picker.querySelector(".fm-date-label"),panel=picker.querySelector(".fm-date-panel"),title=picker.querySelector("[data-date-title]"),days=picker.querySelector("[data-date-days]");
   const today=new Date(),parse=value=>{if(!value)return new Date(today.getFullYear(),today.getMonth(),1);const [y,m]=value.split("-").map(Number);return new Date(y,m-1,1)};
