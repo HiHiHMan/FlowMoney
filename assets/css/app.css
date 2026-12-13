@@ -3874,3 +3874,102 @@ body[data-theme="light"] @media(max-width:760px){}
   box-shadow:0 18px 46px rgba(31,54,77,.2);
  }
 }
+
+
+/* Mobile navigation: persistent dock trigger and reliable side panels */
+@media(max-width:760px){
+ .topbar{display:flex;align-items:center;gap:10px;z-index:2500}
+ .topbar .brand{flex:0 0 auto}
+ .dock-menu-toggle{
+  display:none;
+ }
+ .topbar>.dock-menu-toggle{
+  display:flex;
+  flex:0 0 36px;
+  width:36px;
+  height:36px;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:4px;
+  margin:0;
+  padding:0;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--panel2);
+  box-shadow:none;
+  cursor:pointer;
+ }
+ .topbar>.dock-menu-toggle span{display:block;width:17px;height:2px;border-radius:2px;background:var(--text)}
+ .topbar>.dock-menu-toggle span:nth-child(2){width:17px}
+ .topbar>.dock-menu-toggle:active{transform:scale(.96)}
+ .topbar>.mobile-top-menu{
+  flex:0 0 36px;
+  width:36px;
+  height:36px;
+  padding:0 0 3px;
+  font-size:15px;
+  line-height:1;
+  letter-spacing:1px;
+  border-radius:9px;
+ }
+ .topbar .top-center{display:none}
+ .topbar .top-actions{
+  display:flex!important;
+  position:fixed;
+  top:52px;
+  right:0;
+  bottom:0;
+  width:min(320px,86vw);
+  max-width:86vw;
+  min-width:0;
+  padding:22px 16px calc(22px + env(safe-area-inset-bottom));
+  align-items:stretch;
+  flex-direction:column;
+  justify-content:flex-start;
+  gap:18px;
+  overflow-y:auto;
+  border:0;
+  border-left:1px solid var(--line);
+  border-radius:16px 0 0 16px;
+  background:var(--panel);
+  box-shadow:-18px 0 45px rgba(0,0,0,.28);
+  visibility:hidden;
+  pointer-events:none;
+  opacity:0;
+  transform:translateX(105%);
+  transition:transform .22s ease,opacity .18s ease,visibility .22s;
+  z-index:2601;
+ }
+ .topbar.top-actions-open .top-actions{
+  visibility:visible;
+  pointer-events:auto;
+  opacity:1;
+  transform:translateX(0);
+ }
+ .topbar .top-actions .status-connect{display:block;white-space:normal}
+ .topbar .top-actions .theme-radio{display:flex;justify-content:stretch;flex-wrap:wrap}
+ .dock{
+  position:fixed;
+  top:52px;
+  bottom:0;
+  left:0;
+  width:min(280px,84vw);
+  max-height:none;
+  height:auto;
+  padding:18px 14px calc(18px + env(safe-area-inset-bottom));
+  align-items:stretch;
+  gap:7px;
+  border:0;
+  border-right:1px solid var(--line);
+  border-radius:0 16px 16px 0;
+  background:var(--panel);
+  box-shadow:18px 0 45px rgba(0,0,0,.3);
+  overflow-y:auto;
+  transform:translateX(-105%);
+  transition:transform .22s ease;
+  z-index:2602;
+ }
+ .dock.is-open{transform:translateX(0)}
+ .dock-menu-toggle{display:none!important}
+}
