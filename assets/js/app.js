@@ -1053,7 +1053,7 @@ function start(){
  });
  $("#ai-chat-panel").hidden=true;
  const chatLog=$("#ai-chat-panel").querySelector("[data-chat-log]");
- if(chatLog&&!chatLog.dataset.autoScroll){chatLog.dataset.autoScroll="true";const observer=new MutationObserver(()=>requestAnimationFrame(()=>{chatLog.scrollTop=chatLog.scrollHeight}));observer.observe(chatLog,{childList:true,subtree:true,characterData:true});}
+ if(chatLog&&!chatLog.dataset.autoScroll){chatLog.dataset.autoScroll="true";const scrollToBottom=()=>{chatLog.scrollTop=chatLog.scrollHeight};const observer=new MutationObserver(records=>{if(records.some(record=>record.addedNodes.length))scrollToBottom()});observer.observe(chatLog,{childList:true,subtree:true});scrollToBottom();}
  $("#ai-chat-panel").querySelector("[data-chat-form]").onsubmit=e=>{e.preventDefault();chatSend(e.currentTarget)};
  $("#ai-chat-panel").querySelector("[data-receipt-pick]").onclick=()=>$("#receipt-file").click();
  $("#receipt-file").onchange=e=>{const file=e.target.files?.[0];if(file)processReceipt(file)};
