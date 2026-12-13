@@ -2959,3 +2959,18 @@ body[data-theme="light"] #app .budget-row.debt-card{background:linear-gradient(1
 
 
 
+
+
+/* Transaction form: two-step creation flow. */
+#app .transaction-step{display:flex;flex-direction:column;gap:18px}
+#app .transaction-step[hidden]{display:none!important}
+#app .transaction-step-heading{display:flex;align-items:center;gap:10px;color:var(--text)}
+#app .transaction-step-heading>span{font-size:12px;color:var(--muted);font-weight:600}
+#app .transaction-step-heading>strong{font-size:16px;font-weight:700}
+#app .transaction-type-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#app .transaction-type-option{min-height:88px;padding:16px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;font-weight:650;cursor:pointer;transition:border-color .18s,background .18s,transform .18s}
+#app .transaction-type-option:hover{border-color:var(--accent);transform:translateY(-1px)}
+#app .transaction-type-option.is-selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+#app .transaction-step-footer,#app .transaction-step-actions{display:flex;justify-content:flex-start}
+#app .transaction-step-details .field-grid{margin-top:0}
+@media(max-width:560px){#app .transaction-type-options{grid-template-columns:1fr;gap:8px}#app .transaction-type-option{min-height:58px}}
