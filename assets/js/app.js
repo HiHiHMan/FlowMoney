@@ -76,6 +76,10 @@ function languageDictionary(){
 function translateText(value){
  const dictionary=languageDictionary(),language=uiLanguage==="en"?"en":"th";
  if(dictionary[value]!==undefined)return dictionary[value];
+ const receiptFailureSuffix=" · ภาพยังไม่ถูกบันทึก กรุณาลองใหม่เมื่อเชื่อมต่อบริการ OCR";
+ const receiptFailureSuffixEn=" · The image was not saved. Try again when the OCR service is connected.";
+ if(language==="en"&&value.endsWith(receiptFailureSuffix))return translateText(value.slice(0,-receiptFailureSuffix.length))+receiptFailureSuffixEn;
+ if(language==="th"&&value.endsWith(receiptFailureSuffixEn))return translateText(value.slice(0,-receiptFailureSuffixEn.length))+receiptFailureSuffix;
  const patterns=language==="en"?[
   [/^(\d+) รายการ$/,"$1 records"],
   [/^แสดง (\d+)–(\d+) จาก (\d+) รายการ$/,"Showing $1–$2 of $3 records"],
@@ -89,7 +93,13 @@ function translateText(value){
   [/^ต้องการลบบัญชี “(.+)” ใช่หรือไม่\?$/,"Delete account “$1”?"],
   [/^ต้องการลบงบประมาณ “(.+)” ใช่หรือไม่\?$/,"Delete budget “$1”?"],
   [/^ต้องการลบรายการ “(.+)” ใช่หรือไม่\?$/,"Delete item “$1”?"],
-  [/^ต้องการบันทึก “(.+)” ใช่หรือไม่\?$/,"Save “$1”?"]
+  [/^ต้องการบันทึก “(.+)” ใช่หรือไม่\?$/,"Save “$1”?"],
+  [/^แนบไฟล์แล้ว: (.+)$/,"Attached: $1"],
+  [/^ตรวจพบ (.+) จำนวน (.+)$/,"Detected: $1 · Amount: $2"],
+  [/^รายรับ (.+) · รายจ่าย (.+) · คงเหลือ (.+)$/,"Income $1 · Expenses $2 · Balance $3"],
+  [/^บัญชีที่เลือก:$/,"Selected account:"],
+  [/^· เจ้าของบัญชี: (.+)$/,"· Account owner: $1"],
+  [/^· แสดงเฉพาะรายการรายรับที่ผูกกับบัญชีนี้$/,"· Only income transactions linked to this account"]
  ]:[
   [/^(\d+) records?$/,"$1 รายการ"],
   [/^Showing (\d+)–(\d+) of (\d+) records$/,"แสดง $1–$2 จาก $3 รายการ"],
@@ -103,7 +113,13 @@ function translateText(value){
   [/^Delete account “(.+)”\?$/,"ต้องการลบบัญชี “$1” ใช่หรือไม่?"],
   [/^Delete budget “(.+)”\?$/,"ต้องการลบงบประมาณ “$1” ใช่หรือไม่?"],
   [/^Delete item “(.+)”\?$/,"ต้องการลบรายการ “$1” ใช่หรือไม่?"],
-  [/^Save “(.+)”\?$/,"ต้องการบันทึก “$1” ใช่หรือไม่?"]
+  [/^Save “(.+)”\?$/,"ต้องการบันทึก “$1” ใช่หรือไม่?"],
+  [/^Attached: (.+)$/,"แนบไฟล์แล้ว: $1"],
+  [/^Detected: (.+) · Amount: (.+)$/,"ตรวจพบ $1 จำนวน $2"],
+  [/^Income (.+) · Expenses (.+) · Balance (.+)$/,"รายรับ $1 · รายจ่าย $2 · คงเหลือ $3"],
+  [/^Selected account:$/,"บัญชีที่เลือก:"],
+  [/^· Account owner: (.+)$/,"· เจ้าของบัญชี: $1"],
+  [/^· Only income transactions linked to this account$/,"· แสดงเฉพาะรายการรายรับที่ผูกกับบัญชีนี้"]
  ];
  for(const [pattern,replacement] of patterns)if(pattern.test(value))return value.replace(pattern,replacement);
  return value;
@@ -123,7 +139,7 @@ function applyLanguage(root=document){
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
  for(const node of nodes){const raw=node.nodeValue,trimmed=raw.trim();const translated=translateText(trimmed);if(translated!==trimmed)node.nodeValue=raw.replace(trimmed,translated);}
- const attrs=["placeholder","title","aria-label"];
+ const attrs=["placeholder","title","aria-label","alt"];
  root.querySelectorAll?.("*").forEach(el=>attrs.forEach(attr=>{const value=el.getAttribute(attr);if(value){const translated=translateText(value);if(translated!==value)el.setAttribute(attr,translated)}}));
 }
 const money=n=>new Intl.NumberFormat(dateLocale(),{style:"currency",currency:"THB",minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n)||0);
