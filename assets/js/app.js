@@ -822,7 +822,7 @@ function chatSend(form){
      const actions=document.createElement("div");actions.className="chat-match-actions";
      const yes=document.createElement("button");yes.type="button";yes.className="btn primary";yes.textContent="ยืนยันบันทึก";
      const no=document.createElement("button");no.type="button";no.className="btn";no.textContent="ยกเลิก";
-     yes.onclick=()=>confirmAction("ยืนยันการเพิ่มธุรกรรม","ต้องการบันทึก “"+transaction.description+"” ในหมวด “"+candidate.subcategoryName+"” ใช่หรือไม่?",()=>{
+     yes.onclick=()=>{
       db.transactions.push(transaction);persist();drawWindows();actions.remove();heading.remove();list.remove();otherOptions.remove();
       detail.replaceChildren();detail.className="chat-match-details chat-receipt";
       const receiptHead=document.createElement("div");receiptHead.className="chat-receipt-head";
@@ -845,7 +845,7 @@ function chatSend(form){
       if(phraseKey)addReceiptRow("การเรียนรู้","จดจำหมวดหมู่นี้ไว้แล้ว");
       detail.append(receiptHead,receiptAmount,receiptRows);applyLanguage(detail);
       if(sentBubble){const status=document.createElement("small");status.className="chat-save-status";status.setAttribute("aria-label","บันทึกรายการแล้ว");const check=document.createElement("span");check.className="chat-save-check";check.setAttribute("aria-hidden","true");check.textContent="✓";const label=document.createElement("span");label.textContent="บันทึกรายการแล้ว";status.append(check,label);sentBubble.append(status)}
-     },"เพิ่มธุรกรรมเรียบร้อยแล้ว");
+     };
      no.onclick=()=>{detail.textContent="ยกเลิกการบันทึกธุรกรรมแล้ว แต่ระบบยังจดจำหมวดหมู่ที่คุณเลือกไว้สำหรับครั้งต่อไป";actions.remove();applyLanguage(detail)};
      actions.append(yes,no);box.append(detail,actions);applyLanguage(box);
     };
