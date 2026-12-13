@@ -66,7 +66,11 @@ Object.assign(translations,{
  "· แสดงเฉพาะรายการรายรับที่ผูกกับบัญชีนี้":"· Only income transactions linked to this account",
  "รูปแบบผลลัพธ์ไม่ถูกต้อง":"Invalid response format",
  "ระบบอ่านสลิปไม่สำเร็จ":"Receipt processing failed",
- "· ภาพยังไม่ถูกบันทึก กรุณาลองใหม่เมื่อเชื่อมต่อบริการ OCR":"· The image was not saved. Try again when the OCR service is connected."
+ "· ภาพยังไม่ถูกบันทึก กรุณาลองใหม่เมื่อเชื่อมต่อบริการ OCR":"· The image was not saved. Try again when the OCR service is connected.",
+ "FlowMoney — พื้นที่ทำงาน":"FlowMoney — Workspace",
+ "เปิดแชต AI":"Open AI Chat",
+ "ส่งข้อความ":"Send message",
+ "กรุณาเปิด Email/Password ใน Firebase Authentication":"Please enable Email/Password in Firebase Authentication."
 });
 
 function languageDictionary(){
@@ -99,7 +103,20 @@ function translateText(value){
   [/^รายรับ (.+) · รายจ่าย (.+) · คงเหลือ (.+)$/,"Income $1 · Expenses $2 · Balance $3"],
   [/^บัญชีที่เลือก:$/,"Selected account:"],
   [/^· เจ้าของบัญชี: (.+)$/,"· Account owner: $1"],
-  [/^· แสดงเฉพาะรายการรายรับที่ผูกกับบัญชีนี้$/,"· Only income transactions linked to this account"]
+  [/^· แสดงเฉพาะรายการรายรับที่ผูกกับบัญชีนี้$/,"· Only income transactions linked to this account"],
+  [/^ลบหมวดหมู่หลัก (.+) และหมวดหมู่ย่อยทั้งหมด$/,"Delete main category $1 and all subcategories"],
+  [/^ลบหมวดหมู่หลัก (.+)$/,"Delete main category $1"],
+  [/^ลบหมวดหมู่ย่อย (.+)$/,"Delete subcategory $1"],
+  [/^ลบงบประมาณ (.+)$/,"Delete budget $1"],
+  [/^ลบธุรกรรม (.+)$/,"Delete transaction $1"],
+  [/^ลบรายการนี้: (.+)$/,"Delete this item: $1"],
+  [/^ลบรายการหนี้ (.+)$/,"Delete debt item $1"],
+  [/^เลือกสี (.+)$/,"Choose color: $1"],
+  [/^ต้องการลบ “(.+)” พร้อมหมวดหมู่ย่อยทั้งหมดใช่หรือไม่\?$/,"Delete “$1” and all subcategories?"],
+  [/^ต้องการลบ “(.+)” ใช่หรือไม่\? ธุรกรรมย้อนหลังจะยังคงอยู่และแสดงชื่อหมวดหมู่เดิม$/,"Delete “$1”? Historical transactions will remain and keep their original category names."],
+  [/^ต้องการ(เพิ่ม.+)ใช่หรือไม่\?$/,(match,action)=>"Would you like to "+translateText(action).toLowerCase()+"?"],
+  [/^เกิดข้อผิดพลาด Firebase: (.+)$/,"Firebase error: $1"],
+  [/^เปิดพื้นที่ทำงานไม่สำเร็จ: (.+) · เปิดคอนโซลสำหรับนักพัฒนาเพื่อดูรายละเอียด$/,"Could not open Workspace: $1 · Open Developer Console for details"]
  ]:[
   [/^(\d+) records?$/,"$1 รายการ"],
   [/^Showing (\d+)–(\d+) of (\d+) records$/,"แสดง $1–$2 จาก $3 รายการ"],
@@ -119,7 +136,20 @@ function translateText(value){
   [/^Income (.+) · Expenses (.+) · Balance (.+)$/,"รายรับ $1 · รายจ่าย $2 · คงเหลือ $3"],
   [/^Selected account:$/,"บัญชีที่เลือก:"],
   [/^· Account owner: (.+)$/,"· เจ้าของบัญชี: $1"],
-  [/^· Only income transactions linked to this account$/,"· แสดงเฉพาะรายการรายรับที่ผูกกับบัญชีนี้"]
+  [/^· Only income transactions linked to this account$/,"· แสดงเฉพาะรายการรายรับที่ผูกกับบัญชีนี้"],
+  [/^Delete main category (.+) and all subcategories$/,"ลบหมวดหมู่หลัก $1 และหมวดหมู่ย่อยทั้งหมด"],
+  [/^Delete main category (.+)$/,"ลบหมวดหมู่หลัก $1"],
+  [/^Delete subcategory (.+)$/,"ลบหมวดหมู่ย่อย $1"],
+  [/^Delete budget (.+)$/,"ลบงบประมาณ $1"],
+  [/^Delete transaction (.+)$/,"ลบธุรกรรม $1"],
+  [/^Delete this item: (.+)$/,"ลบรายการนี้: $1"],
+  [/^Delete debt item (.+)$/,"ลบรายการหนี้ $1"],
+  [/^Choose color: (.+)$/,"เลือกสี $1"],
+  [/^Delete “(.+)” and all subcategories\?$/,"ต้องการลบ “$1” พร้อมหมวดหมู่ย่อยทั้งหมดใช่หรือไม่?"],
+  [/^Delete “(.+)”\? Historical transactions will remain and keep their original category names\.$/,"ต้องการลบ “$1” ใช่หรือไม่? ธุรกรรมย้อนหลังจะยังคงอยู่และแสดงชื่อหมวดหมู่เดิม"],
+  [/^Would you like to (.+)\?$/,(match,action)=>"ต้องการ"+translateText(action)+"ใช่หรือไม่?"],
+  [/^Firebase error: (.+)$/,"เกิดข้อผิดพลาด Firebase: $1"],
+  [/^Could not open Workspace: (.+) · Open Developer Console for details$/,"เปิดพื้นที่ทำงานไม่สำเร็จ: $1 · เปิดคอนโซลสำหรับนักพัฒนาเพื่อดูรายละเอียด"]
  ];
  for(const [pattern,replacement] of patterns)if(pattern.test(value))return value.replace(pattern,replacement);
  return value;
@@ -627,7 +657,7 @@ async function processReceipt(file){
  const preview=$("[data-receipt-preview]"),url=URL.createObjectURL(file);
  preview.hidden=false;preview.innerHTML='<img alt="ตัวอย่างสลิป" src="'+url+'"><button type="button" class="btn" data-remove-receipt>เอาไฟล์ออก</button>';applyLanguage(preview);
  $("[data-receipt-name]").textContent=file.name;
- preview.querySelector("[data-remove-receipt]").onclick=()=>{pendingReceipt=null;preview.hidden=true;preview.replaceChildren();$("#receipt-file").value="";$("[data-receipt-name]").textContent="รองรับ JPG, PNG, WEBP";URL.revokeObjectURL(url)};
+ preview.querySelector("[data-remove-receipt]").onclick=()=>{pendingReceipt=null;preview.hidden=true;preview.replaceChildren();$("#receipt-file").value="";$("[data-receipt-name]").textContent="รองรับ JPG, PNG, WEBP";applyLanguage($("[data-receipt-name]"));URL.revokeObjectURL(url)};
  bubble("แนบไฟล์แล้ว: "+file.name,"user");
  const status=bubble("กำลังส่งภาพให้ระบบอ่านข้อมูล…");
  try{
@@ -784,7 +814,7 @@ async function setupFirebase(){
  }catch(error){
   console.error("Firebase initialization failed:",error);
   if(status){status.textContent="● Firebase ไม่พร้อม";applyLanguage(status)}
-  const connect=$("#status-connect");if(connect){connect.dataset.status="disconnected";connect.textContent="Firebase error: "+(error?.message||"Initialization failed");}
+  const connect=$("#status-connect");if(connect){connect.dataset.status="disconnected";connect.textContent="เกิดข้อผิดพลาด Firebase: "+(error?.message||"Initialization failed");applyLanguage(connect);}
   firebaseSocketConnected=false;rootDataReady=false;
   // Initialization failure is not proof that the user is signed out.
   showAuthCheck("ตรวจสอบสถานะไม่สำเร็จ","ยังไม่สามารถยืนยันสถานะบัญชีได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชอีกครั้ง");
@@ -926,7 +956,7 @@ initAuthDotField();
 try{start()}catch(error){
  console.error("FlowMoney startup failed:",error);
  const boot=$("#boot"),app=$("#app");
- if(boot){boot.textContent="เปิด Workspace ไม่สำเร็จ: "+(error?.message||"เกิดข้อผิดพลาด")+" · เปิด Developer Console เพื่อดูรายละเอียด";applyLanguage(boot)}
+ if(boot){boot.textContent="เปิดพื้นที่ทำงานไม่สำเร็จ: "+(error?.message||"เกิดข้อผิดพลาด")+" · เปิดคอนโซลสำหรับนักพัฒนาเพื่อดูรายละเอียด";applyLanguage(boot)}
  if(app)app.hidden=true;
 }
 window.addEventListener("beforeunload",saveLayout);
