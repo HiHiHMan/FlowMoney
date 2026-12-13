@@ -764,12 +764,12 @@ function chatCategoryMatches(message){
 function chatTransactionType(message){
  const text=String(message||"").toLocaleLowerCase("th").normalize("NFC");
  if(/โอน|ย้ายเงิน|โอนเงิน/.test(text))return "transfer";
- const income=/รายรับ|รับเงิน|ได้รับ|ได้เงิน|เงินเข้า|ขายได้|รับชำระ|(?<!ไม่)ได้/.test(text);
+ const income=/รายรับ|รับเงิน|ได้รับ|ได้เงิน|เงินเข้า|ขาย|รับชำระ|(?<!ไม่)ได้/.test(text);
  const expense=/รายจ่าย|จ่าย|ซื้อ|ชำระ|เสียเงิน|เงินออก|ค่าใช้จ่าย/.test(text);
  if(income&&!expense)return "income";
  if(expense&&!income)return "expense";
  if(income&&expense){
-  const incomeIndex=Math.max(text.lastIndexOf("รายรับ"),text.lastIndexOf("รับเงิน"),text.lastIndexOf("ได้รับ"),text.lastIndexOf("ได้เงิน"),text.lastIndexOf("เงินเข้า"),text.lastIndexOf("ขายได้"),text.lastIndexOf("รับชำระ"),text.search(/(?<!ไม่)ได้/));
+  const incomeIndex=Math.max(text.lastIndexOf("รายรับ"),text.lastIndexOf("รับเงิน"),text.lastIndexOf("ได้รับ"),text.lastIndexOf("ได้เงิน"),text.lastIndexOf("เงินเข้า"),text.lastIndexOf("ขาย"),text.lastIndexOf("รับชำระ"),text.search(/(?<!ไม่)ได้/));
   const expenseIndex=Math.max(text.lastIndexOf("รายจ่าย"),text.lastIndexOf("จ่าย"),text.lastIndexOf("ซื้อ"),text.lastIndexOf("ชำระ"),text.lastIndexOf("เสียเงิน"),text.lastIndexOf("เงินออก"),text.lastIndexOf("ค่าใช้จ่าย"));
   return incomeIndex>expenseIndex?"income":"expense";
  }
