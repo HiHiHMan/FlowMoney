@@ -1,4 +1,29 @@
-const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const $=(s,r=document)=>r.querySelector(s),$=(s,r=document)=>[...r.querySelectorAll(s)];
+const translations={
+ "ภาพรวม":"Overview","ภาพรวมการเงิน":"Financial Overview","ธุรกรรม":"Transactions","จัดการหมวดหมู่":"Manage Categories","Priority":"Priority","งบประมาณ":"Budgets","บัญชี":"Accounts","หนี้สิน":"Debts","การเงินร้านค้า":"Business Finance","ร้านค้า":"Shop","คำนวณภาษี":"Tax Calculator",
+ "พื้นที่จัดการการเงิน":"Your Finance Workspace","ในแบบของคุณ":"Your Way","จัดหน้าต่างเป็นสองคอลัมน์ ลากหัวหน้าต่างเพื่อสลับตำแหน่ง หรือขยายเต็มพื้นที่ทำงาน":"Arrange windows in two columns, drag headers to reorder, or maximize your workspace.","ลากหน้าต่างไปวางบนอีกหน้าต่างเพื่อสลับตำแหน่ง":"Drag a window onto another to swap positions","ปุ่ม □ เพื่อขยายเต็มพื้นที่ และกดอีกครั้งเพื่อคืนค่า":"Use □ to maximize, then again to restore",
+ "เลือกธีม":"Choose theme","ย่อ":"Minimize","ขยายเต็มพื้นที่":"Maximize","ลากขอบซ้ายเพื่อปรับความกว้าง":"Drag left edge to resize","ลากขอบขวาเพื่อปรับความกว้าง":"Drag right edge to resize","ลากขอบล่างเพื่อปรับความสูง":"Drag bottom edge to resize","ปิดหน้าต่างทั้งหมด":"Close all windows",
+ "รายการล่าสุด":"Recent Transactions","ดูทั้งหมด":"View All","บัญชีของฉัน":"My Accounts","จัดการบัญชี":"Manage Accounts","รายรับทั้งหมด":"Total Income","รายจ่ายทั้งหมด":"Total Expenses","คงเหลือสุทธิ":"Net Balance","กำไรร้านค้า":"Business Profit",
+ "รายการ":"Description","หมวดหมู่":"Category","หมวดหมู่ย่อย":"Subcategory","บัญชี":"Account","วันที่":"Date","เวลา":"Time","ประเภท":"Type","จำนวนเงิน":"Amount","ทุกขอบเขต":"All Scopes","ส่วนตัว":"Personal","ร้านค้า":"Business","ค้นหารายการ...":"Search transactions...","เพิ่มธุรกรรม":"Add Transaction","ยังไม่มีรายการ":"No records yet","ไม่ระบุบัญชี":"Unassigned account","รายรับ":"Income","รายจ่าย":"Expense","บันทึก":"Save","ยกเลิก":"Cancel","แก้ไข":"Edit","ลบ":"Delete","ยืนยัน":"Confirm","ยืนยันการลบ":"Confirm Delete","เพิ่ม":"Add","เพิ่มรายการ":"Add Item","ชื่อ":"Name","รายละเอียด":"Description","จำนวน":"Quantity","ยอดเงิน":"Amount","หมายเหตุ":"Note",
+ "หมวดหมู่ทั้งหมด":"All Categories","เพิ่มหมวดหมู่หลัก":"Add Main Category","เพิ่มหมวดหมู่ย่อย":"Add Subcategory","ยังไม่มีหมวดหมู่ย่อย":"No subcategories","ลบหมวดหมู่ย่อย":"Delete Subcategory","ลบหมวดหมู่หลัก":"Delete Main Category","special":"special",
+ "รายการหนี้":"Debt Items","ยอดเริ่มต้น":"Initial Balance","ยอดคงเหลือ":"Remaining Balance","ค่างวด":"Installment","วันครบกำหนด":"Due Date","เพิ่มหนี้":"Add Debt","แก้ไขหนี้":"Edit Debt","ชำระแล้ว":"Paid","ยอดปัจจุบัน":"Current Balance",
+ "งบประมาณ":"Budgets","งบประมาณทั้งหมด":"Total Budget","ใช้ไป":"Spent","คงเหลือ":"Remaining","เพิ่มงบประมาณ":"Add Budget",
+ "Priority":"Priority","ลำดับความสำคัญ":"Priority Order",
+ "คำนวณภาษีเงินได้บุคคลธรรมดา":"Personal Income Tax Calculator","เลือกบัญชีจากหน้าจัดการบัญชี เพื่อคำนวณแยกตามบัญชี":"Choose an account to calculate tax separately.","บัญชีที่เลือก:":"Selected account:","ยังไม่มีบัญชี":"No accounts yet","ปีภาษี":"Tax Year","ภาษีประมาณการที่ต้องชำระเพิ่ม":"Estimated Tax Due","คำนวณจากข้อมูลที่จัดประเภทแล้ว":"Based on categorized records","รายรับที่จัดประเภทแล้ว":"Categorized Income","เงินได้สุทธิหลังหักรายการ":"Net Taxable Income","ภาษีหัก ณ ที่จ่าย":"Withholding Tax","ตรวจสอบรายได้":"Review Income","ดึงรายการรายรับตามปีภาษีจากธุรกรรมที่บันทึกไว้":"Income transactions for the selected tax year","รอตรวจสอบ":"Needs Review","เงินเดือน":"Salary","ธุรกิจ / ค้าขาย":"Business / Trading","ไม่ใช่เงินได้":"Not Income","ยังไม่มีรายการรายรับในปีนี้":"No income records for this year",
+ "ผู้ช่วยการเงิน":"Finance Assistant","สวัสดีครับ 👋":"Hello! 👋","วันนี้ให้ช่วยจัดการเรื่องการเงินอะไรดีครับ":"How can I help with your finances today?","คุณสามารถพิมพ์คำสั่ง หรือแนบสลิปเพื่อบันทึกรายการได้เลย":"Type a command or attach a receipt to record a transaction.","ส่งข้อความถึง FlowMoney...":"Message FlowMoney...","แนบสลิป":"Attach receipt","ปิดแชต":"Close chat","ส่ง":"Send","AI อาจอ่านข้อมูลผิดพลาด โปรดตรวจสอบก่อนบันทึก · ไม่เก็บภาพสลิปถาวร":"AI may make mistakes. Review before saving · Receipt images are not stored.",
+ "เข้าสู่ระบบ":"Sign In","ออกจากระบบ":"Sign Out","ชื่อบัญชี":"Account Email","รหัสผ่าน":"Password","อีเมลที่ใช้เข้าสู่ระบบ":"Email address","กรอกรหัสผ่าน":"Enter password","กำลังตรวจสอบสถานะบัญชี":"Checking account status","กำลังเชื่อมต่ออย่างปลอดภัย โปรดรอสักครู่":"Connecting securely. Please wait.","ยืนยันบัญชีแล้ว":"Account verified","กำลังโหลดข้อมูล Workspace จาก Firebase…":"Loading workspace data from Firebase…","โหลดข้อมูลจาก Firebase แล้ว":"Workspace loaded from Firebase","ยังไม่ได้เข้าสู่ระบบ":"Signed out","Connecting · ยังไม่ได้เข้าสู่ระบบ":"Connected · Signed out","บันทึกข้อมูลลง Firebase แล้ว":"Saved to Firebase","บันทึก Firebase ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ฐานข้อมูล":"Could not save to Firebase. Check database permissions.","ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase":"Not ready to save. Connect to Firebase first.",
+ "ยืนยันการลบหมวดหมู่ย่อย":"Confirm Subcategory Deletion","ต้องการลบ":"Delete","ลบหมวดหมู่ย่อยเรียบร้อยแล้ว":"Subcategory deleted","ลบหมวดหมู่เรียบร้อยแล้ว":"Category deleted","ดำเนินการเรียบร้อยแล้ว":"Completed successfully"
+};
+function applyLanguage(root=document){
+ const language=db?.language==="en"?"en":"th";
+ document.documentElement.lang=language;
+ if(language==="th")return;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ for(const node of nodes){const raw=node.nodeValue,trimmed=raw.trim();if(translations[trimmed])node.nodeValue=raw.replace(trimmed,translations[trimmed]);}
+ const attrs=["placeholder","title","aria-label"];
+ root.querySelectorAll?.("*").forEach(el=>attrs.forEach(attr=>{const value=el.getAttribute(attr);if(value&&translations[value])el.setAttribute(attr,translations[value])}));
+}
 const money=n=>new Intl.NumberFormat("th-TH",{style:"currency",currency:"THB",minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n)||0);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -61,6 +86,7 @@ function confirmAction(title,message,action,successMessage="ดำเนิน�
  const overlay=document.createElement("div");overlay.className="dialog-backdrop action-confirm-backdrop";
  overlay.innerHTML='<section class="dialog action-confirm-dialog" role="alertdialog" aria-modal="true"><div class="action-confirm-icon '+(danger?"danger":"")+'" aria-hidden="true">'+(danger?"!":"✓")+'</div><h3>'+esc(title)+'</h3><p>'+esc(message)+'</p><div class="dialog-actions"><button type="button" class="btn" data-confirm-cancel>ยกเลิก</button><button type="button" class="btn primary '+(danger?"danger":"")+'" data-confirm-accept>'+(danger?"ยืนยันการลบ":"ยืนยัน")+'</button></div></section>';
  document.body.append(overlay);
+ applyLanguage(overlay);
  const close=()=>overlay.remove();overlay.querySelector("[data-confirm-cancel]").onclick=close;
  overlay.onclick=event=>{if(event.target===overlay)close()};
  overlay.querySelector("[data-confirm-accept]").onclick=()=>{close();nextPersistMessage=successMessage;action();nextPersistMessage=null};
@@ -84,6 +110,7 @@ function drawWindows(){
  host.innerHTML=[...maximized.map(w=>`<div class="window-maximized-row">${renderWindow(w,windows.indexOf(w))}</div>`),...[0,1].map(column=>`<div class="window-column" data-window-column="${column}">${visible.map((w)=>({w,i:windows.indexOf(w)})).filter(item=>item.i%2===column).map(({w,i})=>renderWindow(w,i)).join("")}</div>`) ].join("");
  $("#taskbar-windows").innerHTML=windows.map(w=>`<button class="task-window ${w.id===active&&!w.minimized?"active":""}" data-restore="${w.id}">${definitions[w.id][1]}</button>`).join("")+(windows.length?`<button class="taskbar-close-all" type="button" data-close-all title="ปิดหน้าต่างทั้งหมด" aria-label="ปิดหน้าต่างทั้งหมด"><span></span></button>`:"");
  bindWindows();
+ applyLanguage(document);
 }
 function taxYear(){return Number(db.taxSelectedYear||$("#windows [data-tax-year]")?.value||new Date().getFullYear())}
 function taxAccount(){const accounts=Array.isArray(db.accounts)?db.accounts:[];const selected=String(db.taxSelectedAccount||"");return accounts.some(a=>String(a.id)===selected)?selected:String(accounts[0]?.id||"")}
@@ -508,7 +535,7 @@ function openAuth(){hideAuthCheck();const panel=$("#auth-panel");if(panel)panel.
 function closeAuth(){const panel=$("#auth-panel");if(!currentUser||!rootDataReady)return;if(panel)panel.hidden=true}
 function setAuthMode(){const form=$("#auth-form");if(form)form.dataset.mode="login";}
 function emptyWorkspace(){
- return {accounts:[],budgets:[],customTables:[],debts:[],priorities:[],transactions:[],categories:[],taxSettings:{},taxSettingsByAccount:{},taxClassifications:{}};
+ return {language:"th",accounts:[],budgets:[],customTables:[],debts:[],priorities:[],transactions:[],categories:[],taxSettings:{},taxSettingsByAccount:{},taxClassifications:{}};
 }
 function workspaceList(value){
  if(Array.isArray(value))return value;
@@ -533,7 +560,7 @@ function serializeRootData(value){
  const output={};
  for(const key of ["accounts","budgets","customTables","debts","priorities","transactions"])output[key]=Array.isArray(value[key])?value[key]:[];
  output.categories=Array.isArray(value.categories)?value.categories:[];
- for(const key of ["taxSettings","taxSettingsByAccount","taxClassifications","taxSelectedYear","taxSelectedAccount"])if(value[key]!==undefined)output[key]=value[key];
+ for(const key of ["language","taxSettings","taxSettingsByAccount","taxClassifications","taxSelectedYear","taxSelectedAccount"])if(value[key]!==undefined)output[key]=value[key];
  return output;
 }
 function updateFirebaseConnectionStatus(){
@@ -656,8 +683,12 @@ function restoreLocalCache(){
 function applyTheme(theme){const selected=theme==="light"?"light":"dark";document.body.dataset.theme=selected;document.querySelectorAll('input[name="theme"]').forEach(input=>{input.checked=input.value===selected});localStorage.setItem("flowmoney.theme",selected)}
 function start(){
  db=emptyWorkspace();
+ const languageButton=$("#language-toggle");
+ if(languageButton)languageButton.onclick=()=>{db.language=db.language==="en"?"th":"en";persist();drawWindows();applyLanguage(document);languageButton.textContent=db.language==="en"?"EN":"TH";};
  restoreLocalCache();
  applyTheme(localStorage.getItem("flowmoney.theme")||"dark");
+ if(languageButton)languageButton.textContent=db.language==="en"?"EN":"TH";
+ applyLanguage(document);
  setupFirebase();
  document.querySelectorAll('input[name="theme"]').forEach(input=>input.addEventListener("change",()=>{if(input.checked)applyTheme(input.value)}));
  $("#boot").remove();
