@@ -3689,3 +3689,5 @@ body[data-theme="light"] #app .budget-progress{background:rgba(40,60,50,.13)}
 #app .budget-progress i{background-image:linear-gradient(90deg,#35bd83 0%,#8fce70 32%,#e8c84a 58%,#f28c45 78%,#ef5350 100%)!important;background-repeat:no-repeat!important;background-position:left center!important;}
 #app .budget-remaining{color:var(--muted)!important;font-weight:600;}
 
+
+.chat-match-details{white-space:pre-line;line-height:1.9;margin-bottom:9px}.chat-match-actions{display:flex;flex-wrap:wrap;gap:7px}
