@@ -31,6 +31,12 @@ Object.assign(translations,{
 });
 
 Object.assign(translations,{
+ "รูปแบบงบ":"Budget Period",
+ "เดือน/ปีที่ใช้งบ":"Budget Month/Year",
+ "รายเดือน":"Monthly",
+ "รายปี":"Yearly",
+ "ปี ":"Year ",
+ "เดือน ":"Month ",
  "จัดลำดับความสำคัญ":"Priority",
  "หมวดหมู่พิเศษ":"Special",
  "พื้นที่ทำงานส่วนตัว":"PERSONAL WORKSPACE",
