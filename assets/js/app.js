@@ -407,7 +407,7 @@ function bindWindows(){
  const host=$("#windows");
  bindCustomSelects(host);
  bindTransactionDeleteMenus(host);
- $("[data-business-table]",host).forEach(table=>{
+ $$("[data-business-table]",host).forEach(table=>{
   table.addEventListener("click",e=>{const button=e.target.closest("[data-tx-page]");if(!button||button.disabled)return;filterBusinessTransactions(table.closest("[data-window]"),Number(button.dataset.txPage));});
   table.addEventListener("change",e=>{if(e.target.matches("[data-tx-page-input]"))filterBusinessTransactions(table.closest("[data-window]"),Number(e.target.value)||1);});
   table.addEventListener("keydown",e=>{if(e.target.matches("[data-tx-page-input]")&&e.key==="Enter"){e.preventDefault();filterBusinessTransactions(table.closest("[data-window]"),Number(e.target.value)||1);}});
