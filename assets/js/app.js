@@ -831,27 +831,9 @@ function chatSend(form){
        db.chatMatches[phraseKey]={subcategoryId:selectedCandidate.subcategoryId,categoryId:selectedCandidate.categoryId,count:Number(previous?.count||0)+1,updatedAt:new Date().toISOString()};
       }
       db.transactions.push(transaction);persist();drawWindows();box.classList.add("is-completed");actions.remove();accountPrompt.remove();heading.remove();list.remove();otherOptions.remove();
-      detail.replaceChildren();detail.className="chat-match-details chat-receipt";
-      const receiptHead=document.createElement("div");receiptHead.className="chat-receipt-head";
-      const receiptMark=document.createElement("span");receiptMark.className="chat-receipt-mark";receiptMark.textContent="✓";
-      const receiptTitle=document.createElement("div");receiptTitle.className="chat-receipt-title";
-      const receiptTitleStrong=document.createElement("strong");receiptTitleStrong.textContent="บันทึกสำเร็จ";
-      const receiptTitleSmall=document.createElement("small");receiptTitleSmall.textContent="บันทึกธุรกรรมลงบัญชีแล้ว";
-      receiptTitle.append(receiptTitleStrong,receiptTitleSmall);receiptHead.append(receiptMark,receiptTitle);
-      const receiptAmount=document.createElement("div");receiptAmount.className="chat-receipt-amount "+(type==="income"?"is-income":"is-expense");
-      const receiptAmountLabel=document.createElement("small");receiptAmountLabel.textContent=type==="income"?"รายรับ":"รายจ่าย";
-      const receiptAmountValue=document.createElement("strong");receiptAmountValue.textContent=(type==="income"?"+":"−")+money(transaction.amount);
-      receiptAmount.append(receiptAmountLabel,receiptAmountValue);
-      const receiptRows=document.createElement("div");receiptRows.className="chat-receipt-rows";
-      const addReceiptRow=(label,value)=>{const row=document.createElement("div");row.className="chat-receipt-row";const key=document.createElement("span");key.textContent=label;const val=document.createElement("strong");val.textContent=value||"—";row.append(key,val);receiptRows.append(row)};
-      addReceiptRow("รายการ",transaction.description);
-      addReceiptRow("หมวดหมู่",selectedCandidate.categoryName+" / "+selectedCandidate.subcategoryName);
-      const savedAccount=allAccountOptions.find(item=>String(item.id)===String(transaction.accountId));
-      addReceiptRow("บัญชี",savedAccount?.name||savedAccount?.accountName||"ไม่ระบุบัญชี");
-      addReceiptRow("วันที่",transaction.date);
-      addReceiptRow("เวลา",transaction.time);
-      if(phraseKey)addReceiptRow("การเรียนรู้","จดจำหมวดหมู่นี้ไว้แล้ว");
-      detail.append(receiptHead,receiptAmount,receiptRows);applyLanguage(detail);
+      detail.replaceChildren();detail.className="chat-match-details";
+      detail.textContent="บันทึกสำเร็จ\\nรายการ: "+transaction.description+"\\nจำนวนเงิน: "+money(transaction.amount)+"\\nประเภท: "+(type==="income"?"รายรับ":"รายจ่าย")+"\\nหมวดหมู่: "+selectedCandidate.categoryName+" / "+selectedCandidate.subcategoryName+"\\nบัญชี: "+(allAccountOptions.find(item=>String(item.id)===String(transaction.accountId))?.name||allAccountOptions.find(item=>String(item.id)===String(transaction.accountId))?.accountName||"ไม่ระบุบัญชี")+"\\nวันที่: "+transaction.date+"\\nเวลา: "+transaction.time+(phraseKey?"\\nจดจำการเลือกนี้ไว้ใช้ครั้งต่อไป":"");
+      applyLanguage(detail);
       if(sentBubble){const status=document.createElement("small");status.className="chat-save-status";status.setAttribute("aria-label","บันทึกรายการแล้ว");const check=document.createElement("span");check.className="chat-save-check";check.setAttribute("aria-hidden","true");check.textContent="✓";const label=document.createElement("span");label.textContent="บันทึกรายการแล้ว";status.append(check,label);sentBubble.append(status)}
      };
      no.onclick=()=>{detail.textContent="ยกเลิกการบันทึกธุรกรรมแล้ว แต่ระบบยังจดจำหมวดหมู่ที่คุณเลือกไว้สำหรับครั้งต่อไป";actions.remove();applyLanguage(detail)};
