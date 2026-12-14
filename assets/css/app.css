@@ -4588,3 +4588,14 @@ body[data-theme="light"] @media(max-width:760px){}
 .dialog.dialog-account.is-credit-card .account-credit-note strong{
   font-size:8px!important;
 }
+
+
+/* Requested compact card preview dimensions. */
+.dialog-account.is-credit-card .account-credit-3d-card{
+  position:relative;
+  width:251px;
+  max-width:100%;
+  aspect-ratio:1.48;
+  transform:none;
+  box-sizing:border-box;
+}
