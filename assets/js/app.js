@@ -1083,8 +1083,15 @@ function start(){
   const keyboardHeight=viewport?Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop):0;
   const keyboardOpen=focused&&keyboardHeight>100;
   chatPanel.classList.toggle("keyboard-open",keyboardOpen);
-  if(keyboardOpen)chatPanel.style.setProperty("--chat-keyboard-height",keyboardHeight+"px");
-  else chatPanel.style.removeProperty("--chat-keyboard-height");
+  if(keyboardOpen){
+   chatPanel.style.setProperty("--chat-keyboard-height",keyboardHeight+"px");
+   chatPanel.style.setProperty("--chat-viewport-top",Math.max(0,viewport.offsetTop)+"px");
+   chatPanel.style.setProperty("--chat-viewport-height",viewport.height+"px");
+  }else{
+   chatPanel.style.removeProperty("--chat-keyboard-height");
+   chatPanel.style.removeProperty("--chat-viewport-top");
+   chatPanel.style.removeProperty("--chat-viewport-height");
+  }
  };
  window.visualViewport?.addEventListener("resize",syncChatKeyboard);
  window.visualViewport?.addEventListener("scroll",syncChatKeyboard);
