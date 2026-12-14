@@ -832,14 +832,14 @@ function chatSend(form){
       }
       db.transactions.push(transaction);persist();drawWindows();box.classList.add("is-completed");actions.remove();accountPrompt.remove();heading.remove();list.remove();otherOptions.remove();
       detail.replaceChildren();detail.className="chat-match-details";
-      detail.textContent="บันทึกสำเร็จ\\nรายการ: "+transaction.description+"\\nจำนวนเงิน: "+money(transaction.amount)+"\\nประเภท: "+(type==="income"?"รายรับ":"รายจ่าย")+"\\nหมวดหมู่: "+selectedCandidate.categoryName+" / "+selectedCandidate.subcategoryName+"\\nบัญชี: "+(allAccountOptions.find(item=>String(item.id)===String(transaction.accountId))?.name||allAccountOptions.find(item=>String(item.id)===String(transaction.accountId))?.accountName||"ไม่ระบุบัญชี")+"\\nวันที่: "+transaction.date+"\\nเวลา: "+transaction.time+(phraseKey?"\\nจดจำการเลือกนี้ไว้ใช้ครั้งต่อไป":"");
+      detail.textContent="บันทึกสำเร็จ\nรายการ: "+transaction.description+"\nจำนวนเงิน: "+money(transaction.amount)+"\nประเภท: "+(type==="income"?"รายรับ":"รายจ่าย")+"\nหมวดหมู่: "+selectedCandidate.categoryName+" / "+selectedCandidate.subcategoryName+"\nบัญชี: "+(allAccountOptions.find(item=>String(item.id)===String(transaction.accountId))?.name||allAccountOptions.find(item=>String(item.id)===String(transaction.accountId))?.accountName||"ไม่ระบุบัญชี")+"\nวันที่: "+transaction.date+"\nเวลา: "+transaction.time+(phraseKey?"\nจดจำการเลือกนี้ไว้ใช้ครั้งต่อไป":"");
       applyLanguage(detail);
       if(sentBubble){const status=document.createElement("small");status.className="chat-save-status";status.setAttribute("aria-label","บันทึกรายการแล้ว");const check=document.createElement("span");check.className="chat-save-check";check.setAttribute("aria-hidden","true");check.textContent="✓";const label=document.createElement("span");label.textContent="บันทึกรายการแล้ว";status.append(check,label);sentBubble.append(status)}
      };
      no.onclick=()=>{detail.textContent="ยกเลิกการบันทึกธุรกรรมแล้ว แต่ระบบยังจดจำหมวดหมู่ที่คุณเลือกไว้สำหรับครั้งต่อไป";actions.remove();applyLanguage(detail)};
      actions.append(yes,no);box.append(detail,actions);
     }
-    detail.textContent="รายการ: "+pendingTransaction.description+"\\nจำนวนเงิน: "+money(pendingTransaction.amount)+"\\nประเภท: "+(type==="income"?"รายรับ":"รายจ่าย")+"\\nหมวดหมู่: "+selectedCandidate.categoryName+" / "+selectedCandidate.subcategoryName+"\\nบัญชี: "+(account.name||account.accountName||"บัญชี")+"\\n"+(phraseKey?"จดจำการเลือกนี้ไว้ใช้ครั้งต่อไป":"");
+    detail.textContent="รายการ: "+pendingTransaction.description+"\nจำนวนเงิน: "+money(pendingTransaction.amount)+"\nประเภท: "+(type==="income"?"รายรับ":"รายจ่าย")+"\nหมวดหมู่: "+selectedCandidate.categoryName+" / "+selectedCandidate.subcategoryName+"\nบัญชี: "+(account.name||account.accountName||"บัญชี")+"\n"+(phraseKey?"จดจำการเลือกนี้ไว้ใช้ครั้งต่อไป":"");
     applyLanguage(detail);
    };
    const renderAccountPrompt=(candidate)=>{
