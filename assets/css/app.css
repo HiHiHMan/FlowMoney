@@ -4091,3 +4091,13 @@ body[data-theme="light"] @media(max-width:760px){}
  #app .window .window-body .transaction-toolbar .financial-year-field>span{font-size:11px}
  #app .window .window-body .transaction-toolbar{column-gap:7px}
 }
+
+
+/* Keep the account avatar at the top of the mobile top-actions panel */
+@media(max-width:760px){
+ .topbar .top-actions>.avatar{
+  order:-1;
+  align-self:flex-start;
+  margin-bottom:2px;
+ }
+}
