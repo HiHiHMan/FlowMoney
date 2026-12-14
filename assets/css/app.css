@@ -4589,4 +4589,25 @@ body[data-theme="light"] @media(max-width:760px){}
   font-size:8px!important;
 }
 
-
+/* Smaller typography across the credit-card preview. */
+.dialog-account.is-credit-card .fm-account-credit-top b{
+  font-size:10px!important;
+  letter-spacing:.08em!important;
+}
+.dialog-account.is-credit-card .fm-account-credit-top span{
+  font-size:6px!important;
+}
+.dialog-account.is-credit-card .fm-account-credit-number{
+  font-size:10px!important;
+  letter-spacing:.09em!important;
+}
+.dialog-account.is-credit-card .fm-account-credit-bottom small{
+  font-size:5px!important;
+}
+.dialog-account.is-credit-card .fm-account-credit-bottom b{
+  font-size:7px!important;
+  letter-spacing:.06em!important;
+}
+.dialog-account.is-credit-card .fm-account-credit-bottom strong{
+  font-size:18px!important;
+}
