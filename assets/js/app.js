@@ -844,7 +844,8 @@ function chatSend(form){
       const addReceiptRow=(label,value)=>{const row=document.createElement("div");row.className="chat-receipt-row";const key=document.createElement("span");key.textContent=label;const val=document.createElement("strong");val.textContent=value||"—";row.append(key,val);receiptRows.append(row)};
       addReceiptRow("รายการ",currentTransaction.description);
       addReceiptRow("หมวดหมู่",selectedCandidate.categoryName+" / "+selectedCandidate.subcategoryName);
-      addReceiptRow("บัญชี",account.name||account.accountName||"ไม่ระบุบัญชี");
+      const savedAccount=allAccountOptions.find(item=>String(item.id)===String(currentTransaction.accountId));
+      addReceiptRow("บัญชี",savedAccount?.name||savedAccount?.accountName||"ไม่ระบุบัญชี");
       addReceiptRow("วันที่",currentTransaction.date);
       addReceiptRow("เวลา",currentTransaction.time);
       if(phraseKey)addReceiptRow("การเรียนรู้","จดจำหมวดหมู่นี้ไว้แล้ว");
