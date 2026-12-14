@@ -4886,7 +4886,7 @@ body[data-theme="light"] @media(max-width:760px){}
 /* Keep the red used-amount value immediately beside its label. */
 .account-credit-summary>div:nth-child(2){
   justify-content:flex-start!important;
-  gap:3px!important;
+  gap:5px!important;
 }
 .account-credit-summary>div:nth-child(2)>strong.negative{
   margin-left:0!important;
