@@ -899,6 +899,10 @@ function chatSend(form){
    };
    const otherOptions=document.createElement("button");otherOptions.type="button";otherOptions.className="chat-match-more";otherOptions.textContent="ดูตัวเลือกอื่น";otherOptions.hidden=ranked.length<=3;
    renderOptions();
+   if(top[0]&&Math.round(top[0].score)===100){
+    heading.textContent="พบหมวดหมู่ตรงกัน 100% · เลือกให้อัตโนมัติ";
+    renderAccountPrompt(top[0]);
+   }
    box.append(heading,list,otherOptions,accountPrompt);applyLanguage(box);log.append(box);
    otherOptions.onclick=()=>{
     optionOffset=optionOffset+3>=ranked.length?0:optionOffset+3;
