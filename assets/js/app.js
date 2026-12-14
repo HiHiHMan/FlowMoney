@@ -424,16 +424,30 @@ function bindWindows(){
   const groupId=String(button.dataset.categoryAddChild||"");
   const group=(db.categories||[]).find(item=>String(item.id)===groupId);
   if(!group){toast("ไม่พบหมวดหมู่หลักที่ต้องการเพิ่มรายการ");return;}
-  showDialog("เพิ่มหมวดหมู่ย่อย",[["name","ชื่อหมวดหมู่ย่อย","text"]],v=>{
-   const name=String(v.name||"").trim();
-   if(!name){toast("กรุณาระบุชื่อหมวดหมู่ย่อย");return;}
-   if((db.categories||[]).some(g=>(Array.isArray(g.children)?g.children:Object.values(g.children||{})).some(c=>String(c.name||"").trim().toLowerCase()===name.toLowerCase()))){toast("มีหมวดหมู่ย่อยนี้อยู่แล้ว");return;}
-   const existing=Array.isArray(group.children)?group.children:Object.values(group.children||{});
-   const keywords=buildCategoryKeywords(name);
-   const words=keywords.words;
-   existing.push({id:uid(),name,priorityId:group.priorityId,characters:keywords.characters,words});
-   group.children=existing;
-   persist();drawWindows();
+  showDialog("เพิ่มหมวดหมู่ย่อย",[["name","ชื่อหมวดหมู่ย่อย","text"]],async v=>{
+   try{
+    const name=String(v.name||"").trim();
+    if(!name){alert("เพิ่มหมวดหมู่ย่อยไม่สำเร็จ: กรุณาระบุชื่อหมวดหมู่ย่อย");return;}
+    if((db.categories||[]).some(g=>(Array.isArray(g.children)?g.children:Object.values(g.children||{})).some(c=>String(c.name||"").trim().toLowerCase()===name.toLowerCase()))){alert("เพิ่มหมวดหมู่ย่อยไม่สำเร็จ: มีหมวดหมู่ย่อยนี้อยู่แล้ว");return;}
+    if(!cloudReady||!currentUser||!firebaseServices?.db){alert("เพิ่มหมวดหมู่ย่อยไม่สำเร็จ: ยังไม่ได้เชื่อมต่อ Firebase หรือเซสชันหมดอายุ");return;}
+    const previousChildren=group.children;
+    const existing=Array.isArray(group.children)?group.children.slice():Object.values(group.children||{});
+    const keywords=buildCategoryKeywords(name);
+    existing.push({id:uid(),name,priorityId:group.priorityId,characters:keywords.characters,words:keywords.words});
+    group.children=existing;
+    try{
+     await firebaseApi.writeRootData(firebaseServices.db,serializeRootData(db));
+    }catch(error){
+     group.children=previousChildren;
+     console.error("Add subcategory failed:",error);
+     alert("เพิ่มหมวดหมู่ย่อยไม่สำเร็จ: Firebase บันทึกข้อมูลไม่ผ่าน กรุณาตรวจสอบสิทธิ์ฐานข้อมูลและการเชื่อมต่อ\n\n"+String(error?.message||error));
+     return;
+    }
+    drawWindows();
+   }catch(error){
+    console.error("Add subcategory failed:",error);
+    alert("เพิ่มหมวดหมู่ย่อยไม่สำเร็จ: เกิดข้อผิดพลาดระหว่างเพิ่มข้อมูล\n\n"+String(error?.message||error));
+   }
   });
  };
  host.addEventListener("click",host._categoryAddChildHandler);
