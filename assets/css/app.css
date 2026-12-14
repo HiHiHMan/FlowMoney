@@ -4318,3 +4318,15 @@ body[data-theme="light"] @media(max-width:760px){}
 .chat-account-warning{color:var(--danger,#ef6b6b)}
 .chat-account-prompt [hidden],.chat-match-heading[hidden],.chat-match-options[hidden]{display:none!important}
 @media(max-width:520px){.chat-account-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.chat-account-card{padding:10px;min-height:62px}}
+
+
+/* Chat confirmation uses the requested gradient until the transaction is completed. */
+#app .ai-chat-panel .confirm-box:not(.is-completed){
+  background:linear-gradient(135deg,rgb(8 19 26 / 88%),rgb(0 0 0 / 72%))!important;
+  color:#e7f8ef!important;
+}
+#app .ai-chat-panel .confirm-box.is-completed{
+  background:transparent!important;
+  border-color:transparent!important;
+  padding:0!important;
+}
