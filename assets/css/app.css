@@ -4373,7 +4373,7 @@ body[data-theme="light"] @media(max-width:760px){}
 .account-credit-limit-field input:focus{border-color:#8cccf1;box-shadow:0 0 0 3px rgba(93,174,224,.13)}
 .account-credit-note{padding-top:11px;border-top:1px solid rgba(148,185,210,.15);color:#9bb8cb;font-size:10px;line-height:1.5}
 .account-card-row{background:linear-gradient(100deg,rgba(48,100,139,.08),rgba(28,52,73,.02))}
-.account-credit-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 13px;min-width:270px}
+.account-credit-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 13px;min-width:270px;justify-items:end; text-align:right;}
 .account-credit-summary>div{display:flex;flex-direction:column;gap:5px}
 .account-credit-summary span{color:var(--muted);font-size:10px}
 .account-credit-summary strong{color:var(--text);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
