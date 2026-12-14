@@ -4763,3 +4763,47 @@ body[data-theme="light"] @media(max-width:760px){}
     width:100%;
   }
 }
+
+
+/* Account icon picker: compact, consistent eight-column grid. */
+.dialog-account .account-icon-options{
+  display:grid!important;
+  grid-template-columns:repeat(8,minmax(0,1fr))!important;
+  gap:8px!important;
+  width:100%!important;
+}
+.dialog-account .account-icon-option{
+  position:relative;
+  box-sizing:border-box!important;
+  display:flex!important;
+  min-width:0!important;
+  width:100%!important;
+  height:65px!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+  padding:9px 5px!important;
+  border:1px solid rgba(148,163,184,.18)!important;
+  border-radius:11px!important;
+  background:rgba(148,163,184,.055)!important;
+  color:var(--muted)!important;
+  cursor:pointer;
+  transition:background .16s,border-color .16s,transform .16s;
+}
+.dialog-account .account-icon-option svg{
+  width:17px!important;
+  height:17px!important;
+  min-width:17px!important;
+  min-height:17px!important;
+}
+.dialog-account .account-icon-option small{
+  font-size:8px!important;
+  line-height:1.1!important;
+}
+
+/* Reduce cloud-status label text to half its previous size. */
+.cloud-status,
+.cloud-status span{
+  font-size:4.5px!important;
+}
