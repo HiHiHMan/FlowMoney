@@ -793,10 +793,23 @@ function chatSend(form){
    const description=text.replace(match[0],"").replace(/บันทึก|บาท/g,"").trim()||top[0].subcategoryName;
    const type=chatTransactionType(text),phraseKey=chatLearningKey(text);
    const box=document.createElement("div");box.className="confirm-box";
+   const accountOptions=Array.isArray(db.accounts)?db.accounts:[];
+   const recentTransaction=[...(db.transactions||[])].reverse().find(item=>item.accountId&&accountOptions.some(account=>String(account.id)===String(item.accountId)));
+   const preferredAccountId=String(recentTransaction?.accountId||accountOptions[0]?.id||"");
+   const accountPrompt=document.createElement("div");accountPrompt.className="chat-account-prompt";
+   const accountHeading=document.createElement("div");accountHeading.className="chat-match-heading";accountHeading.textContent="ก่อนทำรายการ กรุณาเลือกบัญชี";
+   const accountSelect=document.createElement("select");accountSelect.className="chat-account-select";accountSelect.setAttribute("aria-label","เลือกบัญชีที่ใช้");
+   accountOptions.forEach(account=>{const option=document.createElement("option");option.value=String(account.id);option.textContent=account.name||account.accountName||"บัญชี";accountSelect.append(option)});
+   accountSelect.value=preferredAccountId;
+   const accountContinue=document.createElement("button");accountContinue.type="button";accountContinue.className="btn primary";accountContinue.textContent="เลือกบัญชีนี้";accountContinue.disabled=!accountOptions.length;
+   const accountField=document.createElement("label");accountField.className="chat-account-field";accountField.textContent="บัญชีที่ใช้";accountField.append(accountSelect);
+   const accountEmpty=document.createElement("div");accountEmpty.className="chat-account-empty";accountEmpty.textContent="ยังไม่มีบัญชี กรุณาสร้างบัญชีก่อนทำรายการ";accountEmpty.hidden=accountOptions.length>0;
+   accountPrompt.append(accountHeading,accountField,accountEmpty,accountContinue);
    const heading=document.createElement("div");heading.className="chat-match-heading";
    heading.textContent="เลือกหมวดหมู่ที่ตรงกับรายการนี้ · "+money(amount);
-   box.append(heading);
-   const list=document.createElement("div");list.className="chat-match-options";
+   heading.hidden=true;
+   box.append(accountPrompt,heading);
+   const list=document.createElement("div");list.className="chat-match-options";list.hidden=true;
    let optionOffset=0;
    const otherOptions=document.createElement("button");otherOptions.type="button";otherOptions.className="chat-match-more";otherOptions.textContent="ดูตัวเลือกอื่น";otherOptions.hidden=ranked.length<=3;
    const renderOptions=()=>{
@@ -808,18 +821,24 @@ function chatSend(form){
     const hint=document.createElement("small");hint.textContent=candidate.isLearned?"เคยเลือกหมวดนี้":"ตัวเลือก "+(optionOffset+index+1);
     option.append(title,score,hint);
     option.onclick=()=>{
+     const info=subcategoryInfo(candidate.subcategoryId);
+     const account=accountOptions.find(item=>String(item.id)===String(accountSelect.value));
+     if(!account){accountPrompt.hidden=false;list.hidden=true;heading.hidden=true;return;}
+     if(account.scope&&info.scope&&account.scope!==info.scope){
+      const warning=document.createElement("div");warning.className="chat-account-warning";warning.textContent="บัญชีนี้ไม่ตรงกับหมวดหมู่ กรุณาเลือกบัญชีใหม่";
+      accountPrompt.querySelector(".chat-account-warning")?.remove();accountPrompt.append(warning);
+      accountPrompt.hidden=false;list.hidden=true;heading.hidden=true;return;
+     }
      if(phraseKey){
       const previous=db.chatMatches&&db.chatMatches[phraseKey];
       db.chatMatches=db.chatMatches||{};
       db.chatMatches[phraseKey]={subcategoryId:candidate.subcategoryId,categoryId:candidate.categoryId,count:Number(previous?.count||0)+1,updatedAt:new Date().toISOString()};
       persist();
      }
-     const info=subcategoryInfo(candidate.subcategoryId);
-     const account=db.accounts.find(item=>item.scope===info.scope)||db.accounts.find(item=>item.scope==="personal")||db.accounts[0];
-     const transaction={id:uid(),description,amount,type,subcategoryId:info.subcategoryId,date:date(),time:time(),scope:info.scope,accountId:account?.id};
+     const transaction={id:uid(),description,amount,type,subcategoryId:info.subcategoryId,date:date(),time:time(),scope:account.scope||info.scope,accountId:account.id};
      list.querySelectorAll("button").forEach(button=>button.disabled=true);
      const detail=document.createElement("div");detail.className="chat-match-details";
-     detail.textContent="รายการ: "+transaction.description+"\nจำนวนเงิน: "+money(transaction.amount)+"\nประเภท: "+(type==="income"?"รายรับ":"รายจ่าย")+"\nหมวดหมู่: "+candidate.categoryName+" / "+candidate.subcategoryName+"\n"+(phraseKey?"จดจำการเลือกนี้ไว้ใช้ครั้งต่อไป":"");
+     detail.textContent="รายการ: "+transaction.description+"\nจำนวนเงิน: "+money(transaction.amount)+"\nประเภท: "+(type==="income"?"รายรับ":"รายจ่าย")+"\nหมวดหมู่: "+candidate.categoryName+" / "+candidate.subcategoryName+"\nบัญชี: "+(account.name||account.accountName||"บัญชี")+"\n"+(phraseKey?"จดจำการเลือกนี้ไว้ใช้ครั้งต่อไป":"");
      const actions=document.createElement("div");actions.className="chat-match-actions";
      const yes=document.createElement("button");yes.type="button";yes.className="btn primary";yes.textContent="ยืนยันบันทึก";
      const no=document.createElement("button");no.type="button";no.className="btn";no.textContent="ยกเลิก";
@@ -854,6 +873,11 @@ function chatSend(form){
     });
    };
    renderOptions();
+   accountContinue.onclick=()=>{
+    if(!accountOptions.some(item=>String(item.id)===String(accountSelect.value))){toast("กรุณาเลือกบัญชี");return;}
+    accountPrompt.hidden=true;heading.hidden=false;list.hidden=false;
+   };
+   accountSelect.onchange=()=>accountPrompt.querySelector(".chat-account-warning")?.remove();
    otherOptions.onclick=()=>{
     optionOffset=optionOffset+3>=ranked.length?0:optionOffset+3;
     renderOptions();
