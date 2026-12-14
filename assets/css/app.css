@@ -4354,3 +4354,28 @@ body[data-theme="light"] @media(max-width:760px){}
 .category-keyword-preview-row>label{font-size:11px;font-weight:650;color:var(--muted,#9299a5);padding-top:2px}
 .category-keyword-preview-row input[data-preview-words-input]{width:100%;min-width:0;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit;font-size:12px;line-height:1.5}
 .category-keyword-preview-row input[data-preview-words-input]:focus{outline:2px solid color-mix(in srgb,var(--accent) 35%,transparent);border-color:var(--accent)}
+
+/* Credit-card account form and available-credit summary */
+.account-credit-panel{grid-column:1/-1;display:flex;flex-direction:column;gap:15px;padding:17px;border:1px solid rgba(115,174,218,.28);border-radius:14px;background:linear-gradient(145deg,rgba(36,83,117,.24),rgba(16,34,52,.5))}
+.account-credit-panel[hidden]{display:none}
+.account-credit-panel-head{display:flex;align-items:center;gap:11px}
+.account-credit-panel-icon{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border:1px solid rgba(123,190,235,.28);border-radius:11px;background:rgba(74,144,190,.14);color:#9bd3f4}
+.account-credit-panel-icon svg{width:21px;height:21px}
+.account-credit-panel-head>div{display:flex;flex-direction:column;gap:4px}
+.account-credit-panel-head strong{color:var(--text);font-size:13px}
+.account-credit-panel-head small,.account-credit-limit-field small{color:var(--muted);font-size:10px;font-weight:400;line-height:1.5}
+.account-credit-limit-field{display:flex;flex-direction:column;gap:7px;color:var(--text);font-size:11px;font-weight:650}
+.account-credit-limit-field input{box-sizing:border-box;width:100%;height:44px;padding:0 12px;border:1px solid rgba(123,190,235,.32);border-radius:10px;background:rgba(7,19,31,.68);color:var(--text);font-size:16px;font-weight:700;outline:none}
+.account-credit-limit-field input:focus{border-color:#8cccf1;box-shadow:0 0 0 3px rgba(93,174,224,.13)}
+.account-credit-note{padding-top:11px;border-top:1px solid rgba(148,185,210,.15);color:#9bb8cb;font-size:10px;line-height:1.5}
+.account-card-row{background:linear-gradient(100deg,rgba(48,100,139,.08),rgba(28,52,73,.02))}
+.account-credit-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 13px;min-width:270px}
+.account-credit-summary>div{display:flex;flex-direction:column;gap:5px}
+.account-credit-summary span{color:var(--muted);font-size:10px}
+.account-credit-summary strong{color:var(--text);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.account-credit-summary strong.negative{color:var(--red)}
+.account-credit-summary strong.positive{color:var(--accent)}
+.account-credit-summary .account-credit-available{padding-left:12px;border-left:1px solid var(--line)}
+.account-credit-track{grid-column:1/-1;height:5px;overflow:hidden;border-radius:99px;background:rgba(148,163,184,.16)}
+.account-credit-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#5da9d5,#8bd3ee)}
+@media(max-width:560px){.account-credit-summary{min-width:0;grid-template-columns:repeat(2,minmax(0,1fr))}.account-credit-summary .account-credit-available{padding-left:0;border-left:0}}
