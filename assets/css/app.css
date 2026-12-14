@@ -4254,3 +4254,18 @@ body[data-theme="light"] @media(max-width:760px){}
   color:var(--accent)!important;
  }
 }
+
+/* Keep the mobile workspace geometry stable while the virtual keyboard is open. */
+@media(max-width:760px){
+ #app.app{height:100svh!important;min-height:100svh!important}
+ #app .ai-chat-panel{
+  height:100svh!important;
+  min-height:0!important;
+  max-height:100svh!important;
+  top:0!important;
+  bottom:auto!important;
+ }
+ #app .dock{max-height:calc(100svh - 82px)!important}
+ #app .window.maximized{height:calc(100svh - 150px)!important}
+ #app .window-maximized-row .window.maximized{height:calc(100svh - 170px)!important}
+}
