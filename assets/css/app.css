@@ -3761,6 +3761,10 @@ body[data-theme="light"] .chat-save-check{background:rgba(48,155,98,.13);color:#
  .dock-item small{font-size:12px}
  .dock-spacer{display:none}
  .dock #auth-open{display:flex;width:100%;min-height:43px;align-items:center;justify-content:flex-start;gap:12px;margin-top:8px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#26384a;color:var(--text);font-size:12px}
+.dock #auth-open span{
+ font-size:9px;
+ color:inherit;
+}
  .desktop{margin-left:0;min-height:0}
  .desktop-welcome{padding:12px;grid-template-columns:minmax(0,1fr)!important}
  .taskbar{display:none!important}
