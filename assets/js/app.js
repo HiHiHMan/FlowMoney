@@ -855,6 +855,7 @@ function chatSend(form){
    };
    const renderAccountPrompt=(candidate)=>{
     selectedCandidate=candidate;
+    list.hidden=true;otherOptions.hidden=true;
     const info=subcategoryInfo(candidate.subcategoryId);
     const mainCategory=(db.categories||[]).find(group=>String(group.id)===String(info.categoryId));
     const linkedIds=Array.isArray(mainCategory?.accountIds)?mainCategory.accountIds.map(String):[];
