@@ -4891,3 +4891,20 @@ body[data-theme="light"] @media(max-width:760px){}
 .account-credit-summary>div:nth-child(2)>strong.negative{
   margin-left:0!important;
 }
+
+/* Apply one identical label/value layout to both used and available amounts. */
+.account-credit-summary>div.account-credit-available{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:5px!important;
+  min-width:0!important;
+  padding-left:0!important;
+  border-left:0!important;
+}
+.account-credit-summary>div.account-credit-available>span,
+.account-credit-summary>div.account-credit-available>strong{
+  flex:0 0 auto!important;
+  margin-left:0!important;
+}
