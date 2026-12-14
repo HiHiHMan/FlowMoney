@@ -4682,3 +4682,10 @@ body[data-theme="light"] @media(max-width:760px){}
     width:100%;
   }
 }
+
+
+.dialog-account.is-credit-card .fm-account-credit-top b{
+  font-size:11px!important;
+  letter-spacing:.17em!important;
+  font-style:italic!important;
+}
