@@ -4417,7 +4417,7 @@ body[data-theme="light"] @media(max-width:760px){}
 /* Solid Drawing in 3D 2 — credit-card preview */
 .dialog-account.is-credit-card .account-credit-3d-stage{
   width:100%;
-  min-height:218px;
+  min-height:245px;
   display:grid;
   place-items:center;
   perspective:1100px;
@@ -4427,7 +4427,7 @@ body[data-theme="light"] @media(max-width:760px){}
   position:relative;
   width:340px;
   max-width:100%;
-  aspect-ratio:1.586;
+  aspect-ratio:1.48;
   transform:none;
   box-sizing:border-box;
 }
@@ -4477,10 +4477,11 @@ body[data-theme="light"] @media(max-width:760px){}
   gap:1px;
   overflow:hidden;
   border:1px solid #d6b879;
-  border-radius:5px;
+  border-radius:7px!important;
+  clip-path:inset(0 round 7px);
   background:linear-gradient(135deg,#f5d99b,#b58b45);
 }
-.dialog-account.is-credit-card .fm-account-credit-chip i{border:1px solid #7c623b66;border-radius:2px}
+.dialog-account.is-credit-card .fm-account-credit-chip i{border:1px solid #7c623b66;border-radius:2px!important}
 .dialog-account.is-credit-card .fm-account-credit-number{position:relative;z-index:1;font-size:clamp(12px,2vw,15px);letter-spacing:.12em;text-shadow:0 1px 2px #0008;white-space:nowrap}
 .dialog-account.is-credit-card .fm-account-credit-bottom{position:relative;z-index:1;display:flex;align-items:end;gap:15px}
 .dialog-account.is-credit-card .fm-account-credit-bottom span{display:grid;gap:4px;min-width:0}
@@ -4493,7 +4494,7 @@ body[data-theme="light"] @media(max-width:760px){}
   .dialog-account.is-credit-card .account-credit-3d-card{transition:none}
 }
 @media(max-width:560px){
-  .dialog-account.is-credit-card .account-credit-3d-stage{min-height:190px}
+  .dialog-account.is-credit-card .account-credit-3d-stage{min-height:220px}
   .dialog-account.is-credit-card .account-credit-3d-card{width:340px;max-width:100%}
   .dialog-account.is-credit-card .fm-account-credit-front{padding:14px 15px}
   .dialog-account.is-credit-card .fm-account-credit-number{font-size:11px}
