@@ -4908,3 +4908,93 @@ body[data-theme="light"] @media(max-width:760px){}
   flex:0 0 auto!important;
   margin-left:0!important;
 }
+
+/* Credit account summary: refreshed compact dashboard layout. */
+.account-credit-summary{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:7px!important;
+  min-width:250px!important;
+  padding:9px!important;
+  border:1px solid rgba(125,166,197,.18)!important;
+  border-radius:12px!important;
+  background:linear-gradient(145deg,rgba(36,67,91,.22),rgba(12,23,35,.28))!important;
+  text-align:left!important;
+}
+.account-credit-summary>div{
+  box-sizing:border-box!important;
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  gap:4px!important;
+  padding:8px 9px!important;
+  border:1px solid rgba(125,166,197,.13)!important;
+  border-radius:8px!important;
+  background:rgba(148,163,184,.045)!important;
+}
+.account-credit-summary>div:first-child{
+  grid-column:1/-1!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  padding:2px 2px 8px!important;
+  border:0!important;
+  border-bottom:1px solid rgba(125,166,197,.17)!important;
+  border-radius:0!important;
+  background:transparent!important;
+}
+.account-credit-summary span{
+  color:var(--muted)!important;
+  font-size:10px!important;
+  line-height:1.3!important;
+  white-space:nowrap!important;
+}
+.account-credit-summary strong{
+  color:var(--text)!important;
+  font-size:13px!important;
+  font-weight:650!important;
+  line-height:1.25!important;
+  font-variant-numeric:tabular-nums!important;
+  white-space:nowrap!important;
+}
+.account-credit-summary strong.negative{color:var(--red)!important}
+.account-credit-summary strong.positive{color:var(--accent)!important}
+.account-credit-summary>div.account-credit-available{
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  gap:4px!important;
+  padding:8px 9px!important;
+  border:1px solid rgba(125,166,197,.13)!important;
+  border-radius:8px!important;
+  background:rgba(148,163,184,.045)!important;
+}
+.account-credit-track{
+  grid-column:1/-1!important;
+  grid-row:auto!important;
+  height:6px!important;
+  margin-top:1px!important;
+  border-radius:99px!important;
+  background:rgba(148,163,184,.16)!important;
+  overflow:hidden!important;
+}
+.account-credit-track i{
+  display:block!important;
+  height:100%!important;
+  border-radius:inherit!important;
+  background:linear-gradient(90deg,#4b9bc8,#8bd3ee)!important;
+}
+@media(max-width:560px){
+  .account-credit-summary{
+    min-width:0!important;
+    padding:7px!important;
+    gap:6px!important;
+  }
+  .account-credit-summary>div,
+  .account-credit-summary>div.account-credit-available{
+    padding:7px!important;
+  }
+  .account-credit-summary strong{font-size:12px!important}
+}
