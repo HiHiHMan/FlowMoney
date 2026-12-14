@@ -4445,13 +4445,14 @@ body[data-theme="light"] @media(max-width:760px){}
   box-sizing:border-box;
 }
 .dialog-account.is-credit-card .fm-account-credit-front{
+  position:relative;
   display:flex;
   flex-direction:column;
   justify-content:space-between;
   padding:18px 20px;
   background:radial-gradient(ellipse at 80% 15%,#fb923c88,transparent 42%),linear-gradient(135deg,#292524 0%,#57534e 52%,#1c1917 100%);
 }
-.dialog-account.is-credit-card .fm-account-credit-front:after{
+.dialog-account.is-credit-card .fm-account-credit-front::after{
   content:"";
   position:absolute;
   width:190px;
@@ -4459,7 +4460,7 @@ body[data-theme="light"] @media(max-width:760px){}
   right:-70px;
   bottom:-125px;
   border:1px solid #ffffff35;
-  border-radius:50%;
+  border-radius:50%!important;
   box-shadow:0 0 0 18px #ffffff0c,0 0 0 38px #ffffff0a;
   pointer-events:none;
 }
