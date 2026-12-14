@@ -831,14 +831,16 @@ function chatCategoryMatches(message){
 }
 function chatTransactionType(message){
  const text=String(message||"").toLocaleLowerCase("th").normalize("NFC");
- if(/โอน|ย้ายเงิน|โอนเงิน/.test(text))return "transfer";
- const income=/รายรับ|รับเงิน|ได้รับ|ได้เงิน|เงินเข้า|ขาย|รับชำระ|(?<!ไม่)ได้/.test(text);
- const expense=/รายจ่าย|จ่าย|ซื้อ|ชำระ|เสียเงิน|เงินออก|ค่าใช้จ่าย/.test(text);
- if(income&&!expense)return "income";
- if(expense&&!income)return "expense";
- if(income&&expense){
-  const incomeIndex=Math.max(text.lastIndexOf("รายรับ"),text.lastIndexOf("รับเงิน"),text.lastIndexOf("ได้รับ"),text.lastIndexOf("ได้เงิน"),text.lastIndexOf("เงินเข้า"),text.lastIndexOf("ขาย"),text.lastIndexOf("รับชำระ"),text.search(/(?<!ไม่)ได้/));
-  const expenseIndex=Math.max(text.lastIndexOf("รายจ่าย"),text.lastIndexOf("จ่าย"),text.lastIndexOf("ซื้อ"),text.lastIndexOf("ชำระ"),text.lastIndexOf("เสียเงิน"),text.lastIndexOf("เงินออก"),text.lastIndexOf("ค่าใช้จ่าย"));
+ if(/โอน|ย้ายเงิน/.test(text))return "transfer";
+ const incomePattern=/รายได้|รายรับ|รับเงิน|ได้รับ|ได้เงิน|เงินเข้า|ขาย|รับชำระ|(?<!ไม่)ได้/g;
+ const expensePattern=/รายจ่าย|จ่าย|ซื้อ|ชำระ|เสียเงิน|เงินออก|ค่า/g;
+ const incomeMatches=[...text.matchAll(incomePattern)];
+ const expenseMatches=[...text.matchAll(expensePattern)];
+ if(incomeMatches.length&&!expenseMatches.length)return "income";
+ if(expenseMatches.length&&!incomeMatches.length)return "expense";
+ if(incomeMatches.length&&expenseMatches.length){
+  const incomeIndex=incomeMatches[incomeMatches.length-1].index;
+  const expenseIndex=expenseMatches[expenseMatches.length-1].index;
   return incomeIndex>expenseIndex?"income":"expense";
  }
  return "expense";
