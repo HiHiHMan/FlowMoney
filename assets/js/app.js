@@ -1053,8 +1053,15 @@ function start(){
  $("#app").addEventListener("click",e=>{
   if(e.target.closest(".dock-menu-toggle")){const opened=dock.classList.toggle("is-open");dockToggle.setAttribute("aria-expanded",String(opened));return;}
   if(e.target.closest(".mobile-top-menu"))return;
-  if(!e.target.closest(".dock")){dock?.classList.remove("is-open");dockToggle?.setAttribute("aria-expanded","false");}
-  if(!e.target.closest(".topbar")){$("#app .topbar")?.classList.remove("top-actions-open");topMenu?.setAttribute("aria-expanded","false");}
+  if(e.target.closest(".dock-item")){
+   dock?.classList.remove("is-open");
+   dockToggle?.setAttribute("aria-expanded","false");
+   topbar?.classList.remove("top-actions-open");
+   topMenu?.setAttribute("aria-expanded","false");
+  }else{
+   if(!e.target.closest(".dock")){dock?.classList.remove("is-open");dockToggle?.setAttribute("aria-expanded","false");}
+   if(!e.target.closest(".topbar")){topbar?.classList.remove("top-actions-open");topMenu?.setAttribute("aria-expanded","false");}
+  }
   const b=e.target.closest("[data-open]");
   if(b){
    if(b.dataset.open==="assistant"){
