@@ -4998,3 +4998,12 @@ body[data-theme="light"] @media(max-width:760px){}
   }
   .account-credit-summary strong{font-size:12px!important}
 }
+
+.account-credit-summary .account-credit-percent{
+  display:block!important;
+  color:var(--muted)!important;
+  font-size:9px!important;
+  line-height:1.2!important;
+  font-weight:500!important;
+  font-variant-numeric:tabular-nums!important;
+}
