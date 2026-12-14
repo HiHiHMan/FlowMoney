@@ -4163,3 +4163,38 @@ body[data-theme="light"] @media(max-width:760px){}
  flex:0 0 20px;
 }
 .dock #auth-open span{display:block;line-height:1.25;text-align:center}
+
+
+/* Mobile cloud-status account action follows the dock item layout */
+@media(max-width:760px){
+ .dock .cloud-status#auth-open{
+  display:flex!important;
+  width:100%!important;
+  min-height:54px!important;
+  flex:0 0 auto!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:2px!important;
+  margin:8px 0 0!important;
+  padding:5px 6px!important;
+  border:0!important;
+  border-radius:9px!important;
+  background:transparent!important;
+  color:var(--muted)!important;
+  box-shadow:none!important;
+  font-size:12px!important;
+  font-weight:400!important;
+  text-align:center!important;
+ }
+ .dock .cloud-status#auth-open .auth-action-icon{
+  display:block!important;
+  width:20px!important;
+  height:20px!important;
+  min-width:20px!important;
+  flex:0 0 20px!important;
+  stroke:currentColor!important;
+ }
+ .dock .cloud-status#auth-open span{display:block!important;font-size:12px!important;line-height:1.25;text-align:center}
+ .dock .cloud-status#auth-open:hover{background:var(--panel2)!important;color:var(--accent)!important}
+}
