@@ -4412,3 +4412,131 @@ body[data-theme="light"] @media(max-width:760px){}
 .dialog-account.is-credit-card .account-credit-note>span{color:var(--muted)}
 .dialog-account.is-credit-card .account-credit-note strong{color:#b7dff7;font-size:10px;font-weight:650}
 @media(max-width:560px){.dialog.dialog-account.is-credit-card{padding:18px 16px;border-radius:16px}.dialog-account.is-credit-card .credit-card-preview{min-height:132px;padding:14px 16px}.dialog-account.is-credit-card .credit-card-preview-number{font-size:12px}.dialog-account.is-credit-card .account-credit-note{align-items:flex-start;flex-direction:column;gap:5px}}
+
+
+/* Solid Drawing in 3D 2 — credit-card preview */
+.dialog-account.is-credit-card .account-credit-3d-stage{
+  width:100%;
+  min-height:218px;
+  display:grid;
+  place-items:center;
+  perspective:1100px;
+  overflow:visible;
+}
+.dialog-account.is-credit-card .account-credit-3d-card{
+  position:relative;
+  width:min(340px,94%);
+  aspect-ratio:1.586;
+  transform-style:preserve-3d;
+  animation:fm-credit-turn 8s cubic-bezier(.55,.08,.45,.92) infinite;
+  will-change:transform;
+}
+.dialog-account.is-credit-card .uxp-credit-face{
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  border:1px solid #ffffff55;
+  border-radius:15px;
+  backface-visibility:hidden;
+  box-shadow:0 16px 32px #0006;
+  color:#fff;
+  box-sizing:border-box;
+}
+.dialog-account.is-credit-card .uxp-credit-front{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:18px 20px;
+  background:radial-gradient(ellipse at 80% 15%,#fb923c88,transparent 42%),linear-gradient(135deg,#292524 0%,#57534e 52%,#1c1917 100%);
+}
+.dialog-account.is-credit-card .uxp-credit-front:after{
+  content:"";
+  position:absolute;
+  width:190px;
+  height:190px;
+  right:-70px;
+  bottom:-125px;
+  border:1px solid #ffffff35;
+  border-radius:50%;
+  box-shadow:0 0 0 18px #ffffff0c,0 0 0 38px #ffffff0a;
+  pointer-events:none;
+}
+.dialog-account.is-credit-card .uxp-credit-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.dialog-account.is-credit-card .uxp-credit-top b{font-size:13px;letter-spacing:.17em}
+.dialog-account.is-credit-card .uxp-credit-top span{font-size:7px;letter-spacing:.16em;color:#fed7aa}
+.dialog-account.is-credit-card .uxp-credit-chip{
+  position:relative;
+  z-index:1;
+  width:37px;
+  height:28px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1px;
+  overflow:hidden;
+  border:1px solid #d6b879;
+  border-radius:5px;
+  background:linear-gradient(135deg,#f5d99b,#b58b45);
+}
+.dialog-account.is-credit-card .uxp-credit-chip i{border:1px solid #7c623b66;border-radius:2px}
+.dialog-account.is-credit-card .uxp-credit-number{position:relative;z-index:1;font-size:clamp(12px,2vw,15px);letter-spacing:.12em;text-shadow:0 1px 2px #0008;white-space:nowrap}
+.dialog-account.is-credit-card .uxp-credit-bottom{position:relative;z-index:1;display:flex;align-items:end;gap:15px}
+.dialog-account.is-credit-card .uxp-credit-bottom span{display:grid;gap:4px;min-width:0}
+.dialog-account.is-credit-card .uxp-credit-bottom small{font-size:6px;letter-spacing:.15em;color:#d6d3d1}
+.dialog-account.is-credit-card .uxp-credit-bottom b{max-width:155px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;letter-spacing:.1em}
+.dialog-account.is-credit-card .uxp-credit-bottom strong{margin-left:auto;font-size:24px;font-style:italic;letter-spacing:-.1em}
+.dialog-account.is-credit-card .uxp-credit-back{
+  transform:rotateY(180deg);
+  padding:25px 0 14px;
+  background:linear-gradient(135deg,#44403c,#1c1917);
+}
+.dialog-account.is-credit-card .uxp-credit-stripe{height:38px;margin:5px 0 18px;background:linear-gradient(#171717,#090909)}
+.dialog-account.is-credit-card .uxp-credit-sign{
+  height:34px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:0 20px;
+  padding:0 10px;
+  background:repeating-linear-gradient(180deg,#f5f5f4 0 3px,#d6d3d1 3px 4px);
+  color:#57534e;
+}
+.dialog-account.is-credit-card .uxp-credit-sign span{font-size:6px;letter-spacing:.08em}
+.dialog-account.is-credit-card .uxp-credit-sign b{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:Georgia,serif;font-size:10px;font-style:italic}
+.dialog-account.is-credit-card .uxp-credit-sign i{margin-left:auto;font-size:9px;font-style:normal}
+.dialog-account.is-credit-card .uxp-credit-back>small{display:block;margin:11px 20px;font-size:7px;color:#d6d3d1}
+.dialog-account.is-credit-card .uxp-credit-back>strong{position:absolute;right:20px;bottom:12px;font-size:21px;font-style:italic}
+.dialog-account.is-credit-card .account-credit-3d-card.is-paused{animation:none}
+.dialog-account.is-credit-card .account-credit-3d-card.is-flipped{transform:rotateY(180deg);transition:transform .8s cubic-bezier(.2,.75,.25,1)}
+.dialog-account.is-credit-card .account-credit-flip{
+  display:block;
+  min-width:118px;
+  margin:0 auto;
+  padding:8px 14px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--panel);
+  color:var(--text);
+  font-size:11px;
+  font-weight:650;
+  cursor:pointer;
+  transition:border-color .2s,background .2s,color .2s,transform .2s;
+}
+.dialog-account.is-credit-card .account-credit-flip:hover{border-color:#f97316;background:rgba(249,115,22,.1);color:#fb923c}
+.dialog-account.is-credit-card .account-credit-flip:active{transform:scale(.97)}
+.dialog-account.is-credit-card .account-credit-flip:focus-visible{outline:2px solid #f97316;outline-offset:3px}
+@keyframes fm-credit-turn{0%,18%{transform:rotateY(0)}42%,58%{transform:rotateY(180deg)}82%,100%{transform:rotateY(360deg)}}
+@media(prefers-reduced-motion:reduce){
+  .dialog-account.is-credit-card .account-credit-3d-card{animation:none;transform:none}
+  .dialog-account.is-credit-card .account-credit-3d-card.is-flipped{transform:rotateY(180deg);transition:none}
+}
+@media(max-width:560px){
+  .dialog-account.is-credit-card .account-credit-3d-stage{min-height:190px}
+  .dialog-account.is-credit-card .account-credit-3d-card{width:min(310px,96%)}
+  .dialog-account.is-credit-card .uxp-credit-front{padding:14px 15px}
+  .dialog-account.is-credit-card .uxp-credit-number{font-size:11px}
+  .dialog-account.is-credit-card .uxp-credit-bottom{gap:9px}
+  .dialog-account.is-credit-card .uxp-credit-bottom b{max-width:105px;font-size:8px}
+  .dialog-account.is-credit-card .uxp-credit-back{padding-top:19px}
+  .dialog-account.is-credit-card .uxp-credit-stripe{height:30px;margin-bottom:13px}
+  .dialog-account.is-credit-card .uxp-credit-sign{margin-inline:15px}
+}
