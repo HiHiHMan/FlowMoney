@@ -4271,13 +4271,25 @@ body[data-theme="light"] @media(max-width:760px){}
 }
 
 
-/* Shrink only the chat conversation area while the mobile keyboard is open */
+/* Keep the message composer visible; shrink the conversation area to the visual viewport. */
 @media(max-width:760px){
- .ai-chat-panel.keyboard-open .chat-panel-body{
-  flex:1 1 auto!important;
+ #app .ai-chat-panel.keyboard-open{
+  top:var(--chat-viewport-top,0px)!important;
+  bottom:auto!important;
+  height:var(--chat-viewport-height,100svh)!important;
   min-height:0!important;
-  max-height:calc(100% - var(--chat-keyboard-height, 0px))!important;
+  max-height:var(--chat-viewport-height,100svh)!important;
+ }
+ #app .ai-chat-panel.keyboard-open .chat-panel-body{
+  flex:1 1 0!important;
+  min-height:0!important;
+  max-height:none!important;
   overflow-y:auto!important;
   overscroll-behavior:contain;
+ }
+ #app .ai-chat-panel.keyboard-open .ai-chat-input,
+ #app .ai-chat-panel.keyboard-open .ai-chat-hint{
+  flex:0 0 auto!important;
+  flex-shrink:0!important;
  }
 }
