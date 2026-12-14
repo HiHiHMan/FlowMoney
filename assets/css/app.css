@@ -4531,3 +4531,60 @@ body[data-theme="light"] @media(max-width:760px){}
   gap:8px!important;
   padding-top:8px!important;
 }
+
+
+/* Extra-compact credit-limit panel layout. */
+.dialog.dialog-account.is-credit-card .account-credit-panel{
+  gap:5px!important;
+  padding:7px 9px!important;
+}
+.dialog.dialog-account.is-credit-card .account-credit-panel-head{
+  gap:5px!important;
+}
+.dialog.dialog-account.is-credit-card .account-credit-panel-icon{
+  width:23px!important;
+  height:23px!important;
+  flex-basis:23px!important;
+  border-radius:5px!important;
+}
+.dialog.dialog-account.is-credit-card .account-credit-panel-icon svg{
+  width:13px!important;
+  height:13px!important;
+}
+.dialog.dialog-account.is-credit-card .account-credit-panel-head>div{
+  gap:1px!important;
+}
+.dialog.dialog-account.is-credit-card .account-credit-panel-head strong{
+  font-size:10px!important;
+  line-height:1.2!important;
+}
+.dialog.dialog-account.is-credit-card .account-credit-panel-head small,
+.dialog.dialog-account.is-credit-card .account-credit-limit-field small{
+  font-size:8px!important;
+  line-height:1.2!important;
+}
+.dialog.dialog-account.is-credit-card .account-credit-limit-field{
+  gap:3px!important;
+  font-size:9px!important;
+}
+.dialog.dialog-account.is-credit-card .credit-limit-input-wrap{
+  gap:5px!important;
+  padding:0 7px!important;
+  border-radius:7px!important;
+}
+.dialog.dialog-account.is-credit-card .credit-limit-input-wrap input{
+  height:29px!important;
+  font-size:13px!important;
+}
+.dialog.dialog-account.is-credit-card .credit-limit-input-wrap>span{
+  font-size:8px!important;
+}
+.dialog.dialog-account.is-credit-card .account-credit-note{
+  gap:4px!important;
+  padding-top:4px!important;
+  font-size:8px!important;
+  line-height:1.2!important;
+}
+.dialog.dialog-account.is-credit-card .account-credit-note strong{
+  font-size:8px!important;
+}
