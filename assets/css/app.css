@@ -4269,3 +4269,15 @@ body[data-theme="light"] @media(max-width:760px){}
  #app .window.maximized{height:calc(100svh - 150px)!important}
  #app .window-maximized-row .window.maximized{height:calc(100svh - 170px)!important}
 }
+
+
+/* Shrink only the chat conversation area while the mobile keyboard is open */
+@media(max-width:760px){
+ .ai-chat-panel.keyboard-open .chat-panel-body{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  max-height:calc(100% - var(--chat-keyboard-height, 0px))!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+ }
+}
