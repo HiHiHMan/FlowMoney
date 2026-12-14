@@ -3789,6 +3789,18 @@ body[data-theme="light"] .chat-save-check{background:rgba(48,155,98,.13);color:#
  .topbar>.mobile-top-menu{margin-left:0;flex:0 0 38px;width:38px;height:38px}
 }
 
+/* Compact sign-in icon inside the mobile dock */
+@media(max-width:760px){
+ .dock #auth-open .auth-action-icon{
+  width:15px!important;
+  height:15px!important;
+  min-width:15px;
+  flex:0 0 15px;
+  stroke-width:1.7;
+ }
+ .dock #auth-open{font-size:12px;gap:10px}
+}
+
 /* Refined mobile navigation controls */
 @media(max-width:760px){
  .dock-menu-toggle{
