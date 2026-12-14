@@ -218,7 +218,7 @@ const semanticIconPaths={
  "trending-down":'<path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/>',
  "trending-up":'<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>'
 };
-function semanticIcon(key){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(semanticIconPaths[key]||semanticIconPaths.chart)+'</svg>';}
+function semanticIcon(key){return '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(semanticIconPaths[key]||semanticIconPaths.chart)+'</svg>';}
 
 const accountIconPaths={
  landmark:'<path d="m3 10 9-7 9 7"/><path d="M4 10h16M5 10v9M9 10v9M15 10v9M19 10v9M3 21h18"/>',
@@ -1100,6 +1100,7 @@ function start(){
  $("#app").hidden=true;
   updateClockLanguage();
  const dock=$("#app .dock"),topMenu=$("#app .mobile-top-menu"),topActions=$("#app .top-actions"),dockToggle=$("#app .dock-menu-toggle"),authButton=$("#auth-open"),topbar=$("#app .topbar");
+ dock?.querySelectorAll(".dock-item[data-open]").forEach(item=>{const id=item.dataset.open,definition=definitions[id],icon=item.querySelector("span");if(definition&&icon){icon.innerHTML=semanticIcon(definition[0]);icon.setAttribute("aria-hidden","true");}});
  if(dock&&authButton&&!dock.contains(authButton))dock.append(authButton);
  topMenu?.addEventListener("click",e=>{
   e.preventDefault();
