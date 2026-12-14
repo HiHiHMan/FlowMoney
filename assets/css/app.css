@@ -3729,7 +3729,7 @@ body[data-theme="light"] .chat-save-check{background:rgba(48,155,98,.13);color:#
 .chat-receipt-amount.is-income strong{color:#16834e}
 .chat-receipt-amount.is-expense strong{color:#d34e4e}
 .chat-receipt-rows{display:grid;gap:0;padding-top:8px}
-.chat-receipt-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(91,119,101,.1);font-size:10px}
+.chat-receipt-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:7px 0;font-size:10px}
 .chat-receipt-row:last-child{border-bottom:0;padding-bottom:1px}
 .chat-receipt-row>span{flex:0 0 auto;color:#7b8c82}
 .chat-receipt-row>strong{min-width:0;color:#34483c;font-size:10px;font-weight:650;text-align:right;overflow-wrap:anywhere}
@@ -4332,8 +4332,3 @@ body[data-theme="light"] @media(max-width:760px){}
 }
 
 
-/* Rounded corners are scoped only to elements inside chat confirmation boxes. */
-#app .ai-chat-panel .confirm-box,
-#app .ai-chat-panel .confirm-box *{
-  border-radius:8px!important;
-}
