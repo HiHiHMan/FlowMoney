@@ -4999,18 +4999,25 @@ body[data-theme="light"] @media(max-width:760px){}
   .account-credit-summary strong{font-size:12px!important}
 }
 
-.account-credit-summary .account-credit-percentages{
+.account-credit-summary>div.account-credit-percentages{
   grid-column:1/-1!important;
+  grid-row:auto!important;
   display:flex!important;
   flex-direction:row!important;
   align-items:center!important;
   justify-content:space-between!important;
   gap:10px!important;
+  width:100%!important;
+  min-height:14px!important;
+  box-sizing:border-box!important;
   padding:0 2px!important;
-  margin-top:-2px!important;
+  margin:5px 0 0!important;
   border:0!important;
   border-radius:0!important;
   background:transparent!important;
+  box-shadow:none!important;
+  visibility:visible!important;
+  opacity:1!important;
 }
 .account-credit-summary .account-credit-percentages span{
   color:var(--muted)!important;
