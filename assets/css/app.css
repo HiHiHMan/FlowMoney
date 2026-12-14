@@ -4863,3 +4863,21 @@ body[data-theme="light"] @media(max-width:760px){}
   .account-credit-summary>div:first-child{grid-column:1/-1!important}
   .account-credit-summary .account-credit-available{padding-left:0!important;border-left:0!important}
 }
+
+
+/* Account credit summary: keep each amount close to its own label. */
+.account-credit-summary>div{
+  justify-content:flex-start!important;
+  gap:7px!important;
+}
+.account-credit-summary>div span{
+  flex:0 0 auto;
+}
+.account-credit-summary>div strong{
+  flex:0 0 auto;
+  margin-left:0!important;
+}
+.account-credit-summary .account-credit-available{
+  padding-left:0!important;
+  border-left:0!important;
+}
