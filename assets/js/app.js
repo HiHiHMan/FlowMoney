@@ -829,7 +829,7 @@ function chatCategoryMatches(message){
   return {categoryId:group.id,categoryName:group.name,subcategoryId:child.id,subcategoryName:name,scope:group.id==="cg3"||group.name==="ค่าใช้จ่ายร้านค้า"?"business":"personal",score,rankScore:score+(isLearned?100:0),wordScore:wordScore*100,charScore:charScore*100,matchedWords,isLearned};
  })).filter(item=>item.score>0||item.isLearned).sort((a,b)=>b.rankScore-a.rankScore||b.score-a.score||b.wordScore-a.wordScore||a.subcategoryName.length-b.subcategoryName.length);
 }
-function chatTransactionType(message){
+function chatTransactionType(message,categoryMatch=null){
  const text=String(message||"").toLocaleLowerCase("th").normalize("NFC");
  if(/โอน|ย้ายเงิน/.test(text))return "transfer";
  const incomePattern=/รายได้|รายรับ|รับเงิน|ได้รับ|ได้เงิน|เงินเข้า|ขาย|รับชำระ|(?<!ไม่)ได้/g;
@@ -843,6 +843,9 @@ function chatTransactionType(message){
   const expenseIndex=expenseMatches[expenseMatches.length-1].index;
   return incomeIndex>expenseIndex?"income":"expense";
  }
+ const categoryText=String(categoryMatch?.categoryName||"")+" "+String(categoryMatch?.subcategoryName||"");
+ if(/รายได้|รายรับ|เงินเดือน|รายได้จาก|รายรับจาก|ขายสินค้า|ยอดขาย|กำไร/.test(categoryText))return "income";
+ if(/รายจ่าย|ค่าใช้จ่าย|ค่าใช้|ค่าอาหาร|ค่าบ้าน|ค่าเดินทาง|ค่าไฟ|ค่าน้ำ|ค่าจ้าง|ต้นทุน|หนี้|ชำระหนี้/.test(categoryText))return "expense";
  return "expense";
 }
 function chatSend(form){
@@ -860,7 +863,7 @@ function chatSend(form){
    bubble("ยังไม่พบหมวดหมู่ที่ตรงกับข้อความนี้ กรุณาพิมพ์ชื่อรายการหรือหมวดหมู่ให้ชัดเจนขึ้น","bot");
   }else{
    const description=text.replace(match[0],"").replace(/บันทึก|บาท/g,"").trim()||top[0].subcategoryName;
-   const type=chatTransactionType(text),phraseKey=chatLearningKey(text);
+   let type=chatTransactionType(text,top[0]);const phraseKey=chatLearningKey(text);
    const box=document.createElement("div");box.className="confirm-box";
    const allAccountOptions=Array.isArray(db.accounts)?db.accounts:[];
    const heading=document.createElement("div");heading.className="chat-match-heading";
@@ -930,6 +933,7 @@ function chatSend(form){
    };
    const renderAccountPrompt=(candidate)=>{
     selectedCandidate=candidate;
+    type=chatTransactionType(text,candidate);
     list.hidden=true;otherOptions.hidden=true;
     const info=subcategoryInfo(candidate.subcategoryId);
     const mainCategory=(db.categories||[]).find(group=>String(group.id)===String(info.categoryId));
