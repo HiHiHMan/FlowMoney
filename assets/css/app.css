@@ -4425,7 +4425,7 @@ body[data-theme="light"] @media(max-width:760px){}
 }
 .dialog-account.is-credit-card .account-credit-3d-card{
   position:relative;
-  width:340px;
+  width:251px;
   max-width:100%;
   aspect-ratio:1.48;
   transform:none;
@@ -4590,12 +4590,3 @@ body[data-theme="light"] @media(max-width:760px){}
 }
 
 
-/* Requested compact card preview dimensions. */
-.dialog-account.is-credit-card .account-credit-3d-card{
-  position:relative;
-  width:251px;
-  max-width:100%;
-  aspect-ratio:1.48;
-  transform:none;
-  box-sizing:border-box;
-}
