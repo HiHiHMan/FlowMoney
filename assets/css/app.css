@@ -5031,3 +5031,55 @@ body[data-theme="light"] @media(max-width:760px){}
 .account-credit-summary .account-credit-percentages span:last-child{
   color:var(--accent)!important;
 }
+
+
+/* Account credit summary: space-saving layout, minimal decoration. */
+.account-credit-summary{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:4px 10px!important;
+  width:100%!important;
+  min-width:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.account-credit-summary>div,
+.account-credit-summary>div.account-credit-available{
+  min-height:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:5px!important;
+}
+.account-credit-summary>div:first-child{
+  grid-column:1/-1!important;
+  justify-content:space-between!important;
+  padding:0 0 3px!important;
+  margin:0!important;
+  border:0!important;
+  background:transparent!important;
+}
+.account-credit-summary span{font-size:9px!important;line-height:1.2!important}
+.account-credit-summary strong{font-size:11px!important;line-height:1.2!important}
+.account-credit-summary .account-credit-track{
+  grid-column:1/-1!important;
+  height:5px!important;
+  margin:1px 0 0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:99px!important;
+}
+.account-credit-summary>div.account-credit-percentages{
+  grid-column:1/-1!important;
+  min-height:11px!important;
+  margin:1px 0 0!important;
+  padding:0!important;
+}
+.account-credit-summary .account-credit-percentages span{font-size:8px!important}
