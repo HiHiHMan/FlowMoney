@@ -4383,3 +4383,32 @@ body[data-theme="light"] @media(max-width:760px){}
 .account-credit-track{grid-column:1/-1;height:5px;overflow:hidden;border-radius:99px;background:rgba(148,163,184,.16)}
 .account-credit-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#5da9d5,#8bd3ee)}
 @media(max-width:560px){.account-credit-summary{min-width:0;grid-template-columns:repeat(2,minmax(0,1fr))}.account-credit-summary .account-credit-available{padding-left:0;border-left:0}}
+
+/* Dedicated credit-card account creation experience */
+.dialog.dialog-account.is-credit-card{width:min(590px,100%);border-color:rgba(104,174,222,.3);background:radial-gradient(ellipse at 88% 0%,rgba(44,111,157,.17),transparent 42%),var(--panel,#182535)}
+.dialog-account.is-credit-card .account-dialog-intro{border-color:rgba(105,169,210,.2)}
+.dialog-account.is-credit-card .account-dialog-intro h3{letter-spacing:-.035em}
+.dialog-account.is-credit-card .account-form-grid{gap:16px 14px}
+.dialog-account.is-credit-card .account-credit-panel{gap:14px;padding:16px;border-color:rgba(105,177,226,.25);background:linear-gradient(155deg,rgba(26,65,94,.22),rgba(12,27,42,.38))}
+.dialog-account.is-credit-card .credit-card-preview{position:relative;display:flex;min-height:148px;flex-direction:column;justify-content:space-between;overflow:hidden;padding:17px 19px;border:1px solid rgba(190,225,247,.25);border-radius:15px;background:radial-gradient(circle at 82% 12%,rgba(137,205,241,.3),transparent 30%),linear-gradient(125deg,#183b58 0%,#245c7c 52%,#16334f 100%);box-shadow:0 12px 26px rgba(0,0,0,.2);color:#f4faff}
+.dialog-account.is-credit-card .credit-card-preview:after{position:absolute;right:-36px;bottom:-100px;width:210px;height:210px;border:1px solid rgba(210,237,255,.13);border-radius:50%;box-shadow:0 0 0 22px rgba(210,237,255,.035),0 0 0 46px rgba(210,237,255,.025);content:"";pointer-events:none}
+.credit-card-preview-top,.credit-card-preview-bottom{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between}
+.credit-card-preview-brand{font-size:9px;font-weight:750;letter-spacing:.2em;opacity:.8}
+.credit-card-preview-mark{display:grid;width:30px;height:30px;place-items:center;border:1px solid rgba(255,255,255,.22);border-radius:9px;background:rgba(255,255,255,.1)}
+.credit-card-preview-mark svg{width:17px;height:17px}
+.credit-card-preview-chip{position:relative;z-index:1;display:grid;width:28px;height:21px;grid-template-columns:1fr 1fr;gap:1px;overflow:hidden;border:1px solid rgba(255,255,255,.4);border-radius:5px;background:rgba(225,239,243,.6)}
+.credit-card-preview-chip i{border:1px solid rgba(31,69,89,.35)}
+.credit-card-preview-number{position:relative;z-index:1;font-size:14px;font-weight:650;letter-spacing:.12em;color:#fff}
+.credit-card-preview-bottom span{font-size:8px;font-weight:700;letter-spacing:.18em;opacity:.72}
+.credit-card-preview-bottom strong{font-size:19px;font-style:italic;font-weight:850;letter-spacing:-.06em}
+.dialog-account.is-credit-card .account-credit-panel-head{padding:0 1px}
+.dialog-account.is-credit-card .account-credit-panel-head strong{font-size:13px}
+.dialog-account.is-credit-card .credit-limit-input-wrap{display:flex;align-items:center;gap:10px;padding:0 13px;border:1px solid rgba(123,190,235,.3);border-radius:11px;background:rgba(7,19,31,.68)}
+.dialog-account.is-credit-card .credit-limit-input-wrap:focus-within{border-color:#8cccf1;box-shadow:0 0 0 3px rgba(93,174,224,.13)}
+.dialog-account.is-credit-card .credit-limit-input-wrap input{height:48px;padding:0;border:0;background:transparent;font-size:20px}
+.dialog-account.is-credit-card .credit-limit-input-wrap input:focus{border:0;box-shadow:none}
+.dialog-account.is-credit-card .credit-limit-input-wrap>span{color:#9bb8cb;font-size:11px;font-weight:650}
+.dialog-account.is-credit-card .account-credit-note{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px}
+.dialog-account.is-credit-card .account-credit-note>span{color:var(--muted)}
+.dialog-account.is-credit-card .account-credit-note strong{color:#b7dff7;font-size:10px;font-weight:650}
+@media(max-width:560px){.dialog.dialog-account.is-credit-card{padding:18px 16px;border-radius:16px}.dialog-account.is-credit-card .credit-card-preview{min-height:132px;padding:14px 16px}.dialog-account.is-credit-card .credit-card-preview-number{font-size:12px}.dialog-account.is-credit-card .account-credit-note{align-items:flex-start;flex-direction:column;gap:5px}}
