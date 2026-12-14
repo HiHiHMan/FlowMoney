@@ -433,7 +433,9 @@ function bindWindows(){
     const previousChildren=group.children;
     const existing=Array.isArray(group.children)?group.children.slice():Object.values(group.children||{});
     const keywords=buildCategoryKeywords(name);
-    existing.push({id:uid(),name,priorityId:group.priorityId,characters:keywords.characters,words:keywords.words});
+    const child={id:uid(),name,characters:keywords.characters,words:keywords.words};
+    if(group.priorityId!==undefined)child.priorityId=group.priorityId;
+    existing.push(child);
     group.children=existing;
     try{
      await firebaseApi.writeRootData(firebaseServices.db,serializeRootData(db));
