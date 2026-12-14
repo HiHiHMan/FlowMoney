@@ -629,7 +629,7 @@ function showDialog(title,fields,onSave,item={}){
  const markup=fields.filter(([k])=>!(isNewTransactionForm&&k==="type")).map(([k,label,type])=>{
   const parts=type.split(":"),kind=parts[0];
   if(kind==="credit-limit"){
-   return '<section class="account-credit-panel" data-credit-limit-panel><div class="account-credit-3d-stage" data-credit-stage><div class="account-credit-3d-card" data-credit-card aria-label="ตัวอย่างบัตรเครดิตสามมิติ"><div class="fm-account-credit-face fm-account-credit-front"><div class="fm-account-credit-top"><b>ATELIER</b><span>WORLD ELITE</span></div><div class="fm-account-credit-chip"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="fm-account-credit-number">•••• &nbsp; •••• &nbsp; •••• &nbsp; 2048</div><div class="fm-account-credit-bottom"><span><small>CARD HOLDER</small><b data-credit-holder>YOUR NAME</b></span><span><small>EXPIRES</small><b>09/29</b></span><strong>VISA</strong></div></div></div></div><div class="account-credit-panel-head"><div><strong>กำหนดวงเงินบัตร</strong><small>ระบุวงเงินสูงสุดที่ธนาคารอนุมัติให้บัตรใบนี้</small></div></div><label class="account-credit-limit-field"><span>วงเงินที่ได้รับอนุมัติ</span><div class="credit-limit-input-wrap"><input name="creditLimit" type="number" min="0" step="0.01" value="'+esc(item.creditLimit??"")+'" placeholder="เช่น 50,000" required><span>บาท</span></div><small>ระบบจะคำนวณวงเงินคงเหลือจากยอดใช้จ่ายสุทธิของบัตร</small></label><div class="account-credit-note"><span>วงเงินคงเหลือ</span><strong>วงเงินที่ได้รับอนุมัติ − ยอดใช้จ่ายสุทธิ</strong></div></section>';
+   return '<section class="account-credit-panel" data-credit-limit-panel><div class="account-credit-3d-stage" data-credit-stage><div class="account-credit-3d-card" data-credit-card aria-label="ตัวอย่างบัตรเครดิตสามมิติ"><div class="fm-account-credit-face fm-account-credit-front"><div class="fm-account-credit-top"><b>ATELIER</b><span>WORLD ELITE</span></div><div class="fm-account-credit-chip"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="fm-account-credit-number">•••• &nbsp; •••• &nbsp; •••• &nbsp; 2048</div><div class="fm-account-credit-bottom"><span><small>CARD HOLDER</small><b data-credit-holder>YOUR NAME</b></span><span><small>EXPIRES</small><b>09/29</b></span><strong>VISA</strong></div></div></div></div><div class="account-credit-panel-head"><div><strong>กำหนดวงเงินบัตร</strong><small>ระบุวงเงินสูงสุดที่ธนาคารอนุมัติให้บัตรใบนี้</small></div></div><label class="account-credit-limit-field"><span>วงเงินที่ได้รับอนุมัติ</span><div class="credit-limit-input-wrap"><input name="creditLimit" type="text" inputmode="decimal" value="'+esc(item.creditLimit==null?"":Number(item.creditLimit).toFixed(2))+'" placeholder="00.00" autocomplete="off" required><span>บาท</span></div><small>ระบบจะคำนวณวงเงินคงเหลือจากยอดใช้จ่ายสุทธิของบัตร</small></label><div class="account-credit-note"><span>วงเงินคงเหลือ</span><strong>วงเงินที่ได้รับอนุมัติ − ยอดใช้จ่ายสุทธิ</strong></div></section>';
   }
   if(kind==="account-icon"){
    const selected=item[k]||"landmark";
@@ -795,6 +795,20 @@ function showDialog(title,fields,onSave,item={}){
   };
   ["name","owner"].forEach(name=>overlay.querySelector('input[name="'+name+'"]')?.addEventListener("input",updateCreditHolder));
   updateCreditHolder();
+  const creditLimitInput=overlay.querySelector('input[name="creditLimit"]');
+  if(creditLimitInput){
+   creditLimitInput.addEventListener("input",()=>{
+    const cleaned=creditLimitInput.value.replace(/[^0-9.]/g,"");
+    const dot=cleaned.indexOf(".");
+    creditLimitInput.value=dot<0?cleaned:cleaned.slice(0,dot+1)+cleaned.slice(dot+1).replace(/\./g,"").slice(0,2);
+   });
+   creditLimitInput.addEventListener("blur",()=>{
+    const raw=creditLimitInput.value.trim();
+    if(raw==="")return;
+    const amount=Number(raw);
+    if(Number.isFinite(amount)&&amount>=0)creditLimitInput.value=amount.toFixed(2);
+   });
+  }
   creditFlip?.addEventListener("click",()=>{
    if(!creditCard)return;
    const flipped=creditCard.classList.toggle("is-flipped");
