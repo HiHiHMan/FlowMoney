@@ -811,7 +811,7 @@ function chatSend(form){
    box.append(accountPrompt,heading);
    const list=document.createElement("div");list.className="chat-match-options";list.hidden=true;
    let optionOffset=0;
-   const otherOptions=document.createElement("button");otherOptions.type="button";otherOptions.className="chat-match-more";otherOptions.textContent="ดูตัวเลือกอื่น";otherOptions.hidden=ranked.length<=3;
+   const otherOptions=document.createElement("button");otherOptions.type="button";otherOptions.className="chat-match-more";otherOptions.textContent="ดูตัวเลือกอื่น";otherOptions.hidden=true;
    const renderOptions=()=>{
     list.replaceChildren();
     ranked.slice(optionOffset,optionOffset+3).forEach((candidate,index)=>{
@@ -823,7 +823,7 @@ function chatSend(form){
     option.onclick=()=>{
      const info=subcategoryInfo(candidate.subcategoryId);
      const account=accountOptions.find(item=>String(item.id)===String(accountSelect.value));
-     if(!account){accountPrompt.hidden=false;list.hidden=true;heading.hidden=true;return;}
+     if(!account){accountPrompt.hidden=false;list.hidden=true;heading.hidden=true;otherOptions.hidden=true;return;}
      if(account.scope&&info.scope&&account.scope!==info.scope){
       const warning=document.createElement("div");warning.className="chat-account-warning";warning.textContent="บัญชีนี้ไม่ตรงกับหมวดหมู่ กรุณาเลือกบัญชีใหม่";
       accountPrompt.querySelector(".chat-account-warning")?.remove();accountPrompt.append(warning);
@@ -875,7 +875,7 @@ function chatSend(form){
    renderOptions();
    accountContinue.onclick=()=>{
     if(!accountOptions.some(item=>String(item.id)===String(accountSelect.value))){toast("กรุณาเลือกบัญชี");return;}
-    accountPrompt.hidden=true;heading.hidden=false;list.hidden=false;
+    accountPrompt.hidden=true;heading.hidden=false;list.hidden=false;otherOptions.hidden=ranked.length<=3;
    };
    accountSelect.onchange=()=>accountPrompt.querySelector(".chat-account-warning")?.remove();
    otherOptions.onclick=()=>{
