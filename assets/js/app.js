@@ -908,12 +908,14 @@ function chatSend(form){
     heading.textContent="พบหมวดหมู่ตรงกัน 100% · เลือกให้อัตโนมัติ";
     renderAccountPrompt(top[0]);
    }
-   box.append(heading,list,otherOptions,accountPrompt);applyLanguage(box);log.append(box);
+   box.append(heading,accountPrompt,list,otherOptions);
+   if(detail)box.append(detail);
+   if(actions)box.append(actions);
+   applyLanguage(box);log.append(box);
    otherOptions.onclick=()=>{
     optionOffset=optionOffset+3>=ranked.length?0:optionOffset+3;
     renderOptions();
    };
-   box.append(list,otherOptions);applyLanguage(box);log.append(box);
   }
  }else if(/สรุป|รายรับ|รายจ่าย|เหลือ/.test(text))bubble("รายรับ "+money(total("income"))+" · รายจ่าย "+money(total("expense"))+" · คงเหลือ "+money(total("income")-total("expense")),"bot");
  else bubble("ลองพิมพ์คำสั่งพร้อมจำนวนเงิน เช่น “ออมเงิน 50”, “ซื้ออาหาร 120” หรือ “รับเงิน 500” ระบบจะแสดง 3 หมวดที่ตรงที่สุดให้เลือก","bot");
