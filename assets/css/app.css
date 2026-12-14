@@ -4436,7 +4436,9 @@ body[data-theme="light"] @media(max-width:760px){}
   inset:0;
   overflow:hidden;
   border:1px solid #ffffff55;
-  border-radius:20px;
+  /* Override the project's global square-corner rule for the card only. */
+  border-radius:20px!important;
+  clip-path:inset(0 round 20px);
   backface-visibility:hidden;
   box-shadow:0 16px 32px #0006;
   color:#fff;
