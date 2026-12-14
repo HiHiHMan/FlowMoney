@@ -5083,3 +5083,29 @@ body[data-theme="light"] @media(max-width:760px){}
   padding:0!important;
 }
 .account-credit-summary .account-credit-percentages span{font-size:8px!important}
+
+
+/* Restore the credit usage bar with a subtle visible outline. */
+.account-credit-summary>div.account-credit-track{
+  display:block!important;
+  grid-column:1/-1!important;
+  width:100%!important;
+  height:7px!important;
+  min-height:7px!important;
+  box-sizing:border-box!important;
+  padding:0!important;
+  margin:2px 0 0!important;
+  border:1px solid rgba(139,185,255,.42)!important;
+  border-radius:99px!important;
+  background:rgba(148,163,184,.14)!important;
+  overflow:hidden!important;
+  flex:none!important;
+}
+.account-credit-summary>div.account-credit-track>i{
+  display:block!important;
+  height:100%!important;
+  min-width:0!important;
+  border:0!important;
+  border-radius:99px!important;
+  background:linear-gradient(90deg,#4b9bc8,#8bd3ee)!important;
+}
