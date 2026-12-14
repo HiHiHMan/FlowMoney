@@ -4101,3 +4101,10 @@ body[data-theme="light"] @media(max-width:760px){}
   margin-bottom:2px;
  }
 }
+
+
+/* Compact account/status action in the normal desktop taskbar */
+@media(min-width:761px){
+ .taskbar-right .cloud-status#auth-open{gap:4px;padding:3px 6px;font-size:9px;}
+ .taskbar-right .cloud-status#auth-open .auth-action-icon{width:13px;height:13px;}
+}
