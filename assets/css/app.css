@@ -89,7 +89,8 @@
 .receipt-preview{margin:12px 0 2px;padding:9px 11px;border:1px solid #48494f;border-radius:12px;background:#292a2f}
 .receipt-preview img{width:54px;height:54px;border-radius:8px}
 .receipt-preview .btn{background:#3b3c42;border-color:#55565d;color:#e8e8eb}
-.ai-chat-panel .confirm-box{margin:3px 0;padding:12px;border:1px solid #47715f;border-radius:12px;background:#263b34;color:#e7f8ef;font-size:11px}
+.ai-chat-panel .confirm-box{margin:3px 0;padding:12px;border:1px solid #47715f;border-radius:12px;background:linear-gradient(135deg,rgb(8 19 26 / 88%),rgb(0 0 0 / 72%));color:#e7f8ef;font-size:11px}
+.ai-chat-panel .confirm-box.is-completed{background:transparent;border-color:transparent;padding:0}
 .ai-chat-panel .receipt-fields input{background:#202123;border-color:#515259;color:#f2f2f4}
 .ai-chat-panel .receipt-actions{margin-top:10px}
 .ai-launcher{background:#2e6959;border-color:#77cdb1}
