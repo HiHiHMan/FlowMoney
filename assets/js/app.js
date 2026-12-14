@@ -629,7 +629,7 @@ function showDialog(title,fields,onSave,item={}){
  const markup=fields.filter(([k])=>!(isNewTransactionForm&&k==="type")).map(([k,label,type])=>{
   const parts=type.split(":"),kind=parts[0];
   if(kind==="credit-limit"){
-   return '<section class="account-credit-panel" data-credit-limit-panel><div class="account-credit-panel-head"><span class="account-credit-panel-icon">'+accountIconSvg("credit-card")+'</span><div><strong>วงเงินบัตรเครดิต</strong><small>กำหนดวงเงินสูงสุดที่ธนาคารอนุมัติให้บัตรนี้</small></div></div><label class="account-credit-limit-field"><span>วงเงินที่ได้รับอนุมัติ (บาท)</span><input name="creditLimit" type="number" min="0" step="0.01" value="'+esc(item.creditLimit??"")+'" placeholder="เช่น 50000" required><small>ระบบจะคำนวณวงเงินคงเหลือจากยอดใช้จ่ายสุทธิของบัตร</small></label><div class="account-credit-note">วงเงินคงเหลือ = วงเงินที่ได้รับอนุมัติ − ยอดใช้จ่ายสุทธิ</div></section>';
+   return '<section class="account-credit-panel" data-credit-limit-panel><div class="credit-card-preview"><div class="credit-card-preview-top"><span class="credit-card-preview-brand">CREDIT CARD</span><span class="credit-card-preview-mark">'+accountIconSvg("credit-card")+'</span></div><div class="credit-card-preview-chip"><i></i><i></i><i></i><i></i></div><div class="credit-card-preview-number">•••• &nbsp; •••• &nbsp; •••• &nbsp; 0000</div><div class="credit-card-preview-bottom"><span>YOUR CARD</span><strong>VISA</strong></div></div><div class="account-credit-panel-head"><div><strong>กำหนดวงเงินบัตร</strong><small>ระบุวงเงินสูงสุดที่ธนาคารอนุมัติให้บัตรใบนี้</small></div></div><label class="account-credit-limit-field"><span>วงเงินที่ได้รับอนุมัติ</span><div class="credit-limit-input-wrap"><input name="creditLimit" type="number" min="0" step="0.01" value="'+esc(item.creditLimit??"")+'" placeholder="เช่น 50,000" required><span>บาท</span></div><small>ระบบจะคำนวณวงเงินคงเหลือจากยอดใช้จ่ายสุทธิของบัตร</small></label><div class="account-credit-note"><span>วงเงินคงเหลือ</span><strong>วงเงินที่ได้รับอนุมัติ − ยอดใช้จ่ายสุทธิ</strong></div></section>';
   }
   if(kind==="account-icon"){
    const selected=item[k]||"landmark";
@@ -786,7 +786,7 @@ function showDialog(title,fields,onSave,item={}){
  });
  if(isAccount){
   const typeInput=overlay.querySelector('input[name="type"]'),cardPanel=overlay.querySelector("[data-credit-limit-panel]");
-  const syncCardPanel=()=>{if(!cardPanel)return;const isCard=typeInput?.value==="บัตร";cardPanel.hidden=!isCard;const limitInput=cardPanel.querySelector('input[name="creditLimit"]');if(limitInput)limitInput.required=isCard;};
+  const syncCardPanel=()=>{const isCard=typeInput?.value==="บัตร";overlay.querySelector(".dialog")?.classList.toggle("is-credit-card",isCard);if(!cardPanel)return;cardPanel.hidden=!isCard;const limitInput=cardPanel.querySelector('input[name="creditLimit"]');if(limitInput)limitInput.required=isCard;};
   overlay.querySelectorAll('[data-form-select] .form-select-option').forEach(option=>{if(option.closest('[data-form-select]')?.querySelector('input[name="type"]'))option.addEventListener("click",syncCardPanel)});
   syncCardPanel();
  }
