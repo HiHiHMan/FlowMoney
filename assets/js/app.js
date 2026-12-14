@@ -1077,6 +1077,21 @@ function start(){
  });
  $("#ai-chat-panel").hidden=true;
  const chatPanel=$("#ai-chat-panel"),chatLog=chatPanel.querySelector("[data-chat-log]");
+ const syncChatKeyboard=()=>{
+  const viewport=window.visualViewport;
+  const focused=chatPanel.contains(document.activeElement)&&document.activeElement.matches("input,textarea");
+  const keyboardHeight=viewport?Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop):0;
+  const keyboardOpen=focused&&keyboardHeight>100;
+  chatPanel.classList.toggle("keyboard-open",keyboardOpen);
+  if(keyboardOpen)chatPanel.style.setProperty("--chat-keyboard-height",keyboardHeight+"px");
+  else chatPanel.style.removeProperty("--chat-keyboard-height");
+ };
+ window.visualViewport?.addEventListener("resize",syncChatKeyboard);
+ window.visualViewport?.addEventListener("scroll",syncChatKeyboard);
+ chatPanel.addEventListener("focusin",syncChatKeyboard);
+ chatPanel.addEventListener("focusout",()=>requestAnimationFrame(syncChatKeyboard));
+ window.addEventListener("resize",syncChatKeyboard);
+
  if(chatLog&&!chatLog.dataset.autoScroll){chatLog.dataset.autoScroll="true";let scrollFrame=0;const scrollToBottom=()=>{cancelAnimationFrame(scrollFrame);scrollFrame=requestAnimationFrame(()=>{chatLog.scrollTop=chatLog.scrollHeight;requestAnimationFrame(()=>{chatLog.scrollTop=chatLog.scrollHeight;const last=chatLog.lastElementChild;if(last)last.scrollIntoView({block:"end",behavior:"auto"})})})};const observer=new MutationObserver(records=>{if(records.some(record=>record.addedNodes.length||record.type==="characterData"))scrollToBottom()});observer.observe(chatLog,{childList:true,subtree:true,characterData:true});const panelObserver=new MutationObserver(()=>{if(!chatPanel.hidden)scrollToBottom()});panelObserver.observe(chatPanel,{attributes:true,attributeFilter:["hidden"]});chatLog.addEventListener("load",scrollToBottom,true);scrollToBottom();}
  $("#ai-chat-panel").querySelector("[data-chat-form]").onsubmit=e=>{e.preventDefault();chatSend(e.currentTarget)};
  $("#ai-chat-panel").querySelector("[data-receipt-pick]").onclick=()=>$("#receipt-file").click();
