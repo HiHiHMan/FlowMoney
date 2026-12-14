@@ -4293,3 +4293,12 @@ body[data-theme="light"] @media(max-width:760px){}
   flex-shrink:0!important;
  }
 }
+
+
+/* Prevent iOS Safari from zooming the page when the chat message field receives focus. */
+@media(max-width:760px){
+ #app .ai-chat-panel .ai-chat-input input[name="message"]{
+  font-size:16px!important;
+  line-height:1.4!important;
+ }
+}
