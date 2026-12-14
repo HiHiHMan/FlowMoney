@@ -4500,4 +4500,34 @@ body[data-theme="light"] @media(max-width:760px){}
   .dialog-account.is-credit-card .fm-account-credit-number{font-size:11px}
   .dialog-account.is-credit-card .fm-account-credit-bottom{gap:9px}
   .dialog-account.is-credit-card .fm-account-credit-bottom b{max-width:105px;font-size:8px}
-  
+
+/* Compact credit-limit content inside the credit-card account dialog. */
+.dialog.dialog-account.is-credit-card .account-credit-panel{
+  gap:9px!important;
+  padding:11px 12px!important;
+}
+.dialog.dialog-account.is-credit-card .account-credit-panel-icon{
+  width:32px!important;
+  height:32px!important;
+  flex-basis:32px!important;
+  border-radius:8px!important;
+}
+.dialog.dialog-account.is-credit-card .account-credit-panel-icon svg{
+  width:18px!important;
+  height:18px!important;
+}
+.dialog.dialog-account.is-credit-card .account-credit-panel-head{
+  gap:8px!important;
+}
+.dialog.dialog-account.is-credit-card .credit-limit-input-wrap{
+  gap:8px!important;
+  padding:0 10px!important;
+}
+.dialog.dialog-account.is-credit-card .credit-limit-input-wrap input{
+  height:40px!important;
+  font-size:17px!important;
+}
+.dialog.dialog-account.is-credit-card .account-credit-note{
+  gap:8px!important;
+  padding-top:8px!important;
+}
