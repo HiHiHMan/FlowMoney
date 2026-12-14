@@ -808,13 +808,6 @@ function showDialog(title,fields,onSave,item={}){
     if(Number.isFinite(amount)&&amount>=0)creditLimitInput.value=amount.toFixed(2);
    });
   }
-  creditFlip?.addEventListener("click",()=>{
-   if(!creditCard)return;
-   const flipped=creditCard.classList.toggle("is-flipped");
-   creditCard.classList.add("is-paused");
-   creditFlip.setAttribute("aria-pressed",String(flipped));
-   creditFlip.textContent=flipped?"Show front ↻":"Flip card ↻";
-  });
  }
  overlay.querySelectorAll("[data-icon-choice]").forEach(button=>button.onclick=()=>{
   overlay.querySelector('input[name="iconKey"]').value=button.dataset.iconChoice;
