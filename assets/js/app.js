@@ -427,9 +427,9 @@ function bindWindows(){
   showDialog("เพิ่มหมวดหมู่ย่อย",[["name","ชื่อหมวดหมู่ย่อย","text"]],async v=>{
    try{
     const name=String(v.name||"").trim();
-    if(!name){alert("เพิ่มหมวดหมู่ย่อยไม่สำเร็จ: กรุณาระบุชื่อหมวดหมู่ย่อย");return;}
-    if((db.categories||[]).some(g=>(Array.isArray(g.children)?g.children:Object.values(g.children||{})).some(c=>String(c.name||"").trim().toLowerCase()===name.toLowerCase()))){alert("เพิ่มหมวดหมู่ย่อยไม่สำเร็จ: มีหมวดหมู่ย่อยนี้อยู่แล้ว");return;}
-    if(!cloudReady||!currentUser||!firebaseServices?.db){alert("เพิ่มหมวดหมู่ย่อยไม่สำเร็จ: ยังไม่ได้เชื่อมต่อ Firebase หรือเซสชันหมดอายุ");return;}
+    if(!name){toast("กรุณาระบุชื่อหมวดหมู่ย่อย");return;}
+    if((db.categories||[]).some(g=>(Array.isArray(g.children)?g.children:Object.values(g.children||{})).some(c=>String(c.name||"").trim().toLowerCase()===name.toLowerCase()))){toast("มีหมวดหมู่ย่อยนี้อยู่แล้ว");return;}
+    if(!cloudReady||!currentUser||!firebaseServices?.db){toast("ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase");return;}
     const previousChildren=group.children;
     const existing=Array.isArray(group.children)?group.children.slice():Object.values(group.children||{});
     const keywords=buildCategoryKeywords(name);
@@ -439,16 +439,17 @@ function bindWindows(){
     group.children=existing;
     try{
      await firebaseApi.writeRootData(firebaseServices.db,serializeRootData(db));
+     toast("บันทึกข้อมูลลง Firebase แล้ว");
     }catch(error){
      group.children=previousChildren;
      console.error("Add subcategory failed:",error);
-     alert("เพิ่มหมวดหมู่ย่อยไม่สำเร็จ: Firebase บันทึกข้อมูลไม่ผ่าน กรุณาตรวจสอบสิทธิ์ฐานข้อมูลและการเชื่อมต่อ\n\n"+String(error?.message||error));
+     toast("บันทึก Firebase ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ฐานข้อมูล");
      return;
     }
     drawWindows();
    }catch(error){
     console.error("Add subcategory failed:",error);
-    alert("เพิ่มหมวดหมู่ย่อยไม่สำเร็จ: เกิดข้อผิดพลาดระหว่างเพิ่มข้อมูล\n\n"+String(error?.message||error));
+    toast("เพิ่มหมวดหมู่ย่อยไม่สำเร็จ");
    }
   });
  };
