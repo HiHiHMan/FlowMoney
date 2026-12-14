@@ -5109,3 +5109,16 @@ body[data-theme="light"] @media(max-width:760px){}
   border-radius:99px!important;
   background:linear-gradient(90deg,#4b9bc8,#8bd3ee)!important;
 }
+
+
+/* Account credit summary typography: grayscale only. */
+.account-credit-summary,
+.account-credit-summary span,
+.account-credit-summary .account-credit-percentages span{
+  color:#a1a1aa!important;
+}
+.account-credit-summary strong,
+.account-credit-summary strong.negative,
+.account-credit-summary strong.positive{
+  color:#fff!important;
+}
