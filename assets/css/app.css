@@ -4330,3 +4330,10 @@ body[data-theme="light"] @media(max-width:760px){}
   border-color:transparent!important;
   padding:0!important;
 }
+
+
+/* Rounded corners are scoped only to elements inside chat confirmation boxes. */
+#app .ai-chat-panel .confirm-box,
+#app .ai-chat-panel .confirm-box *{
+  border-radius:8px!important;
+}
