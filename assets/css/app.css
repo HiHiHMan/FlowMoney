@@ -3792,13 +3792,15 @@ body[data-theme="light"] .chat-save-check{background:rgba(48,155,98,.13);color:#
 /* Compact sign-in icon inside the mobile dock */
 @media(max-width:760px){
  .dock #auth-open .auth-action-icon{
-  width:15px!important;
-  height:15px!important;
-  min-width:15px;
-  flex:0 0 15px;
-  stroke-width:1.7;
+  width:19px!important;
+  height:19px!important;
+  min-width:19px;
+  flex:0 0 19px;
+  stroke:#fff!important;
+  color:#fff!important;
+  stroke-width:1.8;
  }
- .dock #auth-open{font-size:12px;gap:10px}
+ .dock #auth-open{font-size:12px;gap:10px;color:#fff!important}
 }
 
 /* Refined mobile navigation controls */
