@@ -878,13 +878,11 @@ function chatSend(form){
      const name=document.createElement("strong");name.className="chat-account-card-name";name.textContent=account.name||account.accountName||"บัญชี";
      const scope=document.createElement("small");scope.className="chat-account-card-scope";scope.textContent=account.scope==="business"?"ร้านค้า":account.scope==="personal"?"ส่วนตัว":account.scope||"บัญชี";
      const mark=document.createElement("span");mark.className="chat-account-card-check";mark.textContent="✓";
-     card.append(name,scope,mark);card.onclick=()=>{selectedAccountId=String(account.id);updateAccountCards();accountPrompt.querySelector(".chat-account-warning")?.remove()};accountCards.append(card);
+     card.append(name,scope,mark);card.onclick=()=>{selectedAccountId=String(account.id);updateAccountCards();accountPrompt.querySelector(".chat-account-warning")?.remove();confirmCategoryAccount(account)};accountCards.append(card);
     });
     updateAccountCards();
     const accountEmpty=document.createElement("div");accountEmpty.className="chat-account-empty";accountEmpty.textContent="ยังไม่มีบัญชี กรุณาสร้างบัญชีก่อนทำรายการ";accountEmpty.hidden=accountOptions.length>0;
-    const accountContinue=document.createElement("button");accountContinue.type="button";accountContinue.className="btn primary";accountContinue.textContent="ใช้บัญชีนี้";accountContinue.disabled=!accountOptions.length;accountContinue.hidden=accountOptions.length===1;
-    accountContinue.onclick=()=>confirmCategoryAccount(accountOptions.find(item=>String(item.id)===selectedAccountId));
-    accountPrompt.append(accountHeading,accountInstruction,accountCards,accountEmpty,accountContinue);accountPrompt.hidden=false;
+    accountPrompt.append(accountHeading,accountInstruction,accountCards,accountEmpty);accountPrompt.hidden=false;
     if(accountOptions.length===1)confirmCategoryAccount(accountOptions[0]);
    };
    const renderOptions=()=>{
