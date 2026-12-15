@@ -118,7 +118,8 @@ async function runStockQueue(db,persist,toast,drawWindows){
  syncStatus="กำลังเริ่มคิวดึงข้อมูล";syncProgress="0 / "+queueTotal;drawWindows();
  const failed=[];
  const recordUsage=(response,batchLength)=>{
-  const reported=Number(response.headers.get("api-credits-used"));
+  const raw=response.headers.get("api-credits-used");
+  const reported=raw===null?NaN:Number(raw);
   used+=Number.isFinite(reported)&&reported>=0?reported:batchLength;
   db.stockUsage={date:today,credits:used};
   persist();
