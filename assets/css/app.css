@@ -5231,11 +5231,37 @@ body[data-theme="light"] @media(max-width:760px){}
 
 .stock-page .stock-group-section{display:flex;flex-direction:column;gap:10px}
 .stock-page .stock-group-section[hidden]{display:none}
-.stock-page .stock-group-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 0}
-.stock-page .stock-group-heading>div{display:flex;align-items:center;gap:9px;min-width:0;flex-wrap:wrap}
-.stock-page .stock-group-heading b{display:flex;align-items:center;gap:8px;color:#e5edf8;font-size:14px}
-.stock-page .stock-group-heading small,.stock-page .stock-group-heading>span{color:#8494aa;font-size:10px}
-.stock-page .stock-group-letter{display:inline-grid;place-items:center;width:24px;height:24px;border:1px solid rgba(148,173,205,.24);border-radius:7px;background:rgba(148,173,205,.08);font:800 12px Inter,system-ui,sans-serif;color:#dbe7f7}
+.stock-page .stock-group-heading{
+ display:flex;align-items:center;justify-content:space-between;gap:16px;
+ min-width:0;margin:10px 0 2px;padding:12px 14px;
+ border:1px solid rgba(148,173,205,.13);border-radius:11px;
+ background:linear-gradient(110deg,rgba(148,173,205,.055),rgba(148,173,205,.018));
+}
+.stock-page .stock-group-heading>div{
+ display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;
+ column-gap:11px;row-gap:4px;min-width:0;flex:1;
+}
+.stock-page .stock-group-heading b{
+ display:flex;align-items:center;gap:8px;min-width:0;
+ color:#e5edf8;font-size:14px;font-weight:750;line-height:1.35;
+}
+.stock-page .stock-group-heading small{
+ grid-column:2;display:block;min-width:0;
+ color:#8494aa;font-size:10px;line-height:1.45;
+ overflow-wrap:anywhere;
+}
+.stock-page .stock-group-heading>span{
+ flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+ min-width:48px;padding:5px 9px;border:1px solid rgba(148,173,205,.15);
+ border-radius:7px;background:rgba(148,173,205,.055);
+ color:#aebdd0;font-size:10px;font-weight:650;white-space:nowrap;
+}
+.stock-page .stock-group-letter{
+ grid-row:1 / span 2;display:inline-grid;place-items:center;
+ width:30px;height:30px;border:1px solid rgba(148,173,205,.2);
+ border-radius:8px;background:rgba(148,173,205,.075);
+ font:800 12px Inter,system-ui,sans-serif;color:#dbe7f7;
+}
 .stock-page .stock-mini-grade{display:inline-flex;align-items:center;justify-content:center;width:23px;height:17px;margin-left:6px;border:1px solid rgba(148,163,184,.22);border-radius:5px;font:800 9px/1 Inter,system-ui,sans-serif;vertical-align:middle}
 .stock-page .stock-mini-grade.grade-a{color:#86d9b4;background:rgba(34,197,139,.08);border-color:rgba(34,197,139,.18)}
 .stock-page .stock-mini-grade.grade-b{color:#e7c17b;background:rgba(234,179,8,.07);border-color:rgba(234,179,8,.16)}
