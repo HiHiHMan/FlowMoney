@@ -15,14 +15,11 @@ const number=n=>Number(n||0).toLocaleString("en-US");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeSymbol=s=>String(s||"").trim().toUpperCase();
 function ensure(db){
- let changed=false;
- if(!Array.isArray(db.stockWatchlist)||db.stockWatchlist.length===0){
-  db.stockWatchlist=INITIAL_SYMBOLS.slice();changed=true;
- }else if(db.stockWatchlist.length===LEGACY_SYMBOLS.length&&LEGACY_SYMBOLS.every(symbol=>db.stockWatchlist.includes(symbol))){
-  db.stockWatchlist=INITIAL_SYMBOLS.slice();changed=true;
+ const current=Array.isArray(db.stockWatchlist)?db.stockWatchlist:[];
+ if(current.length!==INITIAL_SYMBOLS.length||INITIAL_SYMBOLS.some((symbol,index)=>current[index]!==symbol)){
+  db.stockWatchlist=INITIAL_SYMBOLS.slice();stockDefaultsNeedSave=true;
  }
- if(changed)stockDefaultsNeedSave=true;
- if(!db.stockQuotes||typeof db.stockQuotes!=="object")db.stockQuotes={};
+ if(!db.stockQuotes||typeof db.stockQuotes!=="object"||Array.isArray(db.stockQuotes))db.stockQuotes={};
  if(!db.stockUsage||typeof db.stockUsage!=="object")db.stockUsage={date:new Date().toISOString().slice(0,10),credits:0};
  if(db.stockUsage.date!==new Date().toISOString().slice(0,10))db.stockUsage={date:new Date().toISOString().slice(0,10),credits:0};
 }
@@ -49,8 +46,8 @@ function renderStockQueue(db){
 }
 function renderStockWindow(db){
  ensure(db);
- const symbols=db.stockWatchlist,quotes=db.stockQuotes,usage=db.stockUsage;
- const lastUpdate=symbols.map(s=>quotes[s]?.fetchedAt).filter(Boolean).sort().at(-1);
+ const symbols=INITIAL_SYMBOLS,quotes=db.stockQuotes,usage=db.stockUsage;
+ const availableCount=symbols.filter(symbol=>quotes[symbol]&&Number.isFinite(Number(quotes[symbol].close))).length;\n const lastUpdate=symbols.map(s=>quotes[s]?.fetchedAt).filter(Boolean).sort().at(-1);
  const cards=symbols.map(symbol=>{
   const q=quotes[symbol],change=Number(q?.percent_change),hasQuote=q&&Number.isFinite(Number(q.close));
   const low=Number(q?.fifty_two_week?.low),high=Number(q?.fifty_two_week?.high),close=Number(q?.close);
@@ -65,7 +62,7 @@ function renderStockWindow(db){
   '</article>';
  }).join("");
  return '<section class="stock-page" data-stock-app>'+
-  '<header class="stock-page-heading"><div><h2>หุ้นที่ติดตาม</h2><div class="stock-page-sub">Stock Watchlist · ภาพรวมราคาหุ้นในรายการของคุณ</div></div><div class="stock-updated">'+(lastUpdate?"อัปเดตล่าสุด "+new Date(lastUpdate).toLocaleString("th-TH"):"ยังไม่มีข้อมูลราคา")+'</div></header>'+
+  '<header class="stock-page-heading"><div><h2>หุ้นที่ติดตาม</h2><div class="stock-page-sub">Stock Watchlist · ภาพรวมราคาหุ้นในรายการของคุณ</div></div><div class="stock-updated">'+(lastUpdate?"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · อัปเดตล่าสุด "+new Date(lastUpdate).toLocaleString("th-TH"):"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · ยังไม่มีข้อมูลราคา")+'</div></header>'+
   '<section class="stock-api-panel"><div class="stock-api-head"><div><b>การเชื่อมต่อ API</b><small>ใส่ API Key เพื่อเริ่มดึงข้อมูล · ระบบจะไม่บันทึก API Key</small></div><span class="stock-sync-indicator '+(running?"is-running":"")+'">'+(running?"กำลังทำงาน":"พร้อมใช้งาน")+'</span></div>'+
   '<div class="stock-api-controls"><label class="stock-key-field"><span>API Key</span><input type="password" autocomplete="off" spellcheck="false" data-stock-key placeholder="วาง Twelve Data API Key ที่นี่" value="'+esc(apiKey)+'"></label><button type="button" class="btn primary" data-stock-refresh '+(running?"disabled":"")+'>'+(running?"กำลังดึงข้อมูล…":"↻ อัปเดตราคาทั้งหมด")+'</button></div>'+
   '<div class="stock-sync-status">'+esc(syncStatus)+(syncProgress?" · "+esc(syncProgress):"")+'</div><div class="stock-quota-track"><i style="width:'+Math.min(100,usage.credits/DAILY_LIMIT*100)+'%"></i></div><div class="stock-quota-meta"><span>โควตาวันนี้ '+number(usage.credits)+' / '+number(DAILY_LIMIT)+' Credits</span><span>ชุดละ '+BATCH_SIZE+' หุ้น · เว้น 61 วินาที</span></div></section>'+
@@ -116,7 +113,7 @@ async function runStockQueue(db,persist,toast,drawWindows){
  ensure(db);
  const today=new Date().toISOString().slice(0,10);
  let used=db.stockUsage.date===today?Number(db.stockUsage.credits)||0:0;
- const queue=db.stockWatchlist.slice();
+ const queue=INITIAL_SYMBOLS.slice();
  if(!queue.length){toast("ยังไม่มีหุ้นในรายการ");return}
  if(used>=DAILY_LIMIT){syncStatus="โควตาวันนี้ครบ 800 Credits แล้ว";drawWindows();return}
  running=true;queueTotal=queue.length;queueCompleted=0;queueBatch=0;
@@ -124,7 +121,7 @@ async function runStockQueue(db,persist,toast,drawWindows){
  syncStatus="กำลังเริ่มคิวดึงข้อมูล";syncProgress="0 / "+queueTotal;drawWindows();
  const failed=[];
  const freshQuotes={};
- const recordUsage=(response,batchLength)=>{
+ const recordUsage=async(response,batchLength)=>{
   const raw=response.headers.get("api-credits-used");
   const reported=raw===null?NaN:Number(raw);
   used+=Number.isFinite(reported)&&reported>=0?reported:batchLength;
@@ -151,10 +148,10 @@ async function runStockQueue(db,persist,toast,drawWindows){
     try{payload=await response.json()}catch{payload={message:"รูปแบบข้อมูลจาก API ไม่ถูกต้อง"}}
    }catch(error){
     batch.forEach(symbol=>{queueState[symbol]="failed";failed.push(symbol)});
-    recordUsage({headers:{get:()=>null}},batch.length);
+    await recordUsage({headers:{get:()=>null}},batch.length);
     throw error;
    }
-   recordUsage(response,batch.length);
+   await recordUsage(response,batch.length);
    const apiError=!response.ok||payload?.status==="error"||Boolean(payload?.code);
    if(apiError){
     batch.forEach(symbol=>{queueState[symbol]="failed";failed.push(symbol)});
@@ -204,7 +201,7 @@ async function runStockQueue(db,persist,toast,drawWindows){
   console.error("Stock quote update failed:",error);
   queue.forEach(symbol=>{if(queueState[symbol]==="waiting"){queueState[symbol]="failed";failed.push(symbol)}});
   syncStatus="การเชื่อมต่อขัดข้อง: "+(error?.message||"ไม่ทราบสาเหตุ");
-  toast("การเชื่อมต่อ API ขัดข้อง · ข้อมูลที่ดึงสำเร็จยังถูกบันทึกไว้");
+  toast("อัปเดตไม่สำเร็จ · ตรวจสอบ API และ Firebase อีกครั้ง");
  }finally{
   running=false;syncProgress="";drawWindows();
  }
