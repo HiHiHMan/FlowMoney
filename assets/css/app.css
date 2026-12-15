@@ -5299,3 +5299,23 @@ body[data-theme="light"] @media(max-width:760px){}
  #app .account-mini-card .account-kind-icon{width:30px;height:30px;flex-basis:30px}
  #app .account-mini-card .account-meta-fields{padding-left:38px}
 }
+
+
+/* Accounts use semantic card containers, not table layout. */
+#app .account-card-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;width:100%;min-width:0}
+#app article.account-mini-card{box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;min-width:0;margin:0;padding:14px 15px;border:1px solid rgba(125,166,197,.18);border-radius:12px;background:var(--surface-soft,rgba(127,127,127,.07))}
+#app .account-mini-card>.account-value{width:100%;align-items:flex-start;justify-content:flex-start;text-align:left;gap:4px}
+#app .account-mini-card .account-balance-wrap{justify-content:flex-start;white-space:normal;max-width:100%}
+#app .account-mini-card .account-balance-text{font-size:23px!important;line-height:1.2;overflow-wrap:anywhere}
+#app .account-mini-card .account-fields{width:100%;gap:5px;padding-top:10px;border-top:1px solid rgba(125,166,197,.13)}
+#app .account-mini-card .account-name-wrap{width:100%;flex-wrap:wrap}
+#app .account-mini-card .account-meta-fields{padding-left:44px;flex-wrap:wrap;gap:5px}
+#app .account-mini-card .account-credit-summary{width:100%;min-width:0}
+#app .account-empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+@media(max-width:520px){
+ #app .account-card-list{grid-template-columns:minmax(0,1fr);gap:10px}
+ #app article.account-mini-card{padding:12px}
+ #app .account-mini-card .account-balance-text{font-size:21px!important}
+ #app .account-mini-card .account-kind-icon{width:30px;height:30px;flex-basis:30px}
+ #app .account-mini-card .account-meta-fields{padding-left:38px}
+}
