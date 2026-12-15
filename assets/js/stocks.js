@@ -22,9 +22,7 @@ let stockSort="default";
 function renderStockWindow(db){
  ensure(db);
  const symbols=db.stockWatchlist,quotes=db.stockQuotes,usage=db.stockUsage;
- const validQuotes=symbols.map(s=>quotes[s]).filter(q=>q&&Number.isFinite(Number(q.close)));
- const lastUpdate=validQuotes.map(q=>q.fetchedAt).filter(Boolean).sort().at(-1);
- const marketOpen=validQuotes.some(q=>q.is_market_open===true);
+ const lastUpdate=symbols.map(s=>quotes[s]?.fetchedAt).filter(Boolean).sort().at(-1);
  const cards=symbols.map(symbol=>{
   const q=quotes[symbol],change=Number(q?.percent_change),hasQuote=q&&Number.isFinite(Number(q.close));
   const low=Number(q?.fifty_two_week?.low),high=Number(q?.fifty_two_week?.high),close=Number(q?.close);
@@ -40,7 +38,6 @@ function renderStockWindow(db){
  }).join("");
  return '<section class="stock-page" data-stock-app>'+
   '<header class="stock-page-heading"><div><h2>หุ้นที่ติดตาม</h2><div class="stock-page-sub">Stock Watchlist · ภาพรวมราคาหุ้นในรายการของคุณ</div></div><div class="stock-updated">'+(lastUpdate?"อัปเดตล่าสุด "+new Date(lastUpdate).toLocaleString("th-TH"):"ยังไม่มีข้อมูลราคา")+'</div></header>'+
-  '<div class="stock-summary"><div class="stock-summary-card"><small>หุ้นทั้งหมด</small><b>'+symbols.length+'</b></div><div class="stock-summary-card"><small>ราคาปรับขึ้น</small><b class="stock-positive">'+symbols.filter(s=>Number(quotes[s]?.percent_change)>0).length+'</b></div><div class="stock-summary-card"><small>ราคาปรับลง</small><b class="stock-negative">'+symbols.filter(s=>Number(quotes[s]?.percent_change)<0).length+'</b></div><div class="stock-summary-card"><small>ตลาด</small><b class="stock-market-label">'+(validQuotes.length?(marketOpen?"เปิดตลาด":"ปิดตลาด"):"รอข้อมูล")+'</b></div></div>'+
   '<section class="stock-api-panel"><div class="stock-api-head"><div><b>การเชื่อมต่อ API</b><small>ใส่ API Key เพื่อเริ่มดึงข้อมูล · ระบบจะไม่บันทึก API Key</small></div><span class="stock-sync-indicator '+(running?"is-running":"")+'">'+(running?"กำลังทำงาน":"พร้อมใช้งาน")+'</span></div>'+
   '<div class="stock-api-controls"><label class="stock-key-field"><span>API Key</span><input type="password" autocomplete="off" spellcheck="false" data-stock-key placeholder="วาง Twelve Data API Key ที่นี่" value="'+esc(apiKey)+'"></label><button type="button" class="btn primary" data-stock-refresh '+(running?"disabled":"")+'>'+(running?"กำลังดึงข้อมูล…":"↻ อัปเดตราคาทั้งหมด")+'</button></div>'+
   '<div class="stock-sync-status">'+esc(syncStatus)+(syncProgress?" · "+esc(syncProgress):"")+'</div><div class="stock-quota-track"><i style="width:'+Math.min(100,usage.credits/DAILY_LIMIT*100)+'%"></i></div><div class="stock-quota-meta"><span>โควตาวันนี้ '+number(usage.credits)+' / '+number(DAILY_LIMIT)+' Credits</span><span>ชุดละ '+BATCH_SIZE+' หุ้น · เว้น 61 วินาที</span></div></section>'+
