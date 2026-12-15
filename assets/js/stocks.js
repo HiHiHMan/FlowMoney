@@ -11,14 +11,9 @@ const BATCH_SIZE=7,MINUTE_MS=61000,DAILY_LIMIT=800;
 const INITIAL_SYMBOLS=["MSFT","AAPL","GOOGL","NVDA","META","AVGO","MU","AMZN","ORCL","JPM","DUOL","CART","ETOR","CRCL","ARM","NXT","CAVA","ODD","ONON","VIK","ANT","WWB","VVVV","MDRN","ASPE","BBTX","LYCA","CTY","AMRO","IAM","LLY","ISRG","BSX","ABT","GILD","CL","ULTA","ELF"];
 const LEGACY_SYMBOLS=["MSFT","GOOGL","AMZN","NVDA","JPM","V","LLY"];
 const STOCK_GROUPS=[
- {id:"tech",title:"เทคโนโลยี",watermark:"TECH",description:"ซอฟต์แวร์ · AI · ชิป · แพลตฟอร์มดิจิทัล",symbols:["MSFT","AAPL","GOOGL","NVDA","META","AVGO","MU","AMZN","ORCL","ARM","DUOL","ANT"]},
- {id:"health",title:"สุขภาพและการแพทย์",watermark:"HEALTH",description:"ยา · ไบโอเทค · อุปกรณ์การแพทย์ · ทันตกรรม",symbols:["LLY","ISRG","BSX","ABT","GILD","ASPE","BBTX","LYCA","CTY","WWB","IAM","VVVV"]},
- {id:"finance",title:"การเงินและฟินเทค",watermark:"FINANCE",description:"ธนาคาร · โบรกเกอร์ · สินทรัพย์ดิจิทัล",symbols:["JPM","ETOR","CRCL"]},
- {id:"food",title:"อาหารและค้าปลีกอาหาร",watermark:"FOOD",description:"ร้านอาหาร · แพลตฟอร์มซื้อของสดและอาหาร",symbols:["CAVA","CART"]},
- {id:"consumer",title:"สินค้าอุปโภคและค้าปลีก",watermark:"RETAIL",description:"ความงาม · เครื่องสำอาง · รองเท้า · ของใช้",symbols:["ODD","ONON","CL","ULTA","ELF"]},
- {id:"travel",title:"ท่องเที่ยวและโรงแรม",watermark:"TRAVEL",description:"การเดินทาง · ท่องเที่ยว · เรือสำราญ",symbols:["VIK"]},
- {id:"energy",title:"พลังงานสะอาด",watermark:"ENERGY",description:"พลังงานแสงอาทิตย์และโครงสร้างพื้นฐาน",symbols:["NXT"]},
- {id:"materials",title:"วัสดุและเหมืองแร่",watermark:"MATERIALS",description:"โลหะพิเศษ · วัสดุอุตสาหกรรม",symbols:["AMRO","MDRN"]}
+ {id:"a",title:"A · หุ้นพื้นฐานแข็งแกร่ง",watermark:"A",description:"ธุรกิจขนาดใหญ่ มีประวัติการดำเนินงานและฐานธุรกิจค่อนข้างมั่นคง",symbols:["MSFT","AAPL","GOOGL","NVDA","META","AVGO","AMZN","ORCL","JPM","LLY","ISRG","BSX","ABT","GILD","CL"]},
+ {id:"b",title:"B · หุ้นเติบโตและมีโอกาส",watermark:"B",description:"มีโอกาสเติบโต แต่ราคาหุ้นและผลประกอบการอาจผันผวนมากกว่า",symbols:["MU","DUOL","CART","ETOR","CRCL","ARM","NXT","CAVA","ODD","ONON","VIK","ULTA","ELF"]},
+ {id:"c",title:"C · หุ้นเสี่ยงสูง / ต้องติดตาม",watermark:"C",description:"ธุรกิจระยะเริ่มต้นหรือมีข้อมูลประวัติจำกัด ควรตรวจสอบความเสี่ยงและงบการเงินเป็นพิเศษ",symbols:["ANT","WWB","VVVV","MDRN","ASPE","BBTX","LYCA","CTY","AMRO","IAM"]}
 ];
 
 const money=n=>Number.isFinite(Number(n))?"$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"—";
@@ -79,8 +74,8 @@ function renderStockWindow(db){
   renderStockQueue(db)+
   '<div class="stock-tools"><label class="stock-search"><span>⌕</span><input type="search" data-stock-search placeholder="ค้นหาชื่อหุ้น หรือ Symbol เช่น MSFT"></label><select data-stock-sort aria-label="เรียงลำดับหุ้น"><option value="default" '+(stockSort==="default"?"selected":"")+'>เรียงตามรายการ</option><option value="change" '+(stockSort==="change"?"selected":"")+'>เปอร์เซ็นต์เปลี่ยนแปลง</option><option value="price" '+(stockSort==="price"?"selected":"")+'>ราคาสูงไปต่ำ</option><option value="symbol" '+(stockSort==="symbol"?"selected":"")+'>ชื่อหุ้น A–Z</option></select></div>'+
   '<div class="stock-list-heading"><b>รายการหุ้น</b><span data-stock-count>แสดง '+symbols.length+' รายการ</span></div>'+
-  groupedCards.map(({group,cards})=>'<section class="stock-group-section" data-stock-group-section="'+group.id+'"><header class="stock-group-heading"><div><b><span class="stock-group-letter">'+group.id+'</span>'+group.title+'</b><small>'+group.description+'</small></div><span>'+cards.length+' หุ้น</span></header><div class="stock-mini-grid" data-stock-grid="'+group.id+'">'+(cards.join("")||'<div class="stock-empty">ไม่มีหุ้นในกลุ่มนี้</div>')+'</div></section>').join("")+
-  '<div class="stock-footnote">ราคาเป็น USD · ข้อมูลอ้างอิงจาก Twelve Data · API Key อยู่ในหน่วยความจำของหน้านี้เท่านั้น</div></section>';
+  groupedCards.map(({group,cards})=>'<section class="stock-group-section" data-stock-group-section="'+group.id+'"><header class="stock-group-heading"><div><b><span class="stock-group-letter">'+group.watermark+'</span>'+group.title+'</b><small>'+group.description+'</small></div><span>'+cards.length+' หุ้น</span></header><div class="stock-mini-grid" data-stock-grid="'+group.id+'">'+(cards.join("")||'<div class="stock-empty">ไม่มีหุ้นในกลุ่มนี้</div>')+'</div></section>').join("")+
+  '<div class="stock-footnote">ราคาเป็น USD · ข้อมูลอ้างอิงจาก Twelve Data · การแบ่ง A/B/C เป็นการคัดกรองเบื้องต้นตามความมั่นคงของธุรกิจและระดับความเสี่ยง ไม่ใช่คำแนะนำซื้อขาย</div></section>';
 }
 function bindStockWindow(root,db,persist,toast,drawWindows){
  const page=root.querySelector("[data-stock-app]");if(!page)return;ensure(db);if(stockDefaultsNeedSave){stockDefaultsNeedSave=false;persist();}
