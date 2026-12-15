@@ -32,17 +32,17 @@ function renderStockQueue(db){
  const symbols=db.stockWatchlist||[],total=symbols.length,groups=[];
  for(let i=0;i<symbols.length;i+=BATCH_SIZE){
   const batch=symbols.slice(i,i+BATCH_SIZE),batchNo=Math.floor(i/BATCH_SIZE)+1;
-  const states=batch.map(s=>queueState[s]||"waiting"),done=states.filter(s=>s==="success").length;
+  const states=batch.map(symbol=>queueState[symbol]||"waiting"),done=states.filter(state=>state==="success").length;
   const active=states.includes("loading"),failed=states.includes("failed");
-  const state=active?"กำลังดึงข้อมูล":failed?"มีรายการผิดพลาด":done===batch.length?"เสร็จแล้ว":"รอคิว";
+  const state=active?"กำลังดึง":failed?"ผิดพลาด":done===batch.length?"สำเร็จ":"รอคิว";
   const cls=active?"is-active":failed?"is-failed":done===batch.length?"is-done":"";
-  groups.push('<div class="stock-queue-batch '+cls+'"><div class="stock-queue-batch-head"><b>ชุดที่ '+String(batchNo).padStart(2,"0")+'</b><span>'+state+'</span><small>'+done+' / '+batch.length+'</small></div><div class="stock-queue-items">'+batch.map(symbol=>{
+  groups.push('<div class="stock-queue-batch '+cls+'"><div class="stock-queue-batch-head"><b>ชุด '+String(batchNo).padStart(2,"0")+'</b><span>'+state+'</span><small>'+done+'/'+batch.length+'</small></div><div class="stock-queue-items">'+batch.map(symbol=>{
    const status=queueState[symbol]||"waiting",label=status==="success"?"สำเร็จ":status==="loading"?"กำลังดึง":status==="failed"?"ผิดพลาด":"รอคิว";
-   return '<span class="stock-queue-item '+status+'"><i></i><b>'+esc(symbol)+'</b><small>'+label+'</small></span>';
+   return '<span class="stock-queue-item '+status+'" title="'+esc(symbol+" · "+label)+'"><i></i><b>'+esc(symbol)+'</b></span>';
   }).join("")+'</div></div>');
  }
  const percent=total?Math.round(queueCompleted/total*100):0;
- return '<section class="stock-queue-panel"><div class="stock-queue-heading"><div><b>ลำดับการดึงข้อมูล</b><small>จัดคิวตามลำดับหุ้น · ทำงานทีละชุด</small></div><span>'+queueCompleted+' / '+total+' หุ้น</span></div><div class="stock-queue-progress"><i style="width:'+percent+'%"></i></div><div class="stock-queue-meta"><span>ความคืบหน้า '+percent+'%</span><span>'+(queueBatch?"ชุดที่ "+queueBatch+" จาก "+Math.ceil(total/BATCH_SIZE)+" ชุด":"ทั้งหมด "+Math.ceil(total/BATCH_SIZE)+" ชุด")+'</span></div><div class="stock-queue-batches">'+(groups.join("")||'<div class="stock-queue-empty">เพิ่มหุ้นในรายการเพื่อสร้างคิวดึงข้อมูล</div>')+'</div></section>';
+ return '<section class="stock-queue-panel"><div class="stock-queue-heading"><div><b>ลำดับการดึงข้อมูล</b><small>ดึงทีละชุด · ชุดละ '+BATCH_SIZE+' หุ้น</small></div><span>'+queueCompleted+'/'+total+' หุ้น</span></div><div class="stock-queue-progress"><i style="width:'+percent+'%"></i></div><div class="stock-queue-meta"><span>'+percent+'% สำเร็จ</span><span>'+(queueBatch?"ชุด "+queueBatch:"ทั้งหมด "+Math.ceil(total/BATCH_SIZE)+" ชุด")+'</span></div><div class="stock-queue-batches">'+(groups.join("")||'<div class="stock-queue-empty">ยังไม่มีรายการในคิว</div>')+'</div></section>';
 }
 function renderStockWindow(db){
  ensure(db);
