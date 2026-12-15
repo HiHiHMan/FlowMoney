@@ -18,34 +18,59 @@ function quotePosition(q){
  const low=Number(q?.fifty_two_week?.low),high=Number(q?.fifty_two_week?.high),close=Number(q?.close);
  return low>0&&high>low&&Number.isFinite(close)?Math.max(0,Math.min(100,(close-low)/(high-low)*100)):0;
 }
+let stockSort="default";
 function renderStockWindow(db){
  ensure(db);
- const symbols=db.stockWatchlist,quotes=db.stockQuotes;
+ const symbols=db.stockWatchlist,quotes=db.stockQuotes,usage=db.stockUsage;
+ const validQuotes=symbols.map(s=>quotes[s]).filter(q=>q&&Number.isFinite(Number(q.close)));
+ const lastUpdate=validQuotes.map(q=>q.fetchedAt).filter(Boolean).sort().at(-1);
+ const marketOpen=validQuotes.some(q=>q.is_market_open===true);
  const cards=symbols.map(symbol=>{
-  const q=quotes[symbol],change=Number(q?.percent_change),hasQuote=q&&Number.isFinite(Number(q.close)),up=change>=0,pct=quotePosition(q);
-  return '<article class="stock-mini-card"><div class="stock-card-head"><div class="stock-card-identity"><span class="stock-symbol-icon">'+esc(symbol.slice(0,2))+'</span><div class="stock-card-names"><b>'+esc(symbol)+'</b><small title="'+esc(q?.name||"")+'">'+esc(q?.name||"รอข้อมูลจาก API")+'</small></div></div><button type="button" class="stock-remove" data-stock-remove="'+esc(symbol)+'" title="นำหุ้นออก">×</button></div>'+
-   '<div class="stock-price-line"><div><strong>'+(hasQuote?money(q.close):"—")+'</strong><small>ราคาล่าสุด · USD</small></div><span class="stock-change '+(up?"is-up":"is-down")+'">'+(hasQuote?(up?"+":"")+change.toFixed(2)+"%":"รอราคา")+'</span></div>'+
-   '<div class="stock-range-title"><span>ช่วงราคา 52 สัปดาห์</span><b>'+(hasQuote&&q.fifty_two_week?pct.toFixed(0)+"%":"—")+'</b></div><div class="stock-range-track"><i style="width:'+(hasQuote?pct:0)+'%"></i></div>'+
-   '<div class="stock-range-values"><span>'+money(q?.fifty_two_week?.low)+'</span><span>'+money(q?.fifty_two_week?.high)+'</span></div>'+
-   '<div class="stock-card-footer"><span>Volume <b>'+(hasQuote?number(q.volume):"—")+'</b></span><span>Prev. close <b>'+(hasQuote?money(q.previous_close):"—")+'</b></span></div>'+
-   '<div class="stock-card-meta"><span>'+esc(q?.exchange||"—")+'</span><span>'+esc(q?.datetime||"ยังไม่อัปเดต")+'</span></div></article>';
+  const q=quotes[symbol],change=Number(q?.percent_change),hasQuote=q&&Number.isFinite(Number(q.close));
+  const low=Number(q?.fifty_two_week?.low),high=Number(q?.fifty_two_week?.high),close=Number(q?.close);
+  const pct=low>0&&high>low&&hasQuote?Math.max(0,Math.min(100,(close-low)/(high-low)*100)):0;
+  const compactVolume=n=>Number(n||0)>=1e6?(Number(n)/1e6).toFixed(1)+"M":number(n);
+  return '<article class="stock-mini-card" data-symbol="'+esc(symbol)+'" data-name="'+esc(q?.name||"")+'" data-change="'+(hasQuote?change:0)+'" data-price="'+(hasQuote?close:0)+'">'+
+   '<div class="stock-card-top"><div class="stock-card-identity"><span class="stock-symbol-icon">'+esc(symbol.slice(0,2))+'</span><div class="stock-card-names"><b>'+esc(symbol)+'</b><small title="'+esc(q?.name||"")+'">'+esc(q?.name||"รอข้อมูลจาก API")+'</small></div></div><div class="stock-card-actions"><span class="stock-exchange">'+esc(q?.exchange||"—")+'</span><button type="button" class="stock-remove" data-stock-remove="'+esc(symbol)+'" title="นำหุ้นออก" aria-label="นำ '+esc(symbol)+' ออกจากรายการ">×</button></div></div>'+
+   '<div class="stock-price-line"><div><strong>'+(hasQuote?money(close):"—")+'</strong><small>'+(hasQuote?"ราคาปิดล่าสุด":"ยังไม่มีข้อมูลราคา")+'</small></div><span class="stock-change '+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?(change>=0?"▲ +":"▼ ")+change.toFixed(2)+"%":"รอข้อมูล")+'</span></div>'+
+   '<div class="stock-range-title"><span>ช่วงราคา 52 สัปดาห์</span><b>'+(hasQuote&&high>low?pct.toFixed(0)+"%":"—")+'</b></div><div class="stock-range-track"><i style="width:'+(hasQuote?pct:0)+'%"></i></div>'+
+   '<div class="stock-range-values"><span>'+money(low)+'</span><span>'+money(high)+'</span></div>'+
+   '<div class="stock-card-footer"><span>Volume <b>'+(hasQuote?compactVolume(q.volume):"—")+'</b></span><span>Prev. close <b>'+(hasQuote?money(q.previous_close):"—")+'</b></span></div>'+
+  '</article>';
  }).join("");
- const usage=db.stockUsage,lastUpdate=Object.values(quotes).map(q=>q?.fetchedAt).filter(Boolean).sort().at(-1);
- return '<section class="stock-page" data-stock-app><div class="stock-page-heading"><div><h2>หุ้นที่ติดตาม</h2><div class="subline">ติดตามราคาและช่วงราคา 52 สัปดาห์ในรูปแบบ Mini Card</div></div><span class="stock-market-status"><i></i> ข้อมูลจาก Twelve Data</span></div>'+
- '<div class="stock-summary"><div><small>หุ้นทั้งหมด</small><b>'+symbols.length+'</b></div><div><small>ราคาปรับขึ้น</small><b class="stock-positive">'+symbols.filter(s=>Number(quotes[s]?.percent_change)>0).length+'</b></div><div><small>ราคาปรับลง</small><b class="stock-negative">'+symbols.filter(s=>Number(quotes[s]?.percent_change)<0).length+'</b></div><div><small>ใช้โควตาวันนี้</small><b>'+number(usage.credits)+' <small>/ 800</small></b></div></div>'+
- '<section class="stock-api-panel"><div class="stock-api-head"><div><b>การเชื่อมต่อ API</b><small>ใส่ API Key ของคุณเพื่อเริ่มดึงข้อมูล · ระบบจะไม่บันทึก API Key</small></div><span class="stock-sync-indicator '+(running?"is-running":"")+'">'+(running?"กำลังทำงาน":"พร้อมใช้งาน")+'</span></div>'+
- '<div class="stock-api-controls"><label class="stock-key-field"><span>API Key</span><input type="password" autocomplete="off" spellcheck="false" data-stock-key placeholder="วาง Twelve Data API Key ที่นี่" value="'+esc(apiKey)+'"></label><button type="button" class="btn primary" data-stock-refresh '+(running?"disabled":"")+'>'+(running?"กำลังดึงข้อมูล…":"↻ อัปเดตราคาทั้งหมด")+'</button></div>'+
- '<div class="stock-sync-status" data-stock-status>'+esc(syncStatus)+(syncProgress?" · "+esc(syncProgress):"")+'</div><div class="stock-quota-track"><i style="width:'+Math.min(100,usage.credits/DAILY_LIMIT*100)+'%"></i></div><div class="stock-quota-meta"><span>โควตาประจำวัน '+number(usage.credits)+' / '+number(DAILY_LIMIT)+' Credits</span><span>สูงสุด '+BATCH_SIZE+' หุ้นต่อรอบ · เว้น 61 วินาที</span></div></section>'+
- '<div class="stock-list-toolbar"><label class="stock-search"><span>⌕</span><input type="search" data-stock-search placeholder="ค้นหา Symbol หรือชื่อบริษัท"></label><label class="stock-add-field"><input data-stock-add-input placeholder="เพิ่มหุ้น เช่น AAPL, ASML, PLTR"><button type="button" class="btn" data-stock-add>＋ เพิ่ม</button></label></div>'+
- '<div class="stock-list-heading"><b>รายการหุ้น</b><span>'+symbols.length+' รายการ · อัปเดตล่าสุด '+(lastUpdate?new Date(lastUpdate).toLocaleString("th-TH"):"ยังไม่มีข้อมูล")+'</span></div>'+
- '<div class="stock-mini-grid" data-stock-grid>'+(cards||'<div class="empty">ยังไม่มีหุ้นในรายการ · เพิ่ม Symbol เพื่อเริ่มต้น</div>')+'</div><div class="stock-footnote">ราคาเป็น USD · ข้อมูลอาจล่าช้าตามแพ็กเกจ API · API Key จะอยู่ในหน่วยความจำของหน้านี้เท่านั้น</div></section>';
+ return '<section class="stock-page" data-stock-app>'+
+  '<header class="stock-page-heading"><div><h2>หุ้นที่ติดตาม</h2><div class="stock-page-sub">Stock Watchlist · ภาพรวมราคาหุ้นในรายการของคุณ</div></div><div class="stock-updated">'+(lastUpdate?"อัปเดตล่าสุด "+new Date(lastUpdate).toLocaleString("th-TH"):"ยังไม่มีข้อมูลราคา")+'</div></header>'+
+  '<div class="stock-summary"><div class="stock-summary-card"><small>หุ้นทั้งหมด</small><b>'+symbols.length+'</b></div><div class="stock-summary-card"><small>ราคาปรับขึ้น</small><b class="stock-positive">'+symbols.filter(s=>Number(quotes[s]?.percent_change)>0).length+'</b></div><div class="stock-summary-card"><small>ราคาปรับลง</small><b class="stock-negative">'+symbols.filter(s=>Number(quotes[s]?.percent_change)<0).length+'</b></div><div class="stock-summary-card"><small>ตลาด</small><b class="stock-market-label">'+(validQuotes.length?(marketOpen?"เปิดตลาด":"ปิดตลาด"):"รอข้อมูล")+'</b></div></div>'+
+  '<section class="stock-api-panel"><div class="stock-api-head"><div><b>การเชื่อมต่อ API</b><small>ใส่ API Key เพื่อเริ่มดึงข้อมูล · ระบบจะไม่บันทึก API Key</small></div><span class="stock-sync-indicator '+(running?"is-running":"")+'">'+(running?"กำลังทำงาน":"พร้อมใช้งาน")+'</span></div>'+
+  '<div class="stock-api-controls"><label class="stock-key-field"><span>API Key</span><input type="password" autocomplete="off" spellcheck="false" data-stock-key placeholder="วาง Twelve Data API Key ที่นี่" value="'+esc(apiKey)+'"></label><button type="button" class="btn primary" data-stock-refresh '+(running?"disabled":"")+'>'+(running?"กำลังดึงข้อมูล…":"↻ อัปเดตราคาทั้งหมด")+'</button></div>'+
+  '<div class="stock-sync-status">'+esc(syncStatus)+(syncProgress?" · "+esc(syncProgress):"")+'</div><div class="stock-quota-track"><i style="width:'+Math.min(100,usage.credits/DAILY_LIMIT*100)+'%"></i></div><div class="stock-quota-meta"><span>โควตาวันนี้ '+number(usage.credits)+' / '+number(DAILY_LIMIT)+' Credits</span><span>ชุดละ '+BATCH_SIZE+' หุ้น · เว้น 61 วินาที</span></div></section>'+
+  '<div class="stock-tools"><label class="stock-search"><span>⌕</span><input type="search" data-stock-search placeholder="ค้นหาชื่อหุ้น หรือ Symbol เช่น MSFT"></label><select data-stock-sort aria-label="เรียงลำดับหุ้น"><option value="default" '+(stockSort==="default"?"selected":"")+'>เรียงตามรายการ</option><option value="change" '+(stockSort==="change"?"selected":"")+'>เปอร์เซ็นต์เปลี่ยนแปลง</option><option value="price" '+(stockSort==="price"?"selected":"")+'>ราคาสูงไปต่ำ</option><option value="symbol" '+(stockSort==="symbol"?"selected":"")+'>ชื่อหุ้น A–Z</option></select><label class="stock-add-field"><input data-stock-add-input placeholder="Symbol เช่น AAPL, ASML"><button type="button" class="stock-add-button" data-stock-add>＋ เพิ่มหุ้น</button></label></div>'+
+  '<div class="stock-list-heading"><b>รายการหุ้น</b><span data-stock-count>แสดง '+symbols.length+' รายการ</span></div>'+
+  '<div class="stock-mini-grid" data-stock-grid>'+(cards||'<div class="stock-empty">ยังไม่มีหุ้นในรายการ · เพิ่ม Symbol เพื่อเริ่มต้น</div>')+'</div>'+
+  '<div class="stock-footnote">ราคาเป็น USD · ข้อมูลอ้างอิงจาก Twelve Data · API Key อยู่ในหน่วยความจำของหน้านี้เท่านั้น</div></section>';
 }
 function bindStockWindow(root,db,persist,toast,drawWindows){
  const page=root.querySelector("[data-stock-app]");if(!page)return;ensure(db);
  const keyInput=page.querySelector("[data-stock-key]");
  if(keyInput)keyInput.addEventListener("input",()=>{apiKey=keyInput.value.trim()});
  const search=page.querySelector("[data-stock-search]");
- search?.addEventListener("input",()=>{const query=search.value.trim().toLowerCase();page.querySelectorAll(".stock-mini-card").forEach(card=>{card.hidden=!card.textContent.toLowerCase().includes(query)})});
+ const sort=page.querySelector("[data-stock-sort]");
+ const filterCards=()=>{
+  const query=String(search?.value||"").trim().toLowerCase();
+  const cards=[...page.querySelectorAll(".stock-mini-card")];
+  let visible=cards.filter(card=>(card.dataset.symbol+" "+card.dataset.name).toLowerCase().includes(query));
+  if(stockSort==="change")visible.sort((a,b)=>Number(b.dataset.change)-Number(a.dataset.change));
+  if(stockSort==="price")visible.sort((a,b)=>Number(b.dataset.price)-Number(a.dataset.price));
+  if(stockSort==="symbol")visible.sort((a,b)=>a.dataset.symbol.localeCompare(b.dataset.symbol));
+  const grid=page.querySelector("[data-stock-grid]");
+  visible.forEach(card=>grid.appendChild(card));
+  cards.filter(card=>!visible.includes(card)).forEach(card=>card.hidden=true);
+  visible.forEach(card=>card.hidden=false);
+  const count=page.querySelector("[data-stock-count]");
+  if(count)count.textContent="แสดง "+visible.length+" จาก "+cards.length+" รายการ";
+ };
+ search?.addEventListener("input",filterCards);
+ sort?.addEventListener("change",()=>{stockSort=sort.value;filterCards()});
  page.querySelector("[data-stock-add]")?.addEventListener("click",()=>{
   const input=page.querySelector("[data-stock-add-input]"),values=String(input?.value||"").split(/[\s,;]+/).map(safeSymbol).filter(Boolean);
   const valid=values.filter(s=>/^[A-Z][A-Z0-9.-]{0,9}$/.test(s)),added=valid.filter(s=>!db.stockWatchlist.includes(s));
