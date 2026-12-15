@@ -5105,7 +5105,7 @@ body[data-theme="light"] @media(max-width:760px){}
   min-width:0!important;
   border:0!important;
   border-radius:99px!important;
-  background:linear-gradient(90deg,#4b9bc8,#8bd3ee)!important;
+  background:linear-gradient(90deg,hsl(var(--credit-hue,120) 78% 40%),hsl(var(--credit-hue,120) 78% 58%))!important;
 }
 
 
