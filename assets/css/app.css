@@ -5367,3 +5367,21 @@ body[data-theme="light"] @media(max-width:760px){}
   height:calc(100dvh - 170px)!important;min-height:260px!important;
  }
 }
+
+
+/* Account mini cards live in their own maximized row container. */
+#app .window[data-window="accounts"] .window-body>.window-maximized-row.account-card-list{
+ display:grid!important;position:relative!important;inset:auto!important;
+ grid-column:1/-1!important;grid-row:auto!important;
+ grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),250px))!important;
+ align-items:start;justify-content:start;gap:12px;
+ box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:0;
+}
+#app .window[data-window="accounts"] .window-body>.window-maximized-row.account-card-list>.account-mini-card{
+ box-sizing:border-box;width:100%;max-width:250px;min-width:0;height:200px;min-height:200px;overflow:hidden;
+}
+@media(max-width:520px){
+ #app .window[data-window="accounts"] .window-body>.window-maximized-row.account-card-list{
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+}
