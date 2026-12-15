@@ -1,5 +1,5 @@
 const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
-const number=value=>Number.isFinite(Number(value))?Number(value):null;
+const number=value=>value===null||value===undefined||value===""?null:Number.isFinite(Number(value))?Number(value):null;
 const money=(value,currency="USD")=>value==null?"—":new Intl.NumberFormat("en-US",{style:"currency",currency,maximumFractionDigits:2}).format(Number(value));
 const compact=value=>value==null?"—":new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:2}).format(Number(value));
 function sparkline(history,positive){
