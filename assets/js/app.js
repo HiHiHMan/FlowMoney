@@ -1,3 +1,4 @@
+import {renderStockWindow,bindStockWindow} from "./stocks.js?v=20261215-001";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const translations={
  "ภาพรวม":"Overview","ภาพรวมการเงิน":"Financial Overview","ธุรกรรม":"Transactions","จัดการหมวดหมู่":"Manage Categories","Priority":"Priority","งบประมาณ":"Budgets","บัญชี":"Accounts","หนี้สิน":"Debts","การเงินร้านค้า":"Business Finance","ร้านค้า":"Shop","คำนวณภาษี":"Tax Calculator",
@@ -203,7 +204,7 @@ let firebaseServices=null,firebaseApi=null,currentUser=null,cloudReady=false,sto
 let authCheckStartedAt=Date.now();
 function waitAuthCheckMinimum(){const remaining=2000-(Date.now()-authCheckStartedAt);return remaining>0?new Promise(resolve=>setTimeout(resolve,remaining)):Promise.resolve();}
 const definitions={
- dashboard:["chart","ภาพรวมการเงิน",760,500],transactions:["receipt","ธุรกรรม",800,500],categories:["tags","จัดการหมวดหมู่",700,520],priority:["list-checks","จัดลำดับความสำคัญ",620,440],budgets:["wallet","งบประมาณ",600,410],accounts:["landmark","บัญชี",580,390],debts:["hand-coins","หนี้สิน",650,420],business:["store","การเงินร้านค้า",680,440],tax:["calculator","คำนวณภาษี",900,680]
+ dashboard:["chart","ภาพรวมการเงิน",760,500],stocks:["trending-up","หุ้น",900,680],transactions:["receipt","ธุรกรรม",800,500],categories:["tags","จัดการหมวดหมู่",700,520],priority:["list-checks","จัดลำดับความสำคัญ",620,440],budgets:["wallet","งบประมาณ",600,410],accounts:["landmark","บัญชี",580,390],debts:["hand-coins","หนี้สิน",650,420],business:["store","การเงินร้านค้า",680,440],tax:["calculator","คำนวณภาษี",900,680]
 };
 const semanticIconPaths={
  chart:'<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-5 5"/><path d="M15 9h4v4"/>',
@@ -327,6 +328,7 @@ function debtChildFor(record){const group=debtCategory();if(!group)return null;i
 function debtTransactionTotals(record){const child=debtChildFor(record);const principal=Math.max(0,Number(record?.principal)||0);if(!child)return {principal,paid:0,remaining:principal};const rows=(db.transactions||[]).filter(tx=>String(tx.subcategoryId)===String(child.id)&&String(subcategoryInfo(tx.subcategoryId).categoryId)===String(debtCategory()?.id));const paid=rows.filter(tx=>tx.type==="expense").reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0);return {principal,paid,remaining:Math.max(0,principal-paid)}}
 
 function content(id){
+ if(id==="stocks")return renderStockWindow(db);
  if(id==="tax")return taxPage();
  if(id==="dashboard"){const year=financialYear(),yearRows=db.transactions.filter(t=>String(t.date||"").slice(0,4)===String(year)),inc=total("income",null,year),out=total("expense",null,year),bi=total("income","business",year),be=total("expense","business",year);return `<h2>ภาพรวมการเงิน</h2><div class="subline">สรุปสถานะจากข้อมูลตัวอย่างและรายการที่คุณบันทึก</div><div class="dashboard-year-toolbar">${financialYearSelect()}</div><div class="metric-grid">${metric("รายรับทั้งหมด",money(inc),"positive")}${metric("รายจ่ายทั้งหมด",money(out),"negative")}${metric("คงเหลือสุทธิ",money(inc-out),"","piggy-bank")}${metric("กำไรร้านค้า",money(bi-be),bi-be>=0?"positive":"negative",bi-be>=0?"trending-up":"trending-down")}</div><div class="section-title"><h3>รายการล่าสุด</h3><button class="btn" data-open="transactions">ดูทั้งหมด</button></div>${transactionTable(yearRows.slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))).slice(0,6),false)}<div class="section-title"><h3>บัญชีของฉัน</h3><button class="btn" data-open="accounts">จัดการบัญชี</button></div>${db.accounts.map(a=>{const balance=accountBalance(a.id);return `<div class="account-row"><span>${esc(a.name)} <small class="muted">${a.scope==="business"?"ธุรกิจ":"ส่วนตัว"}</small></span><b class="${balance>0?"account-balance-positive":balance<0?"account-balance-negative":""}">${money(balance)}</b></div>`}).join("")}`}
  if(id==="transactions")return `<h2>ธุรกรรม</h2><div class="subline">จัดการรายรับรายจ่ายส่วนตัวและร้านค้า</div><div class="toolbar transaction-toolbar"><input data-search placeholder="ค้นหารายการ..."><div class="transaction-toolbar-filter">${makeCustomSelect("scopeFilter",[{value:"all",label:"ทุกขอบเขต"},{value:"personal",label:"ส่วนตัว"},{value:"business",label:"ร้านค้า"}],"all","data-scope-filter")}</div>${financialYearSelect()}<button class="btn primary transaction-add-btn" data-add="transaction"><span aria-hidden="true">＋</span> เพิ่มรายการ</button></div><div data-tx-table>${transactionPageMarkup(db.transactions.filter(t=>String(t.date||"").slice(0,4)===String(financialYear())),1)}</div>`;
@@ -416,6 +418,7 @@ function filterBusinessTransactions(win,page){
 }
 function bindWindows(){
  const host=$("#windows");
+ bindStockWindow(host,db,persist,toast,drawWindows);
  host.removeEventListener("click",host._categoryAddChildHandler);
  host._categoryAddChildHandler=e=>{
   const button=e.target.closest("[data-category-add-child]");
@@ -1059,7 +1062,7 @@ function openAuth(){hideAuthCheck();const panel=$("#auth-panel");if(panel)panel.
 function closeAuth(){const panel=$("#auth-panel");if(!currentUser||!rootDataReady)return;if(panel)panel.hidden=true}
 function setAuthMode(){const form=$("#auth-form");if(form)form.dataset.mode="login";}
 function emptyWorkspace(){
- return {accounts:[],budgets:[],customTables:[],debts:[],priorities:[],transactions:[],categories:[],chatMatches:{},taxSettings:{},taxSettingsByAccount:{},taxClassifications:{}};
+ return {accounts:[],budgets:[],customTables:[],debts:[],priorities:[],transactions:[],categories:[],chatMatches:{},taxSettings:{},taxSettingsByAccount:{},taxClassifications:{},stockWatchlist:["MSFT","GOOGL","AMZN","NVDA","JPM","V","LLY"],stockQuotes:{},stockUsage:{date:new Date().toISOString().slice(0,10),credits:0}};
 }
 function workspaceList(value){
  if(Array.isArray(value))return value;
@@ -1086,6 +1089,9 @@ function serializeRootData(value){
  const output={};
  for(const key of ["accounts","budgets","customTables","debts","priorities","transactions"])output[key]=Array.isArray(value[key])?value[key]:[];
  output.categories=Array.isArray(value.categories)?value.categories:[];
+ output.stockWatchlist=Array.isArray(value.stockWatchlist)?value.stockWatchlist:[];
+ output.stockQuotes=value.stockQuotes&&typeof value.stockQuotes==="object"?value.stockQuotes:{};
+ output.stockUsage=value.stockUsage&&typeof value.stockUsage==="object"?value.stockUsage:{date:new Date().toISOString().slice(0,10),credits:0};
  output.chatMatches=value.chatMatches&&typeof value.chatMatches==="object"?value.chatMatches:{};
  for(const key of ["taxSettings","taxSettingsByAccount","taxClassifications","taxSelectedYear","taxSelectedAccount","financialSelectedYear"])if(value[key]!==undefined)output[key]=value[key];
  return output;
