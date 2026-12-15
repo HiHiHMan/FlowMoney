@@ -188,10 +188,17 @@ async function runStockQueue(db,persist,toast,drawWindows){
    // Replace the complete quote set in one Firebase workspace save.
    // This removes every stale quote and keeps only the fresh 38-symbol result.
    db.stockWatchlist=INITIAL_SYMBOLS.slice();
+   const previousQuotes=db.stockQuotes;
    db.stockQuotes=freshQuotes;
-   persist();
-   syncStatus="อัปเดตหุ้นครบแล้ว "+queueCompleted+" / 38 หุ้น · แทนที่ข้อมูลเก่าเรียบร้อย";
-   toast("อัปเดตและแทนที่ข้อมูลหุ้นครบทั้ง 38 ตัวแล้ว");
+   const saved=await persist();
+   if(saved){
+    syncStatus="อัปเดตหุ้นครบแล้ว "+queueCompleted+" / 38 หุ้น · บันทึก Firebase สำเร็จ";
+    toast("อัปเดตและบันทึกหุ้นครบทั้ง 38 ตัวลง Firebase แล้ว");
+   }else{
+    db.stockQuotes=previousQuotes;
+    syncStatus="ดึงข้อมูลครบแล้ว แต่บันทึก Firebase ไม่สำเร็จ · ข้อมูลเดิมยังคงอยู่";
+    toast("บันทึก stockQuotes ลง Firebase ไม่สำเร็จ");
+   }
   }
  }catch(error){
   console.error("Stock quote update failed:",error);
