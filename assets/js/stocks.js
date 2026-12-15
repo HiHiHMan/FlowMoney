@@ -55,11 +55,9 @@ function renderStockWindow(db){
   const pct=low>0&&high>low&&hasQuote?Math.max(0,Math.min(100,(close-low)/(high-low)*100)):0;
   const compactVolume=n=>Number(n||0)>=1e6?(Number(n)/1e6).toFixed(1)+"M":number(n);
   return '<article class="stock-mini-card" data-symbol="'+esc(symbol)+'" data-name="'+esc(q?.name||"")+'" data-change="'+(hasQuote?change:0)+'" data-price="'+(hasQuote?close:0)+'">'+
-   '<div class="stock-card-top"><div class="stock-card-identity"><span class="stock-symbol-icon">'+esc(symbol.slice(0,2))+'</span><div class="stock-card-names"><b>'+esc(symbol)+'</b><small title="'+esc(q?.name||"")+'">'+esc(q?.name||"รอข้อมูลจาก API")+'</small></div></div><div class="stock-card-actions"><span class="stock-exchange">'+esc(q?.exchange||"—")+'</span></div></div>'+
-   '<div class="stock-price-line"><div><strong>'+(hasQuote?money(close):"—")+'</strong><small>'+(hasQuote?"ราคาปิดล่าสุด":"ยังไม่มีข้อมูลราคา")+'</small></div><span class="stock-change '+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?(change>=0?"▲ +":"▼ ")+change.toFixed(2)+"%":"รอข้อมูล")+'</span></div>'+
-   '<div class="stock-range-title"><span>ช่วงราคา 52 สัปดาห์</span><b>'+(hasQuote&&high>low?pct.toFixed(0)+"%":"—")+'</b></div><div class="stock-range-track"><i style="width:'+(hasQuote?pct:0)+'%"></i></div>'+
-   '<div class="stock-range-values"><span>'+money(low)+'</span><span>'+money(high)+'</span></div>'+
-   '<div class="stock-card-footer"><span>Volume <b>'+(hasQuote?compactVolume(q.volume):"—")+'</b></span><span>Prev. close <b>'+(hasQuote?money(q.previous_close):"—")+'</b></span></div>'+
+   '<div class="stock-mini-head"><div class="stock-mini-identity"><div class="stock-mini-names"><b>'+esc(symbol)+'</b><small title="'+esc(q?.name||"")+'">'+esc(q?.name||"รอข้อมูลจาก API")+'</small><span class="stock-mini-volume">'+(hasQuote?compactVolume(q.volume):"—")+' vol</span></div></div><div class="stock-mini-quote"><strong class="'+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?money(close):"—")+'</strong><span class="stock-mini-change '+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?(change>=0?"▲ +":"▼ ")+change.toFixed(2)+"%":"รอข้อมูล")+'</span></div></div>'+
+   '<div class="stock-mini-range"><div class="stock-mini-range-head"><span>ช่วงราคา 52 สัปดาห์</span><b>'+(hasQuote&&high>low?pct.toFixed(0)+"%":"—")+'</b></div><div class="stock-mini-range-track"><i style="width:'+(hasQuote?pct:0)+'%"></i></div><div class="stock-mini-range-values"><span>'+money(low)+'</span><span>'+money(high)+'</span></div></div>'+
+   '<div class="stock-mini-footer"><span>'+esc(q?.exchange||"—")+'</span><span>Prev. close <b>'+(hasQuote?money(q.previous_close):"—")+'</b></span></div>'+
   '</article>';
  }).join("");
  return '<section class="stock-page" data-stock-app>'+
