@@ -5401,3 +5401,14 @@ body[data-theme="light"] @media(max-width:760px){}
   max-width:100%;border-radius:16px;
  }
 }
+
+
+/* Account cards explicitly opt out of the global square-corner reset. */
+#app .window[data-window="accounts"] .window-body>.window-maximized-row.account-card-list>.account-mini-card{
+ border-radius:18px!important;
+}
+@media(max-width:520px){
+ #app .window[data-window="accounts"] .window-body>.window-maximized-row.account-card-list>.account-mini-card{
+  border-radius:16px!important;
+ }
+}
