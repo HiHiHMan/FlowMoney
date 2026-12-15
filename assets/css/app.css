@@ -5237,5 +5237,5 @@ body[data-theme="light"] @media(max-width:760px){}
 .stock-page .stock-group-heading small,.stock-page .stock-group-heading>span{color:#8494aa;font-size:10px}
 .stock-page .stock-group-letter{display:inline-grid;place-items:center;width:24px;height:24px;border:1px solid rgba(148,173,205,.24);border-radius:7px;background:rgba(148,173,205,.08);font:800 12px Inter,system-ui,sans-serif;color:#dbe7f7}
 .stock-page article.stock-mini-card{position:relative;isolation:isolate}
-.stock-page .stock-mini-watermark{position:absolute;z-index:0;right:12px;top:50%;transform:translateY(-52%);font:900 clamp(38px,7vw,76px)/.85 Inter,system-ui,sans-serif;letter-spacing:-.075em;color:rgba(226,237,250,.055);pointer-events:none;user-select:none;white-space:nowrap;max-width:90%;overflow:hidden}
+.stock-page .stock-mini-watermark{position:absolute;z-index:0;right:10px;top:50%;transform:translateY(-52%);font:900 clamp(64px,10vw,112px)/.82 Inter,system-ui,sans-serif;letter-spacing:-.075em;color:rgba(226,237,250,.025);pointer-events:none;user-select:none;white-space:nowrap;max-width:90%;overflow:hidden}
 .stock-page .stock-mini-card>*:not(.stock-mini-watermark){position:relative;z-index:1}
