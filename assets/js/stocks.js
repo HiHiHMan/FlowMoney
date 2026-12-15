@@ -10,10 +10,20 @@ let stockDefaultsNeedSave=false;
 const BATCH_SIZE=7,MINUTE_MS=61000,DAILY_LIMIT=800;
 const INITIAL_SYMBOLS=["MSFT","AAPL","GOOGL","NVDA","META","AVGO","MU","AMZN","ORCL","JPM","DUOL","CART","ETOR","CRCL","ARM","NXT","CAVA","ODD","ONON","VIK","ANT","WWB","VVVV","MDRN","ASPE","BBTX","LYCA","CTY","AMRO","IAM","LLY","ISRG","BSX","ABT","GILD","CL","ULTA","ELF"];
 const LEGACY_SYMBOLS=["MSFT","GOOGL","AMZN","NVDA","JPM","V","LLY"];
+const STOCK_GRADES={
+ MSFT:"A",AAPL:"A",GOOGL:"A",NVDA:"A",META:"A",AVGO:"A",AMZN:"A",ORCL:"A",JPM:"A",LLY:"A",ISRG:"A",BSX:"A",ABT:"A",GILD:"A",CL:"A",
+ MU:"B",DUOL:"B",CART:"B",ETOR:"B",CRCL:"B",ARM:"B",NXT:"B",CAVA:"B",ODD:"B",ONON:"B",VIK:"B",ULTA:"B",ELF:"B",
+ ANT:"C",WWB:"C",VVVV:"C",MDRN:"C",ASPE:"C",BBTX:"C",LYCA:"C",CTY:"C",AMRO:"C",IAM:"C"
+};
 const STOCK_GROUPS=[
- {id:"a",title:"A · หุ้นพื้นฐานแข็งแกร่ง",watermark:"A",description:"ธุรกิจขนาดใหญ่ มีประวัติการดำเนินงานและฐานธุรกิจค่อนข้างมั่นคง",symbols:["MSFT","AAPL","GOOGL","NVDA","META","AVGO","AMZN","ORCL","JPM","LLY","ISRG","BSX","ABT","GILD","CL"]},
- {id:"b",title:"B · หุ้นเติบโตและมีโอกาส",watermark:"B",description:"มีโอกาสเติบโต แต่ราคาหุ้นและผลประกอบการอาจผันผวนมากกว่า",symbols:["MU","DUOL","CART","ETOR","CRCL","ARM","NXT","CAVA","ODD","ONON","VIK","ULTA","ELF"]},
- {id:"c",title:"C · หุ้นเสี่ยงสูง / ต้องติดตาม",watermark:"C",description:"ธุรกิจระยะเริ่มต้นหรือมีข้อมูลประวัติจำกัด ควรตรวจสอบความเสี่ยงและงบการเงินเป็นพิเศษ",symbols:["ANT","WWB","VVVV","MDRN","ASPE","BBTX","LYCA","CTY","AMRO","IAM"]}
+ {id:"tech",title:"เทคโนโลยี",watermark:"TECH",description:"ซอฟต์แวร์ · AI · ชิป · แพลตฟอร์มดิจิทัล",symbols:["MSFT","AAPL","GOOGL","NVDA","META","AVGO","MU","AMZN","ORCL","ARM","DUOL","ANT"]},
+ {id:"health",title:"สุขภาพและการแพทย์",watermark:"HEALTH",description:"ยา · ไบโอเทค · อุปกรณ์การแพทย์",symbols:["LLY","ISRG","BSX","ABT","GILD","ASPE","BBTX","LYCA","CTY","WWB","IAM","VVVV"]},
+ {id:"finance",title:"การเงินและฟินเทค",watermark:"FINANCE",description:"ธนาคาร · โบรกเกอร์ · สินทรัพย์ดิจิทัล",symbols:["JPM","ETOR","CRCL"]},
+ {id:"food",title:"อาหารและค้าปลีกอาหาร",watermark:"FOOD",description:"ร้านอาหาร · แพลตฟอร์มซื้อของสดและอาหาร",symbols:["CAVA","CART"]},
+ {id:"consumer",title:"สินค้าอุปโภคและค้าปลีก",watermark:"RETAIL",description:"ความงาม · เครื่องสำอาง · รองเท้า · ของใช้",symbols:["ODD","ONON","CL","ULTA","ELF"]},
+ {id:"travel",title:"ท่องเที่ยวและโรงแรม",watermark:"TRAVEL",description:"การเดินทาง · ท่องเที่ยว · เรือสำราญ",symbols:["VIK"]},
+ {id:"energy",title:"พลังงานสะอาด",watermark:"ENERGY",description:"พลังงานแสงอาทิตย์และโครงสร้างพื้นฐาน",symbols:["NXT"]},
+ {id:"materials",title:"วัสดุและเหมืองแร่",watermark:"MATERIALS",description:"โลหะพิเศษ · วัสดุอุตสาหกรรม",symbols:["AMRO","MDRN"]}
 ];
 
 const money=n=>Number.isFinite(Number(n))?"$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"—";
@@ -56,12 +66,12 @@ function renderStockWindow(db){
  const availableCount=symbols.filter(symbol=>quotes[symbol]&&Number.isFinite(Number(quotes[symbol].close))).length;
  const lastUpdate=symbols.map(s=>quotes[s]?.fetchedAt).filter(Boolean).sort().at(-1);
  const groupedCards=STOCK_GROUPS.map(group=>({group,cards:symbols.filter(symbol=>group.symbols.includes(symbol)).map(symbol=>{
-  const q=quotes[symbol],change=Number(q?.percent_change),hasQuote=q&&Number.isFinite(Number(q.close));
+  const q=quotes[symbol],change=Number(q?.percent_change),hasQuote=q&&Number.isFinite(Number(q.close)),grade=STOCK_GRADES[symbol]||"C";
   const low=Number(q?.fifty_two_week?.low),high=Number(q?.fifty_two_week?.high),close=Number(q?.close);
   const pct=low>0&&high>low&&hasQuote?Math.max(0,Math.min(100,(close-low)/(high-low)*100)):0;
   const compactVolume=n=>Number(n||0)>=1e6?(Number(n)/1e6).toFixed(1)+"M":number(n);
-  return '<article class="stock-mini-card '+(hasQuote?(change>0?"is-up":change<0?"is-down":"is-flat"):"is-wait")+'" data-symbol="'+esc(symbol)+'" data-group="'+group.id+'" data-name="'+esc(q?.name||"") +'" data-change="'+(hasQuote?change:0)+'" data-price="'+(hasQuote?close:0)+'">'+
-   '<span class="stock-mini-watermark" aria-hidden="true">'+group.watermark+'</span><div class="stock-mini-head"><div class="stock-mini-identity"><div class="stock-mini-names"><b>'+esc(symbol)+'</b><small title="'+esc(q?.name||"")+'">'+esc(q?.name||"รอข้อมูลจาก API")+'</small><span class="stock-mini-volume">'+(hasQuote?compactVolume(q.volume):"—")+' vol</span></div></div><div class="stock-mini-quote"><strong class="'+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?money(close):"—")+'</strong><span class="stock-mini-change '+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?(change>=0?"▲ +":"▼ ")+change.toFixed(2)+"%":"รอข้อมูล")+'</span></div></div>'+
+  return '<article class="stock-mini-card '+(hasQuote?(change>0?"is-up":change<0?"is-down":"is-flat"):"is-wait")+'" data-symbol="'+esc(symbol)+'" data-group="'+group.id+'" data-grade="'+grade+'" data-name="'+esc(q?.name||"") +'" data-change="'+(hasQuote?change:0)+'" data-price="'+(hasQuote?close:0)+'">'+
+   '<span class="stock-mini-watermark" aria-hidden="true">'+group.watermark+'</span><div class="stock-mini-head"><div class="stock-mini-identity"><div class="stock-mini-names"><b>'+esc(symbol)+'</b><span class="stock-mini-grade grade-'+grade.toLowerCase()+'">ระดับ '+grade+'</span><small title="'+esc(q?.name||"")+'">'+esc(q?.name||"รอข้อมูลจาก API")+'</small><span class="stock-mini-volume">'+(hasQuote?compactVolume(q.volume):"—")+' vol</span></div></div><div class="stock-mini-quote"><strong class="'+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?money(close):"—")+'</strong><span class="stock-mini-change '+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?(change>=0?"▲ +":"▼ ")+change.toFixed(2)+"%":"รอข้อมูล")+'</span></div></div>'+
    '<div class="stock-mini-range"><div class="stock-mini-range-head"><span>52W RANGE</span><b>'+(hasQuote&&high>low?pct.toFixed(0)+"% ของช่วงราคา":"ไม่มีข้อมูลช่วงราคา")+'</b></div><div class="stock-mini-range-values"><span><small>LOW</small><b>'+(hasQuote&&low>0?money(low):"—")+'</b></span><span><small>HIGH</small><b>'+(hasQuote&&high>0?money(high):"—")+'</b></span></div></div>'+
    '<div class="stock-mini-footer"><span>'+esc(q?.exchange||"—")+'</span><span>Prev. close <b>'+(hasQuote?money(q.previous_close):"—")+'</b></span></div>'+
   '</article>';
