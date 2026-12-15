@@ -10,6 +10,12 @@ let stockDefaultsNeedSave=false;
 const BATCH_SIZE=7,MINUTE_MS=61000,DAILY_LIMIT=800;
 const INITIAL_SYMBOLS=["MSFT","AAPL","GOOGL","NVDA","META","AVGO","MU","AMZN","ORCL","JPM","DUOL","CART","ETOR","CRCL","ARM","NXT","CAVA","ODD","ONON","VIK","ANT","WWB","VVVV","MDRN","ASPE","BBTX","LYCA","CTY","AMRO","IAM","LLY","ISRG","BSX","ABT","GILD","CL","ULTA","ELF"];
 const LEGACY_SYMBOLS=["MSFT","GOOGL","AMZN","NVDA","JPM","V","LLY"];
+const STOCK_GROUPS=[
+ {id:"A",title:"น่าลงทุน",description:"หุ้นพื้นฐานและผลประกอบการแข็งแกร่ง",symbols:["MSFT","AAPL","GOOGL","NVDA","META","AVGO","MU","AMZN","ORCL","JPM"]},
+ {id:"B",title:"น่าสนใจ",description:"หุ้นเติบโตและธุรกิจเฉพาะกลุ่ม",symbols:["DUOL","CART","ETOR","CRCL","ARM","NXT","CAVA","ODD","ONON","VIK","LLY","ISRG","BSX","ABT","GILD","CL","ULTA","ELF"]},
+ {id:"C",title:"เฝ้าดู",description:"หุ้นเข้าตลาดใหม่และหุ้นที่ควรติดตามพัฒนาการ",symbols:["ANT","WWB","VVVV","MDRN","ASPE","BBTX","LYCA","CTY","AMRO","IAM"]}
+];
+
 const money=n=>Number.isFinite(Number(n))?"$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"—";
 const number=n=>Number(n||0).toLocaleString("en-US");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -49,17 +55,17 @@ function renderStockWindow(db){
  const symbols=INITIAL_SYMBOLS,quotes=db.stockQuotes,usage=db.stockUsage;
  const availableCount=symbols.filter(symbol=>quotes[symbol]&&Number.isFinite(Number(quotes[symbol].close))).length;
  const lastUpdate=symbols.map(s=>quotes[s]?.fetchedAt).filter(Boolean).sort().at(-1);
- const cards=symbols.map(symbol=>{
+ const groupedCards=STOCK_GROUPS.map(group=>({group,cards:symbols.filter(symbol=>group.symbols.includes(symbol)).map(symbol=>{
   const q=quotes[symbol],change=Number(q?.percent_change),hasQuote=q&&Number.isFinite(Number(q.close));
   const low=Number(q?.fifty_two_week?.low),high=Number(q?.fifty_two_week?.high),close=Number(q?.close);
   const pct=low>0&&high>low&&hasQuote?Math.max(0,Math.min(100,(close-low)/(high-low)*100)):0;
   const compactVolume=n=>Number(n||0)>=1e6?(Number(n)/1e6).toFixed(1)+"M":number(n);
-  return '<article class="stock-mini-card '+(hasQuote?(change>0?"is-up":change<0?"is-down":"is-flat"):"is-wait")+'" data-symbol="'+esc(symbol)+'" data-name="'+esc(q?.name||"") +'" data-change="'+(hasQuote?change:0)+'" data-price="'+(hasQuote?close:0)+'">'+
-   '<div class="stock-mini-head"><div class="stock-mini-identity"><div class="stock-mini-names"><b>'+esc(symbol)+'</b><small title="'+esc(q?.name||"")+'">'+esc(q?.name||"รอข้อมูลจาก API")+'</small><span class="stock-mini-volume">'+(hasQuote?compactVolume(q.volume):"—")+' vol</span></div></div><div class="stock-mini-quote"><strong class="'+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?money(close):"—")+'</strong><span class="stock-mini-change '+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?(change>=0?"▲ +":"▼ ")+change.toFixed(2)+"%":"รอข้อมูล")+'</span></div></div>'+
+  return '<article class="stock-mini-card '+(hasQuote?(change>0?"is-up":change<0?"is-down":"is-flat"):"is-wait")+'" data-symbol="'+esc(symbol)+'" data-group="'+group.id+'" data-name="'+esc(q?.name||"") +'" data-change="'+(hasQuote?change:0)+'" data-price="'+(hasQuote?close:0)+'">'+
+   '<span class="stock-mini-watermark" aria-hidden="true">'+group.id+'</span><div class="stock-mini-head"><div class="stock-mini-identity"><div class="stock-mini-names"><b>'+esc(symbol)+'</b><small title="'+esc(q?.name||"")+'">'+esc(q?.name||"รอข้อมูลจาก API")+'</small><span class="stock-mini-volume">'+(hasQuote?compactVolume(q.volume):"—")+' vol</span></div></div><div class="stock-mini-quote"><strong class="'+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?money(close):"—")+'</strong><span class="stock-mini-change '+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?(change>=0?"▲ +":"▼ ")+change.toFixed(2)+"%":"รอข้อมูล")+'</span></div></div>'+
    '<div class="stock-mini-range"><div class="stock-mini-range-head"><span>52W RANGE</span><b>'+(hasQuote&&high>low?pct.toFixed(0)+"% ของช่วงราคา":"ไม่มีข้อมูลช่วงราคา")+'</b></div><div class="stock-mini-range-values"><span><small>LOW</small><b>'+(hasQuote&&low>0?money(low):"—")+'</b></span><span><small>HIGH</small><b>'+(hasQuote&&high>0?money(high):"—")+'</b></span></div></div>'+
    '<div class="stock-mini-footer"><span>'+esc(q?.exchange||"—")+'</span><span>Prev. close <b>'+(hasQuote?money(q.previous_close):"—")+'</b></span></div>'+
   '</article>';
- }).join("");
+ })}));
  return '<section class="stock-page" data-stock-app>'+
   '<header class="stock-page-heading"><div><h2>หุ้นที่ติดตาม</h2><div class="stock-page-sub">Stock Watchlist · ภาพรวมราคาหุ้นในรายการของคุณ</div></div><div class="stock-updated">'+(lastUpdate?"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · อัปเดตล่าสุด "+new Date(lastUpdate).toLocaleString("th-TH"):"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · ยังไม่มีข้อมูลราคา")+'</div></header>'+
   '<section class="stock-api-panel"><div class="stock-api-head"><div><b>การเชื่อมต่อ API</b><small>ใส่ API Key เพื่อเริ่มดึงข้อมูล · ระบบจะไม่บันทึก API Key</small></div><span class="stock-sync-indicator '+(running?"is-running":"")+'">'+(running?"กำลังทำงาน":"พร้อมใช้งาน")+'</span></div>'+
@@ -68,7 +74,7 @@ function renderStockWindow(db){
   renderStockQueue(db)+
   '<div class="stock-tools"><label class="stock-search"><span>⌕</span><input type="search" data-stock-search placeholder="ค้นหาชื่อหุ้น หรือ Symbol เช่น MSFT"></label><select data-stock-sort aria-label="เรียงลำดับหุ้น"><option value="default" '+(stockSort==="default"?"selected":"")+'>เรียงตามรายการ</option><option value="change" '+(stockSort==="change"?"selected":"")+'>เปอร์เซ็นต์เปลี่ยนแปลง</option><option value="price" '+(stockSort==="price"?"selected":"")+'>ราคาสูงไปต่ำ</option><option value="symbol" '+(stockSort==="symbol"?"selected":"")+'>ชื่อหุ้น A–Z</option></select></div>'+
   '<div class="stock-list-heading"><b>รายการหุ้น</b><span data-stock-count>แสดง '+symbols.length+' รายการ</span></div>'+
-  '<div class="stock-mini-grid" data-stock-grid>'+(cards||'<div class="stock-empty">ยังไม่มีข้อมูลหุ้นใน Firebase · กดอัปเดตราคาทั้งหมดเพื่อดึงข้อมูล</div>')+'</div>'+
+  '+groupedCards.map(({group,cards})=>'<section class="stock-group-section" data-stock-group-section="'+group.id+'"><header class="stock-group-heading"><div><b><span class="stock-group-letter">'+group.id+'</span>'+group.title+'</b><small>'+group.description+'</small></div><span>'+cards.length+' หุ้น</span></header><div class="stock-mini-grid" data-stock-grid="'+group.id+'">'+(cards.join("")||'<div class="stock-empty">ไม่มีหุ้นในกลุ่มนี้</div>')+'</div></section>').join("")+'+
   '<div class="stock-footnote">ราคาเป็น USD · ข้อมูลอ้างอิงจาก Twelve Data · API Key อยู่ในหน่วยความจำของหน้านี้เท่านั้น</div></section>';
 }
 function bindStockWindow(root,db,persist,toast,drawWindows){
@@ -84,9 +90,9 @@ function bindStockWindow(root,db,persist,toast,drawWindows){
   if(stockSort==="change")visible.sort((a,b)=>Number(b.dataset.change)-Number(a.dataset.change));
   if(stockSort==="price")visible.sort((a,b)=>Number(b.dataset.price)-Number(a.dataset.price));
   if(stockSort==="symbol")visible.sort((a,b)=>a.dataset.symbol.localeCompare(b.dataset.symbol));
-  const grid=page.querySelector("[data-stock-grid]");
-  visible.forEach(card=>grid.appendChild(card));
+  visible.forEach(card=>{const grid=page.querySelector('[data-stock-grid="'+card.dataset.group+'"]');if(grid)grid.appendChild(card)});
   cards.filter(card=>!visible.includes(card)).forEach(card=>card.hidden=true);
+  page.querySelectorAll("[data-stock-group-section]").forEach(section=>{const shown=[...section.querySelectorAll(".stock-mini-card")].some(card=>!card.hidden);section.hidden=!shown});
   visible.forEach(card=>card.hidden=false);
   const count=page.querySelector("[data-stock-count]");
   if(count)count.textContent="แสดง "+visible.length+" จาก "+cards.length+" รายการ";
