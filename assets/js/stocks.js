@@ -2,6 +2,10 @@ let apiKey="";
 let running=false;
 let syncStatus="พร้อมดึงข้อมูล";
 let syncProgress="";
+let queueState={};
+let queueTotal=0;
+let queueCompleted=0;
+let queueBatch=0;
 const BATCH_SIZE=7,MINUTE_MS=61000,DAILY_LIMIT=800;
 const INITIAL_SYMBOLS=["MSFT","GOOGL","AMZN","NVDA","JPM","V","LLY"];
 const money=n=>Number.isFinite(Number(n))?"$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"—";
@@ -19,6 +23,22 @@ function quotePosition(q){
  return low>0&&high>low&&Number.isFinite(close)?Math.max(0,Math.min(100,(close-low)/(high-low)*100)):0;
 }
 let stockSort="default";
+function renderStockQueue(db){
+ const symbols=db.stockWatchlist||[],total=symbols.length,groups=[];
+ for(let i=0;i<symbols.length;i+=BATCH_SIZE){
+  const batch=symbols.slice(i,i+BATCH_SIZE),batchNo=Math.floor(i/BATCH_SIZE)+1;
+  const states=batch.map(s=>queueState[s]||"waiting"),done=states.filter(s=>s==="success").length;
+  const active=states.includes("loading"),failed=states.includes("failed");
+  const state=active?"กำลังดึงข้อมูล":failed?"มีรายการผิดพลาด":done===batch.length?"เสร็จแล้ว":"รอคิว";
+  const cls=active?"is-active":failed?"is-failed":done===batch.length?"is-done":"";
+  groups.push('<div class="stock-queue-batch '+cls+'"><div class="stock-queue-batch-head"><b>ชุดที่ '+String(batchNo).padStart(2,"0")+'</b><span>'+state+'</span><small>'+done+' / '+batch.length+'</small></div><div class="stock-queue-items">'+batch.map(symbol=>{
+   const status=queueState[symbol]||"waiting",label=status==="success"?"สำเร็จ":status==="loading"?"กำลังดึง":status==="failed"?"ผิดพลาด":"รอคิว";
+   return '<span class="stock-queue-item '+status+'"><i></i><b>'+esc(symbol)+'</b><small>'+label+'</small></span>';
+  }).join("")+'</div></div>');
+ }
+ const percent=total?Math.round(queueCompleted/total*100):0;
+ return '<section class="stock-queue-panel"><div class="stock-queue-heading"><div><b>ลำดับการดึงข้อมูล</b><small>จัดคิวตามลำดับหุ้น · ทำงานทีละชุด</small></div><span>'+queueCompleted+' / '+total+' หุ้น</span></div><div class="stock-queue-progress"><i style="width:'+percent+'%"></i></div><div class="stock-queue-meta"><span>ความคืบหน้า '+percent+'%</span><span>'+(queueBatch?"ชุดที่ "+queueBatch+" จาก "+Math.ceil(total/BATCH_SIZE)+" ชุด":"ทั้งหมด "+Math.ceil(total/BATCH_SIZE)+" ชุด")+'</span></div><div class="stock-queue-batches">'+(groups.join("")||'<div class="stock-queue-empty">เพิ่มหุ้นในรายการเพื่อสร้างคิวดึงข้อมูล</div>')+'</div></section>';
+}
 function renderStockWindow(db){
  ensure(db);
  const symbols=db.stockWatchlist,quotes=db.stockQuotes,usage=db.stockUsage;
@@ -41,6 +61,7 @@ function renderStockWindow(db){
   '<section class="stock-api-panel"><div class="stock-api-head"><div><b>การเชื่อมต่อ API</b><small>ใส่ API Key เพื่อเริ่มดึงข้อมูล · ระบบจะไม่บันทึก API Key</small></div><span class="stock-sync-indicator '+(running?"is-running":"")+'">'+(running?"กำลังทำงาน":"พร้อมใช้งาน")+'</span></div>'+
   '<div class="stock-api-controls"><label class="stock-key-field"><span>API Key</span><input type="password" autocomplete="off" spellcheck="false" data-stock-key placeholder="วาง Twelve Data API Key ที่นี่" value="'+esc(apiKey)+'"></label><button type="button" class="btn primary" data-stock-refresh '+(running?"disabled":"")+'>'+(running?"กำลังดึงข้อมูล…":"↻ อัปเดตราคาทั้งหมด")+'</button></div>'+
   '<div class="stock-sync-status">'+esc(syncStatus)+(syncProgress?" · "+esc(syncProgress):"")+'</div><div class="stock-quota-track"><i style="width:'+Math.min(100,usage.credits/DAILY_LIMIT*100)+'%"></i></div><div class="stock-quota-meta"><span>โควตาวันนี้ '+number(usage.credits)+' / '+number(DAILY_LIMIT)+' Credits</span><span>ชุดละ '+BATCH_SIZE+' หุ้น · เว้น 61 วินาที</span></div></section>'+
+  renderStockQueue(db)+
   '<div class="stock-tools"><label class="stock-search"><span>⌕</span><input type="search" data-stock-search placeholder="ค้นหาชื่อหุ้น หรือ Symbol เช่น MSFT"></label><select data-stock-sort aria-label="เรียงลำดับหุ้น"><option value="default" '+(stockSort==="default"?"selected":"")+'>เรียงตามรายการ</option><option value="change" '+(stockSort==="change"?"selected":"")+'>เปอร์เซ็นต์เปลี่ยนแปลง</option><option value="price" '+(stockSort==="price"?"selected":"")+'>ราคาสูงไปต่ำ</option><option value="symbol" '+(stockSort==="symbol"?"selected":"")+'>ชื่อหุ้น A–Z</option></select><label class="stock-add-field"><input data-stock-add-input placeholder="Symbol เช่น AAPL, ASML"><button type="button" class="stock-add-button" data-stock-add>＋ เพิ่มหุ้น</button></label></div>'+
   '<div class="stock-list-heading"><b>รายการหุ้น</b><span data-stock-count>แสดง '+symbols.length+' รายการ</span></div>'+
   '<div class="stock-mini-grid" data-stock-grid>'+(cards||'<div class="stock-empty">ยังไม่มีหุ้นในรายการ · เพิ่ม Symbol เพื่อเริ่มต้น</div>')+'</div>'+
@@ -82,34 +103,43 @@ function bindStockWindow(root,db,persist,toast,drawWindows){
  page.querySelector("[data-stock-refresh]")?.addEventListener("click",()=>runStockQueue(db,persist,toast,drawWindows));
 }
 async function runStockQueue(db,persist,toast,drawWindows){
- if(running)return;if(!apiKey){toast("กรุณาใส่ Twelve Data API Key ก่อน");return}
- ensure(db);const today=new Date().toISOString().slice(0,10);let used=db.stockUsage.date===today?Number(db.stockUsage.credits)||0:0;
- const queue=db.stockWatchlist.slice();if(!queue.length){toast("ยังไม่มีหุ้นในรายการ");return}
+ if(running)return;
+ if(!apiKey){toast("กรุณาใส่ Twelve Data API Key ก่อน");return}
+ ensure(db);
+ const today=new Date().toISOString().slice(0,10);
+ let used=db.stockUsage.date===today?Number(db.stockUsage.credits)||0:0;
+ const queue=db.stockWatchlist.slice();
+ if(!queue.length){toast("ยังไม่มีหุ้นในรายการ");return}
  if(used>=DAILY_LIMIT){syncStatus="โควตาวันนี้ครบ 800 Credits แล้ว";drawWindows();return}
- running=true;syncStatus="กำลังเริ่มคิวดึงข้อมูล";syncProgress="0 / "+queue.length;drawWindows();
- let completed=0,failed=[];
+ running=true;queueTotal=queue.length;queueCompleted=0;queueBatch=0;
+ queueState=Object.fromEntries(queue.map(symbol=>[symbol,"waiting"]));
+ syncStatus="กำลังเริ่มคิวดึงข้อมูล";syncProgress="0 / "+queueTotal;drawWindows();
+ let failed=[];
  try{
   while(queue.length){
-   const remaining=DAILY_LIMIT-used;if(remaining<=0){syncStatus="หยุดดึงข้อมูล: โควตาประจำวันครบแล้ว";break}
-   const batch=queue.splice(0,Math.min(BATCH_SIZE,remaining));
-   syncStatus="กำลังดึงข้อมูลรอบ "+(Math.floor(completed/BATCH_SIZE)+1);syncProgress=completed+" / "+(completed+batch.length+queue.length);drawWindows();
+   const remaining=DAILY_LIMIT-used;
+   if(remaining<=0){syncStatus="หยุดดึงข้อมูล: โควตาประจำวันครบแล้ว";break}
+   const batch=queue.splice(0,Math.min(BATCH_SIZE,remaining));queueBatch++;
+   batch.forEach(symbol=>queueState[symbol]="loading");
+   syncStatus="กำลังดึงข้อมูลชุดที่ "+queueBatch;syncProgress=queueCompleted+" / "+queueTotal;drawWindows();
    const url="https://api.twelvedata.com/quote?symbol="+encodeURIComponent(batch.join(","))+"&apikey="+encodeURIComponent(apiKey);
    const response=await fetch(url);let payload={};try{payload=await response.json()}catch{}
    if(!response.ok||payload.status==="error"||payload.code){
-    syncStatus=(response.status===429||Number(payload.code)===429)?"API จำกัดการเรียก (429) · หยุดคิวเพื่อป้องกันการเรียกซ้ำ":"ดึงข้อมูลไม่สำเร็จ: "+(payload.message||("HTTP "+response.status));
-    failed.push(...batch);break;
+    const limited=response.status===429||Number(payload.code)===429;
+    batch.forEach(symbol=>queueState[symbol]="failed");failed.push(...batch);
+    syncStatus=limited?"API จำกัดการเรียก (429) · หยุดคิวเพื่อป้องกันการเรียกซ้ำ":"ดึงข้อมูลไม่สำเร็จ: "+(payload.message||("HTTP "+response.status));break;
    }
    for(const symbol of batch){
     const quote=payload[symbol]||(batch.length===1&&payload.symbol?payload:null);
-    if(quote&&quote.close!==undefined&&!quote.status)db.stockQuotes[symbol]={...quote,symbol,fetchedAt:new Date().toISOString()};
-    else failed.push(symbol);
+    if(quote&&quote.close!==undefined&&!quote.status){db.stockQuotes[symbol]={...quote,symbol,fetchedAt:new Date().toISOString()};queueState[symbol]="success";queueCompleted++}
+    else{queueState[symbol]="failed";failed.push(symbol)}
    }
-   used+=batch.length;db.stockUsage={date:today,credits:used};completed+=batch.length;persist();
-   syncStatus="ดึงข้อมูลแล้ว "+completed+" หุ้น"+(failed.length?" · มีรายการที่ต้องลองใหม่":"");syncProgress=completed+" / "+(completed+queue.length);drawWindows();
+   used+=batch.length;db.stockUsage={date:today,credits:used};persist();
+   syncStatus="ดึงข้อมูลสำเร็จ "+queueCompleted+" / "+queueTotal+" หุ้น";syncProgress=queueCompleted+" / "+queueTotal;drawWindows();
    if(queue.length&&used<DAILY_LIMIT)await new Promise(resolve=>setTimeout(resolve,MINUTE_MS));
   }
   if(queue.length)failed.push(...queue);
-  if(failed.length){syncStatus="เสร็จบางส่วน · รอดึงใหม่ "+failed.length+" หุ้น";toast("ดึงข้อมูลบางส่วนสำเร็จ · ตรวจสอบรายการที่รอดึงใหม่")}
+  if(failed.length){syncStatus="เสร็จบางส่วน · มี "+failed.length+" หุ้นที่ยังไม่สำเร็จ";toast("ดึงข้อมูลบางส่วนสำเร็จ · ตรวจสอบสถานะในลำดับคิว")}
   else{syncStatus="อัปเดตหุ้นครบแล้ว";toast("อัปเดตราคาหุ้นเรียบร้อยแล้ว")}
  }catch(error){console.error("Stock quote update failed:",error);syncStatus="เกิดข้อผิดพลาดในการเชื่อมต่อ: "+(error?.message||"ไม่ทราบสาเหตุ");toast("ดึงข้อมูลหุ้นไม่สำเร็จ")}
  finally{running=false;syncProgress="";drawWindows()}
