@@ -1208,7 +1208,10 @@ function firebaseAuthError(error){
 }
 
 function saveLayout(){
- const layout={windows:windows.map(w=>({id:w.id,x:w.x,y:w.y,width:w.width,height:w.height}))};
+ const layout={
+  windows:windows.map(w=>({id:w.id,x:w.x,y:w.y,width:w.width,height:w.height})),
+  columnWidths:columnWidths.map(value=>Number.isFinite(value)?value:null)
+ };
  try{localStorage.setItem("flowmoney.layout",JSON.stringify(layout));}catch(error){console.error("Window layout cache failed:",error);}
 }
 function restoreLocalCache(){
@@ -1219,7 +1222,9 @@ function restoreLocalCache(){
   if(layout&&Array.isArray(layout.windows)){
    windows=layout.windows.filter(w=>w&&definitions[w.id]).map(w=>({id:w.id,x:Number(w.x)||0,y:Number(w.y)||0,width:Number(w.width)||definitions[w.id][2],height:Number(w.height)||definitions[w.id][3],z:++z,minimized:false,maximized:false,restore:null}));
    active=null;
-   columnWidths=[null,null];
+   columnWidths=Array.isArray(layout.columnWidths)&&layout.columnWidths.length===2
+    ?layout.columnWidths.map(value=>value!==null&&Number.isFinite(Number(value))?Number(value):null)
+    :[null,null];
   }
  }catch(error){console.warn("Window layout cache could not be restored:",error);}
 }
