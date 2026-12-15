@@ -5133,3 +5133,72 @@ body[data-theme="light"] @media(max-width:760px){}
 .cloud-status, .cloud-status span {
   font-size:10.5px!important;
 }
+
+/* Stock watchlist — compact mini cards */
+.stock-page{display:flex;flex-direction:column;gap:12px;min-width:0}
+.stock-page-heading,.stock-api-head,.stock-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.stock-page-heading h2{margin:0 0 3px}
+.stock-market-status{font-size:10px;color:var(--muted);white-space:nowrap}
+.stock-market-status i,.stock-sync-indicator:before{display:inline-block;width:6px;height:6px;border-radius:50%;background:#55c99a;margin-right:6px}
+.stock-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stock-summary>div{min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#202e3e}
+.stock-summary small,.stock-summary b{display:block}
+.stock-summary small{font-size:9px;color:var(--muted)}
+.stock-summary b{font:700 16px Manrope;margin-top:3px}
+.stock-summary b small{display:inline;font:500 9px 'IBM Plex Sans Thai';color:var(--muted)}
+.stock-positive{color:#55c99a}.stock-negative{color:#ed7777}
+.stock-api-panel{padding:12px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(135deg,#182b3b,#172332)}
+.stock-api-head>div:first-child b,.stock-api-head>div:first-child small{display:block}
+.stock-api-head>div:first-child b{font-size:11px}
+.stock-api-head>div:first-child small{font-size:9px;color:var(--muted);margin-top:2px}
+.stock-sync-indicator{font-size:9px;color:#55c99a;white-space:nowrap}
+.stock-sync-indicator:before{content:""}
+.stock-sync-indicator.is-running{color:#e9c982}
+.stock-sync-indicator.is-running:before{background:#e9c982}
+.stock-api-controls{display:flex;align-items:end;gap:8px;margin-top:10px}
+.stock-key-field{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px;color:var(--muted);font-size:9px}
+.stock-key-field input,.stock-add-field input,.stock-search input{width:100%;min-width:0;background:#111c29;border:1px solid var(--line);border-radius:7px;color:var(--text);padding:8px 9px;font-size:11px;outline:none}
+.stock-key-field input:focus,.stock-add-field input:focus,.stock-search input:focus{border-color:var(--blue)}
+.stock-api-controls .btn{white-space:nowrap;min-height:34px}
+.stock-sync-status{min-height:16px;margin-top:8px;color:var(--muted);font-size:9px}
+.stock-quota-track{height:5px;border-radius:99px;background:#344457;overflow:hidden}
+.stock-quota-track i{display:block;height:100%;background:linear-gradient(90deg,#5ba98e,#83d6c1);border-radius:inherit}
+.stock-quota-meta{display:flex;justify-content:space-between;gap:10px;margin-top:5px;color:var(--muted);font-size:8px}
+.stock-list-toolbar{display:flex;gap:8px;align-items:center}
+.stock-search,.stock-add-field{display:flex;align-items:center;gap:6px;min-width:0}
+.stock-search{flex:1;background:#111c29;border:1px solid var(--line);border-radius:7px;padding-left:9px;color:var(--muted)}
+.stock-search input{border:0;background:transparent}
+.stock-add-field{flex:1.2}
+.stock-add-field .btn{white-space:nowrap}
+.stock-list-heading{font-size:10px;margin:2px 0 0}
+.stock-list-heading span{color:var(--muted);font-size:8px;text-align:right}
+.stock-mini-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:9px}
+.stock-mini-card{min-width:0;padding:11px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(145deg,#1b2a3a,#172332);transition:border-color .15s,transform .15s}
+.stock-mini-card:hover{border-color:#58718c;transform:translateY(-1px)}
+.stock-mini-card[hidden]{display:none}
+.stock-card-head,.stock-card-identity,.stock-price-line,.stock-range-title,.stock-range-values,.stock-card-footer,.stock-card-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stock-card-identity{justify-content:flex-start;min-width:0}
+.stock-symbol-icon{display:grid;place-items:center;flex:none;width:31px;height:31px;border-radius:8px;background:#263d50;color:#c7e2f5;font:700 10px Manrope}
+.stock-card-names{display:flex;flex-direction:column;min-width:0}
+.stock-card-names b{font:700 11px Manrope;letter-spacing:.3px}
+.stock-card-names small{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:8px}
+.stock-remove{width:21px;height:21px;flex:none;border:0;border-radius:5px;background:transparent;color:#7e8ea0;font-size:16px;line-height:1}
+.stock-remove:hover{background:#49313a;color:#ff8e91}
+.stock-price-line{align-items:end;margin:12px 0 10px}
+.stock-price-line>div{display:flex;flex-direction:column}
+.stock-price-line strong{font:700 20px Manrope;letter-spacing:-.5px}
+.stock-price-line small{font-size:8px;color:var(--muted)}
+.stock-change{padding:4px 6px;border-radius:5px;font:700 9px Manrope;white-space:nowrap}
+.stock-change.is-up{color:#55c99a;background:#173d34}
+.stock-change.is-down{color:#ff8e91;background:#452832}
+.stock-range-title{font-size:8px;color:var(--muted);margin-bottom:5px}
+.stock-range-title b{color:var(--text);font:600 8px Manrope}
+.stock-range-track{height:5px;border-radius:99px;background:#344457;overflow:hidden}
+.stock-range-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#4e9b80,#83d6c1)}
+.stock-range-values{font:8px Manrope;color:var(--muted);margin-top:5px}
+.stock-card-footer{justify-content:space-between;border-top:1px solid var(--line);margin-top:9px;padding-top:8px;color:var(--muted);font-size:8px}
+.stock-card-footer b{color:var(--text);font:600 8px Manrope}
+.stock-card-meta{margin-top:6px;color:#74869a;font-size:8px}
+.stock-footnote{font-size:8px;color:var(--muted);line-height:1.5}
+@media(max-width:900px){.stock-mini-grid{grid-template-columns:repeat(auto-fill,minmax(215px,1fr))}}
+@media(max-width:560px){.stock-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.stock-api-controls,.stock-list-toolbar{align-items:stretch;flex-direction:column}.stock-api-controls .btn{width:100%}.stock-add-field{width:100%}.stock-mini-grid{grid-template-columns:1fr}.stock-quota-meta{flex-direction:column;gap:2px}.stock-page-heading{align-items:flex-start;flex-direction:column}}
