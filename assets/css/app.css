@@ -5140,12 +5140,6 @@ body[data-theme="light"] @media(max-width:760px){}
 .stock-page-heading h2{font-size:24px;line-height:1.2;margin:0 0 5px;font-weight:750;letter-spacing:-.45px}
 .stock-page-sub{font-size:12px;color:#91a2b8}
 .stock-updated{font-size:10px;color:#91a2b8;text-align:right;padding-top:5px}
-.stock-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:2px 0}
-.stock-summary-card{min-width:0;padding:13px 15px;background:#111c2d;border:1px solid #26364d;border-radius:11px}
-.stock-summary-card small{display:block;font-size:10px;color:#91a2b8;margin-bottom:5px}
-.stock-summary-card b{display:block;font:700 19px/1.2 Inter,system-ui,sans-serif;color:#edf3fb}
-.stock-summary-card .stock-positive{color:#22c58b}.stock-summary-card .stock-negative{color:#ff647c}
-.stock-summary-card .stock-market-label{font-size:15px}
 .stock-api-panel{padding:13px 15px;background:#111c2d;border:1px solid #26364d;border-radius:11px}
 .stock-api-head{align-items:center}
 .stock-api-head>div:first-child b,.stock-api-head>div:first-child small{display:block}
@@ -5204,4 +5198,3 @@ body[data-theme="light"] @media(max-width:760px){}
 .stock-card-footer b{color:#dbe7f5;font:600 10px Inter,system-ui,sans-serif}
 .stock-empty{color:#91a2b8;padding:28px;text-align:center;border:1px dashed #26364d;border-radius:12px;grid-column:1/-1}
 .stock-footnote{font-size:8px;color:#91a2b8;line-height:1.5}
-@media(max-width:650px){.stock-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.stock-api-controls,.stock-tools{align-items:stretch;flex-direction:column}.stock-api-controls .btn,.stock-tools select,.stock-add-field{width:100%}.stock-mini-grid{grid-template-columns:1fr}.stock-quota-meta{flex-direction:column;gap:3px}.stock-page-heading{align-items:flex-start;flex-direction:column}.stock-updated{text-align:left;padding:0}.stock-search{width:100%;min-height:39px}.stock-add-field{min-width:0}}
