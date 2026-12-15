@@ -5254,9 +5254,10 @@ body[data-theme="light"] @media(max-width:760px){}
  color:#aebdd0;font-size:10px;font-weight:650;white-space:nowrap;
 }
 .stock-page .stock-group-letter{
- display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;
- width:30px;height:30px;border:1px solid rgba(148,173,205,.2);
- border-radius:8px;background:rgba(148,173,205,.075);
+ display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+ width:fit-content;height:30px;padding:0 5px;
+ border:1px solid rgba(148,173,205,.2);border-radius:8px;
+ background:rgba(148,173,205,.075);
  font:800 12px Inter,system-ui,sans-serif;color:#dbe7f7;
 }
 @media(max-width:620px){
