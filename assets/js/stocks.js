@@ -123,6 +123,7 @@ async function runStockQueue(db,persist,toast,drawWindows){
  queueState=Object.fromEntries(queue.map(symbol=>[symbol,"waiting"]));
  syncStatus="กำลังเริ่มคิวดึงข้อมูล";syncProgress="0 / "+queueTotal;drawWindows();
  const failed=[];
+ const freshQuotes={};
  const recordUsage=(response,batchLength)=>{
   const raw=response.headers.get("api-credits-used");
   const reported=raw===null?NaN:Number(raw);
@@ -167,7 +168,7 @@ async function runStockQueue(db,persist,toast,drawWindows){
      const quote=payload?.[symbol]||(batch.length===1&&payload?.symbol?payload:null);
      const validQuote=quote&&typeof quote==="object"&&quote.close!==undefined&&quote.close!==null&&!quote.status&&!quote.code;
      if(validQuote){
-      db.stockQuotes[symbol]={...quote,symbol,fetchedAt:new Date().toISOString()};
+      freshQuotes[symbol]={...quote,symbol,fetchedAt:new Date().toISOString()};
       queueState[symbol]="success";queueCompleted++;
      }else{
       queueState[symbol]="failed";failed.push(symbol);
@@ -180,12 +181,17 @@ async function runStockQueue(db,persist,toast,drawWindows){
    if(queue.length&&used<DAILY_LIMIT)await new Promise(resolve=>setTimeout(resolve,MINUTE_MS));
   }
   queue.forEach(symbol=>{if(queueState[symbol]==="waiting"){queueState[symbol]="failed";failed.push(symbol)}});
-  if(failed.length){
-   syncStatus="เสร็จบางส่วน · สำเร็จ "+queueCompleted+" / "+queueTotal+" หุ้น · ไม่สำเร็จ "+failed.length+" หุ้น";
-   toast("ดึงข้อมูลสำเร็จ "+queueCompleted+" จาก "+queueTotal+" หุ้น");
+  if(failed.length||queueCompleted!==queueTotal){
+   syncStatus="อัปเดตไม่ครบ · สำเร็จ "+queueCompleted+" / "+queueTotal+" หุ้น · ไม่สำเร็จ "+failed.length+" หุ้น · เก็บข้อมูลเดิมไว้";
+   toast("อัปเดตไม่ครบ 38 ตัว · ข้อมูลเดิมยังไม่ถูกแทนที่");
   }else{
-   syncStatus="อัปเดตหุ้นครบแล้ว "+queueCompleted+" หุ้น";
-   toast("อัปเดตราคาหุ้นทั้ง "+queueCompleted+" ตัวเรียบร้อยแล้ว");
+   // Replace the complete quote set in one Firebase workspace save.
+   // This removes every stale quote and keeps only the fresh 38-symbol result.
+   db.stockWatchlist=INITIAL_SYMBOLS.slice();
+   db.stockQuotes=freshQuotes;
+   persist();
+   syncStatus="อัปเดตหุ้นครบแล้ว "+queueCompleted+" / 38 หุ้น · แทนที่ข้อมูลเก่าเรียบร้อย";
+   toast("อัปเดตและแทนที่ข้อมูลหุ้นครบทั้ง 38 ตัวแล้ว");
   }
  }catch(error){
   console.error("Stock quote update failed:",error);
