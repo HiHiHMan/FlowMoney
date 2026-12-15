@@ -181,7 +181,7 @@ function applyLanguage(root=document){
  const attrs=["placeholder","title","aria-label","alt"];
  root.querySelectorAll?.("*").forEach(el=>attrs.forEach(attr=>{const value=el.getAttribute(attr);if(value){const translated=translateText(value);if(translated!==value)el.setAttribute(attr,translated)}}));
 }
-const money=n=>new Intl.NumberFormat(dateLocale(),{style:"currency",currency:"THB",minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n)||0);
+const money=n=>"฿"+new Intl.NumberFormat(dateLocale(),{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n)||0);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function makeCustomSelect(name,choices,selected,extra=""){
