@@ -5196,8 +5196,14 @@ body[data-theme="light"] @media(max-width:760px){}
 .stock-list-heading b{font-size:14px}
 .stock-list-heading span{color:#91a2b8;font-size:10px}
 .stock-mini-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),372px));justify-content:start;gap:14px}
-.stock-page article.stock-mini-card{box-sizing:border-box;width:100%;max-width:372px;min-width:0;padding:22px 24px;background:#131b2e;background-clip:padding-box;border:1px solid #232e47;border-radius:14px!important;overflow:hidden;box-shadow:0 20px 45px -15px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.02) inset;transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s ease,border-color .25s ease,opacity .25s ease}
-.stock-page .stock-mini-card:hover{border-color:#2e3d5e;box-shadow:0 24px 52px -14px rgba(0,0,0,.78),0 0 0 1px rgba(255,255,255,.04) inset;transform:translateY(-2px)}
+.stock-page article.stock-mini-card{box-sizing:border-box;width:100%;max-width:372px;min-width:0;padding:22px 24px;background:#131b2e;background-clip:padding-box;border:1px solid #232e47;border-radius:14px!important;overflow:hidden;box-shadow:0 20px 45px -15px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.02) inset;transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s ease,border-color .25s ease,background .25s ease,opacity .25s ease}
+.stock-page article.stock-mini-card.is-up{background:linear-gradient(145deg,rgba(18,75,62,.48),rgba(13,35,39,.96) 72%);border-color:#236b58;box-shadow:0 16px 38px -18px rgba(34,197,139,.28),0 0 0 1px rgba(34,197,139,.07) inset}
+.stock-page article.stock-mini-card.is-down{background:linear-gradient(145deg,rgba(91,35,51,.5),rgba(39,23,37,.97) 72%);border-color:#79384a;box-shadow:0 16px 38px -18px rgba(244,44,82,.3),0 0 0 1px rgba(244,44,82,.08) inset}
+.stock-page article.stock-mini-card.is-flat{background:#20283a;border-color:#3a465b}
+.stock-page article.stock-mini-card.is-wait{background:#131b2e;border-color:#232e47}
+.stock-page .stock-mini-card:hover{transform:translateY(-2px)}
+.stock-page .stock-mini-card.is-up:hover{border-color:#329879;box-shadow:0 22px 46px -15px rgba(34,197,139,.36)}
+.stock-page .stock-mini-card.is-down:hover{border-color:#a94a61;box-shadow:0 22px 46px -15px rgba(244,44,82,.38)}
 .stock-page .stock-mini-card[hidden]{display:none}
 .stock-page .stock-mini-head,.stock-page .stock-mini-footer,.stock-page .stock-mini-range-head,.stock-page .stock-mini-range-values{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .stock-page .stock-mini-head{align-items:flex-start;min-width:0}
