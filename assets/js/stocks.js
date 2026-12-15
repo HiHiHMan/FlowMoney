@@ -110,7 +110,7 @@ async function runStockQueue(db,persist,toast,drawWindows){
  queueState=Object.fromEntries(queue.map(symbol=>[symbol,"waiting"]));
  syncStatus="กำลังเริ่มคิวดึงข้อมูล";syncProgress="0 / "+queueTotal;drawWindows();
  const failed=[];
- const freshQuotes={};
+ let quoteSaveFailed=false;
  const recordUsage=async(response,batchLength)=>{
   const raw=response.headers.get("api-credits-used");
   const reported=raw===null?NaN:Number(raw);
@@ -152,41 +152,46 @@ async function runStockQueue(db,persist,toast,drawWindows){
      :"ชุดที่ "+queueBatch+" ดึงไม่สำเร็จ: "+(payload?.message||("HTTP "+response.status));
     if(limited)break;
    }else{
+    const batchQuotes={};
+    const batchFetchedAt=new Date().toISOString();
+    let batchValid=true;
     for(const symbol of batch){
      const quote=payload?.[symbol]||(batch.length===1&&payload?.symbol?payload:null);
      const validQuote=quote&&typeof quote==="object"&&quote.close!==undefined&&quote.close!==null&&!quote.status&&!quote.code;
-     if(validQuote){
-      freshQuotes[symbol]={...quote,symbol,fetchedAt:new Date().toISOString()};
-      queueState[symbol]="success";queueCompleted++;
+     if(validQuote)batchQuotes[symbol]={...quote,symbol,fetchedAt:batchFetchedAt};
+     else batchValid=false;
+    }
+    if(!batchValid){
+     batch.forEach(symbol=>{queueState[symbol]="failed";failed.push(symbol)});
+     syncStatus="ชุดที่ "+queueBatch+" ได้ข้อมูลไม่ครบ · ไม่บันทึกชุดนี้";
+    }else{
+     const previousQuotes=db.stockQuotes;
+     db.stockQuotes={...previousQuotes,...batchQuotes};
+     const saved=await persist();
+     if(saved){
+      batch.forEach(symbol=>queueState[symbol]="success");
+      queueCompleted+=batch.length;
+      syncStatus="บันทึกชุดที่ "+queueBatch+" ลง Firebase แล้ว · "+queueCompleted+" / "+queueTotal+" หุ้น";
      }else{
-      queueState[symbol]="failed";failed.push(symbol);
+      db.stockQuotes=previousQuotes;
+      batch.forEach(symbol=>{queueState[symbol]="failed";failed.push(symbol)});
+      quoteSaveFailed=true;
+      syncStatus="บันทึกชุดที่ "+queueBatch+" ไม่สำเร็จ · หยุดคิว";
      }
     }
-    syncStatus="ดึงข้อมูลสำเร็จ "+queueCompleted+" / "+queueTotal+" หุ้น";
    }
    syncProgress=queueCompleted+" / "+queueTotal;
    drawWindows();
+   if(quoteSaveFailed)break;
    if(queue.length&&used<DAILY_LIMIT)await new Promise(resolve=>setTimeout(resolve,MINUTE_MS));
   }
   queue.forEach(symbol=>{if(queueState[symbol]==="waiting"){queueState[symbol]="failed";failed.push(symbol)}});
   if(failed.length||queueCompleted!==queueTotal){
-   syncStatus="อัปเดตไม่ครบ · สำเร็จ "+queueCompleted+" / "+queueTotal+" หุ้น · ไม่สำเร็จ "+failed.length+" หุ้น · เก็บข้อมูลเดิมไว้";
-   toast("อัปเดตไม่ครบ 38 ตัว · ข้อมูลเดิมยังไม่ถูกแทนที่");
+   syncStatus="อัปเดตบางส่วน · บันทึกสำเร็จ "+queueCompleted+" / "+queueTotal+" หุ้น · ไม่สำเร็จ "+failed.length+" หุ้น";
+   toast("บันทึกข้อมูลชุดที่สำเร็จแล้ว · ยังมีหุ้นที่อัปเดตไม่ครบ");
   }else{
-   // Replace the complete quote set in one Firebase workspace save.
-   // This removes every stale quote and keeps only the fresh 38-symbol result.
-   db.stockWatchlist=INITIAL_SYMBOLS.slice();
-   const previousQuotes=db.stockQuotes;
-   db.stockQuotes=freshQuotes;
-   const saved=await persist();
-   if(saved){
-    syncStatus="อัปเดตหุ้นครบแล้ว "+queueCompleted+" / 38 หุ้น · บันทึก Firebase สำเร็จ";
-    toast("อัปเดตและบันทึกหุ้นครบทั้ง 38 ตัวลง Firebase แล้ว");
-   }else{
-    db.stockQuotes=previousQuotes;
-    syncStatus="ดึงข้อมูลครบแล้ว แต่บันทึก Firebase ไม่สำเร็จ · ข้อมูลเดิมยังคงอยู่";
-    toast("บันทึก stockQuotes ลง Firebase ไม่สำเร็จ");
-   }
+   syncStatus="อัปเดตและบันทึก Firebase ครบแล้ว "+queueCompleted+" / "+queueTotal+" หุ้น";
+   toast("อัปเดตและบันทึกหุ้นครบทั้ง 38 ตัวลง Firebase แล้ว");
   }
  }catch(error){
   console.error("Stock quote update failed:",error);
