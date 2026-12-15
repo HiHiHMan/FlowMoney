@@ -5354,3 +5354,16 @@ body[data-theme="light"] @media(max-width:760px){}
   grid-template-columns:minmax(0,1fr);
  }
 }
+
+/* Accounts window always occupies a dedicated maximized row. */
+#app .window-maximized-row>.window[data-window="accounts"]{
+ position:relative!important;inset:auto!important;display:flex!important;
+ grid-column:auto!important;grid-row:auto!important;width:100%!important;
+ height:calc(100dvh - 170px)!important;min-height:320px!important;
+ max-width:none!important;margin:0!important;z-index:2!important;
+}
+@media(max-width:900px){
+ #app .window-maximized-row>.window[data-window="accounts"]{
+  height:calc(100dvh - 170px)!important;min-height:260px!important;
+ }
+}
