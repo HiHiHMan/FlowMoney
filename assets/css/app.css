@@ -5275,3 +5275,27 @@ body[data-theme="light"] @media(max-width:760px){}
 .stock-page article.stock-mini-card{position:relative;isolation:isolate}
 .stock-page .stock-mini-watermark{position:absolute;z-index:0;right:10px;top:50%;transform:translateY(-52%);font:900 clamp(64px,10vw,112px)/.82 Inter,system-ui,sans-serif;letter-spacing:-.075em;color:rgba(226,237,250,.025);pointer-events:none;user-select:none;white-space:nowrap;max-width:90%;overflow:hidden}
 .stock-page .stock-mini-card>*:not(.stock-mini-watermark){position:relative;z-index:1}
+
+
+/* Account mini cards: stack balance above account details on every screen. */
+#app .account-table{border-spacing:0 10px!important;table-layout:auto!important}
+#app .account-table tr{background:transparent!important}
+#app .account-table td{width:100%!important;min-width:0!important;padding:0!important;border-radius:0!important}
+#app .account-mini-card{
+ box-sizing:border-box;width:100%;min-width:0;display:flex;flex-direction:column;gap:12px;
+ padding:14px 15px;border:1px solid rgba(125,166,197,.18);border-radius:12px;
+ background:var(--surface-soft,rgba(127,127,127,.07));
+}
+#app .account-mini-card>.account-value{width:100%;align-items:flex-start;justify-content:flex-start;text-align:left;gap:4px}
+#app .account-mini-card .account-balance-wrap{justify-content:flex-start;white-space:normal;max-width:100%}
+#app .account-mini-card .account-balance-text{font-size:23px!important;line-height:1.2;overflow-wrap:anywhere}
+#app .account-mini-card .account-fields{width:100%;gap:5px;padding-top:10px;border-top:1px solid rgba(125,166,197,.13)}
+#app .account-mini-card .account-name-wrap{width:100%;flex-wrap:wrap}
+#app .account-mini-card .account-meta-fields{padding-left:44px;flex-wrap:wrap;gap:5px}
+#app .account-mini-card .account-credit-summary{width:100%;min-width:0}
+@media(max-width:520px){
+ #app .account-mini-card{gap:10px;padding:12px}
+ #app .account-mini-card .account-balance-text{font-size:21px!important}
+ #app .account-mini-card .account-kind-icon{width:30px;height:30px;flex-basis:30px}
+ #app .account-mini-card .account-meta-fields{padding-left:38px}
+}
