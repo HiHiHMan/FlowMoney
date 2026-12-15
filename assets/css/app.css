@@ -5385,3 +5385,19 @@ body[data-theme="light"] @media(max-width:760px){}
   grid-template-columns:minmax(0,1fr)!important;
  }
 }
+
+/* Account cards: wider horizontal layout with rounded corners. */
+#app .window[data-window="accounts"] .window-body>.window-maximized-row.account-card-list{
+ grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),320px))!important;
+}
+#app .window[data-window="accounts"] .window-body>.window-maximized-row.account-card-list>.account-mini-card{
+ width:100%;max-width:320px;border-radius:18px;
+}
+@media(max-width:520px){
+ #app .window[data-window="accounts"] .window-body>.window-maximized-row.account-card-list{
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+ #app .window[data-window="accounts"] .window-body>.window-maximized-row.account-card-list>.account-mini-card{
+  max-width:100%;border-radius:16px;
+ }
+}
