@@ -236,8 +236,12 @@ function accountIcon(account){const name=String(account.name||"").toLowerCase(),
 let nextPersistMessage=null;
 function persist(){
  const successMessage=nextPersistMessage||"บันทึกข้อมูลลง Firebase แล้ว";nextPersistMessage=null;
- if(!cloudReady||!currentUser){toast("ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase");return;}
- firebaseApi.writeRootData(firebaseServices.db,serializeRootData(db)).then(()=>toast(successMessage)).catch(error=>{console.error("Firebase save failed:",error);toast("บันทึก Firebase ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ฐานข้อมูล");});
+ if(!cloudReady||!currentUser){toast("ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase");return Promise.resolve(false);}
+ return firebaseApi.writeRootData(firebaseServices.db,serializeRootData(db)).then(()=>{
+  toast(successMessage);return true;
+ }).catch(error=>{
+  console.error("Firebase save failed:",error);toast("บันทึก Firebase ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ฐานข้อมูล");return false;
+ });
 }
 function toast(s){const el=$("#toast");el.textContent=translateText(s);el.classList.add("show");clearTimeout(el._hideTimer);el._hideTimer=setTimeout(()=>el.classList.remove("show"),1000)}
 function confirmAction(title,message,action,successMessage="ดำเนินการเรียบร้อยแล้ว",danger=false){
