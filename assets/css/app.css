@@ -5120,3 +5120,11 @@ body[data-theme="light"] @media(max-width:760px){}
 .account-credit-summary strong.positive{
   color:#fff!important;
 }
+
+
+/* Align available credit content to the far right. */
+.account-credit-summary>div.account-credit-available{
+  justify-content:flex-end!important;
+  text-align:right!important;
+  width:100%!important;
+}
