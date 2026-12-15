@@ -5336,3 +5336,21 @@ body[data-theme="light"] @media(max-width:760px){}
  #app .window[data-window="accounts"] .account-card-list{grid-template-columns:minmax(0,1fr)}
  #app .window[data-window="accounts"] article.account-mini-card{width:100%;max-width:250px;height:200px;min-height:200px}
 }
+
+
+/* Accounts card grid is constrained to its maximized workspace row. */
+#app .window-maximized-row>.window[data-window="accounts"]{
+ box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow:hidden;
+}
+#app .window-maximized-row>.window[data-window="accounts"] .window-body{
+ box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow:auto;
+}
+#app .window-maximized-row>.window[data-window="accounts"] .account-card-list{
+ box-sizing:border-box;width:100%;max-width:100%;min-width:0;
+ grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),250px));
+}
+@media(max-width:520px){
+ #app .window-maximized-row>.window[data-window="accounts"] .account-card-list{
+  grid-template-columns:minmax(0,1fr);
+ }
+}
