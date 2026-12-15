@@ -7,7 +7,7 @@ let queueTotal=0;
 let queueCompleted=0;
 let queueBatch=0;
 const BATCH_SIZE=7,MINUTE_MS=61000,DAILY_LIMIT=800;
-const INITIAL_SYMBOLS=["AAPL","MSFT","GOOGL","AMZN","NVDA","BRK.B","JPM","V","MA","COST","WMT","PG","KO","JNJ","XOM","CAT","HD","ORCL","UNH","ABBV","CRWV","FIG","CRCL","ETOR","CHYM","NTSK","FLY","SAIL","HNGE","KLAR","LLY","ISRG","BSX","ABT","GILD","CL","ULTA","ELF"];
+const INITIAL_SYMBOLS=["MSFT","AAPL","GOOGL","NVDA","META","AVGO","MU","AMZN","ORCL","JPM","DUOL","CART","ETOR","CRCL","ARM","NXT","CAVA","ODD","ONON","VIK","ANT","WWB","VVVV","MDRN","ASPE","BBTX","LYCA","CTY","AMRO","IAM","LLY","ISRG","BSX","ABT","GILD","CL","ULTA","ELF"];
 const LEGACY_SYMBOLS=["MSFT","GOOGL","AMZN","NVDA","JPM","V","LLY"];
 const money=n=>Number.isFinite(Number(n))?"$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"—";
 const number=n=>Number(n||0).toLocaleString("en-US");
