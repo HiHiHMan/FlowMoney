@@ -55,7 +55,7 @@ function renderStockWindow(db){
   const pct=low>0&&high>low&&hasQuote?Math.max(0,Math.min(100,(close-low)/(high-low)*100)):0;
   const compactVolume=n=>Number(n||0)>=1e6?(Number(n)/1e6).toFixed(1)+"M":number(n);
   return '<article class="stock-mini-card" data-symbol="'+esc(symbol)+'" data-name="'+esc(q?.name||"")+'" data-change="'+(hasQuote?change:0)+'" data-price="'+(hasQuote?close:0)+'">'+
-   '<div class="stock-card-top"><div class="stock-card-identity"><span class="stock-symbol-icon">'+esc(symbol.slice(0,2))+'</span><div class="stock-card-names"><b>'+esc(symbol)+'</b><small title="'+esc(q?.name||"")+'">'+esc(q?.name||"รอข้อมูลจาก API")+'</small></div></div><div class="stock-card-actions"><span class="stock-exchange">'+esc(q?.exchange||"—")+'</span><button type="button" class="stock-remove" data-stock-remove="'+esc(symbol)+'" title="นำหุ้นออก" aria-label="นำ '+esc(symbol)+' ออกจากรายการ">×</button></div></div>'+
+   '<div class="stock-card-top"><div class="stock-card-identity"><span class="stock-symbol-icon">'+esc(symbol.slice(0,2))+'</span><div class="stock-card-names"><b>'+esc(symbol)+'</b><small title="'+esc(q?.name||"")+'">'+esc(q?.name||"รอข้อมูลจาก API")+'</small></div></div><div class="stock-card-actions"><span class="stock-exchange">'+esc(q?.exchange||"—")+'</span></div></div>'+
    '<div class="stock-price-line"><div><strong>'+(hasQuote?money(close):"—")+'</strong><small>'+(hasQuote?"ราคาปิดล่าสุด":"ยังไม่มีข้อมูลราคา")+'</small></div><span class="stock-change '+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?(change>=0?"▲ +":"▼ ")+change.toFixed(2)+"%":"รอข้อมูล")+'</span></div>'+
    '<div class="stock-range-title"><span>ช่วงราคา 52 สัปดาห์</span><b>'+(hasQuote&&high>low?pct.toFixed(0)+"%":"—")+'</b></div><div class="stock-range-track"><i style="width:'+(hasQuote?pct:0)+'%"></i></div>'+
    '<div class="stock-range-values"><span>'+money(low)+'</span><span>'+money(high)+'</span></div>'+
@@ -68,9 +68,9 @@ function renderStockWindow(db){
   '<div class="stock-api-controls"><label class="stock-key-field"><span>API Key</span><input type="password" autocomplete="off" spellcheck="false" data-stock-key placeholder="วาง Twelve Data API Key ที่นี่" value="'+esc(apiKey)+'"></label><button type="button" class="btn primary" data-stock-refresh '+(running?"disabled":"")+'>'+(running?"กำลังดึงข้อมูล…":"↻ อัปเดตราคาทั้งหมด")+'</button></div>'+
   '<div class="stock-sync-status">'+esc(syncStatus)+(syncProgress?" · "+esc(syncProgress):"")+'</div><div class="stock-quota-track"><i style="width:'+Math.min(100,usage.credits/DAILY_LIMIT*100)+'%"></i></div><div class="stock-quota-meta"><span>โควตาวันนี้ '+number(usage.credits)+' / '+number(DAILY_LIMIT)+' Credits</span><span>ชุดละ '+BATCH_SIZE+' หุ้น · เว้น 61 วินาที</span></div></section>'+
   renderStockQueue(db)+
-  '<div class="stock-tools"><label class="stock-search"><span>⌕</span><input type="search" data-stock-search placeholder="ค้นหาชื่อหุ้น หรือ Symbol เช่น MSFT"></label><select data-stock-sort aria-label="เรียงลำดับหุ้น"><option value="default" '+(stockSort==="default"?"selected":"")+'>เรียงตามรายการ</option><option value="change" '+(stockSort==="change"?"selected":"")+'>เปอร์เซ็นต์เปลี่ยนแปลง</option><option value="price" '+(stockSort==="price"?"selected":"")+'>ราคาสูงไปต่ำ</option><option value="symbol" '+(stockSort==="symbol"?"selected":"")+'>ชื่อหุ้น A–Z</option></select><label class="stock-add-field"><input data-stock-add-input placeholder="Symbol เช่น AAPL, ASML"><button type="button" class="stock-add-button" data-stock-add>＋ เพิ่มหุ้น</button></label></div>'+
+  '<div class="stock-tools"><label class="stock-search"><span>⌕</span><input type="search" data-stock-search placeholder="ค้นหาชื่อหุ้น หรือ Symbol เช่น MSFT"></label><select data-stock-sort aria-label="เรียงลำดับหุ้น"><option value="default" '+(stockSort==="default"?"selected":"")+'>เรียงตามรายการ</option><option value="change" '+(stockSort==="change"?"selected":"")+'>เปอร์เซ็นต์เปลี่ยนแปลง</option><option value="price" '+(stockSort==="price"?"selected":"")+'>ราคาสูงไปต่ำ</option><option value="symbol" '+(stockSort==="symbol"?"selected":"")+'>ชื่อหุ้น A–Z</option></select></div>'+
   '<div class="stock-list-heading"><b>รายการหุ้น</b><span data-stock-count>แสดง '+symbols.length+' รายการ</span></div>'+
-  '<div class="stock-mini-grid" data-stock-grid>'+(cards||'<div class="stock-empty">ยังไม่มีหุ้นในรายการ · เพิ่ม Symbol เพื่อเริ่มต้น</div>')+'</div>'+
+  '<div class="stock-mini-grid" data-stock-grid>'+(cards||'<div class="stock-empty">ยังไม่มีข้อมูลหุ้นใน Firebase · กดอัปเดตราคาทั้งหมดเพื่อดึงข้อมูล</div>')+'</div>'+
   '<div class="stock-footnote">ราคาเป็น USD · ข้อมูลอ้างอิงจาก Twelve Data · API Key อยู่ในหน่วยความจำของหน้านี้เท่านั้น</div></section>';
 }
 function bindStockWindow(root,db,persist,toast,drawWindows){
@@ -95,17 +95,6 @@ function bindStockWindow(root,db,persist,toast,drawWindows){
  };
  search?.addEventListener("input",filterCards);
  sort?.addEventListener("change",()=>{stockSort=sort.value;filterCards()});
- page.querySelector("[data-stock-add]")?.addEventListener("click",()=>{
-  const input=page.querySelector("[data-stock-add-input]"),values=String(input?.value||"").split(/[\s,;]+/).map(safeSymbol).filter(Boolean);
-  const valid=values.filter(s=>/^[A-Z][A-Z0-9.-]{0,9}$/.test(s)),added=valid.filter(s=>!db.stockWatchlist.includes(s));
-  if(!valid.length){toast("กรุณาระบุ Symbol หุ้นให้ถูกต้อง");return}
-  if(!added.length){toast("หุ้นเหล่านี้อยู่ในรายการแล้ว");return}
-  db.stockWatchlist.push(...added);persist();drawWindows();
- });
- page.querySelector("[data-stock-add-input]")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();page.querySelector("[data-stock-add]")?.click()}});
- page.querySelectorAll("[data-stock-remove]").forEach(button=>button.addEventListener("click",()=>{
-  const symbol=button.dataset.stockRemove;db.stockWatchlist=db.stockWatchlist.filter(s=>s!==symbol);delete db.stockQuotes[symbol];persist();drawWindows();
- }));
  page.querySelector("[data-stock-refresh]")?.addEventListener("click",()=>runStockQueue(db,persist,toast,drawWindows));
 }
 async function runStockQueue(db,persist,toast,drawWindows){
