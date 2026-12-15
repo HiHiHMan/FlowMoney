@@ -115,8 +115,7 @@ async function runStockQueue(db,persist,toast,drawWindows){
   const raw=response.headers.get("api-credits-used");
   const reported=raw===null?NaN:Number(raw);
   used+=Number.isFinite(reported)&&reported>=0?reported:batchLength;
-  db.stockUsage={date:today,credits:used};
-  const saved=await persist();
+  const saved=await persist({stockUsage:{date:today,credits:used}});
   if(!saved)throw new Error("บันทึกโควตาการใช้งานลง Firebase ไม่สำเร็จ");
  };
  try{
@@ -165,15 +164,12 @@ async function runStockQueue(db,persist,toast,drawWindows){
      batch.forEach(symbol=>{queueState[symbol]="failed";failed.push(symbol)});
      syncStatus="ชุดที่ "+queueBatch+" ได้ข้อมูลไม่ครบ · ไม่บันทึกชุดนี้";
     }else{
-     const previousQuotes=db.stockQuotes;
-     db.stockQuotes={...previousQuotes,...batchQuotes};
-     const saved=await persist();
+     const saved=await persist({stockQuotes:batchQuotes});
      if(saved){
       batch.forEach(symbol=>queueState[symbol]="success");
       queueCompleted+=batch.length;
       syncStatus="บันทึกชุดที่ "+queueBatch+" ลง Firebase แล้ว · "+queueCompleted+" / "+queueTotal+" หุ้น";
      }else{
-      db.stockQuotes=previousQuotes;
       batch.forEach(symbol=>{queueState[symbol]="failed";failed.push(symbol)});
       quoteSaveFailed=true;
       syncStatus="บันทึกชุดที่ "+queueBatch+" ไม่สำเร็จ · หยุดคิว";
