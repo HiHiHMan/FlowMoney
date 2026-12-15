@@ -16,6 +16,7 @@
 <aside class="dock">
   <div class="dock-label">พื้นที่ทำงาน</div>
   <button class="dock-item active" data-open="dashboard"><span>▦</span><small>ภาพรวม</small></button>
+  <button class="dock-item" data-open="stocks"><span>↗</span><small>หุ้น</small></button>
   <button class="dock-item" data-open="transactions"><span>⇄</span><small>ธุรกรรม</small></button>
   <button class="dock-item" data-open="categories"><span>◉</span><small>หมวดหมู่</small></button>
   <button class="dock-item" data-open="priority"><span>↟</span><small>จัดลำดับความสำคัญ</small></button>
@@ -70,7 +71,7 @@ window.setTimeout(()=>{
 </script>
 <script type="module">
 const boot = document.getElementById("boot");
-import("./assets/js/app.js?v=20261215-015").catch(error => {
+import("./assets/js/app.js?v=20261215-017").catch(error => {
   console.error("FlowMoney module load failed:", error);
   if (boot) boot.textContent = "โหลดแอปไม่สำเร็จ: " + (error?.message || "ไม่สามารถโหลด JavaScript ได้") + " · เปิด F12 > คอนโซล";
 });
