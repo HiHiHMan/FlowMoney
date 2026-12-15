@@ -11,9 +11,14 @@ const BATCH_SIZE=7,MINUTE_MS=61000,DAILY_LIMIT=800;
 const INITIAL_SYMBOLS=["MSFT","AAPL","GOOGL","NVDA","META","AVGO","MU","AMZN","ORCL","JPM","DUOL","CART","ETOR","CRCL","ARM","NXT","CAVA","ODD","ONON","VIK","ANT","WWB","VVVV","MDRN","ASPE","BBTX","LYCA","CTY","AMRO","IAM","LLY","ISRG","BSX","ABT","GILD","CL","ULTA","ELF"];
 const LEGACY_SYMBOLS=["MSFT","GOOGL","AMZN","NVDA","JPM","V","LLY"];
 const STOCK_GROUPS=[
- {id:"A",title:"น่าลงทุน",description:"หุ้นพื้นฐานและผลประกอบการแข็งแกร่ง",symbols:["MSFT","AAPL","GOOGL","NVDA","META","AVGO","MU","AMZN","ORCL","JPM"]},
- {id:"B",title:"น่าสนใจ",description:"หุ้นเติบโตและธุรกิจเฉพาะกลุ่ม",symbols:["DUOL","CART","ETOR","CRCL","ARM","NXT","CAVA","ODD","ONON","VIK","LLY","ISRG","BSX","ABT","GILD","CL","ULTA","ELF"]},
- {id:"C",title:"เฝ้าดู",description:"หุ้นเข้าตลาดใหม่และหุ้นที่ควรติดตามพัฒนาการ",symbols:["ANT","WWB","VVVV","MDRN","ASPE","BBTX","LYCA","CTY","AMRO","IAM"]}
+ {id:"tech",title:"เทคโนโลยี",watermark:"TECH",description:"ซอฟต์แวร์ · AI · ชิป · แพลตฟอร์มดิจิทัล",symbols:["MSFT","AAPL","GOOGL","NVDA","META","AVGO","MU","AMZN","ORCL","ARM","DUOL","ANT"]},
+ {id:"health",title:"สุขภาพและการแพทย์",watermark:"HEALTH",description:"ยา · ไบโอเทค · อุปกรณ์การแพทย์ · ทันตกรรม",symbols:["LLY","ISRG","BSX","ABT","GILD","ASPE","BBTX","LYCA","CTY","WWB","IAM","VVVV"]},
+ {id:"finance",title:"การเงินและฟินเทค",watermark:"FINANCE",description:"ธนาคาร · โบรกเกอร์ · สินทรัพย์ดิจิทัล",symbols:["JPM","ETOR","CRCL"]},
+ {id:"food",title:"อาหารและค้าปลีกอาหาร",watermark:"FOOD",description:"ร้านอาหาร · แพลตฟอร์มซื้อของสดและอาหาร",symbols:["CAVA","CART"]},
+ {id:"consumer",title:"สินค้าอุปโภคและค้าปลีก",watermark:"RETAIL",description:"ความงาม · เครื่องสำอาง · รองเท้า · ของใช้",symbols:["ODD","ONON","CL","ULTA","ELF"]},
+ {id:"travel",title:"ท่องเที่ยวและโรงแรม",watermark:"TRAVEL",description:"การเดินทาง · ท่องเที่ยว · เรือสำราญ",symbols:["VIK"]},
+ {id:"energy",title:"พลังงานสะอาด",watermark:"ENERGY",description:"พลังงานแสงอาทิตย์และโครงสร้างพื้นฐาน",symbols:["NXT"]},
+ {id:"materials",title:"วัสดุและเหมืองแร่",watermark:"MATERIALS",description:"โลหะพิเศษ · วัสดุอุตสาหกรรม",symbols:["AMRO","MDRN"]}
 ];
 
 const money=n=>Number.isFinite(Number(n))?"$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"—";
@@ -61,7 +66,7 @@ function renderStockWindow(db){
   const pct=low>0&&high>low&&hasQuote?Math.max(0,Math.min(100,(close-low)/(high-low)*100)):0;
   const compactVolume=n=>Number(n||0)>=1e6?(Number(n)/1e6).toFixed(1)+"M":number(n);
   return '<article class="stock-mini-card '+(hasQuote?(change>0?"is-up":change<0?"is-down":"is-flat"):"is-wait")+'" data-symbol="'+esc(symbol)+'" data-group="'+group.id+'" data-name="'+esc(q?.name||"") +'" data-change="'+(hasQuote?change:0)+'" data-price="'+(hasQuote?close:0)+'">'+
-   '<span class="stock-mini-watermark" aria-hidden="true">'+group.id+'</span><div class="stock-mini-head"><div class="stock-mini-identity"><div class="stock-mini-names"><b>'+esc(symbol)+'</b><small title="'+esc(q?.name||"")+'">'+esc(q?.name||"รอข้อมูลจาก API")+'</small><span class="stock-mini-volume">'+(hasQuote?compactVolume(q.volume):"—")+' vol</span></div></div><div class="stock-mini-quote"><strong class="'+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?money(close):"—")+'</strong><span class="stock-mini-change '+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?(change>=0?"▲ +":"▼ ")+change.toFixed(2)+"%":"รอข้อมูล")+'</span></div></div>'+
+   '<span class="stock-mini-watermark" aria-hidden="true">'+group.watermark+'</span><div class="stock-mini-head"><div class="stock-mini-identity"><div class="stock-mini-names"><b>'+esc(symbol)+'</b><small title="'+esc(q?.name||"")+'">'+esc(q?.name||"รอข้อมูลจาก API")+'</small><span class="stock-mini-volume">'+(hasQuote?compactVolume(q.volume):"—")+' vol</span></div></div><div class="stock-mini-quote"><strong class="'+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?money(close):"—")+'</strong><span class="stock-mini-change '+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?(change>=0?"▲ +":"▼ ")+change.toFixed(2)+"%":"รอข้อมูล")+'</span></div></div>'+
    '<div class="stock-mini-range"><div class="stock-mini-range-head"><span>52W RANGE</span><b>'+(hasQuote&&high>low?pct.toFixed(0)+"% ของช่วงราคา":"ไม่มีข้อมูลช่วงราคา")+'</b></div><div class="stock-mini-range-values"><span><small>LOW</small><b>'+(hasQuote&&low>0?money(low):"—")+'</b></span><span><small>HIGH</small><b>'+(hasQuote&&high>0?money(high):"—")+'</b></span></div></div>'+
    '<div class="stock-mini-footer"><span>'+esc(q?.exchange||"—")+'</span><span>Prev. close <b>'+(hasQuote?money(q.previous_close):"—")+'</b></span></div>'+
   '</article>';
