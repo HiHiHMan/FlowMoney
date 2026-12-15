@@ -5159,29 +5159,29 @@ body[data-theme="light"] @media(max-width:760px){}
 .stock-quota-meta{display:flex;justify-content:space-between;gap:10px;margin-top:6px;color:#91a2b8;font-size:8px}
 .stock-tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 
-.stock-queue-panel{padding:10px 12px;background:#111c2d;border:1px solid #26364d;border-radius:10px;display:flex;flex-direction:column;gap:7px}
+.stock-queue-panel{padding:10px 12px;background:rgba(17,28,45,.42);border:1px solid rgba(116,139,170,.18);border-radius:10px;display:flex;flex-direction:column;gap:7px;backdrop-filter:blur(8px)}
 .stock-queue-heading,.stock-queue-batch-head,.stock-queue-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .stock-queue-heading>div{display:flex;align-items:baseline;gap:8px;min-width:0}
 .stock-queue-heading>div>b{font-size:11px;color:#edf3fb;white-space:nowrap}
 .stock-queue-heading small,.stock-queue-meta{font-size:9px;color:#91a2b8}
-.stock-queue-heading>span{font:650 10px Inter,system-ui,sans-serif;color:#b8d4ff;white-space:nowrap}
-.stock-queue-progress{height:4px;border-radius:9px;background:#29394f;overflow:hidden}
-.stock-queue-progress i{display:block;height:100%;background:linear-gradient(90deg,#3e9d83,#73cfae);border-radius:inherit;transition:width .2s}
+.stock-queue-heading>span{font:650 10px Inter,system-ui,sans-serif;color:#c0d5f2;white-space:nowrap}
+.stock-queue-progress{height:4px;border-radius:9px;background:rgba(125,148,177,.16);overflow:hidden}
+.stock-queue-progress i{display:block;height:100%;background:linear-gradient(90deg,rgba(62,157,131,.8),rgba(115,207,174,.9));border-radius:inherit;transition:width .2s}
 .stock-queue-batches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-.stock-queue-batch{min-width:0;padding:6px 7px;background:#0d1726;border:1px solid #26364d;border-radius:7px;display:flex;align-items:center;gap:7px}
+.stock-queue-batch{min-width:0;padding:6px 7px;background:rgba(9,19,33,.28);border:1px solid rgba(116,139,170,.14);border-radius:7px;display:flex;align-items:center;gap:7px}
 .stock-queue-batch-head{flex:0 0 auto;gap:4px}
 .stock-queue-batch-head b{font-size:9px;color:#dce7f5}
 .stock-queue-batch-head span,.stock-queue-batch-head small{font-size:8px;color:#91a2b8}
-.stock-queue-batch.is-active{border-color:#d2a94f}.stock-queue-batch.is-active .stock-queue-batch-head span{color:#f2c879}
-.stock-queue-batch.is-done{border-color:#245746}.stock-queue-batch.is-done .stock-queue-batch-head span{color:#22c58b}
-.stock-queue-batch.is-failed{border-color:#a94d5b}.stock-queue-batch.is-failed .stock-queue-batch-head span{color:#ff8491}
+.stock-queue-batch.is-active{background:rgba(210,169,79,.055);border-color:rgba(210,169,79,.34)}.stock-queue-batch.is-active .stock-queue-batch-head span{color:#e7c77e}
+.stock-queue-batch.is-done{background:rgba(34,197,139,.035);border-color:rgba(55,166,126,.22)}.stock-queue-batch.is-done .stock-queue-batch-head span{color:#54c99b}
+.stock-queue-batch.is-failed{background:rgba(255,100,124,.045);border-color:rgba(255,100,124,.3)}.stock-queue-batch.is-failed .stock-queue-batch-head span{color:#ff9aa9}
 .stock-queue-items{display:flex;align-items:center;gap:5px;min-width:0;flex:1;flex-wrap:wrap}
 .stock-queue-item{display:inline-flex;align-items:center;gap:3px;min-width:0}
-.stock-queue-item i{width:5px;height:5px;flex:0 0 5px;border-radius:50%;background:#66768a}
-.stock-queue-item b{font:650 8px Inter,system-ui,sans-serif;color:#aebbd0}
-.stock-queue-item.loading i{background:#f2c879;box-shadow:0 0 5px #f2c87988}
-.stock-queue-item.success i{background:#22c58b}
-.stock-queue-item.failed i{background:#ff647c}
+.stock-queue-item i{width:5px;height:5px;flex:0 0 5px;border-radius:50%;background:rgba(145,162,184,.55)}
+.stock-queue-item b{font:650 8px Inter,system-ui,sans-serif;color:#b9c5d6}
+.stock-queue-item.loading i{background:#e7c77e;box-shadow:0 0 4px rgba(242,200,121,.45)}
+.stock-queue-item.success i{background:#54c99b}
+.stock-queue-item.failed i{background:#ff8195}
 .stock-queue-empty{grid-column:1/-1;padding:8px;text-align:center;color:#91a2b8;font-size:9px}
 @media(max-width:680px){.stock-queue-batches{grid-template-columns:repeat(2,minmax(0,1fr))}.stock-queue-panel{padding:9px}.stock-queue-heading>div{align-items:flex-start;flex-direction:column;gap:1px}}
 .stock-search{display:flex;align-items:center;gap:7px;flex:1;min-width:200px;background:#111c2d;border:1px solid #26364d;border-radius:9px;padding-left:11px;color:#91a2b8}
