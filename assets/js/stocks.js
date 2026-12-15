@@ -7,13 +7,15 @@ let queueTotal=0;
 let queueCompleted=0;
 let queueBatch=0;
 const BATCH_SIZE=7,MINUTE_MS=61000,DAILY_LIMIT=800;
-const INITIAL_SYMBOLS=["MSFT","GOOGL","AMZN","NVDA","JPM","V","LLY"];
+const INITIAL_SYMBOLS=["AAPL","MSFT","GOOGL","AMZN","NVDA","BRK.B","JPM","V","MA","COST","WMT","PG","KO","JNJ","XOM","CAT","HD","ORCL","UNH","ABBV","CRWV","FIG","CRCL","ETOR","CHYM","NTSK","FLY","SAIL","HNGE","KLAR","LLY","ISRG","BSX","ABT","GILD","CL","ULTA","ELF"];
+const LEGACY_SYMBOLS=["MSFT","GOOGL","AMZN","NVDA","JPM","V","LLY"];
 const money=n=>Number.isFinite(Number(n))?"$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"—";
 const number=n=>Number(n||0).toLocaleString("en-US");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeSymbol=s=>String(s||"").trim().toUpperCase();
 function ensure(db){
  if(!Array.isArray(db.stockWatchlist))db.stockWatchlist=INITIAL_SYMBOLS.slice();
+ else if(db.stockWatchlist.length===LEGACY_SYMBOLS.length&&LEGACY_SYMBOLS.every(symbol=>db.stockWatchlist.includes(symbol)))db.stockWatchlist=INITIAL_SYMBOLS.slice();
  if(!db.stockQuotes||typeof db.stockQuotes!=="object")db.stockQuotes={};
  if(!db.stockUsage||typeof db.stockUsage!=="object")db.stockUsage={date:new Date().toISOString().slice(0,10),credits:0};
  if(db.stockUsage.date!==new Date().toISOString().slice(0,10))db.stockUsage={date:new Date().toISOString().slice(0,10),credits:0};
