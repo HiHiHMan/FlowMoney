@@ -47,7 +47,8 @@ function renderStockQueue(db){
 function renderStockWindow(db){
  ensure(db);
  const symbols=INITIAL_SYMBOLS,quotes=db.stockQuotes,usage=db.stockUsage;
- const availableCount=symbols.filter(symbol=>quotes[symbol]&&Number.isFinite(Number(quotes[symbol].close))).length;\n const lastUpdate=symbols.map(s=>quotes[s]?.fetchedAt).filter(Boolean).sort().at(-1);
+ const availableCount=symbols.filter(symbol=>quotes[symbol]&&Number.isFinite(Number(quotes[symbol].close))).length;
+ const lastUpdate=symbols.map(s=>quotes[s]?.fetchedAt).filter(Boolean).sort().at(-1);
  const cards=symbols.map(symbol=>{
   const q=quotes[symbol],change=Number(q?.percent_change),hasQuote=q&&Number.isFinite(Number(q.close));
   const low=Number(q?.fifty_two_week?.low),high=Number(q?.fifty_two_week?.high),close=Number(q?.close);
@@ -126,7 +127,8 @@ async function runStockQueue(db,persist,toast,drawWindows){
   const reported=raw===null?NaN:Number(raw);
   used+=Number.isFinite(reported)&&reported>=0?reported:batchLength;
   db.stockUsage={date:today,credits:used};
-  persist();
+  const saved=await persist();
+  if(!saved)throw new Error("บันทึกโควตาการใช้งานลง Firebase ไม่สำเร็จ");
  };
  try{
   while(queue.length){
