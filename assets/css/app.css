@@ -5537,18 +5537,21 @@ body[data-theme="light"] @media(max-width:760px){}
  margin-top:12px;padding:0;border:0!important;border-radius:0!important;
  background:transparent!important;color:#aebdd0;font-size:10px;line-height:1.3;cursor:pointer;
 }
-.stock-page .stock-dividend-toggle input{
- appearance:none;-webkit-appearance:none;
- display:inline-grid;place-content:center;
- width:15px;height:15px;flex:0 0 15px;margin:0;
- border:1.5px solid #64748b;border-radius:50%;
- background:transparent;cursor:pointer;
+#app .stock-page label.stock-dividend-toggle > input[type="checkbox"]{
+ appearance:none!important;-webkit-appearance:none!important;
+ display:inline-block!important;box-sizing:border-box!important;
+ width:15px!important;height:15px!important;min-width:15px!important;min-height:15px!important;
+ flex:0 0 15px!important;margin:0!important;padding:0!important;
+ border:1.5px solid #64748b!important;border-radius:50%!important;
+ outline:0;background:transparent!important;background-image:none!important;
+ box-shadow:none!important;cursor:pointer;
 }
-.stock-page .stock-dividend-toggle input:checked{
- border-color:#22c58b;background:radial-gradient(circle,#22c58b 0 42%,transparent 46%);
+#app .stock-page label.stock-dividend-toggle > input[type="checkbox"]:checked{
+ border-color:#22c58b!important;
+ background:radial-gradient(circle,#22c58b 0 42%,transparent 46%)!important;
 }
-.stock-page .stock-dividend-toggle input:focus-visible{
- outline:2px solid rgba(34,197,139,.45);outline-offset:3px;
+#app .stock-page label.stock-dividend-toggle > input[type="checkbox"]:focus-visible{
+ outline:2px solid rgba(34,197,139,.45)!important;outline-offset:3px;
 }
-.stock-page .stock-dividend-toggle input:disabled{opacity:.55;cursor:wait}
+#app .stock-page label.stock-dividend-toggle > input[type="checkbox"]:disabled{opacity:.55;cursor:wait}
 .stock-page .stock-dividend-toggle:has(input:checked){color:#8ee2c2;}
