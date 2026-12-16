@@ -382,7 +382,10 @@ async function runStockQueue(db,persist,toast,drawWindows){
     for(const symbol of batch){
      const quote=payload?.[symbol]||(batch.length===1&&payload?.symbol?payload:null);
      const validQuote=quote&&typeof quote==="object"&&quote.close!==undefined&&quote.close!==null&&!quote.status&&!quote.code;
-     if(validQuote)batchQuotes[symbol]={...quote,symbol,fetchedAt:batchFetchedAt};
+     if(validQuote){
+      const previous=db.stockQuotes?.[symbol]||{};
+      batchQuotes[symbol]={...previous,...quote,symbol,fetchedAt:batchFetchedAt,paysDividend:previous.paysDividend??null};
+     }
      else batchValid=false;
     }
     if(!batchValid){
