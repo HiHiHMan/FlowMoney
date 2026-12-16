@@ -5288,7 +5288,7 @@ body[data-theme="light"] @media(max-width:760px){}
 }
 #app .account-mini-card>.account-value{width:100%;align-items:flex-start;justify-content:flex-start;text-align:left;gap:4px}
 #app .account-mini-card .account-balance-wrap{justify-content:flex-start;white-space:normal;max-width:100%}
-#app .account-mini-card .account-balance-text{font-size:23px!important;line-height:1.2;overflow-wrap:anywhere}
+#app .account-mini-card .account-balance-text{font-size:31px!important;line-height:1.2;overflow-wrap:anywhere}
 #app .account-mini-card .account-fields{width:100%;gap:5px;padding-top:10px;border-top:1px solid rgba(125,166,197,.13)}
 #app .account-mini-card .account-name-wrap{width:100%;flex-wrap:wrap}
 #app .account-mini-card .account-meta-fields{padding-left:44px;flex-wrap:wrap;gap:5px}
@@ -5435,6 +5435,6 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .window[data-window="accounts"] article.account-mini-card .account-balance-wrap{
  align-self:flex-end;
  justify-content:flex-end;
- margin-top:4px;
+ margin-top:15px;
  text-align:right;
 }
