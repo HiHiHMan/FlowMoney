@@ -156,6 +156,21 @@ Object.assign(translations,{
  "อัปเดตและบันทึกหุ้นครบทั้ง 38 ตัวลง Firebase แล้ว":"All 38 stocks updated and saved to Firebase"
 });
 
+Object.assign(translations,{
+ "รายการ:":"Item:",
+ "จำนวนเงิน:":"Amount:",
+ "ประเภท:":"Type:",
+ "หมวดหมู่:":"Category:",
+ "บัญชี:":"Account:",
+ "ไปยังหน้า":"Go to page",
+ "ยังไม่มีบัญชีในหน้า Accounts":"No accounts on the Accounts page",
+ "บันทึกสำเร็จ":"Saved successfully",
+ "52W RANGE":"52-week range",
+ "LOW":"Low",
+ "HIGH":"High",
+ "Prev. close":"Previous close",
+});
+
 function languageDictionary(){
  const language=uiLanguage;
  return language==="en"?translations:Object.fromEntries(Object.entries(translations).map(([thai,english])=>[english,thai]));
@@ -222,6 +237,15 @@ function translateText(value){
   [/^อัปเดตและบันทึก Firebase ครบแล้ว (\d+) \/ (\d+) หุ้น$/,"Updated and saved to Firebase · $1 / $2 stocks"],
   [/^การเชื่อมต่อขัดข้อง: (.+)$/,"Connection error: $1"],
   [/^โควตาวันนี้ครบ (\d+) Credits แล้ว$/,"Today's quota of $1 credits has been reached"],
+
+  [/^ไปยังหน้า (\d+)$/,"Go to page $1"],
+  [/^เลือกหมวดหมู่ที่ตรงกับรายการนี้ · (.+)$/,"Choose a matching category · $1"],
+  [/^ตัวเลือก (.+)$/,"Options $1"],
+  [/^รายการ: (.+)$/,"Item: $1"],
+  [/^จำนวนเงิน: (.+)$/,"Amount: $1"],
+  [/^ประเภท: (.+)$/,"Type: $1"],
+  [/^หมวดหมู่: (.+)$/,"Category: $1"],
+  [/^บัญชี: (.+)$/,"Account: $1"],
  ]:[
   [/^(\d+) records?$/,"$1 รายการ"],
   [/^Showing (\d+)–(\d+) of (\d+) records$/,"แสดง $1–$2 จาก $3 รายการ"],
@@ -277,6 +301,15 @@ function translateText(value){
   [/^Updated and saved to Firebase · (\d+) \/ (\d+) stocks$/,"อัปเดตและบันทึก Firebase ครบแล้ว $1 / $2 หุ้น"],
   [/^Connection error: (.+)$/,"การเชื่อมต่อขัดข้อง: $1"],
   [/^Today's quota of (\d+) credits has been reached$/,"โควตาวันนี้ครบ $1 Credits แล้ว"],
+
+  [/^Go to page (\d+)$/,"ไปยังหน้า $1"],
+  [/^Choose a matching category · (.+)$/,"เลือกหมวดหมู่ที่ตรงกับรายการนี้ · $1"],
+  [/^Options (.+)$/,"ตัวเลือก $1"],
+  [/^Item: (.+)$/,"รายการ: $1"],
+  [/^Amount: (.+)$/,"จำนวนเงิน: $1"],
+  [/^Type: (.+)$/,"ประเภท: $1"],
+  [/^Category: (.+)$/,"หมวดหมู่: $1"],
+  [/^Account: (.+)$/,"บัญชี: $1"],
  ];
  for(const [pattern,replacement] of patterns)if(pattern.test(value))return value.replace(pattern,replacement);
  return value;
