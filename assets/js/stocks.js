@@ -184,6 +184,48 @@ function renderStockQueue(db){
  const percent=total?Math.round(queueCompleted/total*100):0;
  return '<section class="stock-queue-panel"'+(stockPanelVisibility.queue?"":" hidden")+'><div class="stock-queue-heading"><div><b>ลำดับการดึงข้อมูล</b><small>ดึงทีละชุด · ชุดละ '+BATCH_SIZE+' หุ้น</small></div><span>'+queueCompleted+'/'+total+' หุ้น</span></div><div class="stock-queue-progress"><i style="width:'+percent+'%"></i></div><div class="stock-queue-meta"><span>'+percent+'% สำเร็จ</span><span>'+(queueBatch?"ชุด "+queueBatch:"ทั้งหมด "+Math.ceil(total/BATCH_SIZE)+" ชุด")+'</span></div><div class="stock-queue-batches">'+(groups.join("")||'<div class="stock-queue-empty">ยังไม่มีรายการในคิว</div>')+'</div></section>';
 }
+function renderStockPortfolio(db,language="th"){
+ const positions=db.stockPositions&&typeof db.stockPositions==="object"?db.stockPositions:{};
+ const quotes=db.stockQuotes&&typeof db.stockQuotes==="object"?db.stockQuotes:{};
+ const holdings=Object.entries(positions).map(([rawSymbol,position])=>{
+  const symbol=safeSymbol(rawSymbol),quantity=Number(position?.quantity)||0;
+  const averageCost=Number(position?.averageCost)||0;
+  const totalCost=Number(position?.totalCost)||quantity*averageCost;
+  const quote=quotes[symbol]||{},price=Number(quote.close),previous=Number(quote.previous_close);
+  const hasPrice=quantity>0&&Number.isFinite(price)&&price>0;
+  const value=hasPrice?quantity*price:null;
+  const pnl=hasPrice?value-totalCost:null;
+  const pnlPct=totalCost>0&&pnl!==null?pnl/totalCost*100:null;
+  const daily=hasPrice&&Number.isFinite(previous)&&previous>0?quantity*(price-previous):null;
+  return {symbol,quantity,totalCost,value,pnl,pnlPct,daily,hasPrice};
+ }).filter(item=>item.quantity>0).sort((a,b)=>a.symbol.localeCompare(b.symbol));
+ const priced=holdings.filter(item=>item.hasPrice);
+ const invested=holdings.reduce((sum,item)=>sum+item.totalCost,0);
+ const value=priced.reduce((sum,item)=>sum+item.value,0);
+ const investedPriced=priced.reduce((sum,item)=>sum+item.totalCost,0);
+ const pnl=value-investedPriced;
+ const returnPct=investedPriced>0?pnl/investedPriced*100:0;
+ const dailyItems=priced.filter(item=>item.daily!==null);
+ const dailyChange=dailyItems.reduce((sum,item)=>sum+item.daily,0);
+ const previousValue=dailyItems.reduce((sum,item)=>sum+item.value-item.daily,0);
+ const dailyPct=previousValue>0?dailyChange/previousValue*100:0;
+ const tone=n=>n>0?"is-profit":n<0?"is-loss":"";
+ const signed=n=>(n>0?"+":n<0?"-":"")+money(Math.abs(n));
+ const isEn=language==="en";
+ const list=holdings.length?holdings.map(item=>{
+  const pct=item.pnlPct===null?"—":(item.pnlPct>0?"+":"")+item.pnlPct.toFixed(2)+"%";
+  return '<article class="stock-portfolio-holding"><span class="stock-portfolio-symbol">'+esc(item.symbol.charAt(0))+'</span><div class="stock-portfolio-stock"><b>'+esc(item.symbol)+'</b><small>'+number(item.quantity)+' Shs. · '+money(item.totalCost/item.quantity)+' avg.</small></div><strong>'+(item.hasPrice?money(item.value):"—")+'</strong><em class="'+(item.pnlPct===null?"":tone(item.pnlPct))+'">'+pct+'</em></article>';
+ }).join(""):'<div class="stock-empty">'+(isEn?"No stocks owned yet":"ยังไม่มีหุ้นที่ถือครอง")+'</div>';
+ const returnAmount=priced.length?signed(pnl):"—";
+ const returnLabel=priced.length?(pnl>0?"+":"")+returnPct.toFixed(2)+"%":"—";
+ const dailyLabel=dailyItems.length?signed(dailyChange)+' <em>('+(dailyChange>0?"+":"")+dailyPct.toFixed(2)+'%)</em>':"—";
+ return '<section class="stock-portfolio-screen" data-stock-portfolio-screen hidden>'+
+  '<header class="stock-portfolio-screen-head"><div><div class="stock-portfolio-kicker">INVESTMENT OVERVIEW</div><h2>MY PORTFOLIO</h2><p>'+holdings.length+' '+(isEn?"Holdings":"รายการถือครอง")+'</p></div><button type="button" class="stock-portfolio-back" data-open-stock-watchlist>← BACK TO STOCKS</button></header>'+
+  '<section class="stock-portfolio-hero"><div class="stock-portfolio-value"><small>PORTFOLIO VALUE</small><strong>'+(priced.length?money(value):"—")+'</strong><div class="stock-portfolio-return"><b class="'+(priced.length?tone(pnl):"")+'">'+returnAmount+'</b><span class="'+(priced.length?tone(pnl):"")+'">'+returnLabel+'</span><small>Total Return</small></div></div><div class="stock-portfolio-metrics"><div><small>TOTAL INVESTED</small><strong>'+money(invested)+'</strong></div><div><small>TODAY\'S CHANGE</small><strong class="'+(dailyItems.length?tone(dailyChange):"")+'">'+dailyLabel+'</strong></div></div></section>'+
+  '<section class="stock-portfolio-holdings"><header><div><b>HOLDINGS</b><small>'+holdings.length+' Stocks</small></div><span>Firebase data</span></header><div class="stock-portfolio-holding-list">'+list+'</div></section>'+
+  '<p class="stock-portfolio-disclaimer">'+(isEn?"Values are calculated from Firebase stock positions and the latest saved quotes.":"คำนวณจากรายการซื้อใน Firebase และราคาหุ้นล่าสุดที่บันทึกไว้")+'</p></section>';
+}
+
 function renderStockWindow(db,language="th"){
  ensure(db);
  const symbols=INITIAL_SYMBOLS,quotes=db.stockQuotes,usage=db.stockUsage;
@@ -207,15 +249,7 @@ function renderStockWindow(db,language="th"){
  const watchlistGroups=groupedCards.map(({group,cards})=>({group,cards:cards.filter(card=>!card.includes('class="stock-position '))}));
  return '<section class="stock-page" data-stock-app>'+
   '<header class="stock-page-heading"><div><h2>หุ้นที่ติดตาม</h2><div class="stock-page-sub">Stock Watchlist · ภาพรวมราคาหุ้นในรายการของคุณ</div></div><div class="stock-page-heading-actions"><button type="button" class="stock-portfolio-view" data-view-portfolio><span aria-hidden="true">↗</span> VIEW MY PORTFOLIO</button><div class="stock-updated">'+(lastUpdate?"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · อัปเดตล่าสุด "+new Date(lastUpdate).toLocaleString(language==="en"?"en-US":"th-TH"):"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · ยังไม่มีข้อมูลราคา")+'</div></div></header>'+
-  '<section class="stock-portfolio-screen" data-stock-portfolio-screen hidden>'+
-   '<header class="stock-portfolio-screen-head"><div><div class="stock-portfolio-kicker">INVESTMENT OVERVIEW</div><h2>MY PORTFOLIO</h2><p>3 Holdings</p></div><button type="button" class="stock-portfolio-back" data-open-stock-watchlist>← BACK TO STOCKS</button></header>'+
-   '<section class="stock-portfolio-hero"><div class="stock-portfolio-value"><small>PORTFOLIO VALUE</small><strong>$12,450.00</strong><div class="stock-portfolio-return"><b>+$850.00</b><span>+7.32%</span><small>Total Return</small></div></div><div class="stock-portfolio-metrics"><div><small>TOTAL INVESTED</small><strong>$11,600.00</strong></div><div><small>TODAY\'S CHANGE</small><strong class="is-profit">+$125.50 <em>(+1.02%)</em></strong></div></div></section>'+
-   '<section class="stock-portfolio-holdings"><header><div><b>HOLDINGS</b><small>3 Stocks</small></div><span>Sample data</span></header><div class="stock-portfolio-holding-list">'+
-    '<article class="stock-portfolio-holding"><span class="stock-portfolio-symbol">N</span><div class="stock-portfolio-stock"><b>NVDA</b><small>10 Shs.</small></div><strong>$1,800.00</strong><em class="is-profit">+12.5%</em></article>'+
-    '<article class="stock-portfolio-holding"><span class="stock-portfolio-symbol">A</span><div class="stock-portfolio-stock"><b>AAPL</b><small>5 Shs.</small></div><strong>$950.00</strong><em class="is-loss">-2.1%</em></article>'+
-    '<article class="stock-portfolio-holding"><span class="stock-portfolio-symbol">M</span><div class="stock-portfolio-stock"><b>MSFT</b><small>2 Shs.</small></div><strong>$820.00</strong><em class="is-profit">+4.8%</em></article>'+
-   '</div></section><p class="stock-portfolio-disclaimer">ตัวเลขทั้งหมดเป็นข้อมูลตัวอย่างเพื่อแสดงรูปแบบ UI เท่านั้น ไม่ใช่ข้อมูลการลงทุนจริง</p>'+
-  '</section>'+
+  renderStockPortfolio(db,language)+
   '<div data-stock-watchlist-content>'+
   '<div class="stock-panel-controls" aria-label="แสดงหรือซ่อนส่วนควบคุม">'+
    '<label><input type="checkbox" data-stock-panel-toggle="tools" '+(stockPanelVisibility.tools?"checked":"")+'><span>'+(language==="en"?"Stock tools":"เครื่องมือหุ้น")+'</span></label>'+
