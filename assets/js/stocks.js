@@ -110,10 +110,11 @@ function openStockHistoryPanel(page,symbol,db,language,persist,toast){
   const totalCost=remaining.reduce((sum,trade)=>sum+(Number(trade.total)||((Number(trade.quantity)||0)*(Number(trade.price)||0))),0);
   const position=quantity>0?{quantity,totalCost,averageCost:totalCost/quantity,updatedAt:new Date().toISOString()}:null;
   const trades={...(db.stockTrades||{}),[activeStockSymbol]:Object.keys(existing).length?existing:null};
+  const transactions=(db.transactions||[]).filter(transaction=>String(transaction.stockTradeId||"")!==tradeId&&String(transaction.id)!=="stock_"+tradeId);
   confirmDelete.disabled=true;
-  const saved=await persist({stockPositions:{[activeStockSymbol]:position},stockTrades:trades});
+  const saved=await persist({stockPositions:{[activeStockSymbol]:position},stockTrades:trades,transactions});
   if(saved){
-   db.stockTrades=trades;db.stockPositions={...(db.stockPositions||{})};if(position)db.stockPositions[activeStockSymbol]=position;else delete db.stockPositions[activeStockSymbol];
+   db.stockTrades=trades;db.transactions=transactions;db.stockPositions={...(db.stockPositions||{})};if(position)db.stockPositions[activeStockSymbol]=position;else delete db.stockPositions[activeStockSymbol];
    panel.querySelector(".stock-trade-history")?.remove();panel.querySelector(".stock-trade-body")?.insertAdjacentHTML("beforeend",renderStockTradeHistory(activeStockSymbol,db,language));
    drawStockPositionInCard(page,activeStockSymbol,db,language);
    toast(isEn?"Purchase deleted":"ลบรายการซื้อแล้ว");
@@ -139,11 +140,14 @@ function openStockTradePanel(page,symbol,db,language,persist,toast){
   const nextQty=oldQty+quantity,nextCost=oldCost+quantity*unitPrice;
   const position={quantity:nextQty,totalCost:nextCost,averageCost:nextCost/nextQty,updatedAt:new Date().toISOString()};
   const tradeId="buy_"+Date.now()+"_"+Math.random().toString(36).slice(2,8);
-  const trade={id:tradeId,symbol:activeStockSymbol,type:"buy",quantity,price:unitPrice,total:quantity*unitPrice,accountId,createdAt:new Date().toISOString()};
+  const createdAt=new Date().toISOString(),total=quantity*unitPrice;
+  const trade={id:tradeId,symbol:activeStockSymbol,type:"buy",quantity,price:unitPrice,total,accountId,createdAt};
   const trades={...(db.stockTrades||{}),[activeStockSymbol]:{...(db.stockTrades?.[activeStockSymbol]||{}),[tradeId]:trade}};
+  const transaction={id:"stock_"+tradeId,stockTradeId:tradeId,symbol:activeStockSymbol,description:"ซื้อหุ้น "+activeStockSymbol,amount:total,type:"expense",currency:"USD",scope:"stocks",accountId,categoryName:"Portfolio",subcategoryName:"Stock purchase",date:createdAt.slice(0,10),time:createdAt.slice(11,16),createdAt};
+  const transactions=[...(db.transactions||[]),transaction];
   const saveButton=form.querySelector("button[type=submit]");saveButton.disabled=true;
-  const saved=await persist({stockPositions:{[activeStockSymbol]:position},stockTrades:trades});
-  if(saved){db.stockPositions={...(db.stockPositions||{}),[activeStockSymbol]:position};db.stockTrades=trades;toast(language==="en"?"Purchase saved":"บันทึกการซื้อหุ้นแล้ว");page.querySelector(".stock-trade-panel")?.remove();page.querySelector(".stock-trade-backdrop")?.remove();drawStockPositionInCard(page,activeStockSymbol,db,language);}
+  const saved=await persist({stockPositions:{[activeStockSymbol]:position},stockTrades:trades,transactions});
+  if(saved){db.stockPositions={...(db.stockPositions||{}),[activeStockSymbol]:position};db.stockTrades=trades;db.transactions=transactions;toast(language==="en"?"Purchase saved":"บันทึกการซื้อหุ้นแล้ว");page.querySelector(".stock-trade-panel")?.remove();page.querySelector(".stock-trade-backdrop")?.remove();drawStockPositionInCard(page,activeStockSymbol,db,language);}
   else saveButton.disabled=false;
  });
  update();
