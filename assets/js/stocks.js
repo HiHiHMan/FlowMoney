@@ -207,6 +207,16 @@ function renderStockWindow(db,language="th"){
  const watchlistGroups=groupedCards.map(({group,cards})=>({group,cards:cards.filter(card=>!card.includes('class="stock-position '))}));
  return '<section class="stock-page" data-stock-app>'+
   '<header class="stock-page-heading"><div><h2>หุ้นที่ติดตาม</h2><div class="stock-page-sub">Stock Watchlist · ภาพรวมราคาหุ้นในรายการของคุณ</div></div><div class="stock-page-heading-actions"><button type="button" class="stock-portfolio-view" data-view-portfolio><span aria-hidden="true">↗</span> VIEW MY PORTFOLIO</button><div class="stock-updated">'+(lastUpdate?"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · อัปเดตล่าสุด "+new Date(lastUpdate).toLocaleString(language==="en"?"en-US":"th-TH"):"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · ยังไม่มีข้อมูลราคา")+'</div></div></header>'+
+  '<section class="stock-portfolio-screen" data-stock-portfolio-screen hidden>'+
+   '<header class="stock-portfolio-screen-head"><div><div class="stock-portfolio-kicker">INVESTMENT OVERVIEW</div><h2>MY PORTFOLIO</h2><p>3 Holdings</p></div><button type="button" class="stock-portfolio-back" data-open-stock-watchlist>← BACK TO STOCKS</button></header>'+
+   '<section class="stock-portfolio-hero"><div class="stock-portfolio-value"><small>PORTFOLIO VALUE</small><strong>$12,450.00</strong><div class="stock-portfolio-return"><b>+$850.00</b><span>+7.32%</span><small>Total Return</small></div></div><div class="stock-portfolio-metrics"><div><small>TOTAL INVESTED</small><strong>$11,600.00</strong></div><div><small>TODAY\'S CHANGE</small><strong class="is-profit">+$125.50 <em>(+1.02%)</em></strong></div></div></section>'+
+   '<section class="stock-portfolio-holdings"><header><div><b>HOLDINGS</b><small>3 Stocks</small></div><span>Sample data</span></header><div class="stock-portfolio-holding-list">'+
+    '<article class="stock-portfolio-holding"><span class="stock-portfolio-symbol">N</span><div class="stock-portfolio-stock"><b>NVDA</b><small>10 Shs.</small></div><strong>$1,800.00</strong><em class="is-profit">+12.5%</em></article>'+
+    '<article class="stock-portfolio-holding"><span class="stock-portfolio-symbol">A</span><div class="stock-portfolio-stock"><b>AAPL</b><small>5 Shs.</small></div><strong>$950.00</strong><em class="is-loss">-2.1%</em></article>'+
+    '<article class="stock-portfolio-holding"><span class="stock-portfolio-symbol">M</span><div class="stock-portfolio-stock"><b>MSFT</b><small>2 Shs.</small></div><strong>$820.00</strong><em class="is-profit">+4.8%</em></article>'+
+   '</div></section><p class="stock-portfolio-disclaimer">ตัวเลขทั้งหมดเป็นข้อมูลตัวอย่างเพื่อแสดงรูปแบบ UI เท่านั้น ไม่ใช่ข้อมูลการลงทุนจริง</p>'+
+  '</section>'+
+  '<div data-stock-watchlist-content>'+
   '<div class="stock-panel-controls" aria-label="แสดงหรือซ่อนส่วนควบคุม">'+
    '<label><input type="checkbox" data-stock-panel-toggle="tools" '+(stockPanelVisibility.tools?"checked":"")+'><span>'+(language==="en"?"Stock tools":"เครื่องมือหุ้น")+'</span></label>'+
    '<label><input type="checkbox" data-stock-panel-toggle="queue" '+(stockPanelVisibility.queue?"checked":"")+'><span>'+(language==="en"?"Fetch queue":"ลำดับการดึงข้อมูล")+'</span></label>'+
@@ -220,12 +230,13 @@ function renderStockWindow(db,language="th"){
   '<div class="stock-list-heading"><b>รายการหุ้น</b><span data-stock-count>แสดง '+symbols.length+' รายการ</span></div>'+
   '<section class="stock-group-section stock-portfolio-section" data-stock-group-section="portfolio"'+(portfolioCards.length?"":" hidden")+'><header class="stock-group-heading"><div><b><span class="stock-group-letter">OWN</span>My Portfolio</b><small>หุ้นที่คุณซื้อและถือครองอยู่</small></div><span data-portfolio-count>'+portfolioCards.length+' หุ้น</span></header><div class="stock-mini-grid" data-stock-grid="portfolio">'+(portfolioCards.join("")||'<div class="stock-empty">ยังไม่มีหุ้นที่ซื้อ</div>')+'</div></section>'+
   watchlistGroups.map(({group,cards})=>'<section class="stock-group-section" data-stock-group-section="'+group.id+'"><header class="stock-group-heading"><div><b><span class="stock-group-letter">'+group.watermark+'</span>'+group.title+'</b><small>'+group.description+'</small></div><span>'+cards.length+' หุ้น</span></header><div class="stock-mini-grid" data-stock-grid="'+group.id+'">'+(cards.join("")||'<div class="stock-empty">ไม่มีหุ้นในกลุ่มนี้</div>')+'</div></section>').join("")+
-  '<div class="stock-footnote">ราคาเป็น USD · ข้อมูลอ้างอิงจาก Twelve Data · การแบ่ง A/B/C เป็นการคัดกรองเบื้องต้นตามความมั่นคงของธุรกิจและระดับความเสี่ยง ไม่ใช่คำแนะนำซื้อขาย</div></section>';
+  '<div class="stock-footnote">ราคาเป็น USD · ข้อมูลอ้างอิงจาก Twelve Data · การแบ่ง A/B/C เป็นการคัดกรองเบื้องต้นตามความมั่นคงของธุรกิจและระดับความเสี่ยง ไม่ใช่คำแนะนำซื้อขาย</div></div></section>';
 }
 function bindStockWindow(root,db,persist,toast,drawWindows,language="th"){
  const page=root.querySelector("[data-stock-app]");if(!page)return;ensure(db);if(stockDefaultsNeedSave){stockDefaultsNeedSave=false;persist();}
  page.addEventListener("click",event=>{
-  if(event.target.closest("[data-view-portfolio]")){const section=page.querySelector('[data-stock-group-section="portfolio"]');if(section&&!section.hidden)section.scrollIntoView({behavior:"smooth",block:"start"});return;}
+  if(event.target.closest("[data-view-portfolio]")){page.querySelector("[data-stock-watchlist-content]").hidden=true;page.querySelector("[data-stock-portfolio-screen]").hidden=false;return;}
+  if(event.target.closest("[data-open-stock-watchlist]")){page.querySelector("[data-stock-portfolio-screen]").hidden=true;page.querySelector("[data-stock-watchlist-content]").hidden=false;return;}
   if(event.target.closest("[data-stock-trade-close]")){page.querySelector(".stock-trade-panel")?.remove();page.querySelector(".stock-trade-backdrop")?.remove();return;}
   const position=event.target.closest("[data-stock-position]");
   if(position){openStockHistoryPanel(page,position.dataset.stockPosition,db,language,persist,toast);return;}
