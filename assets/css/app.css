@@ -129,11 +129,11 @@
 .resize-handle{touch-action:none;pointer-events:auto}
 
 /* Project visual rule: square corners only, no rounded UI */
-*:not(.stock-position):not(.stock-portfolio-hero):not(.theme-radio):not(.theme-radio *),*:not(.stock-position):not(.stock-portfolio-hero):not(.theme-radio):not(.theme-radio *)::before,*:not(.stock-position):not(.stock-portfolio-hero):not(.theme-radio):not(.theme-radio *)::after{border-radius:0!important}
+*:not(.stock-position):not(.stock-portfolio-hero):not(.theme-radio):not(.theme-radio *):not(.ai-launcher),*:not(.stock-position):not(.stock-portfolio-hero):not(.theme-radio):not(.theme-radio *)::before,*:not(.stock-position):not(.stock-portfolio-hero):not(.theme-radio):not(.theme-radio *)::after{border-radius:0!important}
 
 
 /* AI Chat keeps its normal rounded visual style; workspace remains square */
-.ai-launcher{border-radius:50%!important}
+.ai-launcher{border-radius:50%!important;aspect-ratio:1/1}
 .ai-chat-panel{border-radius:18px!important}
 .ai-chat-brand>span{border-radius:50%!important}
 .ai-chat-close{border-radius:8px!important}
