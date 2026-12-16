@@ -5901,7 +5901,7 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .dashboard-category-average-title{margin-top:18px;margin-bottom:8px}
 #app .dashboard-category-average-title>small{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
 #app .dashboard-category-averages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-#app .dashboard-category-average{display:flex;flex-direction:column;gap:10px;min-width:0;padding:11px 12px;border:1px solid var(--line);background:rgba(25,39,55,.55)}
+#app .dashboard-category-average{display:flex;flex-direction:column;gap:10px;min-width:0;padding:14px 17px;border:1px solid var(--line);width:224px;border-radius:10px;background:var(--surface-soft,rgba(127,127,127,.07))}
 #app .dashboard-category-average-top,#app .dashboard-category-average-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
 #app .dashboard-category-average-top>small{flex:0 0 auto;color:var(--muted);font-size:9px}
 #app .dashboard-category-average-name{display:flex;align-items:center;gap:8px;min-width:0;color:var(--muted);font-size:11px}
