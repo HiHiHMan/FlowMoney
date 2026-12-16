@@ -5911,3 +5911,7 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .dashboard-category-average-summary>small{color:var(--muted);font-size:9px;white-space:nowrap}
 #app .dashboard-category-current{flex:0 0 auto;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:520px){#app .dashboard-category-averages{grid-template-columns:1fr}}
+
+/* Dashboard: keep the previous-month amount neutral, not expense red. */
+#app .dashboard-category-average-summary>small,
+#app .dashboard-category-average-summary>small *{color:var(--muted)!important}
