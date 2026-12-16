@@ -5922,3 +5922,7 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .dashboard-category-average-values{display:flex;align-items:baseline;gap:5px;min-width:0}
 #app .dashboard-category-average-values>strong{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 #app .dashboard-category-average-values>small{font-size:10px;color:var(--muted)!important;white-space:nowrap}
+
+/* Dashboard: place Current Amount label inside the bottom row. */
+#app .dashboard-category-current-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:0}
+#app .dashboard-category-current-wrap>small{font-size:9px;color:var(--muted)}
