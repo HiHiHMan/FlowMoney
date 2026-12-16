@@ -206,7 +206,7 @@ function renderStockWindow(db,language="th"){
  const portfolioCards=groupedCards.flatMap(({cards})=>cards.filter(card=>card.includes('class="stock-position ')));
  const watchlistGroups=groupedCards.map(({group,cards})=>({group,cards:cards.filter(card=>!card.includes('class="stock-position '))}));
  return '<section class="stock-page" data-stock-app>'+
-  '<header class="stock-page-heading"><div><h2>หุ้นที่ติดตาม</h2><div class="stock-page-sub">Stock Watchlist · ภาพรวมราคาหุ้นในรายการของคุณ</div></div><div class="stock-updated">'+(lastUpdate?"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · อัปเดตล่าสุด "+new Date(lastUpdate).toLocaleString(language==="en"?"en-US":"th-TH"):"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · ยังไม่มีข้อมูลราคา")+'</div></header>'+
+  '<header class="stock-page-heading"><div><h2>หุ้นที่ติดตาม</h2><div class="stock-page-sub">Stock Watchlist · ภาพรวมราคาหุ้นในรายการของคุณ</div></div><div class="stock-page-heading-actions"><button type="button" class="stock-portfolio-view" data-view-portfolio><span aria-hidden="true">↗</span> VIEW MY PORTFOLIO</button><div class="stock-updated">'+(lastUpdate?"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · อัปเดตล่าสุด "+new Date(lastUpdate).toLocaleString(language==="en"?"en-US":"th-TH"):"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · ยังไม่มีข้อมูลราคา")+'</div></div></header>'+
   '<div class="stock-panel-controls" aria-label="แสดงหรือซ่อนส่วนควบคุม">'+
    '<label><input type="checkbox" data-stock-panel-toggle="tools" '+(stockPanelVisibility.tools?"checked":"")+'><span>'+(language==="en"?"Stock tools":"เครื่องมือหุ้น")+'</span></label>'+
    '<label><input type="checkbox" data-stock-panel-toggle="queue" '+(stockPanelVisibility.queue?"checked":"")+'><span>'+(language==="en"?"Fetch queue":"ลำดับการดึงข้อมูล")+'</span></label>'+
@@ -225,7 +225,8 @@ function renderStockWindow(db,language="th"){
 function bindStockWindow(root,db,persist,toast,drawWindows,language="th"){
  const page=root.querySelector("[data-stock-app]");if(!page)return;ensure(db);if(stockDefaultsNeedSave){stockDefaultsNeedSave=false;persist();}
  page.addEventListener("click",event=>{
-  if(event.target.closest("[data-stock-trade-close]")){page.querySelector(".stock-trade-panel")?.remove();page.querySelector(".stock-trade-backdrop")?.remove();return;}
+  if(event.target.closest("if(event.target.closest('[data-view-portfolio]')){const section=page.querySelector('[data-stock-group-section="portfolio"]');if(section&&!section.hidden)section.scrollIntoView({behavior:"smooth",block:"start"});return;}
+   [data-stock-trade-close]")){page.querySelector(".stock-trade-panel")?.remove();page.querySelector(".stock-trade-backdrop")?.remove();return;}
   const position=event.target.closest("[data-stock-position]");
   if(position){openStockHistoryPanel(page,position.dataset.stockPosition,db,language,persist,toast);return;}
   const card=event.target.closest(".stock-mini-card");
