@@ -268,9 +268,9 @@ function bindStockWindow(root,db,persist,toast,drawWindows,language="th"){
   if(stockSort==="symbol")visible.sort((a,b)=>a.dataset.symbol.localeCompare(b.dataset.symbol));
   visible.forEach(card=>{const grid=page.querySelector('[data-stock-grid="'+card.dataset.group+'"]');if(grid)grid.appendChild(card)});
   cards.filter(card=>!visible.includes(card)).forEach(card=>card.hidden=true);
+  visible.forEach(card=>card.hidden=false);
   page.querySelectorAll("[data-stock-group-section]").forEach(section=>{const shown=[...section.querySelectorAll(".stock-mini-card")].some(card=>!card.hidden);section.hidden=!shown});
   const portfolioCount=page.querySelector("[data-portfolio-count]");if(portfolioCount){const count=visible.filter(card=>card.dataset.group==="portfolio").length;portfolioCount.textContent=language==="en"?count+" stocks":count+" หุ้น";}
-  visible.forEach(card=>card.hidden=false);
   const count=page.querySelector("[data-stock-count]");
   if(count)count.textContent=language==="en"?"Showing "+visible.length+" of "+cards.length+" stocks":"แสดง "+visible.length+" จาก "+cards.length+" รายการ";
  };
