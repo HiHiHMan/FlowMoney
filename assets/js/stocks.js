@@ -27,6 +27,31 @@ const STOCK_GROUPS=[
 ];
 
 const money=n=>Number.isFinite(Number(n))?"$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"—";
+const DEMO_POSITIONS={
+ MSFT:{quantity:20,averageCost:420,currentValue:7800},
+ AAPL:{quantity:10,averageCost:180,currentValue:2050},
+ NVDA:{quantity:8,averageCost:150,currentValue:1120}
+};
+function renderDemoPosition(symbol,language="th"){
+ const position=DEMO_POSITIONS[symbol];
+ if(!position||position.quantity<=0)return "";
+ const cost=position.quantity*position.averageCost;
+ const pnl=position.currentValue-cost;
+ const percent=cost>0?pnl/cost*100:0;
+ const positive=pnl>0,negative=pnl<0;
+ const tone=positive?"is-profit":negative?"is-loss":"is-even";
+ const labels=language==="en"
+  ?{count:"Shares / Avg. Cost",value:"Market Value",pnl:"Unrealized P/L",shares:"shares"}
+  :{count:"จำนวน / ต้นทุนเฉลี่ย",value:"มูลค่าปัจจุบัน",pnl:"กำไร / ขาดทุน",shares:"หุ้น"};
+ return '<section class="stock-position '+tone+'" aria-label="My Position demo">'+
+  '<div class="stock-position-heading"><b>MY POSITION</b><span>DEMO</span></div>'+
+  '<div class="stock-position-grid">'+
+   '<div class="stock-position-item"><small>'+labels.count+'</small><strong>'+number(position.quantity)+' '+labels.shares+' · '+money(position.averageCost)+'</strong></div>'+
+   '<div class="stock-position-item"><small>'+labels.value+'</small><strong>'+money(position.currentValue)+'</strong></div>'+
+   '<div class="stock-position-item"><small>'+labels.pnl+'</small><strong class="stock-position-result">'+(pnl>0?"+":"")+money(pnl)+'</strong><em>'+(percent>0?"+":"")+percent.toFixed(2)+'%</em></div>'+
+  '</div></section>';
+}
+
 const number=n=>Number(n||0).toLocaleString("en-US");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeSymbol=s=>String(s||"").trim().toUpperCase();
@@ -74,6 +99,7 @@ function renderStockWindow(db,language="th"){
    '<span class="stock-mini-watermark grade-'+grade.toLowerCase()+'" aria-hidden="true">'+grade+'</span><div class="stock-mini-head"><div class="stock-mini-identity"><div class="stock-mini-names"><b>'+esc(symbol)+'</b><small title="'+esc(q?.name||"")+'">'+esc(q?.name||"รอข้อมูลจาก API")+'</small><span class="stock-mini-volume">'+(hasQuote?compactVolume(q.volume):"—")+' vol</span></div></div><div class="stock-mini-quote"><strong class="'+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?money(close):"—")+'</strong><span class="stock-mini-change '+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?'<span class="stock-trend-icon '+(change>0?"is-up":change<0?"is-down":"is-flat")+'" aria-hidden="true">'+(change>0?"↗":change<0?"↘":"→")+'</span><span>'+(change>0?"+":"")+change.toFixed(2)+'%</span>':"รอข้อมูล")+'</span></div></div>'+
    '<div class="stock-mini-range"><div class="stock-mini-range-head"><span>ช่วงราคา 52 สัปดาห์</span><b>'+(hasQuote&&high>low?pct.toFixed(0)+"% ของช่วงราคา":"ไม่มีข้อมูลช่วงราคา")+'</b></div><div class="stock-mini-range-values"><span><small>ต่ำสุด</small><b>'+(hasQuote&&low>0?money(low):"—")+'</b></span><span><small>สูงสุด</small><b>'+(hasQuote&&high>0?money(high):"—")+'</b></span></div></div>'+
    '<div class="stock-mini-footer"><span>'+esc(q?.exchange||"—")+'</span><span>ราคาปิดก่อนหน้า <b>'+(hasQuote?money(q.previous_close):"—")+'</b></span></div>'+
+   renderDemoPosition(symbol,language)+
    '<label class="stock-dividend-toggle"><input type="checkbox" data-stock-dividend="'+esc(symbol)+'" '+(q?.paysDividend===true?"checked":"")+'><span>'+(language==="en"?"Pays dividends":"หุ้นนี้มีสถานะปันผล")+'</span></label>'+
   '</article>';
  })}));
