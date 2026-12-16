@@ -5915,3 +5915,10 @@ body[data-theme="light"] @media(max-width:760px){}
 /* Dashboard: keep the previous-month amount neutral, not expense red. */
 #app .dashboard-category-average-summary>small,
 #app .dashboard-category-average-summary>small *{color:var(--muted)!important}
+
+/* Dashboard category average: label on its own line, values beneath. */
+#app .dashboard-category-average-summary{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+#app .dashboard-category-average-summary>.dashboard-category-average-label{font-size:10px;font-weight:700;color:var(--text)}
+#app .dashboard-category-average-values{display:flex;align-items:baseline;gap:5px;min-width:0}
+#app .dashboard-category-average-values>strong{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#app .dashboard-category-average-values>small{font-size:10px;color:var(--muted)!important;white-space:nowrap}
