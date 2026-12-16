@@ -243,7 +243,7 @@ function translateText(value){
   [/^ตัวเลือก (.+)$/,"Options $1"],
   [/^รายการ: (.+)$/,"Item: $1"],
   [/^จำนวนเงิน: (.+)$/,"Amount: $1"],
-  [/^ประเภท: (.+)$/,"Type: $1"],
+  [/^ประเภท: (.+)$/,(match,type)=>"Type: "+translateText(type)],
   [/^หมวดหมู่: (.+)$/,"Category: $1"],
   [/^บัญชี: (.+)$/,"Account: $1"],
  ]:[
@@ -307,7 +307,7 @@ function translateText(value){
   [/^Options (.+)$/,"ตัวเลือก $1"],
   [/^Item: (.+)$/,"รายการ: $1"],
   [/^Amount: (.+)$/,"จำนวนเงิน: $1"],
-  [/^Type: (.+)$/,"ประเภท: $1"],
+  [/^Type: (.+)$/,(match,type)=>"ประเภท: "+translateText(type)],
   [/^Category: (.+)$/,"หมวดหมู่: $1"],
   [/^Account: (.+)$/,"บัญชี: $1"],
  ];
