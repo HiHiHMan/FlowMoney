@@ -5718,3 +5718,21 @@ body[data-theme="light"] @media(max-width:760px){}
  #app .stock-page .stock-trade-panel .stock-trade-body{padding:17px;gap:18px;}
  #app .stock-trade-panel form{gap:17px;}
 }
+
+
+/* Stock purchase history */
+#app .stock-trade-history{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);min-width:0}
+#app .stock-trade-history>b{display:block;margin-bottom:12px;font-size:13px}
+#app .stock-trade-history-list{display:flex;flex-direction:column;gap:8px}
+#app .stock-trade-history-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);min-width:0}
+#app .stock-trade-history-info{display:grid;gap:3px;min-width:0}
+#app .stock-trade-history-info strong{font-size:13px}
+#app .stock-trade-history-info small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+#app .stock-trade-history-info b{font-size:12px}
+#app .stock-trade-delete{border:1px solid #fb3649;color:#fb3649;background:transparent;padding:6px 10px;cursor:pointer}
+#app .stock-trade-delete[hidden]{display:none}
+#app .stock-trade-delete-confirm{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;font-size:12px}
+#app .stock-trade-delete-confirm[hidden]{display:none}
+#app .stock-trade-delete-confirm button{border:1px solid var(--line);background:transparent;color:inherit;padding:6px 9px;cursor:pointer}
+#app .stock-trade-delete-confirm button:last-child{border-color:#fb3649;color:#fb3649}
+#app .stock-trade-history-empty{margin:0;color:var(--muted);font-size:12px}
