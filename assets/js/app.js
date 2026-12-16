@@ -1004,7 +1004,7 @@ function showDialog(title,fields,onSave,item={}){
   if(kind==="select"){
    const opts=parts[1].split(",").map(o=>({value:o,label:o==="personal"?"ส่วนตัว":o==="business"?"ร้านค้า":o==="income"?"รายรับ":o==="expense"?"รายจ่าย":o==="transfer"?"โอนเงิน":o==="month"?"รายเดือน":o==="year"?"รายปี":o}));
    if(isTransactionForm&&k==="type")opts.unshift({value:"",label:"เลือกประเภท"});
-   const selectedValue=isAccount&&k==="type"&&item[k]==="หุ้น USD"?"USD":isAccount&&k==="type"&&item[k]==="หุ้น THB"?"THB":item[k];const control=formSelect(k,opts,selectedValue||(isTransactionForm&&k==="type"?"":opts[0]?.value));
+   const selectedValue=isAccount&&k==="type"&&["หุ้น USD","USD"].includes(item[k])?"Portfolio":isAccount&&k==="type"&&item[k]==="หุ้น THB"?"THB":item[k];const control=formSelect(k,opts,selectedValue||(isTransactionForm&&k==="type"?"":opts[0]?.value));
    return isAccount?'<label class="field account-form-field"><span>'+label+'</span>'+control+'<small>'+accountHelp[k][1]+'</small></label>':'<label class="field dialog-form-field"'+(k==="scope"?' data-transaction-field="scope"':"")+'><span>'+label+'</span>'+control+'<small>'+fieldHelp[k]+'</small></label>';
   }
   if(kind==="budget-category"){
