@@ -5431,3 +5431,10 @@ body[data-theme="light"] @media(max-width:760px){}
  border-radius:12px!important;
  background:var(--surface-soft,rgba(127,127,127,.07));
 }
+/* Align account balance to the card's right edge with balanced vertical spacing. */
+#app .window[data-window="accounts"] article.account-mini-card .account-balance-wrap{
+ align-self:flex-end;
+ justify-content:flex-end;
+ margin-top:4px;
+ text-align:right;
+}
