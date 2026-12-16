@@ -5839,3 +5839,6 @@ body[data-theme="light"] @media(max-width:760px){}
 .stock-fx-convert strong{margin-left:auto;color:#f0f6ff;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .stock-fx-source{display:none}
 @media(max-width:680px){.stock-fx-card{grid-template-columns:auto 1fr;gap:7px 10px;padding:8px 10px;width:100%}.stock-fx-info{grid-column:1}.stock-fx-rate{grid-column:2;justify-content:end}.stock-fx-convert{grid-column:1/-1}.stock-fx-convert input{width:72px}}
+
+/* Account icon option height */
+#app .account-icon-option{height:50px!important;}
