@@ -249,6 +249,12 @@ function renderStockWindow(db,language="th"){
  const watchlistGroups=groupedCards.map(({group,cards})=>({group,cards:cards.filter(card=>!card.includes('class="stock-position '))}));
  return '<section class="stock-page" data-stock-app>'+
   '<header class="stock-page-heading"><div><h2>หุ้นที่ติดตาม</h2><div class="stock-page-sub">Stock Watchlist · ภาพรวมราคาหุ้นในรายการของคุณ</div></div><div class="stock-page-heading-actions"><button type="button" class="stock-portfolio-view" data-view-portfolio><span aria-hidden="true">↗</span> VIEW MY PORTFOLIO</button><div class="stock-updated">'+(lastUpdate?"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · อัปเดตล่าสุด "+new Date(lastUpdate).toLocaleString(language==="en"?"en-US":"th-TH"):"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · ยังไม่มีข้อมูลราคา")+'</div></div></header>'+
+  '<section class="stock-fx-card" data-stock-fx>'+
+   '<div class="stock-fx-info"><span class="stock-fx-kicker">CURRENCY CONVERTER</span><b>USD <i>→</i> THB</b><small data-stock-fx-date>กำลังโหลดอัตราแลกเปลี่ยน…</small></div>'+
+   '<div class="stock-fx-rate"><small>1 USD =</small><strong data-stock-fx-rate>—</strong><span>THB</span></div>'+
+   '<label class="stock-fx-convert"><span>USD</span><input type="number" min="0" step="any" value="1" data-stock-fx-amount aria-label="Amount in USD"><i>≈</i><strong data-stock-fx-result>—</strong><span>THB</span></label>'+
+   '<span class="stock-fx-source">Source: Frankfurter API</span>'+
+  '</section>'+
   '<div data-stock-watchlist-content>'+
   '<div class="stock-panel-controls" aria-label="แสดงหรือซ่อนส่วนควบคุม">'+
    '<label><input type="checkbox" data-stock-panel-toggle="tools" '+(stockPanelVisibility.tools?"checked":"")+'><span>'+(language==="en"?"Stock tools":"เครื่องมือหุ้น")+'</span></label>'+
@@ -287,6 +293,34 @@ function bindStockWindow(root,db,persist,toast,drawWindows,language="th"){
    if(panel)panel.hidden=!input.checked;
   });
  });
+ const fxCard=page.querySelector("[data-stock-fx]");
+ if(fxCard){
+  const amountInput=fxCard.querySelector("[data-stock-fx-amount]");
+  const rateOutput=fxCard.querySelector("[data-stock-fx-rate]");
+  const resultOutput=fxCard.querySelector("[data-stock-fx-result]");
+  const dateOutput=fxCard.querySelector("[data-stock-fx-date]");
+  let exchangeRate=0;
+  const formatTHB=value=>new Intl.NumberFormat(language==="en"?"en-US":"th-TH",{minimumFractionDigits:2,maximumFractionDigits:2}).format(value);
+  const updateConversion=()=>{
+   const amount=Number(amountInput?.value);
+   resultOutput.textContent=exchangeRate>0&&Number.isFinite(amount)&&amount>=0?formatTHB(amount*exchangeRate):"—";
+  };
+  amountInput?.addEventListener("input",updateConversion);
+  fetch("https://api.frankfurter.dev/v2/rate/usd/thb",{headers:{Accept:"application/json"}})
+   .then(response=>{if(!response.ok)throw new Error("HTTP "+response.status);return response.json()})
+   .then(data=>{
+    const rate=Number(data?.rate);
+    if(!Number.isFinite(rate)||rate<=0)throw new Error("Invalid exchange rate");
+    exchangeRate=rate;rateOutput.textContent=formatTHB(rate);
+    dateOutput.textContent=(language==="en"?"Rate date: ":"วันที่อัตราแลกเปลี่ยน: ")+(data.date||"—");
+    updateConversion();
+   })
+   .catch(error=>{
+    console.warn("USD/THB rate could not be loaded:",error);
+    dateOutput.textContent=language==="en"?"Exchange rate unavailable":"โหลดอัตราแลกเปลี่ยนไม่สำเร็จ";
+    rateOutput.textContent="—";resultOutput.textContent="—";
+   });
+ }
  const keyInput=page.querySelector("[data-stock-key]");
  if(keyInput)keyInput.addEventListener("input",()=>{apiKey=keyInput.value.trim()});
  page.querySelectorAll("[data-stock-dividend]").forEach(input=>{
