@@ -5328,6 +5328,7 @@ body[data-theme="light"] @media(max-width:760px){}
  align-items:start;justify-content:start;gap:12px;
  width:100%;max-width:100%;min-width:0;
 }
+#app .window[data-window="accounts"] article.account-mini-card>.account-value{margin-bottom:auto;}
 #app .window[data-window="accounts"] article.account-mini-card{
  box-sizing:border-box;width:100%;max-width:250px;min-width:0;
  height:200px;min-height:200px;overflow:hidden;
