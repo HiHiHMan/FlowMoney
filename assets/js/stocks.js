@@ -7,6 +7,7 @@ let queueTotal=0;
 let queueCompleted=0;
 let queueBatch=0;
 let stockDefaultsNeedSave=false;
+const stockPanelVisibility={tools:true,queue:true,api:true};
 const BATCH_SIZE=7,MINUTE_MS=61000,DAILY_LIMIT=800;
 const INITIAL_SYMBOLS=["MSFT","AAPL","GOOGL","NVDA","META","AVGO","MU","AMZN","ORCL","JPM","DUOL","CART","ETOR","CRCL","ARM","NXT","CAVA","ODD","ONON","VIK","ANT","WWB","VVVV","MDRN","ASPE","BBTX","LYCA","CTY","AMRO","IAM","LLY","ISRG","BSX","ABT","GILD","CL","ULTA","ELF"];
 const LEGACY_SYMBOLS=["MSFT","GOOGL","AMZN","NVDA","JPM","V","LLY"];
@@ -76,7 +77,7 @@ function renderStockQueue(db){
   }).join("")+'</div></div>');
  }
  const percent=total?Math.round(queueCompleted/total*100):0;
- return '<section class="stock-queue-panel"><div class="stock-queue-heading"><div><b>ลำดับการดึงข้อมูล</b><small>ดึงทีละชุด · ชุดละ '+BATCH_SIZE+' หุ้น</small></div><span>'+queueCompleted+'/'+total+' หุ้น</span></div><div class="stock-queue-progress"><i style="width:'+percent+'%"></i></div><div class="stock-queue-meta"><span>'+percent+'% สำเร็จ</span><span>'+(queueBatch?"ชุด "+queueBatch:"ทั้งหมด "+Math.ceil(total/BATCH_SIZE)+" ชุด")+'</span></div><div class="stock-queue-batches">'+(groups.join("")||'<div class="stock-queue-empty">ยังไม่มีรายการในคิว</div>')+'</div></section>';
+ return '<section class="stock-queue-panel"'+(stockPanelVisibility.queue?"":" hidden")+'><div class="stock-queue-heading"><div><b>ลำดับการดึงข้อมูล</b><small>ดึงทีละชุด · ชุดละ '+BATCH_SIZE+' หุ้น</small></div><span>'+queueCompleted+'/'+total+' หุ้น</span></div><div class="stock-queue-progress"><i style="width:'+percent+'%"></i></div><div class="stock-queue-meta"><span>'+percent+'% สำเร็จ</span><span>'+(queueBatch?"ชุด "+queueBatch:"ทั้งหมด "+Math.ceil(total/BATCH_SIZE)+" ชุด")+'</span></div><div class="stock-queue-batches">'+(groups.join("")||'<div class="stock-queue-empty">ยังไม่มีรายการในคิว</div>')+'</div></section>';
 }
 function renderStockWindow(db,language="th"){
  ensure(db);
@@ -98,17 +99,34 @@ function renderStockWindow(db,language="th"){
  })}));
  return '<section class="stock-page" data-stock-app>'+
   '<header class="stock-page-heading"><div><h2>หุ้นที่ติดตาม</h2><div class="stock-page-sub">Stock Watchlist · ภาพรวมราคาหุ้นในรายการของคุณ</div></div><div class="stock-updated">'+(lastUpdate?"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · อัปเดตล่าสุด "+new Date(lastUpdate).toLocaleString(language==="en"?"en-US":"th-TH"):"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · ยังไม่มีข้อมูลราคา")+'</div></header>'+
-  '<section class="stock-api-panel"><div class="stock-api-head"><div><b>การเชื่อมต่อ API</b><small>ใส่ API Key เพื่อเริ่มดึงข้อมูล · ระบบจะไม่บันทึก API Key</small></div><span class="stock-sync-indicator '+(running?"is-running":"")+'">'+(running?"กำลังทำงาน":"พร้อมใช้งาน")+'</span></div>'+
+  '<div class="stock-panel-controls" aria-label="แสดงหรือซ่อนส่วนควบคุม">'+
+   '<button type="button" data-stock-panel-toggle="tools">'+(language==="en"?(stockPanelVisibility.tools?"Hide tools":"Show tools"):(stockPanelVisibility.tools?"ซ่อนเครื่องมือ":"แสดงเครื่องมือ"))+'</button>'+
+   '<button type="button" data-stock-panel-toggle="queue">'+(language==="en"?(stockPanelVisibility.queue?"Hide queue":"Show queue"):(stockPanelVisibility.queue?"ซ่อนลำดับการดึง":"แสดงลำดับการดึง"))+'</button>'+
+   '<button type="button" data-stock-panel-toggle="api">'+(language==="en"?(stockPanelVisibility.api?"Hide API":"Show API"):(stockPanelVisibility.api?"ซ่อน API":"แสดง API"))+'</button>'+
+  '</div>'+
+  '<section class="stock-api-panel"'+(stockPanelVisibility.api?"":" hidden")+''><div class="stock-api-head"><div><b>การเชื่อมต่อ API</b><small>ใส่ API Key เพื่อเริ่มดึงข้อมูล · ระบบจะไม่บันทึก API Key</small></div><span class="stock-sync-indicator '+(running?"is-running":"")+'">'+(running?"กำลังทำงาน":"พร้อมใช้งาน")+'</span></div>'+
   '<div class="stock-api-controls"><label class="stock-key-field"><span>API Key</span><input type="password" autocomplete="off" spellcheck="false" data-stock-key placeholder="วาง Twelve Data API Key ที่นี่" value="'+esc(apiKey)+'"></label><button type="button" class="btn primary" data-stock-refresh '+(running?"disabled":"")+'>'+(running?"กำลังดึงข้อมูล…":"↻ อัปเดตราคาทั้งหมด")+'</button></div>'+
   '<div class="stock-sync-status">'+esc(syncStatus)+(syncProgress?" · "+esc(syncProgress):"")+'</div><div class="stock-quota-track"><i style="width:'+Math.min(100,usage.credits/DAILY_LIMIT*100)+'%"></i></div><div class="stock-quota-meta"><span>โควตาวันนี้ '+number(usage.credits)+' / '+number(DAILY_LIMIT)+' Credits</span><span>ชุดละ '+BATCH_SIZE+' หุ้น · เว้น 61 วินาที</span></div></section>'+
   renderStockQueue(db)+
-  '<div class="stock-tools"><label class="stock-search"><span>⌕</span><input type="search" data-stock-search placeholder="ค้นหาชื่อหุ้น หรือ Symbol เช่น MSFT"></label><select data-stock-sort aria-label="เรียงลำดับหุ้น"><option value="default" '+(stockSort==="default"?"selected":"")+'>เรียงตามรายการ</option><option value="change" '+(stockSort==="change"?"selected":"")+'>เปอร์เซ็นต์เปลี่ยนแปลง</option><option value="price" '+(stockSort==="price"?"selected":"")+'>ราคาสูงไปต่ำ</option><option value="symbol" '+(stockSort==="symbol"?"selected":"")+'>ชื่อหุ้น A–Z</option></select></div>'+
+  '<div class="stock-tools"'+(stockPanelVisibility.tools?"":" hidden")+'><label class="stock-search"><span>⌕</span><input type="search" data-stock-search placeholder="ค้นหาชื่อหุ้น หรือ Symbol เช่น MSFT"></label><select data-stock-sort aria-label="เรียงลำดับหุ้น"><option value="default" '+(stockSort==="default"?"selected":"")+'>เรียงตามรายการ</option><option value="change" '+(stockSort==="change"?"selected":"")+'>เปอร์เซ็นต์เปลี่ยนแปลง</option><option value="price" '+(stockSort==="price"?"selected":"")+'>ราคาสูงไปต่ำ</option><option value="symbol" '+(stockSort==="symbol"?"selected":"")+'>ชื่อหุ้น A–Z</option></select></div>'+
   '<div class="stock-list-heading"><b>รายการหุ้น</b><span data-stock-count>แสดง '+symbols.length+' รายการ</span></div>'+
   groupedCards.map(({group,cards})=>'<section class="stock-group-section" data-stock-group-section="'+group.id+'"><header class="stock-group-heading"><div><b><span class="stock-group-letter">'+group.watermark+'</span>'+group.title+'</b><small>'+group.description+'</small></div><span>'+cards.length+' หุ้น</span></header><div class="stock-mini-grid" data-stock-grid="'+group.id+'">'+(cards.join("")||'<div class="stock-empty">ไม่มีหุ้นในกลุ่มนี้</div>')+'</div></section>').join("")+
   '<div class="stock-footnote">ราคาเป็น USD · ข้อมูลอ้างอิงจาก Twelve Data · การแบ่ง A/B/C เป็นการคัดกรองเบื้องต้นตามความมั่นคงของธุรกิจและระดับความเสี่ยง ไม่ใช่คำแนะนำซื้อขาย</div></section>';
 }
 function bindStockWindow(root,db,persist,toast,drawWindows,language="th"){
  const page=root.querySelector("[data-stock-app]");if(!page)return;ensure(db);if(stockDefaultsNeedSave){stockDefaultsNeedSave=false;persist();}
+ page.querySelectorAll("[data-stock-panel-toggle]").forEach(button=>{
+  button.addEventListener("click",()=>{
+   const key=button.dataset.stockPanelToggle;
+   if(!(key in stockPanelVisibility))return;
+   stockPanelVisibility[key]=!stockPanelVisibility[key];
+   const target=key==="tools"?".stock-tools":key==="queue"?".stock-queue-panel":".stock-api-panel";
+   const panel=page.querySelector(target);
+   if(panel)panel.hidden=!stockPanelVisibility[key];
+   const labels={tools:language==="en"?["Hide tools","Show tools"]:["ซ่อนเครื่องมือ","แสดงเครื่องมือ"],queue:language==="en"?["Hide queue","Show queue"]:["ซ่อนลำดับการดึง","แสดงลำดับการดึง"],api:language==="en"?["Hide API","Show API"]:["ซ่อน API","แสดง API"]};
+   button.textContent=labels[key][stockPanelVisibility[key]?0:1];
+  });
+ });
  const keyInput=page.querySelector("[data-stock-key]");
  if(keyInput)keyInput.addEventListener("input",()=>{apiKey=keyInput.value.trim()});
  page.querySelectorAll("[data-stock-dividend]").forEach(input=>{
