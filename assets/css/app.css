@@ -5842,3 +5842,44 @@ body[data-theme="light"] @media(max-width:760px){}
 
 /* Account icon option height */
 #app .account-icon-option{height:50px!important;}
+
+
+/* Refined manual purchase price field */
+#app .stock-trade-panel .stock-trade-price-field{
+ gap:7px;margin-top:0;padding:13px 14px 11px;
+ border:1px solid #2a4051;border-radius:13px;
+ background:linear-gradient(145deg,rgb(18 38 51 / 92%),rgb(10 24 35 / 96%));
+}
+#app .stock-trade-panel .stock-trade-price-field>label,
+#app .stock-trade-panel .stock-trade-price-field{color:#c8d7e2;}
+#app .stock-trade-panel .stock-trade-price-control{
+ display:flex;align-items:center;gap:10px;min-height:45px;
+ padding:0 12px;border:1px solid #344e60;border-radius:9px;
+ background:rgb(4 14 23 / 72%);
+ transition:border-color .18s,background .18s,box-shadow .18s;
+}
+#app .stock-trade-panel .stock-trade-price-control:focus-within{
+ border-color:#43c9a7;background:#091c27;
+ box-shadow:0 0 0 3px rgb(57 191 160 / 12%);
+}
+#app .stock-trade-panel .stock-trade-price-control>span{
+ color:#50d4b0;font-size:18px;font-weight:750;line-height:1;
+}
+#app .stock-trade-panel .stock-trade-price-control input{
+ flex:1;min-width:0;width:100%;padding:10px 0;border:0!important;
+ outline:0!important;background:transparent!important;box-shadow:none!important;
+ color:#f4fbff;font-family:inherit;font-size:21px;font-weight:750;
+ letter-spacing:-.35px;font-variant-numeric:tabular-nums;
+}
+#app .stock-trade-panel .stock-trade-price-control input::placeholder{color:#60798b;font-size:14px;font-weight:500;}
+#app .stock-trade-panel .stock-trade-price-field>small{
+ color:#718b9d;font-size:9px;font-weight:650;letter-spacing:.55px;text-transform:uppercase;
+}
+#app .stock-trade-panel .stock-trade-manual-price select{
+ width:100%;box-sizing:border-box;min-height:42px;padding:10px 12px;
+ border:1px solid #2b4053;border-radius:10px;background:#0e1b29;
+ color:#e5eff6;font:600 12px inherit;
+}
+#app .stock-trade-panel .stock-trade-manual-price select:focus{
+ outline:0;border-color:#39bfa0;box-shadow:0 0 0 3px rgb(57 191 160 / 10%);
+}
