@@ -225,8 +225,8 @@ function renderStockWindow(db,language="th"){
 function bindStockWindow(root,db,persist,toast,drawWindows,language="th"){
  const page=root.querySelector("[data-stock-app]");if(!page)return;ensure(db);if(stockDefaultsNeedSave){stockDefaultsNeedSave=false;persist();}
  page.addEventListener("click",event=>{
-  if(event.target.closest("if(event.target.closest('[data-view-portfolio]')){const section=page.querySelector('[data-stock-group-section="portfolio"]');if(section&&!section.hidden)section.scrollIntoView({behavior:"smooth",block:"start"});return;}
-   [data-stock-trade-close]")){page.querySelector(".stock-trade-panel")?.remove();page.querySelector(".stock-trade-backdrop")?.remove();return;}
+  if(event.target.closest("[data-view-portfolio]")){const section=page.querySelector('[data-stock-group-section="portfolio"]');if(section&&!section.hidden)section.scrollIntoView({behavior:"smooth",block:"start"});return;}
+  if(event.target.closest("[data-stock-trade-close]")){page.querySelector(".stock-trade-panel")?.remove();page.querySelector(".stock-trade-backdrop")?.remove();return;}
   const position=event.target.closest("[data-stock-position]");
   if(position){openStockHistoryPanel(page,position.dataset.stockPosition,db,language,persist,toast);return;}
   const card=event.target.closest(".stock-mini-card");
