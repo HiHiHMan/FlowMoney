@@ -100,9 +100,9 @@ function renderStockWindow(db,language="th"){
  return '<section class="stock-page" data-stock-app>'+
   '<header class="stock-page-heading"><div><h2>หุ้นที่ติดตาม</h2><div class="stock-page-sub">Stock Watchlist · ภาพรวมราคาหุ้นในรายการของคุณ</div></div><div class="stock-updated">'+(lastUpdate?"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · อัปเดตล่าสุด "+new Date(lastUpdate).toLocaleString(language==="en"?"en-US":"th-TH"):"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · ยังไม่มีข้อมูลราคา")+'</div></header>'+
   '<div class="stock-panel-controls" aria-label="แสดงหรือซ่อนส่วนควบคุม">'+
-   '<button type="button" data-stock-panel-toggle="tools">'+(language==="en"?(stockPanelVisibility.tools?"Hide tools":"Show tools"):(stockPanelVisibility.tools?"ซ่อนเครื่องมือ":"แสดงเครื่องมือ"))+'</button>'+
-   '<button type="button" data-stock-panel-toggle="queue">'+(language==="en"?(stockPanelVisibility.queue?"Hide queue":"Show queue"):(stockPanelVisibility.queue?"ซ่อนลำดับการดึง":"แสดงลำดับการดึง"))+'</button>'+
-   '<button type="button" data-stock-panel-toggle="api">'+(language==="en"?(stockPanelVisibility.api?"Hide API":"Show API"):(stockPanelVisibility.api?"ซ่อน API":"แสดง API"))+'</button>'+
+   '<label><input type="checkbox" data-stock-panel-toggle="tools" '+(stockPanelVisibility.tools?"checked":"")+'><span>'+(language==="en"?"Stock tools":"เครื่องมือหุ้น")+'</span></label>'+
+   '<label><input type="checkbox" data-stock-panel-toggle="queue" '+(stockPanelVisibility.queue?"checked":"")+'><span>'+(language==="en"?"Fetch queue":"ลำดับการดึงข้อมูล")+'</span></label>'+
+   '<label><input type="checkbox" data-stock-panel-toggle="api" '+(stockPanelVisibility.api?"checked":"")+'><span>'+(language==="en"?"API connection":"การเชื่อมต่อ API")+'</span></label>'+
   '</div>'+
   '<section class="stock-api-panel"'+(stockPanelVisibility.api?"":" hidden")+'><div class="stock-api-head"><div><b>การเชื่อมต่อ API</b><small>ใส่ API Key เพื่อเริ่มดึงข้อมูล · ระบบจะไม่บันทึก API Key</small></div><span class="stock-sync-indicator '+(running?"is-running":"")+'">'+(running?"กำลังทำงาน":"พร้อมใช้งาน")+'</span></div>'+
   '<div class="stock-api-controls"><label class="stock-key-field"><span>API Key</span><input type="password" autocomplete="off" spellcheck="false" data-stock-key placeholder="วาง Twelve Data API Key ที่นี่" value="'+esc(apiKey)+'"></label><button type="button" class="btn primary" data-stock-refresh '+(running?"disabled":"")+'>'+(running?"กำลังดึงข้อมูล…":"↻ อัปเดตราคาทั้งหมด")+'</button></div>'+
@@ -115,16 +115,14 @@ function renderStockWindow(db,language="th"){
 }
 function bindStockWindow(root,db,persist,toast,drawWindows,language="th"){
  const page=root.querySelector("[data-stock-app]");if(!page)return;ensure(db);if(stockDefaultsNeedSave){stockDefaultsNeedSave=false;persist();}
- page.querySelectorAll("[data-stock-panel-toggle]").forEach(button=>{
-  button.addEventListener("click",()=>{
-   const key=button.dataset.stockPanelToggle;
+ page.querySelectorAll("[data-stock-panel-toggle]").forEach(input=>{
+  input.addEventListener("change",()=>{
+   const key=input.dataset.stockPanelToggle;
    if(!(key in stockPanelVisibility))return;
-   stockPanelVisibility[key]=!stockPanelVisibility[key];
+   stockPanelVisibility[key]=input.checked;
    const target=key==="tools"?".stock-tools":key==="queue"?".stock-queue-panel":".stock-api-panel";
    const panel=page.querySelector(target);
-   if(panel)panel.hidden=!stockPanelVisibility[key];
-   const labels={tools:language==="en"?["Hide tools","Show tools"]:["ซ่อนเครื่องมือ","แสดงเครื่องมือ"],queue:language==="en"?["Hide queue","Show queue"]:["ซ่อนลำดับการดึง","แสดงลำดับการดึง"],api:language==="en"?["Hide API","Show API"]:["ซ่อน API","แสดง API"]};
-   button.textContent=labels[key][stockPanelVisibility[key]?0:1];
+   if(panel)panel.hidden=!input.checked;
   });
  });
  const keyInput=page.querySelector("[data-stock-key]");
