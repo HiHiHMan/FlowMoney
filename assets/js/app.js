@@ -455,17 +455,36 @@ function updateClockLanguage(){
  if(today)today.textContent=new Intl.DateTimeFormat(locale,{dateStyle:"medium"}).format(now);
  if(clock)clock.textContent=new Intl.DateTimeFormat(locale,{hour:"2-digit",minute:"2-digit"}).format(now);
 }
+const languageTextState=new WeakMap(),languageAttributeState=new WeakMap();
+let languageTitleState=null;
 function applyLanguage(root=document){
  const language=uiLanguage==="en"?"en":"th";
- const dictionary=languageDictionary();
  const languageOptions=$("#language-toggle")?.querySelectorAll('input[name="language"]');languageOptions?.forEach(input=>{input.checked=input.value===language});const languageGroup=$("#language-toggle");if(languageGroup)languageGroup.setAttribute("aria-label",language==="en"?"Language":"ภาษา");
  document.documentElement.lang=language;
- document.title=translateText(document.title);
+ const title=document.title;
+ if(!languageTitleState||title!==languageTitleState.rendered)languageTitleState={source:title,rendered:title};
+ const translatedTitle=translateText(languageTitleState.source);
+ if(title!==translatedTitle)document.title=translatedTitle;
+ languageTitleState.rendered=translatedTitle;
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
- for(const node of nodes){const raw=node.nodeValue;const translated=raw.split("\n").map(part=>{const trimmed=part.trim();return trimmed?part.replace(trimmed,translateText(trimmed)):part}).join("\n");if(translated!==raw)node.nodeValue=translated;}
+ for(const node of nodes){
+  const raw=node.nodeValue;
+  let state=languageTextState.get(node);
+  if(!state||raw!==state.rendered)state={source:raw,rendered:raw};
+  const translated=state.source.split("\\n").map(part=>{const trimmed=part.trim();return trimmed?part.replace(trimmed,translateText(trimmed)):part}).join("\\n");
+  if(translated!==raw)node.nodeValue=translated;
+  state.rendered=translated;languageTextState.set(node,state);
+ }
  const attrs=["placeholder","title","aria-label","alt"];
- root.querySelectorAll?.("*").forEach(el=>attrs.forEach(attr=>{const value=el.getAttribute(attr);if(value){const translated=translateText(value);if(translated!==value)el.setAttribute(attr,translated)}}));
+ root.querySelectorAll?.("*").forEach(el=>attrs.forEach(attr=>{
+  const value=el.getAttribute(attr);if(!value)return;
+  let states=languageAttributeState.get(el);if(!states){states={};languageAttributeState.set(el,states);}
+  let state=states[attr];if(!state||value!==state.rendered)state={source:value,rendered:value};
+  const translated=translateText(state.source);
+  if(translated!==value)el.setAttribute(attr,translated);
+  state.rendered=translated;states[attr]=state;
+ }));
 }
 const money=n=>"฿ "+new Intl.NumberFormat(dateLocale(),{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n)||0);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
