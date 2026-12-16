@@ -5604,3 +5604,12 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .stock-page .stock-position{
  border-radius:14px!important;
 }
+
+
+/* Stock panel visibility controls. */
+#app .stock-page .stock-panel-controls{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:0 0 12px;}
+#app .stock-page .stock-panel-controls button{appearance:none;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--muted);padding:6px 10px;font:inherit;font-size:10px;line-height:1.3;cursor:pointer;}
+#app .stock-page .stock-panel-controls button:hover{color:var(--text);border-color:rgba(125,166,197,.45);}
+#app .stock-page .stock-tools[hidden],
+#app .stock-page .stock-queue-panel[hidden],
+#app .stock-page .stock-api-panel[hidden]{display:none!important;}
