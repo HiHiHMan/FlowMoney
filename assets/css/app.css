@@ -5647,3 +5647,32 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .stock-trade-panel .stock-trade-submit{padding:13px;border:0;border-radius:8px;background:#0f9f79;color:#fff;font:inherit;font-weight:700;cursor:pointer;}
 #app .stock-trade-panel .stock-trade-submit:disabled{opacity:.55;cursor:wait;}
 @media(max-width:520px){#app .stock-page .stock-trade-panel{width:100vw;border-left:0;}#app .stock-page .stock-trade-panel .stock-trade-body{padding:16px;}}
+
+
+/* Refined stock purchase panel matching the purchase summary layout. */
+#app .stock-trade-panel .stock-trade-head{align-items:flex-end;}
+#app .stock-trade-panel .stock-trade-head small{display:block;color:#22c58b;font-size:10px;font-weight:800;letter-spacing:1.6px;}
+#app .stock-trade-panel .stock-trade-head h3{font-size:20px;font-weight:700;}
+#app .stock-trade-panel .stock-trade-market{gap:7px;padding:18px;border-color:rgb(34 197 139 / 25%);}
+#app .stock-trade-panel .stock-trade-market strong{font-size:34px;line-height:1.15;color:#f8fafc;}
+#app .stock-trade-panel .stock-trade-market span{font-size:10px;}
+#app .stock-trade-panel .stock-trade-quantity-label>small{font-size:10px;color:var(--muted);}
+#app .stock-trade-panel .stock-trade-quantity-input{display:flex;align-items:center;gap:10px;}
+#app .stock-trade-panel .stock-trade-quantity-input input{flex:1;min-width:0;font-size:16px;font-weight:700;}
+#app .stock-trade-panel .stock-trade-quantity-input>span{font-size:12px;color:var(--muted);font-weight:700;}
+#app .stock-trade-panel .stock-trade-price-mode{grid-template-columns:1fr 1fr;align-items:stretch;}
+#app .stock-trade-panel .stock-trade-price-option{min-width:0;align-items:flex-start!important;padding:13px!important;gap:0!important;transition:border-color .15s,background .15s;}
+#app .stock-trade-panel .stock-trade-price-option>input{margin:2px 7px 0 0;flex:0 0 auto;}
+#app .stock-trade-panel .stock-trade-price-option>span{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px;}
+#app .stock-trade-panel .stock-trade-price-option b{font-size:11px;color:var(--text);}
+#app .stock-trade-panel .stock-trade-price-option strong{font-size:17px;line-height:1.2;color:var(--text);font-variant-numeric:tabular-nums;}
+#app .stock-trade-panel .stock-trade-price-option small{font-size:9px;color:var(--muted);}
+#app .stock-trade-panel .stock-trade-price-option.is-selected{border-color:#14b8a6;background:rgb(20 184 166 / 9%);}
+#app .stock-trade-panel .stock-trade-summary{display:flex;flex-direction:column;gap:13px;padding:16px;border:1px solid var(--line);border-radius:10px;}
+#app .stock-trade-panel .stock-trade-summary>b{font-size:12px;color:var(--text);}
+#app .stock-trade-panel .stock-trade-summary>div{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+#app .stock-trade-panel .stock-trade-summary>div>span{font-size:10px;color:var(--muted);}
+#app .stock-trade-panel .stock-trade-summary>div>strong{font-size:12px;font-weight:650;font-variant-numeric:tabular-nums;text-align:right;}
+#app .stock-trade-panel .stock-trade-summary .stock-trade-summary-total{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding-top:12px;border-top:1px solid var(--line);}
+#app .stock-trade-panel .stock-trade-summary .stock-trade-summary-total>strong{font-size:28px;color:#5ee0bd;line-height:1.2;}
+#app .stock-trade-panel .stock-trade-total{display:none;}
