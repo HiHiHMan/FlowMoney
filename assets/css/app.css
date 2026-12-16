@@ -128,8 +128,7 @@
 .window-head:active{cursor:grabbing}
 .resize-handle{touch-action:none;pointer-events:auto}
 
-/* Project visual rule: square corners only, no rounded UI */
-*:not(.stock-position):not(.stock-portfolio-hero):not(.theme-radio):not(.theme-radio *):not(.ai-launcher),*:not(.stock-position):not(.stock-portfolio-hero):not(.theme-radio):not(.theme-radio *)::before,*:not(.stock-position):not(.stock-portfolio-hero):not(.theme-radio):not(.theme-radio *)::after{border-radius:0!important}
+/* Removed global border-radius reset: component-specific radii now apply normally. */
 
 
 /* AI Chat keeps its normal rounded visual style; workspace remains square */
