@@ -183,14 +183,17 @@ function renderStockWindow(db,language="th"){
   const low=Number(q?.fifty_two_week?.low),high=Number(q?.fifty_two_week?.high),close=Number(q?.close);
   const pct=low>0&&high>low&&hasQuote?Math.max(0,Math.min(100,(close-low)/(high-low)*100)):0;
   const compactVolume=n=>Number(n||0)>=1e6?(Number(n)/1e6).toFixed(1)+"M":number(n);
-  return '<article class="stock-mini-card '+(hasQuote?(change>0?"is-up":change<0?"is-down":"is-flat"):"is-wait")+'" data-symbol="'+esc(symbol)+'" data-group="'+group.id+'" data-grade="'+grade+'" data-name="'+esc(q?.name||"") +'" data-change="'+(hasQuote?change:0)+'" data-price="'+(hasQuote?close:0)+'">'+
+  const positionHtml=renderStockPosition(symbol,db.stockPositions?.[symbol],q,language);
+  return '<article class="stock-mini-card '+(hasQuote?(change>0?"is-up":change<0?"is-down":"is-flat"):"is-wait")+'" data-symbol="'+esc(symbol)+'" data-group="'+(positionHtml?"portfolio":group.id)+'" data-grade="'+grade+'" data-name="'+esc(q?.name||"") +'" data-change="'+(hasQuote?change:0)+'" data-price="'+(hasQuote?close:0)+'">'+
    '<span class="stock-mini-watermark grade-'+grade.toLowerCase()+'" aria-hidden="true">'+grade+'</span><div class="stock-mini-head"><div class="stock-mini-identity"><div class="stock-mini-names"><b>'+esc(symbol)+'</b><small title="'+esc(q?.name||"")+'">'+esc(q?.name||"รอข้อมูลจาก API")+'</small><span class="stock-mini-volume">'+(hasQuote?compactVolume(q.volume):"—")+' vol</span></div></div><div class="stock-mini-quote"><strong class="'+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?money(close):"—")+'</strong><span class="stock-mini-change '+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?'<span class="stock-trend-icon '+(change>0?"is-up":change<0?"is-down":"is-flat")+'" aria-hidden="true">'+(change>0?"↗":change<0?"↘":"→")+'</span><span>'+(change>0?"+":"")+change.toFixed(2)+'%</span>':"รอข้อมูล")+'</span></div></div>'+
    '<div class="stock-mini-range"><div class="stock-mini-range-head"><span>ช่วงราคา 52 สัปดาห์</span><b>'+(hasQuote&&high>low?pct.toFixed(0)+"% ของช่วงราคา":"ไม่มีข้อมูลช่วงราคา")+'</b></div><div class="stock-mini-range-values"><span><small>ต่ำสุด</small><b>'+(hasQuote&&low>0?money(low):"—")+'</b></span><span><small>สูงสุด</small><b>'+(hasQuote&&high>0?money(high):"—")+'</b></span></div></div>'+
    '<div class="stock-mini-footer"><span>'+esc(q?.exchange||"—")+'</span><span>ราคาปิดก่อนหน้า <b>'+(hasQuote?money(q.previous_close):"—")+'</b></span></div>'+
-   renderStockPosition(symbol,db.stockPositions?.[symbol],q,language)+
+   positionHtml+
    '<label class="stock-dividend-toggle"><input type="checkbox" data-stock-dividend="'+esc(symbol)+'" '+(q?.paysDividend===true?"checked":"")+'><span>'+(language==="en"?"Pays dividends":"หุ้นนี้มีสถานะปันผล")+'</span></label>'+
   '</article>';
  })}));
+ const portfolioCards=groupedCards.flatMap(({cards})=>cards.filter(card=>card.includes('class="stock-position ')));
+ const watchlistGroups=groupedCards.map(({group,cards})=>({group,cards:cards.filter(card=>!card.includes('class="stock-position '))}));
  return '<section class="stock-page" data-stock-app>'+
   '<header class="stock-page-heading"><div><h2>หุ้นที่ติดตาม</h2><div class="stock-page-sub">Stock Watchlist · ภาพรวมราคาหุ้นในรายการของคุณ</div></div><div class="stock-updated">'+(lastUpdate?"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · อัปเดตล่าสุด "+new Date(lastUpdate).toLocaleString(language==="en"?"en-US":"th-TH"):"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · ยังไม่มีข้อมูลราคา")+'</div></header>'+
   '<div class="stock-panel-controls" aria-label="แสดงหรือซ่อนส่วนควบคุม">'+
@@ -204,7 +207,8 @@ function renderStockWindow(db,language="th"){
   renderStockQueue(db)+
   '<div class="stock-tools"'+(stockPanelVisibility.tools?"":" hidden")+'><label class="stock-search"><span>⌕</span><input type="search" data-stock-search placeholder="ค้นหาชื่อหุ้น หรือ Symbol เช่น MSFT"></label><select data-stock-sort aria-label="เรียงลำดับหุ้น"><option value="default" '+(stockSort==="default"?"selected":"")+'>เรียงตามรายการ</option><option value="change" '+(stockSort==="change"?"selected":"")+'>เปอร์เซ็นต์เปลี่ยนแปลง</option><option value="price" '+(stockSort==="price"?"selected":"")+'>ราคาสูงไปต่ำ</option><option value="symbol" '+(stockSort==="symbol"?"selected":"")+'>ชื่อหุ้น A–Z</option></select></div>'+
   '<div class="stock-list-heading"><b>รายการหุ้น</b><span data-stock-count>แสดง '+symbols.length+' รายการ</span></div>'+
-  groupedCards.map(({group,cards})=>'<section class="stock-group-section" data-stock-group-section="'+group.id+'"><header class="stock-group-heading"><div><b><span class="stock-group-letter">'+group.watermark+'</span>'+group.title+'</b><small>'+group.description+'</small></div><span>'+cards.length+' หุ้น</span></header><div class="stock-mini-grid" data-stock-grid="'+group.id+'">'+(cards.join("")||'<div class="stock-empty">ไม่มีหุ้นในกลุ่มนี้</div>')+'</div></section>').join("")+
+  '<section class="stock-group-section stock-portfolio-section" data-stock-group-section="portfolio"'+(portfolioCards.length?"":" hidden")+'><header class="stock-group-heading"><div><b><span class="stock-group-letter">OWN</span>My Portfolio</b><small>หุ้นที่คุณซื้อและถือครองอยู่</small></div><span data-portfolio-count>'+portfolioCards.length+' หุ้น</span></header><div class="stock-mini-grid" data-stock-grid="portfolio">'+(portfolioCards.join("")||'<div class="stock-empty">ยังไม่มีหุ้นที่ซื้อ</div>')+'</div></section>'+
+  watchlistGroups.map(({group,cards})=>'<section class="stock-group-section" data-stock-group-section="'+group.id+'"><header class="stock-group-heading"><div><b><span class="stock-group-letter">'+group.watermark+'</span>'+group.title+'</b><small>'+group.description+'</small></div><span>'+cards.length+' หุ้น</span></header><div class="stock-mini-grid" data-stock-grid="'+group.id+'">'+(cards.join("")||'<div class="stock-empty">ไม่มีหุ้นในกลุ่มนี้</div>')+'</div></section>').join("")+
   '<div class="stock-footnote">ราคาเป็น USD · ข้อมูลอ้างอิงจาก Twelve Data · การแบ่ง A/B/C เป็นการคัดกรองเบื้องต้นตามความมั่นคงของธุรกิจและระดับความเสี่ยง ไม่ใช่คำแนะนำซื้อขาย</div></section>';
 }
 function bindStockWindow(root,db,persist,toast,drawWindows,language="th"){
@@ -254,6 +258,7 @@ function bindStockWindow(root,db,persist,toast,drawWindows,language="th"){
   visible.forEach(card=>{const grid=page.querySelector('[data-stock-grid="'+card.dataset.group+'"]');if(grid)grid.appendChild(card)});
   cards.filter(card=>!visible.includes(card)).forEach(card=>card.hidden=true);
   page.querySelectorAll("[data-stock-group-section]").forEach(section=>{const shown=[...section.querySelectorAll(".stock-mini-card")].some(card=>!card.hidden);section.hidden=!shown});
+  const portfolioCount=page.querySelector("[data-portfolio-count]");if(portfolioCount){const count=visible.filter(card=>card.dataset.group==="portfolio").length;portfolioCount.textContent=language==="en"?count+" stocks":count+" หุ้น";}
   visible.forEach(card=>card.hidden=false);
   const count=page.querySelector("[data-stock-count]");
   if(count)count.textContent=language==="en"?"Showing "+visible.length+" of "+cards.length+" stocks":"แสดง "+visible.length+" จาก "+cards.length+" รายการ";
