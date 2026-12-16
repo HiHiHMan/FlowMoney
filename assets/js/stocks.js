@@ -7,7 +7,15 @@ let queueTotal=0;
 let queueCompleted=0;
 let queueBatch=0;
 let stockDefaultsNeedSave=false;
-const stockPanelVisibility={tools:true,queue:true,api:true};
+const STOCK_PANEL_CACHE_KEY="flowmoney.stockPanelVisibility";
+function loadStockPanelVisibility(){
+ const defaults={tools:true,queue:true,api:true};
+ try{
+  const saved=JSON.parse(localStorage.getItem(STOCK_PANEL_CACHE_KEY)||"null");
+  return saved&&typeof saved==="object"?{...defaults,...Object.fromEntries(Object.entries(saved).filter(([key,value])=>key in defaults&&typeof value==="boolean"))}:defaults;
+ }catch{return defaults;}
+}
+const stockPanelVisibility=loadStockPanelVisibility();
 const BATCH_SIZE=7,MINUTE_MS=61000,DAILY_LIMIT=800;
 const INITIAL_SYMBOLS=["MSFT","AAPL","GOOGL","NVDA","META","AVGO","MU","AMZN","ORCL","JPM","DUOL","CART","ETOR","CRCL","ARM","NXT","CAVA","ODD","ONON","VIK","ANT","WWB","VVVV","MDRN","ASPE","BBTX","LYCA","CTY","AMRO","IAM","LLY","ISRG","BSX","ABT","GILD","CL","ULTA","ELF"];
 const LEGACY_SYMBOLS=["MSFT","GOOGL","AMZN","NVDA","JPM","V","LLY"];
@@ -120,6 +128,7 @@ function bindStockWindow(root,db,persist,toast,drawWindows,language="th"){
    const key=input.dataset.stockPanelToggle;
    if(!(key in stockPanelVisibility))return;
    stockPanelVisibility[key]=input.checked;
+   try{localStorage.setItem(STOCK_PANEL_CACHE_KEY,JSON.stringify(stockPanelVisibility));}catch(error){console.warn("Stock panel preferences could not be cached:",error);}
    const target=key==="tools"?".stock-tools":key==="queue"?".stock-queue-panel":".stock-api-panel";
    const panel=page.querySelector(target);
    if(panel)panel.hidden=!input.checked;
