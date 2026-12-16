@@ -1,4 +1,4 @@
-import {renderStockWindow,bindStockWindow} from "./stocks.js?v=20261216-01";
+import {renderStockWindow,bindStockWindow} from "./stocks.js?v=20261216-02";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const translations={
  "ภาพรวม":"Overview","ภาพรวมการเงิน":"Financial Overview","ธุรกรรม":"Transactions","จัดการหมวดหมู่":"Manage Categories","Priority":"Priority","งบประมาณ":"Budgets","บัญชี":"Accounts","หนี้สิน":"Debts","การเงินร้านค้า":"Business Finance","ร้านค้า":"Shop","คำนวณภาษี":"Tax Calculator",
@@ -165,10 +165,10 @@ Object.assign(translations,{
  "ไปยังหน้า":"Go to page",
  "ยังไม่มีบัญชีในหน้า Accounts":"No accounts on the Accounts page",
  "บันทึกสำเร็จ":"Saved successfully",
- "52W RANGE":"52-week range",
- "LOW":"Low",
- "HIGH":"High",
- "Prev. close":"Previous close",
+ "ช่วงราคา 52 สัปดาห์":"52-week range",
+ "ต่ำสุด":"Low",
+ "สูงสุด":"High",
+ "ราคาปิดก่อนหน้า":"Previous close",
 });
 
 function languageDictionary(){
@@ -328,7 +328,7 @@ function applyLanguage(root=document){
  document.title=translateText(document.title);
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
- for(const node of nodes){const raw=node.nodeValue,trimmed=raw.trim();const translated=translateText(trimmed);if(translated!==trimmed)node.nodeValue=raw.replace(trimmed,translated);}
+ for(const node of nodes){const raw=node.nodeValue;const translated=raw.split("\\n").map(part=>{const trimmed=part.trim();return trimmed?part.replace(trimmed,translateText(trimmed)):part}).join("\\n");if(translated!==raw)node.nodeValue=translated;}
  const attrs=["placeholder","title","aria-label","alt"];
  root.querySelectorAll?.("*").forEach(el=>attrs.forEach(attr=>{const value=el.getAttribute(attr);if(value){const translated=translateText(value);if(translated!==value)el.setAttribute(attr,translated)}}));
 }
