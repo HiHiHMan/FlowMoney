@@ -89,7 +89,7 @@ function stockTradePanel(symbol,db,language="th"){
   '<div class="stock-trade-body">'+'<form data-stock-buy-form><label class="stock-trade-quantity-label">'+(isEn?"Quantity":"จำนวนหุ้น")+'<small>Quantity (ควอนทิตี)</small><div class="stock-trade-quantity-input"><input name="quantity" type="number" min="0.000001" step="any" required value="1"><span>Shs.</span></div></label>'+
   '<label class="stock-trade-manual-price">'+(isEn?"Purchase price per share":"ราคาซื้อต่อหุ้น")+'<input name="price" type="number" min="0.000001" step="any" required value="'+(market>0?String(market):"")+'" placeholder="'+(isEn?"Current price":"ราคาปัจจุบัน")+'"></label>'+
   '<section class="stock-trade-summary"><b>'+(isEn?"Purchase summary":"สรุปรายการซื้อ")+'</b><div><span>'+(isEn?"Quantity":"จำนวนหุ้น")+'</span><strong data-stock-summary-quantity>1 Shs.</strong></div><div><span>'+(isEn?"Price per share":"ราคาซื้อต่อหุ้น")+'</span><strong data-stock-summary-price>'+money(market)+'</strong></div><div class="stock-trade-summary-total"><span>'+(isEn?"Total purchase":"ยอดซื้อรวม")+'</span><strong data-stock-buy-total>—</strong></div></section>'+
-  '<button class="stock-trade-submit" type="submit">'+(isEn?"Confirm buy":"ยืนยันการซื้อ")+' '+esc(symbol)+'</button></form>+'</div></aside>';
+  '<button class="stock-trade-submit" type="submit">'+(isEn?"Confirm buy":"ยืนยันการซื้อ")+' '+esc(symbol)+'</button></form></div></aside>';
 }
 function openStockHistoryPanel(page,symbol,db,language,persist,toast){
  activeStockSymbol=safeSymbol(symbol);
