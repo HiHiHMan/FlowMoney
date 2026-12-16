@@ -5736,3 +5736,11 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .stock-trade-delete-confirm button{border:1px solid var(--line);background:transparent;color:inherit;padding:6px 9px;cursor:pointer}
 #app .stock-trade-delete-confirm button:last-child{border-color:#fb3649;color:#fb3649}
 #app .stock-trade-history-empty{margin:0;color:var(--muted);font-size:12px}
+
+/* Purchase history opens independently from the buy drawer. */
+#app .stock-page .stock-position{cursor:pointer;transition:border-color .16s,filter .16s;}
+#app .stock-page .stock-position:hover{border-color:#3d6475;filter:brightness(1.08);}
+#app .stock-page .stock-position:focus-visible{outline:2px solid #39bfa0;outline-offset:3px;}
+#app .stock-page .stock-history-panel .stock-trade-history{margin:0;padding:0;border:0;}
+#app .stock-page .stock-history-panel .stock-trade-history>b{font-size:14px;margin-bottom:14px;}
+#app .stock-page .stock-history-panel .stock-trade-history-item{padding:13px;}
