@@ -2615,7 +2615,7 @@ body[data-theme="light"] #app .budget-progress{background:#e6ebe8}
  transition:width .3s ease;
 }
 #app .debt-progress-meta{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:10px;color:var(--muted)}
-#app .debt-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+#app .debt-details{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 #app .debt-details>div{display:flex;flex-direction:column;gap:4px;min-width:0}
 #app .debt-details small{font-size:10px;color:var(--muted)}
 #app .debt-details b{font-size:12px;font-weight:650;overflow-wrap:anywhere}
