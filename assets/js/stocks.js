@@ -71,6 +71,57 @@ function quotePosition(q){
  return low>0&&high>low&&Number.isFinite(close)?Math.max(0,Math.min(100,(close-low)/(high-low)*100)):0;
 }
 let stockSort="default";
+
+let activeStockSymbol="";
+function stockTradePanel(symbol,db,language="th"){
+ const quote=db.stockQuotes?.[symbol]||{},market=Number(quote.close)||0;
+ const isEn=language==="en";
+ return '<div class="stock-trade-backdrop" data-stock-trade-close></div><aside class="stock-trade-panel" role="dialog" aria-modal="true" aria-label="Buy stock">'+
+  '<header class="stock-trade-head"><div><small>'+(isEn?"TRADE STOCK":"ซื้อขายหุ้น")+'</small><h3>'+esc(symbol)+'</h3></div><button type="button" data-stock-trade-close aria-label="Close">×</button></header>'+
+  '<div class="stock-trade-body"><div class="stock-trade-market"><small>'+(isEn?"Market price":"ราคาตลาดปัจจุบัน")+'</small><strong>'+money(market)+'</strong><span>'+(quote.name?esc(quote.name):"")+'</span></div>'+
+  '<form data-stock-buy-form><label>'+(isEn?"Quantity (Shs.)":"จำนวนหุ้น (Shs.)")+'<input name="quantity" type="number" min="0.000001" step="any" required placeholder="เช่น 100"></label>'+
+  '<fieldset><legend>'+(isEn?"Purchase price":"ราคาซื้อ")+'</legend><div class="stock-trade-price-mode"><label><input type="radio" name="priceMode" value="market" checked><span>'+(isEn?"Market price":"ราคาตลาด")+'</span></label><label><input type="radio" name="priceMode" value="manual"><span>'+(isEn?"Custom price":"กำหนดเอง")+'</span></label></div>'+
+  '<label class="stock-trade-manual-price" hidden>'+(isEn?"Price per share":"ราคาซื้อต่อหุ้น")+'<input name="price" type="number" min="0.000001" step="any" placeholder="0.00"></label></fieldset>'+
+  '<div class="stock-trade-total"><small>'+(isEn?"Estimated total":"ยอดซื้อรวม")+'</small><strong data-stock-buy-total>—</strong></div>'+
+  '<button class="stock-trade-submit" type="submit">'+(isEn?"Confirm buy":"ยืนยันการซื้อ")+' '+esc(symbol)+'</button></form></div></aside>';
+}
+function openStockTradePanel(page,symbol,db,language){
+ activeStockSymbol=safeSymbol(symbol);
+ page.querySelector(".stock-trade-backdrop")?.remove();page.querySelector(".stock-trade-panel")?.remove();
+ page.insertAdjacentHTML("beforeend",stockTradePanel(activeStockSymbol,db,language));
+ const panel=page.querySelector(".stock-trade-panel"),form=panel?.querySelector("[data-stock-buy-form]");
+ if(!panel||!form)return;
+ const qty=form.elements.quantity,price=form.elements.price,mode=[...form.elements.priceMode];
+ const market=Number(db.stockQuotes?.[activeStockSymbol]?.close)||0;
+ const update=()=>{const manual=mode.find(item=>item.checked)?.value==="manual";panel.querySelector(".stock-trade-manual-price").hidden=!manual;const unit=manual?Number(price.value):market;panel.querySelector("[data-stock-buy-total]").textContent=Number(qty.value)>0&&unit>0?money(Number(qty.value)*unit):"—";};
+ form.addEventListener("input",update);form.addEventListener("change",update);
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const quantity=Number(qty.value),manual=mode.find(item=>item.checked)?.value==="manual",unitPrice=manual?Number(price.value):market;
+  if(!Number.isFinite(quantity)||quantity<=0||!Number.isFinite(unitPrice)||unitPrice<=0){toast(language==="en"?"Enter a valid quantity and price":"กรุณาระบุจำนวนหุ้นและราคาซื้อให้ถูกต้อง");return;}
+  const previous=db.stockPositions?.[activeStockSymbol]||{quantity:0,totalCost:0,averageCost:0};
+  const oldQty=Math.max(0,Number(previous.quantity)||0),oldCost=Math.max(0,Number(previous.totalCost)||oldQty*(Number(previous.averageCost)||0));
+  const nextQty=oldQty+quantity,nextCost=oldCost+quantity*unitPrice;
+  const position={quantity:nextQty,totalCost:nextCost,averageCost:nextCost/nextQty,updatedAt:new Date().toISOString()};
+  const tradeId="buy_"+Date.now()+"_"+Math.random().toString(36).slice(2,8);
+  const trade={id:tradeId,symbol:activeStockSymbol,type:"buy",quantity,price:unitPrice,total:quantity*unitPrice,priceMode:manual?"manual":"market",createdAt:new Date().toISOString()};
+  const trades={...(db.stockTrades||{}),[activeStockSymbol]:{...(db.stockTrades?.[activeStockSymbol]||{}),[tradeId]:trade}};
+  const saveButton=form.querySelector("button[type=submit]");saveButton.disabled=true;
+  const saved=await persist({stockPositions:{[activeStockSymbol]:position},stockTrades:trades});
+  if(saved){db.stockPositions={...(db.stockPositions||{}),[activeStockSymbol]:position};db.stockTrades=trades;toast(language==="en"?"Purchase saved":"บันทึกการซื้อหุ้นแล้ว");page.querySelector(".stock-trade-panel")?.remove();page.querySelector(".stock-trade-backdrop")?.remove();drawStockPositionInCard(page,activeStockSymbol,db,language);}
+  else saveButton.disabled=false;
+ });
+ update();
+}
+function drawStockPositionInCard(page,symbol,db,language){
+ const card=page.querySelector('.stock-mini-card[data-symbol="'+symbol+'"]');
+ if(!card)return;
+ const old=card.querySelector(".stock-position");old?.remove();
+ const quote=db.stockQuotes?.[symbol],html=renderStockPosition(symbol,db.stockPositions?.[symbol],quote,language);
+ const toggle=card.querySelector(".stock-dividend-toggle");
+ if(html)toggle?.insertAdjacentHTML("beforebegin",html);
+}
+
 function renderStockQueue(db){
  const symbols=db.stockWatchlist||[],total=symbols.length,groups=[];
  for(let i=0;i<symbols.length;i+=BATCH_SIZE){
@@ -123,6 +174,12 @@ function renderStockWindow(db,language="th"){
 }
 function bindStockWindow(root,db,persist,toast,drawWindows,language="th"){
  const page=root.querySelector("[data-stock-app]");if(!page)return;ensure(db);if(stockDefaultsNeedSave){stockDefaultsNeedSave=false;persist();}
+ page.addEventListener("click",event=>{
+  if(event.target.closest("[data-stock-trade-close]")){page.querySelector(".stock-trade-panel")?.remove();page.querySelector(".stock-trade-backdrop")?.remove();return;}
+  const card=event.target.closest(".stock-mini-card");
+  if(!card||event.target.closest("input,button,label,a,select,textarea")||!page.contains(card))return;
+  openStockTradePanel(page,card.dataset.symbol,db,language);
+ });
  page.querySelectorAll("[data-stock-panel-toggle]").forEach(input=>{
   input.addEventListener("change",()=>{
    const key=input.dataset.stockPanelToggle;
