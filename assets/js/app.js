@@ -994,7 +994,7 @@ function showDialog(title,fields,onSave,item={}){
   }
   if(kind==="account-icon"){
    const selected=item[k]||"landmark";
-   return '<div class="field account-icon-field"><div class="account-icon-heading"><span>'+label+'</span><small>เลือกสัญลักษณ์ที่สื่อถึงบัญชีนี้</small></div><input type="hidden" name="'+k+'" value="'+selected+'"><div class="account-icon-options">'+accountIconChoices.map(([key,name])=>'<button type="button" class="account-icon-option '+(selected===key?"is-selected":"")+'" data-icon-choice="'+key+'" aria-label="'+name+'">'+accountIconSvg(key)+'<small>'+name+'</small><i aria-hidden="true">✓</i></button>').join("")+'</div></div>';
+   return '<div class="field account-icon-field"><div class="account-icon-heading"><span>'+label+'</span><small>เลือกสัญลักษณ์ที่สื่อถึงบัญชีนี้</small></div><input type="hidden" name="'+k+'" value="'+selected+'"><div class="account-icon-options">'+accountIconChoices.map(([key,name])=>'<button type="button" class="account-icon-option '+(selected===key?"is-selected":"")+'" data-icon-choice="'+key+'" aria-label="'+name+'">'+accountIconSvg(key)+'<i aria-hidden="true">✓</i></button>').join("")+'</div></div>';
   }
   if(kind==="account-select"||kind==="account-select-from"||kind==="account-select-to"){const choices=db.accounts.filter(account=>account.scope!=="stocks").map(account=>({value:account.id,label:account.name}));const selected=item[k]||(k==="fromAccountId"?item.accountId:"")||choices[0]?.value||"";return '<label class="field dialog-form-field" data-transaction-field="'+k+'"><span>'+label+'</span>'+formSelect(k,choices,selected)+'<small>เลือกบัญชีที่เกี่ยวข้องกับรายการนี้</small></label>'}
   if(kind==="subcategory"){
