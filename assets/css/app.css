@@ -5487,3 +5487,28 @@ body[data-theme="light"] @media(max-width:760px){}
   overflow:hidden!important;
   flex:none!important;
 }
+
+
+/* Keep both credit figures in one row with space between them. */
+#app .window[data-window="accounts"] .account-credit-summary>.account-credit-available-group{
+ grid-column:1 / -1!important;
+ display:flex!important;
+ flex-direction:row!important;
+ align-items:flex-start!important;
+ justify-content:space-between!important;
+ gap:12px!important;
+ width:100%!important;
+ min-width:0!important;
+ box-sizing:border-box!important;
+}
+#app .window[data-window="accounts"] .account-credit-summary>.account-credit-available-group>.account-credit-available{
+ display:flex!important;
+ flex:0 1 auto!important;
+ flex-direction:column!important;
+ align-items:flex-start!important;
+ justify-content:flex-start!important;
+ margin:0!important;
+ padding:0!important;
+ border:0!important;
+ text-align:left!important;
+}
