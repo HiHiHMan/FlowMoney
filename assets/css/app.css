@@ -5768,8 +5768,11 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .stock-page .stock-portfolio-value>small,#app .stock-page .stock-portfolio-metrics small{font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:700}
 #app .stock-page .stock-portfolio-value>strong{font-size:clamp(30px,5vw,42px);line-height:1.1;letter-spacing:-1px;color:var(--text);font-variant-numeric:tabular-nums}
 #app .stock-page .stock-portfolio-return{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
-#app .stock-page .stock-portfolio-return b{font-size:19px;color:#22c58b}
-#app .stock-page .stock-portfolio-return span{font-size:12px;color:#22c58b;font-weight:700}
+#app .stock-page .stock-portfolio-return b{font-size:19px}
+#app .stock-page .stock-portfolio-return span{font-size:12px;font-weight:700}
+#app .stock-page .stock-portfolio-return .is-profit,#app .stock-page .stock-portfolio-metrics strong.is-profit{color:#22c58b}
+#app .stock-page .stock-portfolio-return .is-loss,#app .stock-page .stock-portfolio-metrics strong.is-loss{color:#fb5362}
+#app .stock-page .stock-portfolio-return .is-even,#app .stock-page .stock-portfolio-metrics strong.is-even{color:var(--text)}
 #app .stock-page .stock-portfolio-return small{font-size:10px;color:var(--muted)}
 #app .stock-page .stock-portfolio-metrics{display:flex;flex-direction:column;justify-content:center;gap:20px;padding-left:20px;border-left:1px solid rgba(135,166,180,.18)}
 #app .stock-page .stock-portfolio-metrics>div{display:flex;flex-direction:column;gap:7px}
