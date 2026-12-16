@@ -45,7 +45,7 @@ function renderStockPosition(symbol,position,quote,language="th"){
  const labels=language==="en"
   ?{count:"Shs. / Avg. Cost",value:"Market Value",pnl:"Unrealized P/L",shares:"Shs."}
   :{count:"จำนวน / ต้นทุนเฉลี่ย",value:"มูลค่าปัจจุบัน",pnl:"กำไร / ขาดทุน",shares:"หุ้น"};
- return '<section class="stock-position '+tone+'" aria-label="My Position">'+
+ return '<section class="stock-position '+tone+'" role="button" tabindex="0" data-stock-position="' + esc(symbol) + '" aria-label="Purchase history for ' + esc(symbol) + '">'+
   '<div class="stock-position-heading"><b>MY POSITION</b></div>'+
   '<div class="stock-position-grid">'+
    '<div class="stock-position-item"><small>'+labels.count+'</small><strong>'+number(quantity)+' '+labels.shares+' · '+money(averageCost)+'</strong></div>'+
@@ -89,7 +89,36 @@ function stockTradePanel(symbol,db,language="th"){
   '<div class="stock-trade-body">'+'<form data-stock-buy-form><label class="stock-trade-quantity-label">'+(isEn?"Quantity":"จำนวนหุ้น")+'<small>Quantity (ควอนทิตี)</small><div class="stock-trade-quantity-input"><input name="quantity" type="number" min="0.000001" step="any" required value="1"><span>Shs.</span></div></label>'+
   '<label class="stock-trade-manual-price">'+(isEn?"Purchase price per share":"ราคาซื้อต่อหุ้น")+'<input name="price" type="number" min="0.000001" step="any" required value="'+(market>0?String(market):"")+'" placeholder="'+(isEn?"Current price":"ราคาปัจจุบัน")+'"></label>'+
   '<section class="stock-trade-summary"><b>'+(isEn?"Purchase summary":"สรุปรายการซื้อ")+'</b><div><span>'+(isEn?"Quantity":"จำนวนหุ้น")+'</span><strong data-stock-summary-quantity>1 Shs.</strong></div><div><span>'+(isEn?"Price per share":"ราคาซื้อต่อหุ้น")+'</span><strong data-stock-summary-price>'+money(market)+'</strong></div><div class="stock-trade-summary-total"><span>'+(isEn?"Total purchase":"ยอดซื้อรวม")+'</span><strong data-stock-buy-total>—</strong></div></section>'+
-  '<button class="stock-trade-submit" type="submit">'+(isEn?"Confirm buy":"ยืนยันการซื้อ")+' '+esc(symbol)+'</button></form>'+renderStockTradeHistory(symbol,db,language)+'</div></aside>';
+  '<button class="stock-trade-submit" type="submit">'+(isEn?"Confirm buy":"ยืนยันการซื้อ")+' '+esc(symbol)+'</button></form>+'</div></aside>';
+}
+function openStockHistoryPanel(page,symbol,db,language,persist,toast){
+ activeStockSymbol=safeSymbol(symbol);
+ page.querySelector(".stock-trade-backdrop")?.remove();page.querySelector(".stock-trade-panel")?.remove();
+ const isEn=language==="en";
+ page.insertAdjacentHTML("beforeend",'<div class="stock-trade-backdrop" data-stock-trade-close></div><aside class="stock-trade-panel stock-history-panel" role="dialog" aria-modal="true" aria-label="Purchase history"><header class="stock-trade-head"><div><small>MY POSITION</small><h3>'+esc(activeStockSymbol)+'</h3></div><button type="button" data-stock-trade-close aria-label="Close">×</button></header><div class="stock-trade-body">'+renderStockTradeHistory(activeStockSymbol,db,language)+'</div></aside>');
+ const panel=page.querySelector(".stock-history-panel");if(!panel)return;
+ panel.addEventListener("click",async event=>{
+  const removeButton=event.target.closest("[data-trade-delete]");
+  if(removeButton){const item=removeButton.closest("[data-trade-item]");const confirmBox=item?.querySelector("[data-trade-confirm]");if(confirmBox)confirmBox.hidden=false;removeButton.hidden=true;return;}
+  if(event.target.closest("[data-trade-cancel]")){const item=event.target.closest("[data-trade-item]");item?.querySelector("[data-trade-confirm]")?.setAttribute("hidden","");const remove=item?.querySelector("[data-trade-delete]");if(remove)remove.hidden=false;return;}
+  const confirmDelete=event.target.closest("[data-trade-confirm-delete]");if(!confirmDelete)return;
+  const tradeId=confirmDelete.dataset.tradeConfirmDelete,existing={...(db.stockTrades?.[activeStockSymbol]||{})};
+  if(!existing[tradeId])return;
+  delete existing[tradeId];
+  const remaining=Object.values(existing).filter(trade=>trade&&trade.type==="buy");
+  const quantity=remaining.reduce((sum,trade)=>sum+(Number(trade.quantity)||0),0);
+  const totalCost=remaining.reduce((sum,trade)=>sum+(Number(trade.total)||((Number(trade.quantity)||0)*(Number(trade.price)||0))),0);
+  const position=quantity>0?{quantity,totalCost,averageCost:totalCost/quantity,updatedAt:new Date().toISOString()}:null;
+  const trades={...(db.stockTrades||{}),[activeStockSymbol]:Object.keys(existing).length?existing:null};
+  confirmDelete.disabled=true;
+  const saved=await persist({stockPositions:{[activeStockSymbol]:position},stockTrades:trades});
+  if(saved){
+   db.stockTrades=trades;db.stockPositions={...(db.stockPositions||{})};if(position)db.stockPositions[activeStockSymbol]=position;else delete db.stockPositions[activeStockSymbol];
+   panel.querySelector(".stock-trade-history")?.remove();panel.querySelector(".stock-trade-body")?.insertAdjacentHTML("beforeend",renderStockTradeHistory(activeStockSymbol,db,language));
+   drawStockPositionInCard(page,activeStockSymbol,db,language);
+   toast(isEn?"Purchase deleted":"ลบรายการซื้อแล้ว");
+  }else confirmDelete.disabled=false;
+ });
 }
 function openStockTradePanel(page,symbol,db,language,persist,toast){
  activeStockSymbol=safeSymbol(symbol);
@@ -97,28 +126,7 @@ function openStockTradePanel(page,symbol,db,language,persist,toast){
  page.insertAdjacentHTML("beforeend",stockTradePanel(activeStockSymbol,db,language));
  const panel=page.querySelector(".stock-trade-panel"),form=panel?.querySelector("[data-stock-buy-form]");
  if(!panel||!form)return;
- panel.addEventListener("click",async event=>{
-  const removeButton=event.target.closest("[data-trade-delete]");
-  if(removeButton){const item=removeButton.closest("[data-trade-item]");const confirmBox=item?.querySelector("[data-trade-confirm]");if(confirmBox)confirmBox.hidden=false;removeButton.hidden=true;return;}
-  if(event.target.closest("[data-trade-cancel]")){const item=event.target.closest("[data-trade-item]");item?.querySelector("[data-trade-confirm]")?.setAttribute("hidden","");const remove=item?.querySelector("[data-trade-delete]");if(remove)remove.hidden=false;return;}
-  const confirmDelete=event.target.closest("[data-trade-confirm-delete]");if(!confirmDelete)return;
-  const tradeId=confirmDelete.dataset.tradeConfirmDelete,symbol=activeStockSymbol,existing={...(db.stockTrades?.[symbol]||{})};
-  if(!existing[tradeId])return;
-  delete existing[tradeId];
-  const remaining=Object.values(existing).filter(trade=>trade&&trade.type==="buy");
-  const quantity=remaining.reduce((sum,trade)=>sum+(Number(trade.quantity)||0),0);
-  const totalCost=remaining.reduce((sum,trade)=>sum+(Number(trade.total)||((Number(trade.quantity)||0)*(Number(trade.price)||0))),0);
-  const position=quantity>0?{quantity,totalCost,averageCost:totalCost/quantity,updatedAt:new Date().toISOString()}:null;
-  const trades={...(db.stockTrades||{}),[symbol]:Object.keys(existing).length?existing:null};
-  confirmDelete.disabled=true;
-  const saved=await persist({stockPositions:{[symbol]:position},stockTrades:trades});
-  if(saved){
-   db.stockTrades=trades;db.stockPositions={...(db.stockPositions||{})};if(position)db.stockPositions[symbol]=position;else delete db.stockPositions[symbol];
-   panel.querySelector(".stock-trade-history")?.remove();form.insertAdjacentHTML("afterend",renderStockTradeHistory(symbol,db,language));
-   drawStockPositionInCard(page,symbol,db,language);
-   toast(language==="en"?"Purchase deleted":"ลบรายการซื้อแล้ว");
-  }else confirmDelete.disabled=false;
- });
+
  const qty=form.elements.quantity,price=form.elements.price;
  const update=()=>{const unit=Number(price.value),quantity=Number(qty.value),validQty=Number.isFinite(quantity)&&quantity>0,validPrice=Number.isFinite(unit)&&unit>0;panel.querySelector("[data-stock-summary-quantity]").textContent=validQty?number(quantity)+" Shs.":"—";panel.querySelector("[data-stock-summary-price]").textContent=validPrice?money(unit):"—";panel.querySelector("[data-stock-buy-total]").textContent=validQty&&validPrice?money(quantity*unit):"—";};
  form.addEventListener("input",update);form.addEventListener("change",update);
@@ -203,6 +211,8 @@ function bindStockWindow(root,db,persist,toast,drawWindows,language="th"){
  const page=root.querySelector("[data-stock-app]");if(!page)return;ensure(db);if(stockDefaultsNeedSave){stockDefaultsNeedSave=false;persist();}
  page.addEventListener("click",event=>{
   if(event.target.closest("[data-stock-trade-close]")){page.querySelector(".stock-trade-panel")?.remove();page.querySelector(".stock-trade-backdrop")?.remove();return;}
+  const position=event.target.closest("[data-stock-position]");
+  if(position){openStockHistoryPanel(page,position.dataset.stockPosition,db,language,persist,toast);return;}
   const card=event.target.closest(".stock-mini-card");
   if(!card||event.target.closest("input,button,label,a,select,textarea")||!page.contains(card))return;
   openStockTradePanel(page,card.dataset.symbol,db,language,persist,toast);
