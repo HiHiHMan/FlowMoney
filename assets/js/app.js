@@ -306,6 +306,20 @@ Object.assign(translations,{
  "บันทึกสำเร็จ":"Saved successfully",
 });
 
+
+Object.assign(translations,{
+ "ช่วงราคาหุ้น":"Stock Price Range",
+ "ช่วงราคา หุ้น":"Stock Price Range",
+ "วงเงินรวม":"Total Credit Limit",
+ "วงเงินคงเหลือ":"Available Credit",
+ "คงเหลือ":"Remaining",
+ "ใช้ไป":"Used",
+ "กำหนดช่วงเวลาและติดตามรายจ่ายตามงบที่ตั้งไว้":"Set a time period and track expenses against your budget",
+ "ภาพรวมรายรับ ต้นทุน และกำไรจากรายการธุรกิจ":"Overview of business income, costs, and profit",
+ "คำนวณยอดหนี้จากธุรกรรมในหมวดหนี้สินและหัวข้อย่อยที่เชื่อมโยงกัน":"Calculate debt balances from transactions in the linked debt category and subcategories",
+ "เลือกได้หลายบัญชี · หากไม่เลือก ระบบจะยังไม่จำกัดบัญชีของหมวดหมู่นี้":"You can select multiple accounts · If none are selected, this category will not be restricted to specific accounts",
+});
+
 function languageDictionary(){
  const language=uiLanguage;
  return language==="en"?translations:Object.fromEntries(Object.entries(translations).map(([thai,english])=>[english,thai]));
