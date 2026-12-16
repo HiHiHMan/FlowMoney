@@ -83,10 +83,10 @@ function renderStockTradeHistory(symbol,db,language="th"){
 }
 function stockTradePanel(symbol,db,language="th"){
  const quote=db.stockQuotes?.[symbol]||{},market=Number(quote.close)||0;
- const isEn=language==="en";
+ const isEn=language==="en",stockAccounts=(db.accounts||[]).filter(account=>account.scope==="stocks");
  return '<div class="stock-trade-backdrop" data-stock-trade-close></div><aside class="stock-trade-panel" role="dialog" aria-modal="true" aria-label="Buy stock">'+
   '<header class="stock-trade-head"><div><small>BUY</small><h3>'+esc(symbol)+'</h3></div><button type="button" data-stock-trade-close aria-label="Close">×</button></header>'+
-  '<div class="stock-trade-body">'+'<form data-stock-buy-form><label class="stock-trade-quantity-label">'+(isEn?"Quantity":"จำนวนหุ้น")+'<small>Quantity (ควอนทิตี)</small><div class="stock-trade-quantity-input"><input name="quantity" type="number" min="0.000001" step="any" required value="1"><span>Shs.</span></div></label>'+
+  '<div class="stock-trade-body">'+'<form data-stock-buy-form><label class="stock-trade-manual-price">(isEn?"Payment account":"บัญชีที่ใช้ซื้อหุ้น")<select name="accountId" required>'+stockAccounts.map(account=>'<option value="'+esc(account.id)+'">'+esc(account.name)+'</option>').join("")+'</select></label><label class="stock-trade-quantity-label">'+(isEn?"Quantity":"จำนวนหุ้น")+'<small>Quantity (ควอนทิตี)</small><div class="stock-trade-quantity-input"><input name="quantity" type="number" min="0.000001" step="any" required value="1"><span>Shs.</span></div></label>'+
   '<label class="stock-trade-manual-price">'+(isEn?"Purchase price per share":"ราคาซื้อต่อหุ้น")+'<input name="price" type="number" min="0.000001" step="any" required value="'+(market>0?String(market):"")+'" placeholder="'+(isEn?"Current price":"ราคาปัจจุบัน")+'"></label>'+
   '<section class="stock-trade-summary"><b>'+(isEn?"Purchase summary":"สรุปรายการซื้อ")+'</b><div><span>'+(isEn?"Quantity":"จำนวนหุ้น")+'</span><strong data-stock-summary-quantity>1 Shs.</strong></div><div><span>'+(isEn?"Price per share":"ราคาซื้อต่อหุ้น")+'</span><strong data-stock-summary-price>'+money(market)+'</strong></div><div class="stock-trade-summary-total"><span>'+(isEn?"Total purchase":"ยอดซื้อรวม")+'</span><strong data-stock-buy-total>—</strong></div></section>'+
   '<button class="stock-trade-submit" type="submit">'+(isEn?"Confirm buy":"ยืนยันการซื้อ")+' '+esc(symbol)+'</button></form></div></aside>';
@@ -132,14 +132,14 @@ function openStockTradePanel(page,symbol,db,language,persist,toast){
  form.addEventListener("input",update);form.addEventListener("change",update);
  form.addEventListener("submit",async event=>{
   event.preventDefault();
-  const quantity=Number(qty.value),unitPrice=Number(price.value);
+  const quantity=Number(qty.value),unitPrice=Number(price.value),accountId=String(form.elements.accountId?.value||"");if(!accountId){toast(language==="en"?"Create a stock account first":"กรุณาสร้างบัญชีหุ้นก่อนซื้อ");return;}
   if(!Number.isFinite(quantity)||quantity<=0||!Number.isFinite(unitPrice)||unitPrice<=0){toast(language==="en"?"Enter a valid quantity and price":"กรุณาระบุจำนวนหุ้นและราคาซื้อให้ถูกต้อง");return;}
   const previous=db.stockPositions?.[activeStockSymbol]||{quantity:0,totalCost:0,averageCost:0};
   const oldQty=Math.max(0,Number(previous.quantity)||0),oldCost=Math.max(0,Number(previous.totalCost)||oldQty*(Number(previous.averageCost)||0));
   const nextQty=oldQty+quantity,nextCost=oldCost+quantity*unitPrice;
   const position={quantity:nextQty,totalCost:nextCost,averageCost:nextCost/nextQty,updatedAt:new Date().toISOString()};
   const tradeId="buy_"+Date.now()+"_"+Math.random().toString(36).slice(2,8);
-  const trade={id:tradeId,symbol:activeStockSymbol,type:"buy",quantity,price:unitPrice,total:quantity*unitPrice,createdAt:new Date().toISOString()};
+  const trade={id:tradeId,symbol:activeStockSymbol,type:"buy",quantity,price:unitPrice,total:quantity*unitPrice,accountId,createdAt:new Date().toISOString()};
   const trades={...(db.stockTrades||{}),[activeStockSymbol]:{...(db.stockTrades?.[activeStockSymbol]||{}),[tradeId]:trade}};
   const saveButton=form.querySelector("button[type=submit]");saveButton.disabled=true;
   const saved=await persist({stockPositions:{[activeStockSymbol]:position},stockTrades:trades});
