@@ -1454,6 +1454,7 @@ function serializeRootData(value){
  output.stockWatchlist=Array.isArray(value.stockWatchlist)?value.stockWatchlist:[];
  output.stockQuotes=value.stockQuotes&&typeof value.stockQuotes==="object"?value.stockQuotes:{};
  output.stockPositions=value.stockPositions&&typeof value.stockPositions==="object"?value.stockPositions:{};
+ output.stockTrades=value.stockTrades&&typeof value.stockTrades==="object"?value.stockTrades:{};
  output.stockUsage=value.stockUsage&&typeof value.stockUsage==="object"?value.stockUsage:{date:new Date().toISOString().slice(0,10),credits:0};
  output.chatMatches=value.chatMatches&&typeof value.chatMatches==="object"?value.chatMatches:{};
  for(const key of ["taxSettings","taxSettingsByAccount","taxClassifications","taxSelectedYear","taxSelectedAccount","financialSelectedYear"])if(value[key]!==undefined)output[key]=value[key];
