@@ -5460,3 +5460,12 @@ body[data-theme="light"] @media(max-width:760px){}
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
+
+
+/* Align available credit amount to the far right of the account card. */
+#app .window[data-window="accounts"] .account-credit-summary>div.account-credit-available{
+  align-self:flex-end!important;
+  justify-content:flex-end!important;
+  margin-left:auto!important;
+  text-align:right!important;
+}
