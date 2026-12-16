@@ -74,6 +74,7 @@ function renderStockWindow(db,language="th"){
    '<span class="stock-mini-watermark grade-'+grade.toLowerCase()+'" aria-hidden="true">'+grade+'</span><div class="stock-mini-head"><div class="stock-mini-identity"><div class="stock-mini-names"><b>'+esc(symbol)+'</b><small title="'+esc(q?.name||"")+'">'+esc(q?.name||"รอข้อมูลจาก API")+'</small><span class="stock-mini-volume">'+(hasQuote?compactVolume(q.volume):"—")+' vol</span></div></div><div class="stock-mini-quote"><strong class="'+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?money(close):"—")+'</strong><span class="stock-mini-change '+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?'<span class="stock-trend-icon '+(change>0?"is-up":change<0?"is-down":"is-flat")+'" aria-hidden="true">'+(change>0?"↗":change<0?"↘":"→")+'</span><span>'+(change>0?"+":"")+change.toFixed(2)+'%</span>':"รอข้อมูล")+'</span></div></div>'+
    '<div class="stock-mini-range"><div class="stock-mini-range-head"><span>ช่วงราคา 52 สัปดาห์</span><b>'+(hasQuote&&high>low?pct.toFixed(0)+"% ของช่วงราคา":"ไม่มีข้อมูลช่วงราคา")+'</b></div><div class="stock-mini-range-values"><span><small>ต่ำสุด</small><b>'+(hasQuote&&low>0?money(low):"—")+'</b></span><span><small>สูงสุด</small><b>'+(hasQuote&&high>0?money(high):"—")+'</b></span></div></div>'+
    '<div class="stock-mini-footer"><span>'+esc(q?.exchange||"—")+'</span><span>ราคาปิดก่อนหน้า <b>'+(hasQuote?money(q.previous_close):"—")+'</b></span></div>'+
+   '<label class="stock-dividend-toggle"><input type="checkbox" data-stock-dividend="'+esc(symbol)+'" '+(q?.paysDividend===true?"checked":"")+'><span>'+(language==="en"?"Pays dividends":"หุ้นนี้มีสถานะปันผล")+'</span></label>'+
   '</article>';
  })}));
  return '<section class="stock-page" data-stock-app>'+
@@ -91,6 +92,18 @@ function bindStockWindow(root,db,persist,toast,drawWindows,language="th"){
  const page=root.querySelector("[data-stock-app]");if(!page)return;ensure(db);if(stockDefaultsNeedSave){stockDefaultsNeedSave=false;persist();}
  const keyInput=page.querySelector("[data-stock-key]");
  if(keyInput)keyInput.addEventListener("input",()=>{apiKey=keyInput.value.trim()});
+ page.querySelectorAll("[data-stock-dividend]").forEach(input=>{
+  input.addEventListener("change",async()=>{
+   const symbol=safeSymbol(input.dataset.stockDividend);
+   const previous=db.stockQuotes[symbol]||{};
+   const updated={...previous,paysDividend:input.checked};
+   input.disabled=true;
+   const saved=await persist({stockQuotes:{[symbol]:updated}});
+   if(saved)db.stockQuotes[symbol]=updated;
+   else input.checked=previous.paysDividend===true;
+   input.disabled=false;
+  });
+ });
  const search=page.querySelector("[data-stock-search]");
  const sort=page.querySelector("[data-stock-sort]");
  const filterCards=()=>{
