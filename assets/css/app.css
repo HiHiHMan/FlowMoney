@@ -129,7 +129,7 @@
 .resize-handle{touch-action:none;pointer-events:auto}
 
 /* Project visual rule: square corners only, no rounded UI */
-*,*::before,*::after{border-radius:0!important}
+*:not(.stock-position),*:not(.stock-position)::before,*:not(.stock-position)::after{border-radius:0!important}
 
 
 /* AI Chat keeps its normal rounded visual style; workspace remains square */
