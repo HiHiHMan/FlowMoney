@@ -5438,3 +5438,10 @@ body[data-theme="light"] @media(max-width:760px){}
  margin-top:15px;
  text-align:right;
 }
+
+
+/* Align available credit amount to the far left. */
+.account-credit-summary>div.account-credit-available{
+  justify-content:flex-start!important;
+  text-align:left!important;
+}
