@@ -1,4 +1,4 @@
-import {renderStockWindow,bindStockWindow} from "./stocks.js?v=20261215-23";
+import {renderStockWindow,bindStockWindow} from "./stocks.js?v=20261216-01";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const translations={
  "ภาพรวม":"Overview","ภาพรวมการเงิน":"Financial Overview","ธุรกรรม":"Transactions","จัดการหมวดหมู่":"Manage Categories","Priority":"Priority","งบประมาณ":"Budgets","บัญชี":"Accounts","หนี้สิน":"Debts","การเงินร้านค้า":"Business Finance","ร้านค้า":"Shop","คำนวณภาษี":"Tax Calculator",
@@ -81,6 +81,81 @@ Object.assign(translations,{
  "กรุณาเปิดการเข้าสู่ระบบด้วยอีเมลและรหัสผ่านใน Firebase Authentication":"Please enable Email/Password sign-in in Firebase Authentication."
 });
 
+
+Object.assign(translations,{
+ "ภาษา":"Language",
+ "ค่าใช้จ่ายร้านค้า":"Business Expenses",
+ "กรุณาเลือกบัญชี":"Please select an account",
+ "เลือกบัญชีที่ใช้":"Select an account",
+ "ตัวเลือก ":"Options ",
+ "ดูตัวเลือกอื่น":"See other options",
+ "รูปแบบอีเมลไม่ถูกต้อง":"Invalid email format",
+ "อีเมลนี้มีบัญชีอยู่แล้ว":"An account with this email already exists",
+ "อีเมลหรือรหัสผ่านไม่ถูกต้อง":"Incorrect email or password",
+ "รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร":"Password must be at least 6 characters",
+ "บันทึกธุรกรรมลงบัญชีแล้ว":"Transaction saved to account",
+ "จดจำหมวดหมู่นี้ไว้แล้ว":"Category preference saved",
+ "การเรียนรู้":"Learning",
+ "บัญชีที่ผูกกับหมวดหมู่นี้":"Accounts linked to this category",
+ "บัญชีนี้ไม่ตรงกับขอบเขตของหมวดหมู่ กรุณาเลือกบัญชีใหม่":"This account does not match the category scope. Choose another account.",
+ "หมวดหมู่นี้ยังไม่ได้ผูกบัญชี · เลือกบัญชีที่ต้องการใช้":"No account is linked to this category. Choose an account.",
+ "ยังไม่มีบัญชี กรุณาสร้างบัญชีก่อนทำรายการ":"No accounts yet. Create an account before adding a transaction.",
+ "เลือกหมวดหมู่ที่ตรงกับรายการนี้ · ":"Choose a matching category · ",
+ "พบหมวดหมู่ตรงกัน 100% · เลือกให้อัตโนมัติ":"100% category match · selected automatically",
+ "ยังไม่พบหมวดหมู่ที่ตรงกับข้อความนี้ กรุณาพิมพ์ชื่อรายการหรือหมวดหมู่ให้ชัดเจนขึ้น":"No matching category found. Enter a clearer transaction or category name.",
+ "ตรวจพบคำสั่งโอนเงิน แต่ยังต้องระบุบัญชีต้นทางและบัญชีปลายทางก่อนบันทึก กรุณาใช้หน้าธุรกรรมสำหรับการโอนเงิน":"Transfer detected. Select different source and destination accounts before saving. Use Transactions to make the transfer.",
+ "ยกเลิกการบันทึกธุรกรรมแล้ว แต่ระบบยังจดจำหมวดหมู่ที่คุณเลือกไว้สำหรับครั้งต่อไป":"Transaction cancelled. Your category choice has been saved for next time.",
+ "เทคโนโลยี":"Technology",
+ "สุขภาพและการแพทย์":"Healthcare & Medical",
+ "การเงินและฟินเทค":"Finance & Fintech",
+ "อาหารและค้าปลีกอาหาร":"Food & Grocery",
+ "สินค้าอุปโภคและค้าปลีก":"Consumer & Retail",
+ "ท่องเที่ยวและโรงแรม":"Travel & Hospitality",
+ "พลังงานสะอาด":"Clean Energy",
+ "วัสดุและเหมืองแร่":"Materials & Mining",
+ "ซอฟต์แวร์ · AI · ชิป · แพลตฟอร์มดิจิทัล":"Software · AI · Chips · Digital Platforms",
+ "ยา · ไบโอเทค · อุปกรณ์การแพทย์":"Pharmaceuticals · Biotech · Medical Devices",
+ "ธนาคาร · โบรกเกอร์ · สินทรัพย์ดิจิทัล":"Banks · Brokers · Digital Assets",
+ "ร้านอาหาร · แพลตฟอร์มซื้อของสดและอาหาร":"Restaurants · Grocery and Food Platforms",
+ "ความงาม · เครื่องสำอาง · รองเท้า · ของใช้":"Beauty · Cosmetics · Footwear · Consumer Goods",
+ "การเดินทาง · ท่องเที่ยว · เรือสำราญ":"Transportation · Tourism · Cruises",
+ "พลังงานแสงอาทิตย์และโครงสร้างพื้นฐาน":"Solar Energy and Infrastructure",
+ "โลหะพิเศษ · วัสดุอุตสาหกรรม":"Specialty Metals · Industrial Materials",
+ "พร้อมดึงข้อมูล":"Ready to fetch data",
+ "กำลังดึง":"Fetching",
+ "ผิดพลาด":"Failed",
+ "สำเร็จ":"Completed",
+ "รอคิว":"Queued",
+ "ลำดับการดึงข้อมูล":"Fetch Queue",
+ "ยังไม่มีรายการในคิว":"No items in queue",
+ "รอข้อมูลจาก API":"Waiting for API data",
+ "รอข้อมูล":"Waiting for data",
+ "ไม่มีข้อมูลช่วงราคา":"52-week range unavailable",
+ "หุ้นที่ติดตาม":"Stock Watchlist",
+ "Stock Watchlist · ภาพรวมราคาหุ้นในรายการของคุณ":"Stock Watchlist · Overview of your tracked stocks",
+ "การเชื่อมต่อ API":"API Connection",
+ "ใส่ API Key เพื่อเริ่มดึงข้อมูล · ระบบจะไม่บันทึก API Key":"Enter an API key to fetch data · The key is not stored",
+ "กำลังทำงาน":"Running",
+ "พร้อมใช้งาน":"Ready",
+ "วาง Twelve Data API Key ที่นี่":"Paste your Twelve Data API key here",
+ "กำลังดึงข้อมูล…":"Fetching data…",
+ "↻ อัปเดตราคาทั้งหมด":"↻ Update All Prices",
+ "รายการหุ้น":"Stocks",
+ "ไม่มีหุ้นในกลุ่มนี้":"No stocks in this group",
+ "ราคาเป็น USD · ข้อมูลอ้างอิงจาก Twelve Data · การแบ่ง A/B/C เป็นการคัดกรองเบื้องต้นตามความมั่นคงของธุรกิจและระดับความเสี่ยง ไม่ใช่คำแนะนำซื้อขาย":"Prices in USD · Data from Twelve Data · A/B/C grades are preliminary screens of business stability and risk, not investment advice.",
+ "กรุณาใส่ Twelve Data API Key ก่อน":"Enter your Twelve Data API key first",
+ "ยังไม่มีหุ้นในรายการ":"No stocks in watchlist",
+ "โควตาวันนี้ครบ 800 Credits แล้ว":"Today's 800-credit quota has been reached",
+ "กำลังเริ่มคิวดึงข้อมูล":"Starting fetch queue",
+ "หยุดดึงข้อมูล: โควตาประจำวันครบแล้ว":"Fetching stopped: daily quota reached",
+ "API จำกัดการเรียก (429) · หยุดคิวเพื่อรอรอบถัดไป":"API rate limit (429) · Queue paused until the next cycle",
+ "รูปแบบข้อมูลจาก API ไม่ถูกต้อง":"Invalid API response format",
+ "บันทึกโควตาการใช้งานลง Firebase ไม่สำเร็จ":"Could not save usage quota to Firebase",
+ "อัปเดตไม่สำเร็จ · ตรวจสอบ API และ Firebase อีกครั้ง":"Update failed · Check API and Firebase",
+ "บันทึกข้อมูลชุดที่สำเร็จแล้ว · ยังมีหุ้นที่อัปเดตไม่ครบ":"Successful batches saved · Some stocks remain incomplete",
+ "อัปเดตและบันทึกหุ้นครบทั้ง 38 ตัวลง Firebase แล้ว":"All 38 stocks updated and saved to Firebase"
+});
+
 function languageDictionary(){
  const language=uiLanguage;
  return language==="en"?translations:Object.fromEntries(Object.entries(translations).map(([thai,english])=>[english,thai]));
@@ -126,6 +201,28 @@ function translateText(value){
   [/^ระบบอ่านสลิปไม่สำเร็จ \((\d+)\)$/,"Receipt processing failed ($1)"],
   [/^เกิดข้อผิดพลาด Firebase: (.+)$/,"Firebase error: $1"],
   [/^เปิดพื้นที่ทำงานไม่สำเร็จ: (.+) · เปิดคอนโซลสำหรับนักพัฒนาเพื่อดูรายละเอียด$/,"Could not open Workspace: $1 · Open Developer Console for details"]
+
+  [/^(\d+) หุ้น$/,"$1 stocks"],
+  [/^ชุด (\d+)$/,"Batch $1"],
+  [/^ชุดที่ (\d+)$/,"Batch $1"],
+  [/^ดึงทีละชุด · ชุดละ (\d+) หุ้น$/,"Fetch in batches · $1 stocks per batch"],
+  [/^(\d+)% สำเร็จ$/,"$1% complete"],
+  [/^ทั้งหมด (\d+) ชุด$/,"Total $1 batches"],
+  [/^แสดง (\d+) รายการ$/,"Showing $1 stocks"],
+  [/^แสดง (\d+) จาก (\d+) รายการ$/,"Showing $1 of $2 stocks"],
+  [/^โควตาวันนี้ ([\d,]+) \/ ([\d,]+) Credits$/,"Today's quota: $1 / $2 credits"],
+  [/^ชุดละ (\d+) หุ้น · เว้น (\d+) วินาที$/,"$1 stocks per batch · $2-second interval"],
+  [/^ข้อมูลจาก Firebase (\d+) \/ 38 หุ้น · อัปเดตล่าสุด (.+)$/,"Firebase data: $1 / 38 stocks · Last updated $2"],
+  [/^ข้อมูลจาก Firebase (\d+) \/ 38 หุ้น · ยังไม่มีข้อมูลราคา$/,"Firebase data: $1 / 38 stocks · No price data yet"],
+  [/^ชุดที่ (\d+) ดึงไม่สำเร็จ: (.+)$/,"Batch $1 failed to fetch: $2"],
+  [/^ชุดที่ (\d+) ได้ข้อมูลไม่ครบ · ไม่บันทึกชุดนี้$/,"Batch $1 incomplete · Not saved"],
+  [/^บันทึกชุดที่ (\d+) ลง Firebase แล้ว · (\d+) \/ (\d+) หุ้น$/,"Saved batch $1 to Firebase · $2 / $3 stocks"],
+  [/^บันทึกชุดที่ (\d+) ไม่สำเร็จ · หยุดคิว$/,"Failed to save batch $1 · Queue stopped"],
+  [/^กำลังดึงข้อมูลชุดที่ (\d+)$/,"Fetching batch $1"],
+  [/^อัปเดตบางส่วน · บันทึกสำเร็จ (\d+) \/ (\d+) หุ้น · ไม่สำเร็จ (\d+) หุ้น$/,"Partially updated · Saved $1 / $2 stocks · $3 failed"],
+  [/^อัปเดตและบันทึก Firebase ครบแล้ว (\d+) \/ (\d+) หุ้น$/,"Updated and saved to Firebase · $1 / $2 stocks"],
+  [/^การเชื่อมต่อขัดข้อง: (.+)$/,"Connection error: $1"],
+  [/^โควตาวันนี้ครบ (\d+) Credits แล้ว$/,"Today's quota of $1 credits has been reached"],
  ]:[
   [/^(\d+) records?$/,"$1 รายการ"],
   [/^Showing (\d+)–(\d+) of (\d+) records$/,"แสดง $1–$2 จาก $3 รายการ"],
@@ -159,7 +256,28 @@ function translateText(value){
   [/^Would you like to (.+)\?$/,(match,action)=>"ต้องการ"+translateText(action.replace(/\b[a-z]/g,letter=>letter.toUpperCase()))+"ใช่หรือไม่?"],
   [/^Receipt processing failed \((\d+)\)$/,"ระบบอ่านสลิปไม่สำเร็จ ($1)"],
   [/^Firebase error: (.+)$/,"เกิดข้อผิดพลาด Firebase: $1"],
-  [/^Could not open Workspace: (.+) · Open Developer Console for details$/,"เปิดพื้นที่ทำงานไม่สำเร็จ: $1 · เปิดคอนโซลสำหรับนักพัฒนาเพื่อดูรายละเอียด"]
+  [/^Could not open Workspace: (.+) · Open Developer Console for details$/,"เปิดพื้นที่ทำงานไม่สำเร็จ: $1 · เปิดคอนโซลสำหรับนักพัฒนาเพื่อดูรายละเอียด"],
+
+  [/^(\d+) stocks$/,"$1 หุ้น"],
+  [/^Batch (\d+)$/,"ชุด $1"],
+  [/^Fetch in batches · (\d+) stocks per batch$/,"ดึงทีละชุด · ชุดละ $1 หุ้น"],
+  [/^(\d+)% complete$/,"$1% สำเร็จ"],
+  [/^Total (\d+) batches$/,"ทั้งหมด $1 ชุด"],
+  [/^Showing (\d+) stocks$/,"แสดง $1 รายการ"],
+  [/^Showing (\d+) of (\d+) stocks$/,"แสดง $1 จาก $2 รายการ"],
+  [/^Today's quota: ([\d,]+) \/ ([\d,]+) credits$/,"โควตาวันนี้ $1 / $2 Credits"],
+  [/^(\d+) stocks per batch · (\d+)-second interval$/,"ชุดละ $1 หุ้น · เว้น $2 วินาที"],
+  [/^Firebase data: (\d+) \/ 38 stocks · Last updated (.+)$/,"ข้อมูลจาก Firebase $1 / 38 หุ้น · อัปเดตล่าสุด $2"],
+  [/^Firebase data: (\d+) \/ 38 stocks · No price data yet$/,"ข้อมูลจาก Firebase $1 / 38 หุ้น · ยังไม่มีข้อมูลราคา"],
+  [/^Batch (\d+) failed to fetch: (.+)$/,"ชุดที่ $1 ดึงไม่สำเร็จ: $2"],
+  [/^Batch (\d+) incomplete · Not saved$/,"ชุดที่ $1 ได้ข้อมูลไม่ครบ · ไม่บันทึกชุดนี้"],
+  [/^Saved batch (\d+) to Firebase · (\d+) \/ (\d+) stocks$/,"บันทึกชุดที่ $1 ลง Firebase แล้ว · $2 / $3 หุ้น"],
+  [/^Failed to save batch (\d+) · Queue stopped$/,"บันทึกชุดที่ $1 ไม่สำเร็จ · หยุดคิว"],
+  [/^Fetching batch (\d+)$/,"กำลังดึงข้อมูลชุดที่ $1"],
+  [/^Partially updated · Saved (\d+) \/ (\d+) stocks · (\d+) failed$/,"อัปเดตบางส่วน · บันทึกสำเร็จ $1 / $2 หุ้น · ไม่สำเร็จ $3 หุ้น"],
+  [/^Updated and saved to Firebase · (\d+) \/ (\d+) stocks$/,"อัปเดตและบันทึก Firebase ครบแล้ว $1 / $2 หุ้น"],
+  [/^Connection error: (.+)$/,"การเชื่อมต่อขัดข้อง: $1"],
+  [/^Today's quota of (\d+) credits has been reached$/,"โควตาวันนี้ครบ $1 Credits แล้ว"],
  ];
  for(const [pattern,replacement] of patterns)if(pattern.test(value))return value.replace(pattern,replacement);
  return value;
@@ -335,7 +453,7 @@ function debtChildFor(record){const group=debtCategory();if(!group)return null;i
 function debtTransactionTotals(record){const child=debtChildFor(record);const principal=Math.max(0,Number(record?.principal)||0);if(!child)return {principal,paid:0,remaining:principal};const rows=(db.transactions||[]).filter(tx=>String(tx.subcategoryId)===String(child.id)&&String(subcategoryInfo(tx.subcategoryId).categoryId)===String(debtCategory()?.id));const paid=rows.filter(tx=>tx.type==="expense").reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0);return {principal,paid,remaining:Math.max(0,principal-paid)}}
 
 function content(id){
- if(id==="stocks")return renderStockWindow(db);
+ if(id==="stocks")return renderStockWindow(db,uiLanguage);
  if(id==="tax")return taxPage();
  if(id==="dashboard"){const year=financialYear(),yearRows=db.transactions.filter(t=>String(t.date||"").slice(0,4)===String(year)),inc=total("income",null,year),out=total("expense",null,year),bi=total("income","business",year),be=total("expense","business",year);return `<h2>ภาพรวมการเงิน</h2><div class="subline">สรุปสถานะจากข้อมูลตัวอย่างและรายการที่คุณบันทึก</div><div class="dashboard-year-toolbar">${financialYearSelect()}</div><div class="metric-grid">${metric("รายรับทั้งหมด",money(inc),"positive")}${metric("รายจ่ายทั้งหมด",money(out),"negative")}${metric("คงเหลือสุทธิ",money(inc-out),"","piggy-bank")}${metric("กำไรร้านค้า",money(bi-be),bi-be>=0?"positive":"negative",bi-be>=0?"trending-up":"trending-down")}</div><div class="section-title"><h3>รายการล่าสุด</h3><button class="btn" data-open="transactions">ดูทั้งหมด</button></div>${transactionTable(yearRows.slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))).slice(0,6),false)}<div class="section-title"><h3>บัญชีของฉัน</h3><button class="btn" data-open="accounts">จัดการบัญชี</button></div>${db.accounts.map(a=>{const balance=accountBalance(a.id);return `<div class="account-row"><span>${esc(a.name)} <small class="muted">${a.scope==="business"?"ธุรกิจ":"ส่วนตัว"}</small></span><b class="${balance>0?"account-balance-positive":balance<0?"account-balance-negative":""}">${money(balance)}</b></div>`}).join("")}`}
  if(id==="transactions")return `<h2>ธุรกรรม</h2><div class="subline">จัดการรายรับรายจ่ายส่วนตัวและร้านค้า</div><div class="toolbar transaction-toolbar"><input data-search placeholder="ค้นหารายการ..."><div class="transaction-toolbar-filter">${makeCustomSelect("scopeFilter",[{value:"all",label:"ทุกขอบเขต"},{value:"personal",label:"ส่วนตัว"},{value:"business",label:"ร้านค้า"}],"all","data-scope-filter")}</div>${financialYearSelect()}<button class="btn primary transaction-add-btn" data-add="transaction"><span aria-hidden="true">＋</span> เพิ่มรายการ</button></div><div data-tx-table>${transactionPageMarkup(db.transactions.filter(t=>String(t.date||"").slice(0,4)===String(financialYear())),1)}</div>`;
@@ -425,7 +543,7 @@ function filterBusinessTransactions(win,page){
 }
 function bindWindows(){
  const host=$("#windows");
- bindStockWindow(host,db,persist,toast,drawWindows);
+ bindStockWindow(host,db,persist,toast,drawWindows,uiLanguage);
  host.removeEventListener("click",host._categoryAddChildHandler);
  host._categoryAddChildHandler=e=>{
   const button=e.target.closest("[data-category-add-child]");
