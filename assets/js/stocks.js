@@ -138,9 +138,10 @@ function openStockTradePanel(page,symbol,db,language,persist,toast){
   const previous=db.stockPositions?.[activeStockSymbol]||{quantity:0,totalCost:0,averageCost:0};
   const oldQty=Math.max(0,Number(previous.quantity)||0),oldCost=Math.max(0,Number(previous.totalCost)||oldQty*(Number(previous.averageCost)||0));
   const nextQty=oldQty+quantity,nextCost=oldCost+quantity*unitPrice;
-  const position={quantity:nextQty,totalCost:nextCost,averageCost:nextCost/nextQty,updatedAt:new Date().toISOString()};
+  const createdAt=new Date(Date.now()+7*60*60*1000).toISOString().replace("Z","+07:00");
+  const position={quantity:nextQty,totalCost:nextCost,averageCost:nextCost/nextQty,updatedAt:createdAt};
   const tradeId="buy_"+Date.now()+"_"+Math.random().toString(36).slice(2,8);
-  const createdAt=new Date().toISOString(),total=quantity*unitPrice;
+  const total=quantity*unitPrice;
   const trade={id:tradeId,symbol:activeStockSymbol,type:"buy",quantity,price:unitPrice,total,accountId,createdAt};
   const trades={...(db.stockTrades||{}),[activeStockSymbol]:{...(db.stockTrades?.[activeStockSymbol]||{}),[tradeId]:trade}};
   const transaction={id:"stock_"+tradeId,stockTradeId:tradeId,symbol:activeStockSymbol,description:"ซื้อหุ้น "+activeStockSymbol,amount:total,type:"expense",currency:"USD",scope:"stocks",accountId,categoryName:"Portfolio",subcategoryName:"Stock purchase",date:createdAt.slice(0,10),time:createdAt.slice(11,16),createdAt};
