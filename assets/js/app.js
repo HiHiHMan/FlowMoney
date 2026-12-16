@@ -472,7 +472,7 @@ function applyLanguage(root=document){
   const raw=node.nodeValue;
   let state=languageTextState.get(node);
   if(!state||raw!==state.rendered)state={source:raw,rendered:raw};
-  const translated=state.source.split("\\n").map(part=>{const trimmed=part.trim();return trimmed?part.replace(trimmed,translateText(trimmed)):part}).join("\\n");
+  const translated=state.source.split("\n").map(part=>{const trimmed=part.trim();return trimmed?part.replace(trimmed,translateText(trimmed)):part}).join("\n");
   if(translated!==raw)node.nodeValue=translated;
   state.rendered=translated;languageTextState.set(node,state);
  }
