@@ -1,4 +1,4 @@
-import {renderStockWindow,bindStockWindow} from "./stocks.js?v=20261216-29";
+import {renderStockWindow,bindStockWindow} from "./stocks.js?v=20261216-30";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const translations={
  "ภาพรวม":"Overview","ภาพรวมการเงิน":"Financial Overview","ธุรกรรม":"Transactions","จัดการหมวดหมู่":"Manage Categories","Priority":"Priority","งบประมาณ":"Budgets","บัญชี":"Accounts","หนี้สิน":"Debts","การเงินร้านค้า":"Business Finance","ร้านค้า":"Shop","คำนวณภาษี":"Tax Calculator",
