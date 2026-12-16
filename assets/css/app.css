@@ -5683,7 +5683,7 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .stock-trade-panel .stock-trade-quantity-input input{
  min-width:0;width:100%;padding:13px 0;border:0!important;outline:0!important;
  background:transparent!important;box-shadow:none!important;color:#f3f8fc;
- font:600 19px/1.2 inherit;font-variant-numeric:tabular-nums;
+ font-family:inherit;font-size:19px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums;
 }
 #app .stock-trade-panel .stock-trade-quantity-input span{color:#7e95a8;font-size:10px;font-weight:700;letter-spacing:.4px;}
 #app .stock-trade-panel fieldset{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;border:0;}
@@ -5710,7 +5710,7 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .stock-trade-panel .stock-trade-manual-price[hidden]{display:none!important;}
 #app .stock-trade-panel .stock-trade-manual-price input{
  width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid #2b4053;
- border-radius:10px;background:#0e1b29;color:#f3f8fc;font:600 14px inherit;
+ border-radius:10px;background:#0e1b29;color:#f3f8fc;font-family:inherit;font-size:14px;font-weight:600;
 }
 #app .stock-trade-panel .stock-trade-manual-price input:focus{outline:0;border-color:#39bfa0;box-shadow:0 0 0 3px rgb(57 191 160 / 10%);}
 #app .stock-trade-panel .stock-trade-summary{
@@ -5733,7 +5733,7 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .stock-trade-panel .stock-trade-submit{
  width:100%;padding:14px 16px;border:1px solid #35bd9b;border-radius:11px;
  background:linear-gradient(105deg,#159b80,#20b28e);color:#041b18;
- font:700 12px inherit;letter-spacing:.15px;cursor:pointer;
+ font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.15px;cursor:pointer;
  box-shadow:0 8px 22px rgb(14 160 126 / 17%);transition:filter .16s,transform .16s;
 }
 #app .stock-trade-panel .stock-trade-submit:hover{filter:brightness(1.08);transform:translateY(-1px);}
