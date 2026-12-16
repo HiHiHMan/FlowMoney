@@ -200,8 +200,7 @@ function translateText(value){
   [/^ต้องการ(เพิ่ม.+)ใช่หรือไม่\?$/,(match,action)=>"Would you like to "+translateText(action).toLowerCase()+"?"],
   [/^ระบบอ่านสลิปไม่สำเร็จ \((\d+)\)$/,"Receipt processing failed ($1)"],
   [/^เกิดข้อผิดพลาด Firebase: (.+)$/,"Firebase error: $1"],
-  [/^เปิดพื้นที่ทำงานไม่สำเร็จ: (.+) · เปิดคอนโซลสำหรับนักพัฒนาเพื่อดูรายละเอียด$/,"Could not open Workspace: $1 · Open Developer Console for details"]
-
+  [/^เปิดพื้นที่ทำงานไม่สำเร็จ: (.+) · เปิดคอนโซลสำหรับนักพัฒนาเพื่อดูรายละเอียด$/,"Could not open Workspace: $1 · Open Developer Console for details"],
   [/^(\d+) หุ้น$/,"$1 stocks"],
   [/^ชุด (\d+)$/,"Batch $1"],
   [/^ชุดที่ (\d+)$/,"Batch $1"],
