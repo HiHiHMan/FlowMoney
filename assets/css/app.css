@@ -5597,3 +5597,8 @@ body[data-theme="light"] @media(max-width:760px){}
  #app .stock-page .stock-position-item strong{font-size:10px;}
  #app .stock-page .stock-position-item .stock-position-result{font-size:11px;}
 }
+
+/* My Position card: override the global square-corner reset. */
+#app .stock-page .stock-position{
+ border-radius:14px!important;
+}
