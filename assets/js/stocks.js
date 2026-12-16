@@ -60,7 +60,7 @@ function renderStockQueue(db){
  const percent=total?Math.round(queueCompleted/total*100):0;
  return '<section class="stock-queue-panel"><div class="stock-queue-heading"><div><b>ลำดับการดึงข้อมูล</b><small>ดึงทีละชุด · ชุดละ '+BATCH_SIZE+' หุ้น</small></div><span>'+queueCompleted+'/'+total+' หุ้น</span></div><div class="stock-queue-progress"><i style="width:'+percent+'%"></i></div><div class="stock-queue-meta"><span>'+percent+'% สำเร็จ</span><span>'+(queueBatch?"ชุด "+queueBatch:"ทั้งหมด "+Math.ceil(total/BATCH_SIZE)+" ชุด")+'</span></div><div class="stock-queue-batches">'+(groups.join("")||'<div class="stock-queue-empty">ยังไม่มีรายการในคิว</div>')+'</div></section>';
 }
-function renderStockWindow(db){
+function renderStockWindow(db,language="th"){
  ensure(db);
  const symbols=INITIAL_SYMBOLS,quotes=db.stockQuotes,usage=db.stockUsage;
  const availableCount=symbols.filter(symbol=>quotes[symbol]&&Number.isFinite(Number(quotes[symbol].close))).length;
@@ -77,7 +77,7 @@ function renderStockWindow(db){
   '</article>';
  })}));
  return '<section class="stock-page" data-stock-app>'+
-  '<header class="stock-page-heading"><div><h2>หุ้นที่ติดตาม</h2><div class="stock-page-sub">Stock Watchlist · ภาพรวมราคาหุ้นในรายการของคุณ</div></div><div class="stock-updated">'+(lastUpdate?"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · อัปเดตล่าสุด "+new Date(lastUpdate).toLocaleString("th-TH"):"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · ยังไม่มีข้อมูลราคา")+'</div></header>'+
+  '<header class="stock-page-heading"><div><h2>หุ้นที่ติดตาม</h2><div class="stock-page-sub">Stock Watchlist · ภาพรวมราคาหุ้นในรายการของคุณ</div></div><div class="stock-updated">'+(lastUpdate?"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · อัปเดตล่าสุด "+new Date(lastUpdate).toLocaleString(language==="en"?"en-US":"th-TH"):"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · ยังไม่มีข้อมูลราคา")+'</div></header>'+
   '<section class="stock-api-panel"><div class="stock-api-head"><div><b>การเชื่อมต่อ API</b><small>ใส่ API Key เพื่อเริ่มดึงข้อมูล · ระบบจะไม่บันทึก API Key</small></div><span class="stock-sync-indicator '+(running?"is-running":"")+'">'+(running?"กำลังทำงาน":"พร้อมใช้งาน")+'</span></div>'+
   '<div class="stock-api-controls"><label class="stock-key-field"><span>API Key</span><input type="password" autocomplete="off" spellcheck="false" data-stock-key placeholder="วาง Twelve Data API Key ที่นี่" value="'+esc(apiKey)+'"></label><button type="button" class="btn primary" data-stock-refresh '+(running?"disabled":"")+'>'+(running?"กำลังดึงข้อมูล…":"↻ อัปเดตราคาทั้งหมด")+'</button></div>'+
   '<div class="stock-sync-status">'+esc(syncStatus)+(syncProgress?" · "+esc(syncProgress):"")+'</div><div class="stock-quota-track"><i style="width:'+Math.min(100,usage.credits/DAILY_LIMIT*100)+'%"></i></div><div class="stock-quota-meta"><span>โควตาวันนี้ '+number(usage.credits)+' / '+number(DAILY_LIMIT)+' Credits</span><span>ชุดละ '+BATCH_SIZE+' หุ้น · เว้น 61 วินาที</span></div></section>'+
@@ -87,7 +87,7 @@ function renderStockWindow(db){
   groupedCards.map(({group,cards})=>'<section class="stock-group-section" data-stock-group-section="'+group.id+'"><header class="stock-group-heading"><div><b><span class="stock-group-letter">'+group.watermark+'</span>'+group.title+'</b><small>'+group.description+'</small></div><span>'+cards.length+' หุ้น</span></header><div class="stock-mini-grid" data-stock-grid="'+group.id+'">'+(cards.join("")||'<div class="stock-empty">ไม่มีหุ้นในกลุ่มนี้</div>')+'</div></section>').join("")+
   '<div class="stock-footnote">ราคาเป็น USD · ข้อมูลอ้างอิงจาก Twelve Data · การแบ่ง A/B/C เป็นการคัดกรองเบื้องต้นตามความมั่นคงของธุรกิจและระดับความเสี่ยง ไม่ใช่คำแนะนำซื้อขาย</div></section>';
 }
-function bindStockWindow(root,db,persist,toast,drawWindows){
+function bindStockWindow(root,db,persist,toast,drawWindows,language="th"){
  const page=root.querySelector("[data-stock-app]");if(!page)return;ensure(db);if(stockDefaultsNeedSave){stockDefaultsNeedSave=false;persist();}
  const keyInput=page.querySelector("[data-stock-key]");
  if(keyInput)keyInput.addEventListener("input",()=>{apiKey=keyInput.value.trim()});
@@ -105,7 +105,7 @@ function bindStockWindow(root,db,persist,toast,drawWindows){
   page.querySelectorAll("[data-stock-group-section]").forEach(section=>{const shown=[...section.querySelectorAll(".stock-mini-card")].some(card=>!card.hidden);section.hidden=!shown});
   visible.forEach(card=>card.hidden=false);
   const count=page.querySelector("[data-stock-count]");
-  if(count)count.textContent="แสดง "+visible.length+" จาก "+cards.length+" รายการ";
+  if(count)count.textContent=language==="en"?"Showing "+visible.length+" of "+cards.length+" stocks":"แสดง "+visible.length+" จาก "+cards.length+" รายการ";
  };
  search?.addEventListener("input",filterCards);
  sort?.addEventListener("change",()=>{stockSort=sort.value;filterCards()});
