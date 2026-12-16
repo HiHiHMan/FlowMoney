@@ -328,7 +328,7 @@ function applyLanguage(root=document){
  document.title=translateText(document.title);
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
- for(const node of nodes){const raw=node.nodeValue;const translated=raw.split("\\n").map(part=>{const trimmed=part.trim();return trimmed?part.replace(trimmed,translateText(trimmed)):part}).join("\\n");if(translated!==raw)node.nodeValue=translated;}
+ for(const node of nodes){const raw=node.nodeValue;const translated=raw.split("\n").map(part=>{const trimmed=part.trim();return trimmed?part.replace(trimmed,translateText(trimmed)):part}).join("\n");if(translated!==raw)node.nodeValue=translated;}
  const attrs=["placeholder","title","aria-label","alt"];
  root.querySelectorAll?.("*").forEach(el=>attrs.forEach(attr=>{const value=el.getAttribute(attr);if(value){const translated=translateText(value);if(translated!==value)el.setAttribute(attr,translated)}}));
 }
