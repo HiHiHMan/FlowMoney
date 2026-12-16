@@ -155,6 +155,17 @@ function drawStockPositionInCard(page,symbol,db,language){
  const quote=db.stockQuotes?.[symbol],html=renderStockPosition(symbol,db.stockPositions?.[symbol],quote,language);
  const toggle=card.querySelector(".stock-dividend-toggle");
  if(html)toggle?.insertAdjacentHTML("beforebegin",html);
+ const destination=html?"portfolio":card.dataset.industry;
+ card.dataset.group=destination;
+ const grid=page.querySelector('[data-stock-grid="'+destination+'"]');
+ if(grid)grid.appendChild(card);
+ const portfolio=page.querySelector('[data-stock-group-section="portfolio"]');
+ if(portfolio){
+  const count=portfolio.querySelector("[data-portfolio-count]");
+  const owned=portfolio.querySelectorAll(".stock-mini-card").length;
+  if(count)count.textContent=owned+" หุ้น";
+  portfolio.hidden=owned===0;
+ }
 }
 
 function renderStockQueue(db){
@@ -184,7 +195,7 @@ function renderStockWindow(db,language="th"){
   const pct=low>0&&high>low&&hasQuote?Math.max(0,Math.min(100,(close-low)/(high-low)*100)):0;
   const compactVolume=n=>Number(n||0)>=1e6?(Number(n)/1e6).toFixed(1)+"M":number(n);
   const positionHtml=renderStockPosition(symbol,db.stockPositions?.[symbol],q,language);
-  return '<article class="stock-mini-card '+(hasQuote?(change>0?"is-up":change<0?"is-down":"is-flat"):"is-wait")+'" data-symbol="'+esc(symbol)+'" data-group="'+(positionHtml?"portfolio":group.id)+'" data-grade="'+grade+'" data-name="'+esc(q?.name||"") +'" data-change="'+(hasQuote?change:0)+'" data-price="'+(hasQuote?close:0)+'">'+
+  return '<article class="stock-mini-card '+(hasQuote?(change>0?"is-up":change<0?"is-down":"is-flat"):"is-wait")+'" data-symbol="'+esc(symbol)+'" data-industry="'+group.id+'" data-group="'+(positionHtml?"portfolio":group.id)+'" data-grade="'+grade+'" data-name="'+esc(q?.name||"") +'" data-change="'+(hasQuote?change:0)+'" data-price="'+(hasQuote?close:0)+'">'+
    '<span class="stock-mini-watermark grade-'+grade.toLowerCase()+'" aria-hidden="true">'+grade+'</span><div class="stock-mini-head"><div class="stock-mini-identity"><div class="stock-mini-names"><b>'+esc(symbol)+'</b><small title="'+esc(q?.name||"")+'">'+esc(q?.name||"รอข้อมูลจาก API")+'</small><span class="stock-mini-volume">'+(hasQuote?compactVolume(q.volume):"—")+' vol</span></div></div><div class="stock-mini-quote"><strong class="'+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?money(close):"—")+'</strong><span class="stock-mini-change '+(hasQuote?(change>=0?"is-up":"is-down"):"is-wait")+'">'+(hasQuote?'<span class="stock-trend-icon '+(change>0?"is-up":change<0?"is-down":"is-flat")+'" aria-hidden="true">'+(change>0?"↗":change<0?"↘":"→")+'</span><span>'+(change>0?"+":"")+change.toFixed(2)+'%</span>':"รอข้อมูล")+'</span></div></div>'+
    '<div class="stock-mini-range"><div class="stock-mini-range-head"><span>ช่วงราคา 52 สัปดาห์</span><b>'+(hasQuote&&high>low?pct.toFixed(0)+"% ของช่วงราคา":"ไม่มีข้อมูลช่วงราคา")+'</b></div><div class="stock-mini-range-values"><span><small>ต่ำสุด</small><b>'+(hasQuote&&low>0?money(low):"—")+'</b></span><span><small>สูงสุด</small><b>'+(hasQuote&&high>0?money(high):"—")+'</b></span></div></div>'+
    '<div class="stock-mini-footer"><span>'+esc(q?.exchange||"—")+'</span><span>ราคาปิดก่อนหน้า <b>'+(hasQuote?money(q.previous_close):"—")+'</b></span></div>'+
