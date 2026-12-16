@@ -5529,3 +5529,19 @@ body[data-theme="light"] @media(max-width:760px){}
  line-height:1.25!important;
  color:#94a3b8!important;
 }
+
+
+/* Dividend status control on stock mini cards. */
+.stock-page .stock-dividend-toggle{
+ display:flex;align-items:center;gap:8px;width:fit-content;max-width:100%;
+ margin-top:12px;padding:7px 10px;border:1px solid rgba(148,173,205,.16);
+ border-radius:8px;background:rgba(148,173,205,.045);
+ color:#aebdd0;font-size:10px;line-height:1.3;cursor:pointer;
+}
+.stock-page .stock-dividend-toggle input{
+ width:14px;height:14px;flex:0 0 auto;margin:0;accent-color:#22c58b;cursor:pointer;
+}
+.stock-page .stock-dividend-toggle input:disabled{opacity:.55;cursor:wait}
+.stock-page .stock-dividend-toggle:has(input:checked){
+ border-color:rgba(34,197,139,.32);background:rgba(34,197,139,.08);color:#8ee2c2;
+}
