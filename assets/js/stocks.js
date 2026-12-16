@@ -41,7 +41,7 @@ function renderDemoPosition(symbol,language="th"){
  const positive=pnl>0,negative=pnl<0;
  const tone=positive?"is-profit":negative?"is-loss":"is-even";
  const labels=language==="en"
-  ?{count:"Shares / Avg. Cost",value:"Market Value",pnl:"Unrealized P/L",shares:"shares"}
+  ?{count:"Shs. / Avg. Cost",value:"Market Value",pnl:"Unrealized P/L",shares:"Shs."}
   :{count:"จำนวน / ต้นทุนเฉลี่ย",value:"มูลค่าปัจจุบัน",pnl:"กำไร / ขาดทุน",shares:"หุ้น"};
  return '<section class="stock-position '+tone+'" aria-label="My Position demo">'+
   '<div class="stock-position-heading"><b>MY POSITION</b><span>DEMO</span></div>'+
