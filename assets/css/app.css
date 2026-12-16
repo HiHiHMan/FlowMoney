@@ -5445,3 +5445,18 @@ body[data-theme="light"] @media(max-width:760px){}
   justify-content:flex-start!important;
   text-align:left!important;
 }
+
+
+/* Account balance alignment and typography. */
+#app .window[data-window="accounts"] article.account-mini-card .account-balance-wrap {
+  align-self: flex-end;
+  justify-content: flex-end;
+  margin-top: 15px;
+  text-align: right;
+}
+
+#app .account-mini-card .account-balance-text {
+  font-size: 31px!important;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
