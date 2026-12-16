@@ -5558,14 +5558,16 @@ body[data-theme="light"] @media(max-width:760px){}
 
 
 /* Demo My Position: isolated styles; existing stock mini-card elements remain untouched. */
-#app .stock-page .stock-position{
- display:block;
- margin:0 0 12px;
- padding:16px;
- border:1px solid var(--line);
- border-radius:14px;
- background:linear-gradient(135deg,rgb(8 19 26 / 88%),rgb(0 0 0 / 72%));
- min-width:0;color:var(--text);
+#app .stock-page .stock-position {
+ display: block;
+ margin: 0 0 12px;
+ padding: 16px;
+ border: 1px solid var(--line);
+ border-radius: 14px;
+ background: linear-gradient(135deg, rgb(8 19 26 / 88%), rgb(0 0 0 / 72%));
+ min-width: 0;
+ color: var(--text);
+ margin-top: 20px;
 }
 #app .stock-page .stock-position-heading{
  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;
