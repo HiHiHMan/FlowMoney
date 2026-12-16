@@ -6,10 +6,17 @@ let queueState={};
 let queueTotal=0;
 let queueCompleted=0;
 let queueBatch=0;
-let stockDefaultsNeedSave=false;
+let stockDefaultsNeedSave=false;\nlet stockDividendDefaultsNeedSave=false;
 const BATCH_SIZE=7,MINUTE_MS=61000,DAILY_LIMIT=800;
 const INITIAL_SYMBOLS=["MSFT","AAPL","GOOGL","NVDA","META","AVGO","MU","AMZN","ORCL","JPM","DUOL","CART","ETOR","CRCL","ARM","NXT","CAVA","ODD","ONON","VIK","ANT","WWB","VVVV","MDRN","ASPE","BBTX","LYCA","CTY","AMRO","IAM","LLY","ISRG","BSX","ABT","GILD","CL","ULTA","ELF"];
 const LEGACY_SYMBOLS=["MSFT","GOOGL","AMZN","NVDA","JPM","V","LLY"];
+// Dividend status verified for well-identified symbols; null means the ticker/company needs confirmation.
+const STOCK_DIVIDENDS={
+ MSFT:true,AAPL:true,GOOGL:true,NVDA:true,META:true,AVGO:true,MU:true,AMZN:false,ORCL:true,JPM:true,
+ DUOL:false,CART:false,ETOR:false,CRCL:false,ARM:false,NXT:false,CAVA:false,ODD:false,ONON:false,VIK:false,
+ ANT:null,WWB:null,VVVV:null,MDRN:null,ASPE:null,BBTX:null,LYCA:null,CTY:null,AMRO:null,IAM:null,
+ LLY:true,ISRG:false,BSX:false,ABT:true,GILD:true,CL:true,ULTA:false,ELF:false
+};
 const STOCK_GRADES={
  MSFT:"A",AAPL:"A",GOOGL:"A",NVDA:"A",META:"A",AVGO:"A",AMZN:"A",ORCL:"A",JPM:"A",LLY:"A",ISRG:"A",BSX:"A",ABT:"A",GILD:"A",CL:"A",
  MU:"B",DUOL:"B",CART:"B",ETOR:"B",CRCL:"B",ARM:"B",NXT:"B",CAVA:"B",ODD:"B",ONON:"B",VIK:"B",ULTA:"B",ELF:"B",
@@ -36,6 +43,13 @@ function ensure(db){
   db.stockWatchlist=INITIAL_SYMBOLS.slice();stockDefaultsNeedSave=true;
  }
  if(!db.stockQuotes||typeof db.stockQuotes!=="object"||Array.isArray(db.stockQuotes))db.stockQuotes={};
+ for(const symbol of INITIAL_SYMBOLS){
+  const quote=db.stockQuotes[symbol];
+  if(quote&&typeof quote==="object"&&!Object.prototype.hasOwnProperty.call(quote,"paysDividend")){
+   quote.paysDividend=STOCK_DIVIDENDS[symbol]??null;
+   stockDividendDefaultsNeedSave=true;
+  }
+ }
  if(!db.stockUsage||typeof db.stockUsage!=="object")db.stockUsage={date:new Date().toISOString().slice(0,10),credits:0};
  if(db.stockUsage.date!==new Date().toISOString().slice(0,10))db.stockUsage={date:new Date().toISOString().slice(0,10),credits:0};
 }
@@ -88,7 +102,7 @@ function renderStockWindow(db,language="th"){
   '<div class="stock-footnote">ราคาเป็น USD · ข้อมูลอ้างอิงจาก Twelve Data · การแบ่ง A/B/C เป็นการคัดกรองเบื้องต้นตามความมั่นคงของธุรกิจและระดับความเสี่ยง ไม่ใช่คำแนะนำซื้อขาย</div></section>';
 }
 function bindStockWindow(root,db,persist,toast,drawWindows,language="th"){
- const page=root.querySelector("[data-stock-app]");if(!page)return;ensure(db);if(stockDefaultsNeedSave){stockDefaultsNeedSave=false;persist();}
+ const page=root.querySelector("[data-stock-app]");if(!page)return;ensure(db);if(stockDefaultsNeedSave||stockDividendDefaultsNeedSave){stockDefaultsNeedSave=false;stockDividendDefaultsNeedSave=false;persist();}
  const keyInput=page.querySelector("[data-stock-key]");
  if(keyInput)keyInput.addEventListener("input",()=>{apiKey=keyInput.value.trim()});
  const search=page.querySelector("[data-stock-search]");
@@ -178,6 +192,7 @@ async function runStockQueue(db,persist,toast,drawWindows){
      batch.forEach(symbol=>{queueState[symbol]="failed";failed.push(symbol)});
      syncStatus="ชุดที่ "+queueBatch+" ได้ข้อมูลไม่ครบ · ไม่บันทึกชุดนี้";
     }else{
+     for(const symbol of batch)batchQuotes[symbol].paysDividend=STOCK_DIVIDENDS[symbol]??null;
      const saved=await persist({stockQuotes:batchQuotes});
      if(saved){
       batch.forEach(symbol=>queueState[symbol]="success");
