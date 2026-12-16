@@ -5512,3 +5512,11 @@ body[data-theme="light"] @media(max-width:760px){}
  border:0!important;
  text-align:left!important;
 }
+
+
+/* Smaller, regular-weight figures in the grouped credit summary. */
+#app .window[data-window="accounts"] .account-credit-available-group .account-credit-available>strong{
+ font-size:10px!important;
+ font-weight:400!important;
+ line-height:1.25!important;
+}
