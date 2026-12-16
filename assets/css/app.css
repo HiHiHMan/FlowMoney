@@ -5883,3 +5883,11 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .stock-trade-panel .stock-trade-manual-price select:focus{
  outline:0;border-color:#39bfa0;box-shadow:0 0 0 3px rgb(57 191 160 / 10%);
 }
+
+
+/* Transactions: retain the delete control slot without exposing an action */
+#app .table-wrap .tx-description-cell .tx-delete-btn.tx-delete-hidden{
+  opacity:0!important;
+  pointer-events:none!important;
+  cursor:default!important;
+}
