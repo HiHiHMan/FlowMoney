@@ -5807,3 +5807,15 @@ body[data-theme="light"] @media(max-width:760px){}
  #app .stock-page .stock-portfolio-holding>strong{font-size:10px}
  #app .stock-page .stock-portfolio-holding>em{font-size:10px}
 }
+
+
+/* My Portfolio side content drawer */
+#app .stock-page .stock-portfolio-panel{width:min(560px,100vw);}
+#app .stock-portfolio-panel .stock-portfolio-screen{padding:0;gap:16px;}
+#app .stock-portfolio-panel .stock-portfolio-screen-head{display:flex;justify-content:flex-end;}
+#app .stock-portfolio-panel .stock-portfolio-screen-head p{margin:0;color:#8fa5b8;font-size:11px;}
+#app .stock-portfolio-panel .stock-portfolio-hero{grid-template-columns:minmax(0,1fr);gap:18px;padding:18px;}
+#app .stock-portfolio-panel .stock-portfolio-metrics{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px 0 0;border-left:0;border-top:1px solid rgba(135,166,180,.18);}
+#app .stock-portfolio-panel .stock-portfolio-holdings{width:100%;box-sizing:border-box;}
+#app .stock-portfolio-panel .stock-portfolio-holding-list{max-height:none;}
+@media(max-width:480px){#app .stock-portfolio-panel .stock-portfolio-metrics{grid-template-columns:1fr 1fr;}#app .stock-portfolio-panel .stock-portfolio-holding{gap:8px;}}
