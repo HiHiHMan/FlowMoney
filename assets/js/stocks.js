@@ -77,12 +77,14 @@ function stockTradePanel(symbol,db,language="th"){
  const quote=db.stockQuotes?.[symbol]||{},market=Number(quote.close)||0;
  const isEn=language==="en";
  return '<div class="stock-trade-backdrop" data-stock-trade-close></div><aside class="stock-trade-panel" role="dialog" aria-modal="true" aria-label="Buy stock">'+
-  '<header class="stock-trade-head"><div><small>'+(isEn?"TRADE STOCK":"ซื้อขายหุ้น")+'</small><h3>'+esc(symbol)+'</h3></div><button type="button" data-stock-trade-close aria-label="Close">×</button></header>'+
-  '<div class="stock-trade-body"><div class="stock-trade-market"><small>'+(isEn?"Market price":"ราคาตลาดปัจจุบัน")+'</small><strong>'+money(market)+'</strong><span>'+(quote.name?esc(quote.name):"")+'</span></div>'+
-  '<form data-stock-buy-form><label>'+(isEn?"Quantity (Shs.)":"จำนวนหุ้น (Shs.)")+'<input name="quantity" type="number" min="0.000001" step="any" required placeholder="เช่น 100"></label>'+
-  '<fieldset><legend>'+(isEn?"Purchase price":"ราคาซื้อ")+'</legend><div class="stock-trade-price-mode"><label><input type="radio" name="priceMode" value="market" checked><span>'+(isEn?"Market price":"ราคาตลาด")+'</span></label><label><input type="radio" name="priceMode" value="manual"><span>'+(isEn?"Custom price":"กำหนดเอง")+'</span></label></div>'+
-  '<label class="stock-trade-manual-price" hidden>'+(isEn?"Price per share":"ราคาซื้อต่อหุ้น")+'<input name="price" type="number" min="0.000001" step="any" placeholder="0.00"></label></fieldset>'+
-  '<div class="stock-trade-total"><small>'+(isEn?"Estimated total":"ยอดซื้อรวม")+'</small><strong data-stock-buy-total>—</strong></div>'+
+  '<header class="stock-trade-head"><div><small>BUY</small><h3>'+(isEn?"Buy":"ซื้อหุ้น")+' '+esc(symbol)+'</h3></div><button type="button" data-stock-trade-close aria-label="Close">×</button></header>'+
+  '<div class="stock-trade-body"><div class="stock-trade-market"><small>'+(isEn?"Current market price":"ราคาตลาดปัจจุบัน")+'</small><strong>'+money(market)+'</strong><span>'+(isEn?"Source: stockQuotes":"อ้างอิงจาก stockQuotes")+'</span></div>'+
+  '<form data-stock-buy-form><label class="stock-trade-quantity-label">'+(isEn?"Quantity":"จำนวนหุ้น")+'<small>Quantity (ควอนทิตี)</small><div class="stock-trade-quantity-input"><input name="quantity" type="number" min="0.000001" step="any" required value="100"><span>Shs.</span></div></label>'+
+  '<fieldset><legend>'+(isEn?"Purchase price mode":"รูปแบบราคาซื้อ")+'</legend><div class="stock-trade-price-mode">'+
+  '<label class="stock-trade-price-option is-selected"><input type="radio" name="priceMode" value="market" checked><span><b>'+(isEn?"Market price":"ราคาตลาด")+'</b><strong data-stock-market-option>'+money(market)+'</strong><small>'+(isEn?"Use current price":"ใช้ราคาปัจจุบัน")+'</small></span></label>'+
+  '<label class="stock-trade-price-option"><input type="radio" name="priceMode" value="manual"><span><b>'+(isEn?"Custom price":"กำหนดเอง")+'</b><strong data-stock-manual-option>—</strong><small>'+(isEn?"Enter your own price":"กรอกราคาเอง")+'</small></span></label></div>'+
+  '<label class="stock-trade-manual-price" hidden>'+(isEn?"Enter purchase price":"กำหนดราคาซื้อเอง")+'<input name="price" type="number" min="0.000001" step="any" placeholder="175.00"></label></fieldset>'+
+  '<section class="stock-trade-summary"><b>'+(isEn?"Purchase summary":"สรุปรายการซื้อ")+'</b><div><span>'+(isEn?"Quantity":"จำนวนหุ้น")+'</span><strong data-stock-summary-quantity>100 Shs.</strong></div><div><span>'+(isEn?"Price per share":"ราคาซื้อต่อหุ้น")+'</span><strong data-stock-summary-price>'+money(market)+'</strong></div><div class="stock-trade-summary-total"><span>'+(isEn?"Total purchase":"ยอดซื้อรวม")+'</span><strong data-stock-buy-total>—</strong></div></section>'+
   '<button class="stock-trade-submit" type="submit">'+(isEn?"Confirm buy":"ยืนยันการซื้อ")+' '+esc(symbol)+'</button></form></div></aside>';
 }
 function openStockTradePanel(page,symbol,db,language,persist,toast){
@@ -93,7 +95,7 @@ function openStockTradePanel(page,symbol,db,language,persist,toast){
  if(!panel||!form)return;
  const qty=form.elements.quantity,price=form.elements.price,mode=[...form.elements.priceMode];
  const market=Number(db.stockQuotes?.[activeStockSymbol]?.close)||0;
- const update=()=>{const manual=mode.find(item=>item.checked)?.value==="manual";panel.querySelector(".stock-trade-manual-price").hidden=!manual;const unit=manual?Number(price.value):market;panel.querySelector("[data-stock-buy-total]").textContent=Number(qty.value)>0&&unit>0?money(Number(qty.value)*unit):"—";};
+ const update=()=>{const manual=mode.find(item=>item.checked)?.value==="manual";panel.querySelector(".stock-trade-manual-price").hidden=!manual;panel.querySelectorAll(".stock-trade-price-option").forEach(option=>option.classList.toggle("is-selected",option.querySelector("input").checked));const unit=manual?Number(price.value):market,quantity=Number(qty.value),validQty=Number.isFinite(quantity)&&quantity>0,validPrice=Number.isFinite(unit)&&unit>0;panel.querySelector("[data-stock-market-option]").textContent=money(market);panel.querySelector("[data-stock-manual-option]").textContent=price.value?money(Number(price.value)):"—";panel.querySelector("[data-stock-summary-quantity]").textContent=validQty?number(quantity)+" Shs.":"—";panel.querySelector("[data-stock-summary-price]").textContent=validPrice?money(unit):"—";panel.querySelector("[data-stock-buy-total]").textContent=validQty&&validPrice?money(quantity*unit):"—";};
  form.addEventListener("input",update);form.addEventListener("change",update);
  form.addEventListener("submit",async event=>{
   event.preventDefault();
