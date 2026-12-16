@@ -85,7 +85,7 @@ function stockTradePanel(symbol,db,language="th"){
   '<div class="stock-trade-total"><small>'+(isEn?"Estimated total":"ยอดซื้อรวม")+'</small><strong data-stock-buy-total>—</strong></div>'+
   '<button class="stock-trade-submit" type="submit">'+(isEn?"Confirm buy":"ยืนยันการซื้อ")+' '+esc(symbol)+'</button></form></div></aside>';
 }
-function openStockTradePanel(page,symbol,db,language){
+function openStockTradePanel(page,symbol,db,language,persist,toast){
  activeStockSymbol=safeSymbol(symbol);
  page.querySelector(".stock-trade-backdrop")?.remove();page.querySelector(".stock-trade-panel")?.remove();
  page.insertAdjacentHTML("beforeend",stockTradePanel(activeStockSymbol,db,language));
@@ -178,7 +178,7 @@ function bindStockWindow(root,db,persist,toast,drawWindows,language="th"){
   if(event.target.closest("[data-stock-trade-close]")){page.querySelector(".stock-trade-panel")?.remove();page.querySelector(".stock-trade-backdrop")?.remove();return;}
   const card=event.target.closest(".stock-mini-card");
   if(!card||event.target.closest("input,button,label,a,select,textarea")||!page.contains(card))return;
-  openStockTradePanel(page,card.dataset.symbol,db,language);
+  openStockTradePanel(page,card.dataset.symbol,db,language,persist,toast);
  });
  page.querySelectorAll("[data-stock-panel-toggle]").forEach(input=>{
   input.addEventListener("change",()=>{
