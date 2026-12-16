@@ -555,13 +555,21 @@ const accountIconChoices=[["landmark","ธนาคาร"],["banknote","เง�
 function accountIconSvg(key){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(accountIconPaths[key]||accountIconPaths.landmark)+'</svg>'}
 function accountIcon(account){const name=String(account.name||"").toLowerCase(),type=String(account.type||"").toLowerCase();let key=account.iconKey;if(!key){if(name.includes("wallet")||type.includes("wallet"))key="wallet";else if(name.includes("เงินสด")||type.includes("เงินสด")||type.includes("cash"))key="banknote";else if(name.includes("ร้านค้า")||type.includes("store"))key="store";else key="landmark"}return '<span class="account-kind-icon" aria-hidden="true">'+accountIconSvg(key)+'</span>'}
 let nextPersistMessage=null;
+let persistedDataSnapshot=null;
+let lastLocalWriteFingerprint=null;
+let pendingDataKeys=new Set();
 function persist(overrides=null){
  const successMessage=nextPersistMessage||"บันทึกข้อมูลลง Firebase แล้ว";nextPersistMessage=null;
  if(!cloudReady||!currentUser){toast("ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase");return Promise.resolve(false);}
  const snapshot=overrides&&typeof overrides==="object"
   ?{...db,...overrides,stockQuotes:overrides.stockQuotes?{...(db.stockQuotes||{}),...overrides.stockQuotes}:(db.stockQuotes||{}),stockUsage:overrides.stockUsage||db.stockUsage}
   :db;
- return firebaseApi.writeRootData(firebaseServices.db,serializeRootData(snapshot)).then(()=>{
+ const serialized=serializeRootData(snapshot),fingerprint=JSON.stringify(serialized);
+ const previous=persistedDataSnapshot?JSON.parse(persistedDataSnapshot):null;
+ const changedKeys=Object.keys(serialized).filter(key=>!previous||JSON.stringify(serialized[key])!==JSON.stringify(previous[key]));
+ if(!(overrides&&Object.keys(overrides).every(key=>key==="stockQuotes"||key==="stockUsage")))changedKeys.forEach(key=>pendingDataKeys.add(key));
+ return firebaseApi.writeRootData(firebaseServices.db,serialized).then(()=>{
+  persistedDataSnapshot=fingerprint;lastLocalWriteFingerprint=fingerprint;
   toast(successMessage);return true;
  }).catch(error=>{
   console.error("Firebase save failed:",error);toast("บันทึก Firebase ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ฐานข้อมูล");return false;
@@ -596,6 +604,7 @@ function openWindow(id){let w=windows.find(x=>x.id===id);if(w){w.minimized=false
  windows.push(w);active=id;drawWindows();saveLayout();
 }
 function drawWindows(){
+ if(pendingDataKeys.size){const changed=[...pendingDataKeys];pendingDataKeys.clear();refreshDataWindows(changed);return;}
  const host=$("#windows");
  const desk=$("#desktop-welcome");
  if(desk){if(Number.isFinite(columnWidths[0])&&Number.isFinite(columnWidths[1])){const available=Math.max(620,desk.clientWidth-60);const left=Math.max(310,Math.min(available-310,columnWidths[0]));columnWidths=[left,available-left];desk.style.gridTemplateColumns=`${columnWidths[0]}px ${columnWidths[1]}px`;}else if(Number.isFinite(columnWidths[0]))desk.style.gridTemplateColumns=`${columnWidths[0]}px minmax(310px,1fr)`;else if(Number.isFinite(columnWidths[1]))desk.style.gridTemplateColumns=`minmax(310px,1fr) ${columnWidths[1]}px`;}
@@ -608,6 +617,26 @@ function drawWindows(){
  $("#taskbar-windows").innerHTML=windows.map(w=>`<button class="task-window ${w.id===active&&!w.minimized?"active":""}" data-restore="${w.id}">${definitions[w.id][1]}</button>`).join("")+(windows.length?`<button class="taskbar-close-all" type="button" data-close-all title="ปิดหน้าต่างทั้งหมด" aria-label="ปิดหน้าต่างทั้งหมด"><span></span></button>`:"");
  bindWindows();
  applyLanguage(document);updateClockLanguage();
+}
+function refreshDataWindows(keys){
+ const targets=new Set();
+ const dependencies={
+  transactions:["dashboard","transactions","accounts","budgets","debts","business","tax"],
+  accounts:["dashboard","accounts","categories","transactions","debts","business","tax"],
+  categories:["categories","priority","budgets","debts","transactions","business"],
+  priorities:["priority"],budgets:["budgets"],debts:["debts"],
+  stockQuotes:["stocks"],stockWatchlist:["stocks"],stockUsage:["stocks"],
+  taxSettings:["tax"],taxSettingsByAccount:["tax"],taxClassifications:["tax"],taxSelectedYear:["tax"],taxSelectedAccount:["tax"],
+  financialSelectedYear:["dashboard","transactions"]
+ };
+ keys.forEach(key=>(dependencies[key]||[]).forEach(id=>targets.add(id)));
+ const host=$("#windows");
+ for(const id of targets){
+  const win=host?.querySelector(`[data-window="${id}"]`),body=win?.querySelector(".window-body");
+  if(!body)continue;
+  body.innerHTML=content(id);applyLanguage(body);
+ }
+ if(targets.size)bindWindows();
 }
 function taxYear(){return Number(db.taxSelectedYear||$("#windows [data-tax-year]")?.value||new Date().getFullYear())}
 function taxAccount(){const accounts=Array.isArray(db.accounts)?db.accounts:[];const selected=String(db.taxSelectedAccount||"");return accounts.some(a=>String(a.id)===selected)?selected:String(accounts[0]?.id||"")}
@@ -1442,9 +1471,17 @@ function updateFirebaseConnectionStatus(){
 function watchCloudWorkspace(){
  if(stopWorkspace)stopWorkspace();
  stopWorkspace=firebaseApi.watchRootData(firebaseServices.db,value=>{
-  db=value&&typeof value==="object"?normalizeCloudWorkspace(value):emptyWorkspace();
+  const incoming=value&&typeof value==="object"?normalizeCloudWorkspace(value):emptyWorkspace();
+  const fingerprint=JSON.stringify(serializeRootData(incoming));
+  if(fingerprint===lastLocalWriteFingerprint){persistedDataSnapshot=fingerprint;lastLocalWriteFingerprint=null;return;}
+  const previous=persistedDataSnapshot?JSON.parse(persistedDataSnapshot):null;
+  db=incoming;
+  const serialized=serializeRootData(db);
+  const changed=Object.keys(serialized).filter(key=>!previous||JSON.stringify(serialized[key])!==JSON.stringify(previous[key]));
+  persistedDataSnapshot=JSON.stringify(serialized);
   cloudReady=!!currentUser;rootDataReady=true;
-  drawWindows();updateFirebaseConnectionStatus();
+  if(previous)refreshDataWindows(changed);else drawWindows();
+  updateFirebaseConnectionStatus();
  },error=>{
   console.error("Firebase root listener failed:",error);
   rootDataReady=false;cloudReady=false;updateFirebaseConnectionStatus();
@@ -1457,7 +1494,7 @@ async function handleFirebaseUser(user){
  if(!user){
   await waitAuthCheckMinimum();
   if(currentUser)return;
-  hideAuthCheck();db=emptyWorkspace();$("#app").hidden=true;if(status){status.textContent="● ยังไม่ได้เข้าสู่ระบบ";applyLanguage(status)}if(authButton){authButton.innerHTML=`<svg class="auth-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-6"/></svg><span>เข้าสู่ระบบ</span>`;applyLanguage(authButton)}
+  hideAuthCheck();db=emptyWorkspace();persistedDataSnapshot=null;lastLocalWriteFingerprint=null;pendingDataKeys.clear();$("#app").hidden=true;if(status){status.textContent="● ยังไม่ได้เข้าสู่ระบบ";applyLanguage(status)}if(authButton){authButton.innerHTML=`<svg class="auth-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-6"/></svg><span>เข้าสู่ระบบ</span>`;applyLanguage(authButton)}
   setAuthMode("login");openAuth();drawWindows();updateFirebaseConnectionStatus();return;
  }
  showAuthCheck("ยืนยันบัญชีแล้ว","กำลังโหลดข้อมูลพื้นที่ทำงานจาก Firebase…");
@@ -1468,6 +1505,7 @@ async function handleFirebaseUser(user){
   const remote=await firebaseApi.readRootData(firebaseServices.db);
   if(!currentUser||currentUser.uid!==user.uid)return;
   db=remote&&typeof remote==="object"?normalizeCloudWorkspace(remote):emptyWorkspace();
+  persistedDataSnapshot=JSON.stringify(serializeRootData(db));lastLocalWriteFingerprint=null;
   await waitAuthCheckMinimum();
   if(!currentUser||currentUser.uid!==user.uid)return;
   cloudReady=true;rootDataReady=true;watchCloudWorkspace();drawWindows();$("#app").hidden=false;hideAuthCheck();updateFirebaseConnectionStatus();closeAuth();
