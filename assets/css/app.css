@@ -5520,3 +5520,12 @@ body[data-theme="light"] @media(max-width:760px){}
  font-weight:400!important;
  line-height:1.25!important;
 }
+
+
+/* Compact muted figures in grouped account credit details. */
+#app .window[data-window="accounts"] .account-credit-available-group .account-credit-available>strong{
+ font-size:8px!important;
+ font-weight:400!important;
+ line-height:1.25!important;
+ color:#94a3b8!important;
+}
