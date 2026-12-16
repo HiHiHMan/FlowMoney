@@ -1,4 +1,4 @@
-import {renderStockWindow,bindStockWindow} from "./stocks.js?v=20261216-10";
+import {renderStockWindow,bindStockWindow} from "./stocks.js?v=20261216-11";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const translations={
  "ภาพรวม":"Overview","ภาพรวมการเงิน":"Financial Overview","ธุรกรรม":"Transactions","จัดการหมวดหมู่":"Manage Categories","Priority":"Priority","งบประมาณ":"Budgets","บัญชี":"Accounts","หนี้สิน":"Debts","การเงินร้านค้า":"Business Finance","ร้านค้า":"Shop","คำนวณภาษี":"Tax Calculator",
@@ -562,7 +562,7 @@ function persist(overrides=null){
  const successMessage=nextPersistMessage||"บันทึกข้อมูลลง Firebase แล้ว";nextPersistMessage=null;
  if(!cloudReady||!currentUser){toast("ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase");return Promise.resolve(false);}
  const snapshot=overrides&&typeof overrides==="object"
-  ?{...db,...overrides,stockQuotes:overrides.stockQuotes?{...(db.stockQuotes||{}),...overrides.stockQuotes}:(db.stockQuotes||{}),stockPositions:overrides.stockPositions?{...(db.stockPositions||{}),...overrides.stockPositions}:(db.stockPositions||{}),stockUsage:overrides.stockUsage||db.stockUsage}
+  ?{...db,...overrides,stockQuotes:overrides.stockQuotes?{...(db.stockQuotes||{}),...overrides.stockQuotes}:(db.stockQuotes||{}),stockPositions:overrides.stockPositions?{...(db.stockPositions||{}),...overrides.stockPositions}:(db.stockPositions||{}),stockTrades:overrides.stockTrades||db.stockTrades||{},stockUsage:overrides.stockUsage||db.stockUsage}
   :db;
  const serialized=serializeRootData(snapshot),fingerprint=JSON.stringify(serialized);
  const previous=persistedDataSnapshot?JSON.parse(persistedDataSnapshot):null;
@@ -625,7 +625,7 @@ function refreshDataWindows(keys){
   accounts:["dashboard","accounts","categories","transactions","debts","business","tax"],
   categories:["categories","priority","budgets","debts","transactions","business"],
   priorities:["priority"],budgets:["budgets"],debts:["debts"],
-  stockQuotes:["stocks"],stockPositions:["stocks"],stockWatchlist:["stocks"],stockUsage:["stocks"],
+  stockQuotes:["stocks"],stockPositions:["stocks"],stockTrades:["stocks"],stockWatchlist:["stocks"],stockUsage:["stocks"],
   taxSettings:["tax"],taxSettingsByAccount:["tax"],taxClassifications:["tax"],taxSelectedYear:["tax"],taxSelectedAccount:["tax"],
   financialSelectedYear:["dashboard","transactions"]
  };
@@ -1436,6 +1436,7 @@ function normalizeCloudWorkspace(value){
  normalized.stockWatchlist=Array.isArray(remote.stockWatchlist)?remote.stockWatchlist:[];
  normalized.stockQuotes=remote.stockQuotes&&typeof remote.stockQuotes==="object"?remote.stockQuotes:{};
  normalized.stockPositions=remote.stockPositions&&typeof remote.stockPositions==="object"?remote.stockPositions:{};
+ normalized.stockTrades=remote.stockTrades&&typeof remote.stockTrades==="object"?remote.stockTrades:{};
  normalized.stockUsage=remote.stockUsage&&typeof remote.stockUsage==="object"?remote.stockUsage:{date:new Date().toISOString().slice(0,10),credits:0};
  normalized.chatMatches=remote.chatMatches&&typeof remote.chatMatches==="object"?remote.chatMatches:{};
  for(const key of ["accounts","budgets","customTables","debts","priorities","transactions"])normalized[key]=workspaceList(remote[key]);
