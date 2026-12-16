@@ -129,7 +129,7 @@
 .resize-handle{touch-action:none;pointer-events:auto}
 
 /* Project visual rule: square corners only, no rounded UI */
-*:not(.stock-position),*:not(.stock-position)::before,*:not(.stock-position)::after{border-radius:0!important}
+*:not(.stock-position):not(.stock-portfolio-hero),*:not(.stock-position):not(.stock-portfolio-hero)::before,*:not(.stock-position):not(.stock-portfolio-hero)::after{border-radius:0!important}
 
 
 /* AI Chat keeps its normal rounded visual style; workspace remains square */
@@ -5814,7 +5814,7 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .stock-portfolio-panel .stock-portfolio-screen{padding:0;gap:16px;}
 #app .stock-portfolio-panel .stock-portfolio-screen-head{display:flex;justify-content:flex-end;}
 #app .stock-portfolio-panel .stock-portfolio-screen-head p{margin:0;color:#8fa5b8;font-size:11px;}
-#app .stock-portfolio-panel .stock-portfolio-hero{grid-template-columns:minmax(0,1fr);gap:18px;padding:18px;}
+#app .stock-portfolio-panel .stock-portfolio-hero{grid-template-columns:minmax(0,1fr);gap:18px;padding:18px;border-radius:20px;}
 #app .stock-portfolio-panel .stock-portfolio-metrics{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px 0 0;border-left:0;border-top:1px solid rgba(135,166,180,.18);}
 #app .stock-portfolio-panel .stock-portfolio-holdings{width:100%;box-sizing:border-box;}
 #app .stock-portfolio-panel .stock-portfolio-holding-list{max-height:none;}
