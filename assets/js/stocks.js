@@ -73,6 +73,14 @@ function quotePosition(q){
 let stockSort="default";
 
 let activeStockSymbol="";
+function renderStockTradeHistory(symbol,db,language="th"){
+ const isEn=language==="en",items=Object.entries(db.stockTrades?.[symbol]||{}).filter(([,trade])=>trade&&trade.type==="buy").sort((a,b)=>String(b[1].createdAt||"").localeCompare(String(a[1].createdAt||"")));
+ if(!items.length)return '<section class="stock-trade-history"><b>'+(isEn?"Purchase history":"ประวัติการซื้อ")+'</b><p class="stock-trade-history-empty">'+(isEn?"No purchase records":"ยังไม่มีรายการซื้อ")+'</p></section>';
+ return '<section class="stock-trade-history"><b>'+(isEn?"Purchase history":"ประวัติการซื้อ")+'</b><div class="stock-trade-history-list">'+items.map(([id,trade])=>{
+  const date=trade.createdAt?new Date(trade.createdAt).toLocaleString(isEn?"en-US":"th-TH"):"—";
+  return '<article class="stock-trade-history-item" data-trade-item="'+esc(id)+'"><div class="stock-trade-history-info"><strong>'+number(trade.quantity)+' Shs. · '+money(trade.price)+'</strong><small>'+esc(date)+'</small><b>'+money(trade.total??Number(trade.quantity)*Number(trade.price))+'</b></div><button type="button" class="stock-trade-delete" data-trade-delete="'+esc(id)+'">'+(isEn?"Delete":"ลบ")+'</button><div class="stock-trade-delete-confirm" data-trade-confirm hidden><span>'+(isEn?"Delete this purchase?":"ยืนยันลบรายการซื้อนี้?")+'</span><button type="button" data-trade-cancel>'+(isEn?"Cancel":"ยกเลิก")+'</button><button type="button" data-trade-confirm-delete="'+esc(id)+'">'+(isEn?"Confirm delete":"ยืนยันลบ")+'</button></div></article>';
+ }).join("")+'</div></section>';
+}
 function stockTradePanel(symbol,db,language="th"){
  const quote=db.stockQuotes?.[symbol]||{},market=Number(quote.close)||0;
  const isEn=language==="en";
@@ -81,7 +89,7 @@ function stockTradePanel(symbol,db,language="th"){
   '<div class="stock-trade-body">'+'<form data-stock-buy-form><label class="stock-trade-quantity-label">'+(isEn?"Quantity":"จำนวนหุ้น")+'<small>Quantity (ควอนทิตี)</small><div class="stock-trade-quantity-input"><input name="quantity" type="number" min="0.000001" step="any" required value="1"><span>Shs.</span></div></label>'+
   '<label class="stock-trade-manual-price">'+(isEn?"Purchase price per share":"ราคาซื้อต่อหุ้น")+'<input name="price" type="number" min="0.000001" step="any" required value="'+(market>0?String(market):"")+'" placeholder="'+(isEn?"Current price":"ราคาปัจจุบัน")+'"></label>'+
   '<section class="stock-trade-summary"><b>'+(isEn?"Purchase summary":"สรุปรายการซื้อ")+'</b><div><span>'+(isEn?"Quantity":"จำนวนหุ้น")+'</span><strong data-stock-summary-quantity>1 Shs.</strong></div><div><span>'+(isEn?"Price per share":"ราคาซื้อต่อหุ้น")+'</span><strong data-stock-summary-price>'+money(market)+'</strong></div><div class="stock-trade-summary-total"><span>'+(isEn?"Total purchase":"ยอดซื้อรวม")+'</span><strong data-stock-buy-total>—</strong></div></section>'+
-  '<button class="stock-trade-submit" type="submit">'+(isEn?"Confirm buy":"ยืนยันการซื้อ")+' '+esc(symbol)+'</button></form></div></aside>';
+  '<button class="stock-trade-submit" type="submit">'+(isEn?"Confirm buy":"ยืนยันการซื้อ")+' '+esc(symbol)+'</button></form>'+renderStockTradeHistory(symbol,db,language)+'</div></aside>';
 }
 function openStockTradePanel(page,symbol,db,language,persist,toast){
  activeStockSymbol=safeSymbol(symbol);
@@ -89,6 +97,28 @@ function openStockTradePanel(page,symbol,db,language,persist,toast){
  page.insertAdjacentHTML("beforeend",stockTradePanel(activeStockSymbol,db,language));
  const panel=page.querySelector(".stock-trade-panel"),form=panel?.querySelector("[data-stock-buy-form]");
  if(!panel||!form)return;
+ panel.addEventListener("click",async event=>{
+  const removeButton=event.target.closest("[data-trade-delete]");
+  if(removeButton){const item=removeButton.closest("[data-trade-item]");const confirmBox=item?.querySelector("[data-trade-confirm]");if(confirmBox)confirmBox.hidden=false;removeButton.hidden=true;return;}
+  if(event.target.closest("[data-trade-cancel]")){const item=event.target.closest("[data-trade-item]");item?.querySelector("[data-trade-confirm]")?.setAttribute("hidden","");const remove=item?.querySelector("[data-trade-delete]");if(remove)remove.hidden=false;return;}
+  const confirmDelete=event.target.closest("[data-trade-confirm-delete]");if(!confirmDelete)return;
+  const tradeId=confirmDelete.dataset.tradeConfirmDelete,symbol=activeStockSymbol,existing={...(db.stockTrades?.[symbol]||{})};
+  if(!existing[tradeId])return;
+  delete existing[tradeId];
+  const remaining=Object.values(existing).filter(trade=>trade&&trade.type==="buy");
+  const quantity=remaining.reduce((sum,trade)=>sum+(Number(trade.quantity)||0),0);
+  const totalCost=remaining.reduce((sum,trade)=>sum+(Number(trade.total)||((Number(trade.quantity)||0)*(Number(trade.price)||0))),0);
+  const position=quantity>0?{quantity,totalCost,averageCost:totalCost/quantity,updatedAt:new Date().toISOString()}:null;
+  const trades={...(db.stockTrades||{}),[symbol]:Object.keys(existing).length?existing:null};
+  confirmDelete.disabled=true;
+  const saved=await persist({stockPositions:{[symbol]:position},stockTrades:trades});
+  if(saved){
+   db.stockTrades=trades;db.stockPositions={...(db.stockPositions||{})};if(position)db.stockPositions[symbol]=position;else delete db.stockPositions[symbol];
+   panel.querySelector(".stock-trade-history")?.remove();form.insertAdjacentHTML("afterend",renderStockTradeHistory(symbol,db,language));
+   drawStockPositionInCard(page,symbol,db,language);
+   toast(language==="en"?"Purchase deleted":"ลบรายการซื้อแล้ว");
+  }else confirmDelete.disabled=false;
+ });
  const qty=form.elements.quantity,price=form.elements.price;
  const update=()=>{const unit=Number(price.value),quantity=Number(qty.value),validQty=Number.isFinite(quantity)&&quantity>0,validPrice=Number.isFinite(unit)&&unit>0;panel.querySelector("[data-stock-summary-quantity]").textContent=validQty?number(quantity)+" Shs.":"—";panel.querySelector("[data-stock-summary-price]").textContent=validPrice?money(unit):"—";panel.querySelector("[data-stock-buy-total]").textContent=validQty&&validPrice?money(quantity*unit):"—";};
  form.addEventListener("input",update);form.addEventListener("change",update);
