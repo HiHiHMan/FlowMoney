@@ -219,11 +219,11 @@ function renderStockPortfolio(db,language="th"){
  const returnAmount=priced.length?signed(pnl):"—";
  const returnLabel=priced.length?(pnl>0?"+":"")+returnPct.toFixed(2)+"%":"—";
  const dailyLabel=dailyItems.length?signed(dailyChange)+' <em>('+(dailyChange>0?"+":"")+dailyPct.toFixed(2)+'%)</em>':"—";
- return '<section class="stock-portfolio-screen" data-stock-portfolio-screen hidden>'+
-  '<header class="stock-portfolio-screen-head"><div><div class="stock-portfolio-kicker">INVESTMENT OVERVIEW</div><h2>MY PORTFOLIO</h2><p>'+holdings.length+' '+(isEn?"Holdings":"รายการถือครอง")+'</p></div><button type="button" class="stock-portfolio-back" data-open-stock-watchlist>← BACK TO STOCKS</button></header>'+
+ return '<div class="stock-trade-backdrop" data-stock-trade-close></div><aside class="stock-trade-panel stock-portfolio-panel" role="dialog" aria-modal="true" aria-label="My Portfolio"><header class="stock-trade-head"><div><small>INVESTMENT OVERVIEW</small><h3>MY PORTFOLIO</h3></div><button type="button" data-stock-trade-close aria-label="Close">×</button></header><div class="stock-trade-body"><div class="stock-portfolio-screen">
+  '<header class="stock-portfolio-screen-head"><div><p>'+holdings.length+' '+(isEn?"Holdings":"รายการถือครอง")+'</p></div></header>'+
   '<section class="stock-portfolio-hero"><div class="stock-portfolio-value"><small>PORTFOLIO VALUE</small><strong>'+(priced.length?money(value):"—")+'</strong><div class="stock-portfolio-return"><b class="'+(priced.length?tone(pnl):"")+'">'+returnAmount+'</b><span class="'+(priced.length?tone(pnl):"")+'">'+returnLabel+'</span><small>Total Return</small></div></div><div class="stock-portfolio-metrics"><div><small>TOTAL INVESTED</small><strong>'+money(invested)+'</strong></div><div><small>TODAY\'S CHANGE</small><strong class="'+(dailyItems.length?tone(dailyChange):"")+'">'+dailyLabel+'</strong></div></div></section>'+
   '<section class="stock-portfolio-holdings"><header><div><b>HOLDINGS</b><small>'+holdings.length+' Stocks</small></div><span>Firebase data</span></header><div class="stock-portfolio-holding-list">'+list+'</div></section>'+
-  '<p class="stock-portfolio-disclaimer">'+(isEn?"Values are calculated from Firebase stock positions and the latest saved quotes.":"คำนวณจากรายการซื้อใน Firebase และราคาหุ้นล่าสุดที่บันทึกไว้")+'</p></section>';
+  '<p class="stock-portfolio-disclaimer">'+(isEn?"Values are calculated from Firebase stock positions and the latest saved quotes.":"คำนวณจากรายการซื้อใน Firebase และราคาหุ้นล่าสุดที่บันทึกไว้")+'</p></div></div></aside>';
 }
 
 function renderStockWindow(db,language="th"){
@@ -249,7 +249,6 @@ function renderStockWindow(db,language="th"){
  const watchlistGroups=groupedCards.map(({group,cards})=>({group,cards:cards.filter(card=>!card.includes('class="stock-position '))}));
  return '<section class="stock-page" data-stock-app>'+
   '<header class="stock-page-heading"><div><h2>หุ้นที่ติดตาม</h2><div class="stock-page-sub">Stock Watchlist · ภาพรวมราคาหุ้นในรายการของคุณ</div></div><div class="stock-page-heading-actions"><button type="button" class="stock-portfolio-view" data-view-portfolio><span aria-hidden="true">↗</span> VIEW MY PORTFOLIO</button><div class="stock-updated">'+(lastUpdate?"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · อัปเดตล่าสุด "+new Date(lastUpdate).toLocaleString(language==="en"?"en-US":"th-TH"):"ข้อมูลจาก Firebase "+availableCount+" / 38 หุ้น · ยังไม่มีข้อมูลราคา")+'</div></div></header>'+
-  renderStockPortfolio(db,language)+
   '<div data-stock-watchlist-content>'+
   '<div class="stock-panel-controls" aria-label="แสดงหรือซ่อนส่วนควบคุม">'+
    '<label><input type="checkbox" data-stock-panel-toggle="tools" '+(stockPanelVisibility.tools?"checked":"")+'><span>'+(language==="en"?"Stock tools":"เครื่องมือหุ้น")+'</span></label>'+
@@ -269,8 +268,7 @@ function renderStockWindow(db,language="th"){
 function bindStockWindow(root,db,persist,toast,drawWindows,language="th"){
  const page=root.querySelector("[data-stock-app]");if(!page)return;ensure(db);if(stockDefaultsNeedSave){stockDefaultsNeedSave=false;persist();}
  page.addEventListener("click",event=>{
-  if(event.target.closest("[data-view-portfolio]")){page.querySelector("[data-stock-watchlist-content]").hidden=true;page.querySelector("[data-stock-portfolio-screen]").hidden=false;return;}
-  if(event.target.closest("[data-open-stock-watchlist]")){page.querySelector("[data-stock-portfolio-screen]").hidden=true;page.querySelector("[data-stock-watchlist-content]").hidden=false;return;}
+  if(event.target.closest("[data-view-portfolio]")){page.querySelector(".stock-trade-backdrop")?.remove();page.querySelector(".stock-trade-panel")?.remove();page.insertAdjacentHTML("beforeend",renderStockPortfolio(db,language));return;}
   if(event.target.closest("[data-stock-trade-close]")){page.querySelector(".stock-trade-panel")?.remove();page.querySelector(".stock-trade-backdrop")?.remove();return;}
   const position=event.target.closest("[data-stock-position]");
   if(position){openStockHistoryPanel(page,position.dataset.stockPosition,db,language,persist,toast);return;}
