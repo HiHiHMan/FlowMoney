@@ -310,6 +310,7 @@ Object.assign(translations,{
 Object.assign(translations,{
  "ช่วงราคาหุ้น":"Stock Price Range",
  "ช่วงราคา หุ้น":"Stock Price Range",
+  "หุ้น":"Stocks",
  "วงเงินรวม":"Total Credit Limit",
  "วงเงินคงเหลือ":"Available Credit",
  "คงเหลือ":"Remaining",
@@ -338,6 +339,7 @@ function translateText(value){
   [/^เหลือ (.+)$/,"Remaining $1"],
   [/^เกิน (.+)$/,"Over $1"],
   [/^ใช้จาก (.+)$/,"of $1"],
+   [/^(\\d+)% ของช่วงราคา$/,"$1% of 52-week range"],
   [/^เจ้าของ: (.+)$/,"Owner: $1"],
   [/^ลบธุรกรรม (.+)$/,"Delete transaction $1"],
   [/^ต้องการลบ “(.+)” ใช่หรือไม่\?$/,"Delete “$1”?"],
@@ -402,6 +404,7 @@ function translateText(value){
   [/^Remaining (.+)$/,"เหลือ $1"],
   [/^Over (.+)$/,"เกิน $1"],
   [/^of (.+)$/,"ใช้จาก $1"],
+   [/^(\\d+)% of 52-week range$/,"$1% ของช่วงราคา"],
   [/^Owner: (.+)$/,"เจ้าของ: $1"],
   [/^Delete transaction (.+)$/,"ลบธุรกรรม $1"],
   [/^Delete “(.+)”\?$/,"ต้องการลบ “$1” ใช่หรือไม่?"],
