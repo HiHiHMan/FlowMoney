@@ -5897,40 +5897,10 @@ body[data-theme="light"] @media(max-width:760px){}
 }
 
 
-/* Dashboard: average monthly and latest-month expenses by main category */
-#app .dashboard-category-average-title{margin-top:18px;margin-bottom:8px}
-#app .dashboard-category-average-title>small{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
-#app .dashboard-category-averages{display:flex;flex-wrap:wrap;gap:7px}
-#app .dashboard-category-average{display:flex;flex-direction:column;gap:10px;min-width:0;padding:14px 17px;border:1px solid var(--line);width:260px;border-radius:10px;background:var(--surface-soft,rgba(127,127,127,.07))}
-#app .dashboard-category-average-top,#app .dashboard-category-average-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
-#app .dashboard-category-average-top>small{flex:0 0 auto;color:var(--muted);font-size:9px}
-#app .dashboard-category-average-name{display:flex;align-items:center;gap:8px;min-width:0;color:var(--muted);font-size:11px}
-#app .dashboard-category-average-name i{display:block;flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:var(--category-color,#64748b)}
-#app .dashboard-category-average-summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px;min-width:0}
-#app .dashboard-category-average-summary>strong{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-#app .dashboard-category-average-summary>small{color:var(--muted);font-size:9px;white-space:nowrap}
-#app .dashboard-category-current{flex:0 0 auto;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-#app .dashboard-category-current-high{color:var(--red)}
-#app .dashboard-category-current-normal{color:var(--accent)}
-
-/* Dashboard: keep the previous-month amount neutral, not expense red. */
-#app .dashboard-category-average-summary>small,
-#app .dashboard-category-average-summary>small *{color:var(--muted)!important}
-
-/* Dashboard category average: label on its own line, values beneath. */
-#app .dashboard-category-average-summary{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
-#app .dashboard-category-average-summary>.dashboard-category-average-label{font-size:10px;font-weight:700;color:var(--text)}
-#app .dashboard-category-average-values{display:flex;align-items:baseline;gap:5px;min-width:0}
-#app .dashboard-category-average-values>strong{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-#app .dashboard-category-average-values>small{font-size:10px;color:var(--muted)!important;white-space:nowrap}
-
-/* Dashboard: place Current Amount label inside the bottom row. */
-#app .dashboard-category-current-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:0}
-#app .dashboard-category-current-wrap>small{font-size:9px;color:var(--muted)}
-\n\n/* Combined remaining value summary on the Accounts page */\n#app .account-total-summary{display:flex;flex-direction:column;gap:12px;margin:16px 0 18px;padding:16px 18px;border:1px solid rgba(125,166,197,.22);background:var(--surface-soft,rgba(127,127,127,.07));}\n#app .account-total-heading{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.02em}\n#app .account-total-values{display:flex;flex-wrap:wrap;gap:24px 38px}\n#app .account-total-item{display:flex;flex-direction:column;gap:5px;min-width:150px}\n#app .account-total-item span{font-size:11px;color:var(--muted)}\n#app .account-total-item strong{display:block;margin-left:8px;font-size:25px;line-height:1.2;font-weight:750;font-variant-numeric:tabular-nums}\n@media(max-width:520px){#app .account-total-summary{padding:13px}#app .account-total-values{gap:14px 22px}#app .account-total-item strong{font-size:21px}}\n
+/* Combined remaining value summary on the Accounts page */\n#app .account-total-summary{display:flex;flex-direction:column;gap:12px;margin:16px 0 18px;padding:16px 18px;border:1px solid rgba(125,166,197,.22);background:var(--surface-soft,rgba(127,127,127,.07));}\n#app .account-total-heading{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.02em}\n#app .account-total-values{display:flex;flex-wrap:wrap;gap:24px 38px}\n#app .account-total-item{display:flex;flex-direction:column;gap:5px;min-width:150px}\n#app .account-total-item span{font-size:11px;color:var(--muted)}\n#app .account-total-item strong{display:block;margin-left:8px;font-size:25px;line-height:1.2;font-weight:750;font-variant-numeric:tabular-nums}\n@media(max-width:520px){#app .account-total-summary{padding:13px}#app .account-total-values{gap:14px 22px}#app .account-total-item strong{font-size:21px}}\n
 
 /* Dashboard monthly category averages table */
-#app .dashboard-category-average-table-wrap{width:100%;min-width:0;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft,rgba(127,127,127,.07))}
+#app .dashboard-category-averages{display:block;width:100%;min-width:0;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft,rgba(127,127,127,.07))}
 #app .dashboard-category-average-table{width:100%;border-collapse:collapse;min-width:560px}
 #app .dashboard-category-average-table th,#app .dashboard-category-average-table td{padding:11px 14px;border-bottom:1px solid var(--line);font-size:11px;white-space:nowrap}
 #app .dashboard-category-average-table th{color:var(--muted);font-weight:600;text-align:left}
