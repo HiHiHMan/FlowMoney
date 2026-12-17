@@ -5907,6 +5907,8 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .dashboard-category-average-table th.numeric,#app .dashboard-category-average-table td.numeric{text-align:right;font-variant-numeric:tabular-nums}
 #app .dashboard-category-average-table tbody tr:last-child td{border-bottom:0}
 #app .dashboard-category-average-table .dashboard-category-average-name{display:inline-flex;color:var(--text)}
+#app .dashboard-category-average-table .dashboard-category-average-name{align-items:center;gap:8px}
+#app .dashboard-category-average-table .dashboard-category-average-name i{display:inline-block;flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:var(--category-color,#64748b)}
 #app .dashboard-category-average-table .dashboard-average-value{font-weight:700}
 #app .dashboard-category-average-table .dashboard-previous-value{color:var(--muted)}
 #app .dashboard-category-average-table .dashboard-category-current{font-size:11px}
