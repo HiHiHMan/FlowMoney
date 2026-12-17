@@ -5928,3 +5928,16 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .dashboard-category-current-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:0}
 #app .dashboard-category-current-wrap>small{font-size:9px;color:var(--muted)}
 \n\n/* Combined remaining value summary on the Accounts page */\n#app .account-total-summary{display:flex;flex-direction:column;gap:12px;margin:16px 0 18px;padding:16px 18px;border:1px solid rgba(125,166,197,.22);background:var(--surface-soft,rgba(127,127,127,.07));}\n#app .account-total-heading{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.02em}\n#app .account-total-values{display:flex;flex-wrap:wrap;gap:24px 38px}\n#app .account-total-item{display:flex;flex-direction:column;gap:5px;min-width:150px}\n#app .account-total-item span{font-size:11px;color:var(--muted)}\n#app .account-total-item strong{display:block;margin-left:8px;font-size:25px;line-height:1.2;font-weight:750;font-variant-numeric:tabular-nums}\n@media(max-width:520px){#app .account-total-summary{padding:13px}#app .account-total-values{gap:14px 22px}#app .account-total-item strong{font-size:21px}}\n
+
+/* Dashboard monthly category averages table */
+#app .dashboard-category-average-table-wrap{width:100%;min-width:0;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft,rgba(127,127,127,.07))}
+#app .dashboard-category-average-table{width:100%;border-collapse:collapse;min-width:560px}
+#app .dashboard-category-average-table th,#app .dashboard-category-average-table td{padding:11px 14px;border-bottom:1px solid var(--line);font-size:11px;white-space:nowrap}
+#app .dashboard-category-average-table th{color:var(--muted);font-weight:600;text-align:left}
+#app .dashboard-category-average-table th.numeric,#app .dashboard-category-average-table td.numeric{text-align:right;font-variant-numeric:tabular-nums}
+#app .dashboard-category-average-table tbody tr:last-child td{border-bottom:0}
+#app .dashboard-category-average-table .dashboard-category-average-name{display:inline-flex;color:var(--text)}
+#app .dashboard-category-average-table .dashboard-average-value{font-weight:700}
+#app .dashboard-category-average-table .dashboard-previous-value{color:var(--muted)}
+#app .dashboard-category-average-table .dashboard-category-current{font-size:11px}
+@media(max-width:640px){#app .dashboard-category-average-table th,#app .dashboard-category-average-table td{padding:10px 11px}}
