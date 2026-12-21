@@ -5928,7 +5928,9 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px}
 #app .calendar-toolbar h2{margin:0;font-size:19px}
 #app .calendar-toolbar .subline{margin:4px 0 0}
-#app .calendar-toolbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#app .calendar-day-top{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0}
+#app .calendar-day-copy-trigger{display:inline-grid;place-items:center;width:24px;height:24px;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:15px;line-height:1;cursor:pointer;opacity:.72}
+#app .calendar-day-copy-trigger:hover,#app .calendar-day-copy-trigger:focus-visible{border-color:#38bdf8;color:#7dd3fc;opacity:1;outline:none}
 #app .calendar-copy-form{max-width:420px}
 #app .calendar-panel,#app .calendar-agenda{border:1px solid var(--line);background:var(--surface-soft,rgba(127,127,127,.07));min-width:0}
 #app .calendar-month-head{display:flex;align-items:center;justify-content:center;gap:10px;padding:13px;border-bottom:1px solid var(--line)}
