@@ -6019,7 +6019,14 @@ body[data-theme="light"] @media(max-width:760px){}
 
 /* Calendar day event overflow menu */
 #app .calendar-day-event-head{display:flex;align-items:flex-start;justify-content:space-between;gap:3px;min-width:0}
-#app .calendar-day-event-head>span:first-child{display:flex;flex-direction:column;gap:2px;min-width:0;overflow:hidden}
+#app .calendar-day-event-head{display:flex;align-items:center;gap:5px;min-width:0}
+#app .calendar-day-event-content{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0;overflow:hidden}
+#app .calendar-day-event-check{display:grid;flex:0 0 15px;place-items:center;width:15px;height:15px;border:1px solid var(--muted);border-radius:3px;color:transparent;cursor:pointer}
+#app .calendar-day-event-check svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#app .calendar-day-event-check[aria-checked="true"]{border-color:#22c55e;background:#22c55e;color:#07130d}
+#app .calendar-day-event.is-completed .calendar-day-event-content b{text-decoration:line-through;opacity:.62}
+#app .calendar-day-event.is-completed .calendar-day-event-check{border-color:#22c55e}
+#app .calendar-day-event.is-cancelled .calendar-day-event-check{opacity:.4;cursor:not-allowed}
 #app .calendar-day-event-menu{position:relative;flex:0 0 auto;z-index:4}
 #app .calendar-day-event-menu-trigger{display:grid;place-items:center;width:18px;height:18px;margin:-2px -3px 0 0;color:var(--muted);font-size:17px;font-weight:800;line-height:1;cursor:pointer}
 #app .calendar-day-event-menu-pop{position:absolute;top:18px;right:0;display:flex;flex-direction:column;min-width:112px;padding:4px;border:1px solid var(--line);background:#101d29;box-shadow:0 8px 20px rgba(0,0,0,.32);border-radius:10px;overflow:hidden;}
