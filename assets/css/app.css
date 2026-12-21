@@ -6015,3 +6015,16 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .calendar-event-menu-pop button:hover{background:rgba(98,214,179,.1)}
 #app .calendar-event-menu-pop .calendar-cancel-action{color:#f59e0b}
 #app .calendar-event-menu-pop .calendar-delete{color:#fb5362}
+
+
+/* Calendar day event overflow menu */
+#app .calendar-day-event-head{display:flex;align-items:flex-start;justify-content:space-between;gap:3px;min-width:0}
+#app .calendar-day-event-head>span:first-child{display:flex;flex-direction:column;gap:2px;min-width:0;overflow:hidden}
+#app .calendar-day-event-menu{position:relative;flex:0 0 auto;z-index:4}
+#app .calendar-day-event-menu-trigger{display:grid;place-items:center;width:18px;height:18px;margin:-2px -3px 0 0;color:var(--muted);font-size:17px;font-weight:800;line-height:1;cursor:pointer}
+#app .calendar-day-event-menu-pop{position:absolute;top:18px;right:0;display:flex;flex-direction:column;min-width:112px;padding:4px;border:1px solid var(--line);background:#101d29;box-shadow:0 8px 20px rgba(0,0,0,.32);z-index:30}
+#app .calendar-day-event-menu-pop[hidden]{display:none}
+#app .calendar-day-event-menu-pop>[role="menuitem"]{padding:7px 8px;color:var(--text);font-size:10px;white-space:nowrap;cursor:pointer}
+#app .calendar-day-event-menu-pop>[role="menuitem"]:hover{background:rgba(98,214,179,.1)}
+#app .calendar-day-event-menu-pop .calendar-cancel-action{color:#f59e0b}
+#app .calendar-day-event-menu-pop .calendar-delete{color:#fb5362}
