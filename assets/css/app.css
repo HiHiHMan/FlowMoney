@@ -5989,3 +5989,12 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .calendar-event-time{color:var(--event-color,#38bdf8)}
 #app .calendar-event-info strong{font-size:12px}
 @media(max-width:600px){#app .calendar-day-event{padding:3px 3px;border-left-width:2px}#app .calendar-day-event b{font-size:8px}#app .calendar-day-event small{font-size:8px}}
+
+/* Fixed six-color rainbow palette for calendar appointments */
+#app .calendar-color-options{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#app .calendar-color-option{position:relative;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+#app .calendar-color-option input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#app .calendar-color-option span{display:block;width:25px;height:25px;border:2px solid transparent;border-radius:50%;background:var(--choice-color);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+#app .calendar-color-option input:checked+span{outline:2px solid var(--text);outline-offset:3px}
+#app .calendar-color-option input:focus-visible+span{outline:2px solid var(--text);outline-offset:4px}
+#app .calendar-color-hint{display:block;margin-top:7px;color:var(--muted);font-size:10px}
