@@ -5928,7 +5928,7 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .calendar-weekdays{border-bottom:1px solid var(--line)}
 #app .calendar-weekdays>span{text-align:center;padding:10px 3px;color:var(--muted);font-size:10px;font-weight:700}
 #app .calendar-days{padding:0;gap:0}
-#app .calendar-day{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;min-width:0;min-height:88px;padding:9px 10px;border:1px solid var(--line);border-radius:3px;background:rgba(127,127,127,.035);color:var(--text);font:inherit;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+#app .calendar-day{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;min-width:0;min-height:165px;padding:9px 10px;border:1px solid var(--line);border-radius:3px;background:rgba(127,127,127,.035);color:var(--text);font:inherit;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
 #app .calendar-day:hover{background:rgba(83,178,157,.09);border-color:rgba(83,178,157,.45)}
 #app .calendar-day.is-outside{color:var(--muted);opacity:.48}
 #app .calendar-day.is-today{border-color:#62d6b3;background:rgba(61,190,157,.07)}
