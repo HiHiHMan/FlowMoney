@@ -6054,3 +6054,10 @@ body[data-theme="light"] @media(max-width:760px){}
 }
 
 #app .calendar-day-event-number{display:inline-flex;flex:0 0 14px;justify-content:center;align-items:flex-start;margin-left:5px;color:#ffffff;font-size:15px;font-weight:700;line-height:19px;font-variant-numeric:tabular-nums}
+
+/* Calendar copy/paste day controls */
+#app .calendar-day-copy-trigger{display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;margin:-3px -3px 0 auto;border-radius:5px;color:#7dd3fc;cursor:pointer;opacity:.72;transition:background .15s,color .15s,opacity .15s}
+#app .calendar-day-copy-trigger svg{display:block;width:16px;height:16px;fill:currentColor}
+#app .calendar-day-copy-trigger:hover,#app .calendar-day-copy-trigger:focus-visible{background:rgba(56,189,248,.16);color:#38bdf8;opacity:1;outline:none}
+#app .calendar-day-copy-trigger.is-paste{color:#4ade80;opacity:1}
+#app .calendar-day-copy-trigger.is-paste:hover,#app .calendar-day-copy-trigger.is-paste:focus-visible{background:rgba(74,222,128,.16);color:#86efac}
