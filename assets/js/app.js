@@ -803,6 +803,7 @@ function bindWindows(){
   else if(target.hasAttribute("data-calendar-edit")){calendarFormOpen=true;calendarEditingId=target.dataset.calendarEdit;}
   else if(target.hasAttribute("data-calendar-delete")){const id=target.dataset.calendarDelete,item=(db.appointments||[]).find(v=>String(v.id)===String(id));if(!item)return;confirmAction("ยืนยันการลบนัดหมาย",`ต้องการลบ${item.repeat==="daily"?"นัดหมายประจำวัน":"นัดหมาย"} “${item.title}” ใช่หรือไม่?`,async()=>{const previous=db.appointments;db.appointments=previous.filter(v=>String(v.id)!==String(id));if(!await persist())db.appointments=previous;drawWindows();},"ลบนัดหมายเรียบร้อยแล้ว",true);return;}
   drawWindows();
+  if(calendarFormOpen)requestAnimationFrame(()=>{const form=host.querySelector("[data-calendar-form]");form?.scrollIntoView({behavior:"smooth",block:"nearest"});form?.querySelector('input[name="title"]')?.focus({preventScroll:true});});
  };
  host.addEventListener("click",host._calendarClickHandler);
  host.removeEventListener("submit",host._calendarSubmitHandler);
