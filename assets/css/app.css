@@ -5954,7 +5954,12 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .calendar-event-actions{display:flex;gap:5px}
 #app .calendar-event-actions .btn{padding:6px 8px;font-size:10px}
 #app .calendar-event-actions .calendar-delete{color:#fb5362;border-color:#fb5362}
-#app .calendar-form{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid var(--line);background:var(--surface-soft,rgba(127,127,127,.07))}
+#app .calendar-dialog-backdrop{position:fixed;inset:0;z-index:1200;display:flex;justify-content:flex-end;background:rgba(0,0,0,.48);backdrop-filter:blur(3px)}
+#app .calendar-form{display:flex;flex-direction:column;gap:15px;width:min(440px,100%);height:100%;max-height:100dvh;overflow-y:auto;box-sizing:border-box;padding:22px;border:0;border-left:1px solid var(--line);background:linear-gradient(155deg,#102331 0%,#08131d 100%);box-shadow:-18px 0 48px rgba(0,0,0,.3);animation:calendar-side-in .2s ease-out}
+#app .calendar-form-title{position:sticky;top:-22px;z-index:1;margin:-22px -22px 4px;padding:19px 22px;background:rgba(8,19,29,.96);border-bottom:1px solid var(--line)}
+#app .calendar-form-title strong{font-size:16px}
+#app .calendar-form-actions{margin-top:auto;padding-top:12px}
+@keyframes calendar-side-in{from{transform:translateX(24px);opacity:.65}to{transform:translateX(0);opacity:1}}
 #app .calendar-form-title{display:flex;align-items:center;justify-content:space-between}
 #app .calendar-form-title strong{font-size:14px}
 #app .calendar-form .field{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -5963,4 +5968,4 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .calendar-form textarea{resize:vertical}
 #app .calendar-form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #app .calendar-form-actions{display:flex;justify-content:flex-end;gap:8px}
-@media(max-width:600px){#app .calendar-toolbar{align-items:flex-start}#app .calendar-toolbar h2{font-size:16px}#app .calendar-month-head{gap:6px;padding:10px 7px}#app .calendar-month-head>strong{min-width:0;flex:1;font-size:12px}#app .calendar-month-head .calendar-today{margin-left:0;padding:7px 9px}#app .calendar-day{min-height:58px;padding:6px 6px 4px;gap:5px;font-size:11px}#app .calendar-days{padding:0;gap:0}#app .calendar-day.is-today>span{width:22px;height:22px}#app .calendar-event{grid-template-columns:42px minmax(0,1fr);gap:8px}#app .calendar-event-actions{grid-column:2;justify-content:flex-end}#app .calendar-form-row{grid-template-columns:1fr}}
+@media(max-width:600px){#app .calendar-form{width:min(100%,440px);padding:18px}#app .calendar-form-title{top:-18px;margin:-18px -18px 4px;padding:16px 18px}#app .calendar-toolbar{align-items:flex-start}#app .calendar-toolbar h2{font-size:16px}#app .calendar-month-head{gap:6px;padding:10px 7px}#app .calendar-month-head>strong{min-width:0;flex:1;font-size:12px}#app .calendar-month-head .calendar-today{margin-left:0;padding:7px 9px}#app .calendar-day{min-height:58px;padding:6px 6px 4px;gap:5px;font-size:11px}#app .calendar-days{padding:0;gap:0}#app .calendar-day.is-today>span{width:22px;height:22px}#app .calendar-event{grid-template-columns:42px minmax(0,1fr);gap:8px}#app .calendar-event-actions{grid-column:2;justify-content:flex-end}#app .calendar-form-row{grid-template-columns:1fr}}
