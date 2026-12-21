@@ -6090,4 +6090,4 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .calendar-day-mini-menu-pop>[role="menuitem"]{padding:8px 9px;border-radius:5px;color:var(--text);font-size:10px;white-space:nowrap;cursor:pointer}
 #app .calendar-day-mini-menu-pop>[role="menuitem"]:hover,#app .calendar-day-mini-menu-pop>[role="menuitem"]:focus-visible{background:rgba(98,214,179,.12);outline:none}
 #app .calendar-day-mini-menu-pop .calendar-day-clear-action{color:#fb7185}
-#app .calendar-day-top [data-calendar-copy-day],#app .calendar-day-top [data-calendar-paste-day],#app .calendar-day-top [data-calendar-clear-day]{display:none}
+/* Copy, paste and clear actions stay available inside the hidden mini-menu. */
