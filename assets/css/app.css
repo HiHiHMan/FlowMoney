@@ -6066,3 +6066,7 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .calendar-day-copy-trigger:hover,#app .calendar-day-copy-trigger:focus-visible{background:rgba(56,189,248,.16);color:#38bdf8;opacity:1;outline:none}
 #app .calendar-day-copy-trigger.is-paste{color:#4ade80;opacity:1}
 #app .calendar-day-copy-trigger.is-paste:hover,#app .calendar-day-copy-trigger.is-paste:focus-visible{background:rgba(74,222,128,.16);color:#86efac}
+
+/* Keep copy and paste controls grouped at the right edge */
+#app .calendar-day-top [data-calendar-copy-day]{margin-left:auto}
+#app .calendar-day-top [data-calendar-paste-day]{margin-left:0}
