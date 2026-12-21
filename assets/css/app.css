@@ -6070,3 +6070,6 @@ body[data-theme="light"] @media(max-width:760px){}
 /* Keep copy and paste controls grouped at the right edge */
 #app .calendar-day-top [data-calendar-copy-day]{margin-left:auto}
 #app .calendar-day-top [data-calendar-paste-day]{margin-left:0}
+#app .calendar-day-top [data-calendar-clear-day]{margin-left:0;color:#fb3649}
+#app .calendar-day-top [data-calendar-clear-day]:hover{background:rgb(251 54 73 / 16%);color:#ff6675}
+#app .calendar-day-top [data-calendar-clear-day] svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
