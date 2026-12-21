@@ -5928,6 +5928,8 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px}
 #app .calendar-toolbar h2{margin:0;font-size:19px}
 #app .calendar-toolbar .subline{margin:4px 0 0}
+#app .calendar-toolbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#app .calendar-copy-form{max-width:420px}
 #app .calendar-panel,#app .calendar-agenda{border:1px solid var(--line);background:var(--surface-soft,rgba(127,127,127,.07));min-width:0}
 #app .calendar-month-head{display:flex;align-items:center;justify-content:center;gap:10px;padding:13px;border-bottom:1px solid var(--line)}
 #app .calendar-month-head>strong{min-width:150px;text-align:center;font-size:14px}
