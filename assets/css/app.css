@@ -6034,3 +6034,7 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .calendar-day-event-menu{z-index:50}
 #app .calendar-day-event-menu-pop{z-index:100}
 #app .calendar-day-event-menu-trigger{position:relative;z-index:101}
+
+#app .calendar-day-event-menu-pop {
+    border-radius: 10px;
+}
