@@ -793,7 +793,7 @@ function bindWindows(){
  const host=$("#windows");
  bindStockWindow(host,db,persist,toast,drawWindows,uiLanguage);
  host.removeEventListener("click",host._calendarClickHandler);
- host._calendarClickHandler=e=>{const target=e.target.closest("[data-calendar-prev],[data-calendar-next],[data-calendar-today],[data-calendar-day],[data-calendar-add],[data-calendar-cancel],[data-calendar-backdrop],[data-calendar-edit],[data-calendar-delete]");if(!target||!host.contains(target))return;
+ host._calendarClickHandler=e=>{let target=e.target.closest("[data-calendar-prev],[data-calendar-next],[data-calendar-today],[data-calendar-day],[data-calendar-add],[data-calendar-cancel],[data-calendar-edit],[data-calendar-delete]");if(!target&&e.target.matches("[data-calendar-backdrop]"))target=e.target;if(!target||!host.contains(target))return;
   if(target.hasAttribute("data-calendar-prev"))calendarViewDate=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth()-1,1);
   else if(target.hasAttribute("data-calendar-next"))calendarViewDate=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth()+1,1);
   else if(target.hasAttribute("data-calendar-today")){calendarViewDate=new Date();calendarSelectedDate=calendarDateKey(new Date());}
