@@ -5979,7 +5979,7 @@ body[data-theme="light"] @media(max-width:760px){}
 @media(max-width:600px){#app .calendar-form{width:min(100%,440px);padding:18px}#app .calendar-form-title{top:-18px;margin:-18px -18px 4px;padding:16px 18px}#app .calendar-toolbar{align-items:flex-start}#app .calendar-toolbar h2{font-size:16px}#app .calendar-month-head{gap:6px;padding:10px 7px}#app .calendar-month-head>strong{min-width:0;flex:1;font-size:12px}#app .calendar-month-head .calendar-today{margin-left:0;padding:7px 9px}#app .calendar-day{min-height:58px;padding:6px 6px 4px;gap:5px;font-size:11px}#app .calendar-days{padding:0;gap:0}#app .calendar-day.is-today>span{width:22px;height:22px}#app .calendar-event{grid-template-columns:42px minmax(0,1fr);gap:8px}#app .calendar-event-actions{grid-column:2;justify-content:flex-end}#app .calendar-form-row{grid-template-columns:1fr}}
 
 /* Calendar appointment colors and event bars */
-#app .calendar-day-event{display:flex;flex-direction:column;gap:2px;width:100%;min-width:0;box-sizing:border-box;padding:4px 5px;border-left:3px solid var(--event-color,#38bdf8);border-radius:2px;background:color-mix(in srgb,var(--event-color,#38bdf8) 16%,transparent);text-align:left;overflow:hidden}
+#app .calendar-day-event{display:flex;flex-direction:column;gap:2px;width:100%;min-width:0;box-sizing:border-box;padding:8px 9px;border-left:3px solid var(--event-color,#38bdf8);border-radius:8px;background:color-mix(in srgb,var(--event-color,#38bdf8) 16%,transparent);text-align:left}
 #app .calendar-day-event small{color:var(--event-color,#38bdf8);font-size:9px;font-weight:750;line-height:1.2}
 #app .calendar-day-event b{display:block;min-width:0;color:var(--text);font-size:10px;font-weight:650;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #app .calendar-color-control{display:flex;align-items:center;gap:10px}
@@ -5988,7 +5988,7 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .calendar-event{position:relative;padding:13px 10px 13px 13px;border-bottom:1px solid var(--line);border-left:3px solid var(--event-color,#38bdf8);background:color-mix(in srgb,var(--event-color,#38bdf8) 7%,transparent)}
 #app .calendar-event-time{color:var(--event-color,#38bdf8)}
 #app .calendar-event-info strong{font-size:12px}
-@media(max-width:600px){#app .calendar-day-event{padding:3px 3px;border-left-width:2px}#app .calendar-day-event b{font-size:8px}#app .calendar-day-event small{font-size:8px}}
+@media(max-width:600px){#app .calendar-day-event{border-left-width:2px}#app .calendar-day-event b{font-size:8px}#app .calendar-day-event small{font-size:8px}}
 
 /* Fixed six-color rainbow palette for calendar appointments */
 #app .calendar-color-options{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
