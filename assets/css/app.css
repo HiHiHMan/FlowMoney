@@ -6101,3 +6101,26 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .calendar-day-mini-menu-pop .calendar-day-clear-action:hover{background:rgba(251,113,133,.14)}
 
 #app .calendar-day-mini-menu-pop>[role="menuitem"] svg.calendar-paste-icon{fill:currentColor;stroke:none}
+
+
+/* Mobile calendar: show appointments as color dots only */
+@media(max-width:600px){
+  #app .calendar-day-event{
+    display:block!important;
+    flex:0 0 7px!important;
+    width:7px!important;
+    min-width:7px!important;
+    height:7px!important;
+    min-height:7px!important;
+    margin:1px auto!important;
+    padding:0!important;
+    border:0!important;
+    border-radius:50%!important;
+    background:var(--event-color,#38bdf8)!important;
+    overflow:hidden!important;
+    font-size:0!important;
+    line-height:0!important;
+  }
+  #app .calendar-day-event>*{display:none!important}
+  #app .calendar-day>i{display:none!important}
+}
