@@ -6049,4 +6049,4 @@ body[data-theme="light"] @media(max-width:760px){}
     border-radius: 10px;
 }
 
-#app .calendar-day-event-number{display:inline-flex;flex:0 0 14px;justify-content:center;align-items:flex-start;margin-left:1px;color:var(--muted);font-size:10px;font-weight:700;line-height:17px;font-variant-numeric:tabular-nums}
+#app .calendar-day-event-number{display:inline-flex;flex:0 0 14px;justify-content:center;align-items:flex-start;margin-left:5px;color:#ffffff;font-size:15px;font-weight:700;line-height:19px;font-variant-numeric:tabular-nums}
