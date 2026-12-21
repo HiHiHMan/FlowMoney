@@ -5946,7 +5946,7 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .calendar-day:hover{background:rgba(83,178,157,.09);border-color:rgba(83,178,157,.45)}
 #app .calendar-day.is-outside{color:var(--muted);opacity:.48}
 #app .calendar-day.is-today{border-color:#62d6b3;background:rgba(61,190,157,.07)}
-#app .calendar-day.is-today>span{display:grid;place-items:center;min-width:23px;height:23px;padding:0 4px;border-radius:4px;background:rgba(61,190,157,.18);color:#62d6b3;font-weight:800}
+#app .calendar-day.is-today>.calendar-day-top>span:first-child{display:grid;place-items:center;min-width:23px;height:23px;padding:0 4px;border-radius:4px;background:rgba(61,190,157,.18);color:#62d6b3;font-weight:800}
 #app .calendar-day.is-selected{border-color:#3caa91;background:rgba(61,190,157,.14);box-shadow:inset 0 0 0 1px rgba(60,170,145,.22)}
 #app .calendar-day>i{display:grid;place-items:center;min-width:20px;height:18px;padding:0 5px;border-radius:4px;background:#287d70;color:#eafff9;font-size:9px;font-style:normal;font-weight:700}
 #app .calendar-agenda{padding:14px 16px}
@@ -5980,7 +5980,7 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .calendar-form textarea{resize:vertical}
 #app .calendar-form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #app .calendar-form-actions{display:flex;justify-content:flex-end;gap:8px}
-@media(max-width:600px){#app .calendar-form{width:min(100%,440px);padding:18px}#app .calendar-form-title{top:-18px;margin:-18px -18px 4px;padding:16px 18px}#app .calendar-toolbar{align-items:flex-start}#app .calendar-toolbar h2{font-size:16px}#app .calendar-month-head{gap:6px;padding:10px 7px}#app .calendar-month-head>strong{min-width:0;flex:1;font-size:12px}#app .calendar-month-head .calendar-today{margin-left:0;padding:7px 9px}#app .calendar-day{min-height:58px;padding:6px 6px 4px;gap:5px;font-size:11px}#app .calendar-days{padding:0;gap:0}#app .calendar-day.is-today>span{width:22px;height:22px}#app .calendar-event{grid-template-columns:42px minmax(0,1fr);gap:8px}#app .calendar-event-actions{grid-column:2;justify-content:flex-end}#app .calendar-form-row{grid-template-columns:1fr}}
+@media(max-width:600px){#app .calendar-form{width:min(100%,440px);padding:18px}#app .calendar-form-title{top:-18px;margin:-18px -18px 4px;padding:16px 18px}#app .calendar-toolbar{align-items:flex-start}#app .calendar-toolbar h2{font-size:16px}#app .calendar-month-head{gap:6px;padding:10px 7px}#app .calendar-month-head>strong{min-width:0;flex:1;font-size:12px}#app .calendar-month-head .calendar-today{margin-left:0;padding:7px 9px}#app .calendar-day{min-height:58px;padding:6px 6px 4px;gap:5px;font-size:11px}#app .calendar-days{padding:0;gap:0}#app .calendar-day.is-today>.calendar-day-top>span:first-child{width:22px;height:22px}#app .calendar-event{grid-template-columns:42px minmax(0,1fr);gap:8px}#app .calendar-event-actions{grid-column:2;justify-content:flex-end}#app .calendar-form-row{grid-template-columns:1fr}}
 
 /* Calendar appointment colors and event bars */
 #app .calendar-day-event{display:flex;flex-direction:column;gap:2px;width:100%;min-width:0;box-sizing:border-box;padding:8px 9px;border-left:3px solid var(--event-color,#38bdf8);border-radius:8px;background:color-mix(in srgb,var(--event-color,#38bdf8) 30%,#101722);text-align:left}
