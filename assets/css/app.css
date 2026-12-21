@@ -5998,3 +5998,9 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .calendar-color-option input:checked+span{outline:2px solid var(--text);outline-offset:3px}
 #app .calendar-color-option input:focus-visible+span{outline:2px solid var(--text);outline-offset:4px}
 #app .calendar-color-hint{display:block;margin-top:7px;color:var(--muted);font-size:10px}
+/* Cancelled calendar appointments remain visible in history */
+#app .calendar-day-event.is-cancelled{opacity:.48;text-decoration:line-through}
+#app .calendar-event.is-cancelled{opacity:.62}
+#app .calendar-event.is-cancelled .calendar-event-info>strong{text-decoration:line-through}
+#app .calendar-cancelled-label{color:#fb7185!important;font-weight:750}
+#app .calendar-event-actions .calendar-cancel-action{color:#f59e0b;border-color:rgba(245,158,11,.55)}
