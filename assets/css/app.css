@@ -6099,3 +6099,5 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .calendar-day-mini-menu-pop>[role="menuitem"] svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #app .calendar-day-mini-menu-pop .calendar-day-clear-action{color:#fb7185}
 #app .calendar-day-mini-menu-pop .calendar-day-clear-action:hover{background:rgba(251,113,133,.14)}
+
+#app .calendar-day-mini-menu-pop>[role="menuitem"] svg.calendar-paste-icon{fill:currentColor;stroke:none}
