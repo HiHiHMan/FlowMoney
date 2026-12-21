@@ -6020,7 +6020,7 @@ body[data-theme="light"] @media(max-width:760px){}
 /* Calendar day event overflow menu */
 #app .calendar-day-event-head{display:flex;align-items:flex-start;justify-content:space-between;gap:3px;min-width:0}
 #app .calendar-day-event-head{display:flex;align-items:center;gap:5px;min-width:0}
-#app .calendar-day-event-content{display:flex;flex:1;flex-direction:column;gap:6px;min-width:0;overflow:hidden}
+#app .calendar-day-event-content{display:flex;flex:1;flex-direction:column;min-width:0;overflow:hidden;margin-left:5px}
 #app .calendar-day-event-check{display:grid;flex:0 0 17px;place-items:center;width:17px;height:17px;border:2px solid #cbd5e1;border-radius:4px;background:#172332;color:transparent;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.45);transition:background .15s,border-color .15s,box-shadow .15s}
 #app .calendar-day-event-check:hover{border-color:#38bdf8;box-shadow:0 0 0 2px rgba(56,189,248,.22)}
 #app .calendar-day-event-check[aria-checked="true"]{border-color:#22c55e;background:#22c55e;color:#052e16;box-shadow:0 0 0 2px rgba(34,197,94,.2)}
