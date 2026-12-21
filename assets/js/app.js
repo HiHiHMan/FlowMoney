@@ -797,7 +797,7 @@ function bindWindows(){
   if(target.hasAttribute("data-calendar-prev"))calendarViewDate=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth()-1,1);
   else if(target.hasAttribute("data-calendar-next"))calendarViewDate=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth()+1,1);
   else if(target.hasAttribute("data-calendar-today")){calendarViewDate=new Date();calendarSelectedDate=calendarDateKey(new Date());}
-  else if(target.hasAttribute("data-calendar-day")){calendarSelectedDate=target.dataset.calendarDay;const [y,m]=calendarSelectedDate.split("-").map(Number);calendarViewDate=new Date(y,m-1,1);}
+  else if(target.hasAttribute("data-calendar-day")){calendarSelectedDate=target.dataset.calendarDay;const [y,m]=calendarSelectedDate.split("-").map(Number);calendarViewDate=new Date(y,m-1,1);calendarFormOpen=true;calendarEditingId=null;}
   else if(target.hasAttribute("data-calendar-add")){calendarFormOpen=true;calendarEditingId=null;}
   else if(target.hasAttribute("data-calendar-cancel")||(target.hasAttribute("data-calendar-backdrop")&&e.target===target)){calendarFormOpen=false;calendarEditingId=null;}
   else if(target.hasAttribute("data-calendar-edit")){calendarFormOpen=true;calendarEditingId=target.dataset.calendarEdit;}
