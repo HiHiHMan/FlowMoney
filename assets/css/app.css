@@ -6071,4 +6071,10 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .calendar-day-top [data-calendar-copy-day]{margin-left:auto}
 #app .calendar-day-top [data-calendar-paste-day]{margin-left:0}
 #app .calendar-day-top [data-calendar-clear-day]{margin-left:0}
-#app .calendar-day-top [data-calendar-clear-day] svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app .calendar-day-top [data-calendar-clear-day] svg{
+    fill: none;
+    stroke: rgb(97 97 97);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
