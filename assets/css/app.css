@@ -6028,3 +6028,9 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .calendar-day-event-menu-pop>[role="menuitem"]:hover{background:rgba(98,214,179,.1)}
 #app .calendar-day-event-menu-pop .calendar-cancel-action{color:#f59e0b}
 #app .calendar-day-event-menu-pop .calendar-delete{color:#fb5362}
+
+/* Keep the day-event menu visible outside the colored event bar */
+#app .calendar-day-event{position:relative;overflow:visible}
+#app .calendar-day-event-menu{z-index:50}
+#app .calendar-day-event-menu-pop{z-index:100}
+#app .calendar-day-event-menu-trigger{position:relative;z-index:101}
