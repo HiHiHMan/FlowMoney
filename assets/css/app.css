@@ -6754,3 +6754,21 @@ body[data-theme="light"] @media(max-width:760px){}
  #app .payment-timeline-info small{font-size:10px}
  #app .payment-timeline-amount,#app .payment-timeline-balance{font-size:11px}
 }
+
+
+/* Chat menu recommendations */
+#app .chat-menu-recommendations{display:flex;flex-direction:column;gap:9px;margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+#app .chat-menu-heading{font-size:13px;color:var(--text)}
+#app .chat-menu-intro{margin:0;color:var(--muted);font-size:11px;line-height:1.55}
+#app .chat-menu-list{display:flex;flex-direction:column;gap:8px}
+#app .chat-menu-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
+#app .chat-menu-card-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+#app .chat-menu-card-copy strong{font-size:12px;color:var(--text)}
+#app .chat-menu-card-copy small{font-size:11px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+#app .chat-menu-card-copy .chat-menu-match-terms{font-size:10px;opacity:.8}
+#app .chat-menu-open{flex:0 0 auto;min-height:32px;padding:6px 10px;font-size:11px;white-space:nowrap}
+@media(max-width:520px){
+ #app .chat-menu-recommendations{padding:10px}
+ #app .chat-menu-card{align-items:flex-start;flex-direction:column}
+ #app .chat-menu-open{align-self:flex-end}
+}
