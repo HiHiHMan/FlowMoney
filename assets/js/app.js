@@ -774,6 +774,7 @@ function financialOverviewPage(){
  const income=total("income",null,year),expenses=total("expense",null,year),netCash=income-expenses;
  const savingRate=income>0?netCash/income*100:0;
  return `<h2>ภาพรวมการเงิน</h2><div class="subline">สรุปสินทรัพย์ หนี้สิน และผลการเงินจากข้อมูลที่บันทึกไว้</div><div class="dashboard-year-toolbar">${financialYearSelect()}</div>
+ <div class="demo-import-toolbar"><button type="button" class="btn" data-demo-import>นำเข้าข้อมูลตัวอย่าง 2 เดือน</button><small class="muted">เพิ่มรายการตัวอย่างโดยไม่ลบหรือแก้ไขข้อมูลเดิม</small></div>
  <div class="metric-grid financial-overview-metrics">${metric("สินทรัพย์ในบัญชี",money(assets),"positive","wallet")}${metric("หนี้สินรวม",money(liabilities),"negative","hand-coins")}${metric("มูลค่าสุทธิ",money(netWorth),netWorth>=0?"positive":"negative","chart")}</div>
  <div class="financial-overview-columns"><section class="financial-overview-panel"><div class="section-title"><h3>กระแสเงินสด · ปี ${year}</h3><button class="btn" data-open="cashflow">ดูรายละเอียด</button></div><div class="financial-overview-flow"><div><small>รายรับ</small><b class="positive">${money(income)}</b></div><div><small>รายจ่าย</small><b class="negative">${money(expenses)}</b></div><div><small>เงินเหลือ</small><b class="${netCash>=0?"positive":"negative"}">${money(netCash)}</b></div></div><div class="financial-saving-rate"><div><span>อัตราเงินเหลือจากรายรับ</span><b>${savingRate.toFixed(1)}%</b></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,savingRate))}%"></i></div></div></section>
  <section class="financial-overview-panel"><div class="section-title"><h3>สรุปหนี้สิน</h3><button class="btn" data-open="debts">จัดการหนี้</button></div><div class="financial-overview-flow"><div><small>ยอดหนี้ตามรายการ</small><b class="negative">${money(debtLiabilities)}</b></div><div><small>ยอดติดลบในบัญชี</small><b class="negative">${money(accountLiabilities)}</b></div></div><p class="muted financial-note">คำนวณจากยอดหนี้คงเหลือและบัญชีที่มียอดติดลบ</p></section></div>
@@ -1046,6 +1047,32 @@ function createDemoTransactions(){
   if(!ref?.subcategoryId)return null;
   return {id:sample.id,description:sample.description,amount:sample.amount,type:sample.type,subcategoryId:ref.subcategoryId,scope:sample.scope,accountId:sample.accountId,date:sample.date,time:sample.time};
  }).filter(Boolean);
+}
+
+function importTwoMonthDemoData(){
+ const accounts=(db.accounts||[]).filter(account=>account.scope!=="stocks"&&!isUsdAccount(account));
+ const options=subcategoryOptions();
+ if(!accounts.length||!options.length){toast("กรุณาเพิ่มบัญชีและหมวดหมู่ก่อนนำเข้าข้อมูลตัวอย่าง");return}
+ const existing=new Set((db.transactions||[]).map(item=>String(item.id)));
+ const descriptions={personalExpense:["[ตัวอย่าง] ซื้ออาหารกลางวัน","[ตัวอย่าง] ซื้อกาแฟ","[ตัวอย่าง] เติมน้ำมันรถ","[ตัวอย่าง] ซื้อของใช้ในบ้าน","[ตัวอย่าง] ค่าอินเทอร์เน็ต","[ตัวอย่าง] ค่าเดินทาง","[ตัวอย่าง] ซื้อยาและเวชภัณฑ์","[ตัวอย่าง] รับประทานอาหารกับครอบครัว"],businessExpense:["[ตัวอย่าง] ซื้อวัตถุดิบ","[ตัวอย่าง] ค่าบรรจุภัณฑ์","[ตัวอย่าง] ค่าขนส่งสินค้า","[ตัวอย่าง] ค่าโฆษณาออนไลน์","[ตัวอย่าง] ซื้อสินค้าเข้าร้าน"],personalIncome:["[ตัวอย่าง] เงินเดือน","[ตัวอย่าง] รับเงินคืน","[ตัวอย่าง] รายได้พิเศษ"],businessIncome:["[ตัวอย่าง] รับชำระเงินจากลูกค้า","[ตัวอย่าง] ยอดขายออนไลน์","[ตัวอย่าง] รับเงินจากการขายสินค้า"]};
+ const samples=[],start=new Date(2026,10,1);
+ for(let i=0;i<61;i++){
+  const date=new Date(start);date.setDate(start.getDate()+i);
+  const dateKey=date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
+  const business=i%4===3&&accounts.some(a=>a.scope==="business"),scope=business?"business":"personal";
+  const account=accounts.find(a=>a.scope===scope)||accounts[0],resolvedScope=account.scope==="business"?"business":"personal";
+  const scoped=options.filter(option=>option.scope===resolvedScope),usable=scoped.length?scoped:options;
+  const income=i%7===0||(business&&i%3===0),incomeOptions=usable.filter(option=>/รายได้|เงินเดือน|ขาย|รับเงิน/i.test(option.name||option.label||""));
+  const choices=income&&incomeOptions.length?incomeOptions:usable,category=choices[i%choices.length];
+  const labels=business?(income?descriptions.businessIncome:descriptions.businessExpense):(income?descriptions.personalIncome:descriptions.personalExpense);
+  const amounts=income?(business?[890,1250,1590,2350,3200]:[18000,850,1200,2500]):(business?[180,320,450,890,2450]:[65,95,120,180,290,590,1200]);
+  const id="demo-2026-"+String(i+1).padStart(3,"0");if(existing.has(id))continue;
+  samples.push({id,description:labels[i%labels.length],amount:amounts[i%amounts.length],type:income?"income":"expense",subcategoryId:category.id,scope:resolvedScope,accountId:account.id,date:dateKey,time:String(8+(i*7)%13).padStart(2,"0")+":"+String((i*17)%60).padStart(2,"0")});
+ }
+ if(!samples.length){toast("มีข้อมูลตัวอย่างชุดนี้อยู่แล้ว");return}
+ confirmAction("นำเข้าข้อมูลตัวอย่าง 2 เดือน","ระบบจะเพิ่มธุรกรรมตัวอย่าง "+samples.length+" รายการ ตั้งแต่ 1 พ.ย. ถึง 31 ธ.ค. 2026 โดยใช้บัญชีและหมวดหมู่ที่มีอยู่ ข้อมูลเดิมจะไม่ถูกลบหรือแก้ไข",()=>{
+  db.transactions=[...(db.transactions||[]),...samples];persist().then(saved=>{if(saved)drawWindows()});
+ },"เพิ่มข้อมูลตัวอย่างเรียบร้อยแล้ว");
 }
 function defaultSubcategoryId(scope){const options=subcategoryOptions().filter(item=>item.scope===(scope||"personal"));return options[0]?.id||subcategoryOptions()[0]?.id||""}
 function normalizeTransaction(item){if(item.currency==="USD"||item.stockTradeId){item.scope="stocks";return item}const options=subcategoryOptions();const legacyChildId=item.subcategoryId||options.find(option=>String(option.id)===String(item.categoryId))?.id;const match=options.find(option=>option.name===item.category||option.label===item.category);const resolved=subcategoryInfo(legacyChildId||match?.id||defaultSubcategoryId(item.scope));item.subcategoryId=resolved.subcategoryId;delete item.categoryId;delete item.category;const account=(db.accounts||[]).find(entry=>String(entry.id)===String(item.accountId));if(account)item.scope=account.scope==="business"?"business":"personal";else if(!item.scope)item.scope=resolved.scope;return item}
@@ -2116,6 +2143,7 @@ function start(){
    if(!e.target.closest(".dock")){dock?.classList.remove("is-open");dockToggle?.setAttribute("aria-expanded","false");dock?.querySelectorAll(".dock-group").forEach(group=>{group.classList.remove("is-open");group.querySelector("[data-dock-group]")?.setAttribute("aria-expanded","false");});}
    if(!e.target.closest(".topbar")){topbar?.classList.remove("top-actions-open");topMenu?.setAttribute("aria-expanded","false");}
   }
+  if(e.target.closest("[data-demo-import]")){importTwoMonthDemoData();return;}
   const b=e.target.closest("[data-open]");
   if(b){
    if(b.dataset.open==="assistant"){
