@@ -565,6 +565,7 @@ Object.assign(translations,{
  "ยืนยันการลบสินทรัพย์":"Confirm Asset Deletion","ลบสินทรัพย์เรียบร้อยแล้ว":"Asset deleted"
 });
 const definitions={
+ financialplanning:["wallet","วางแผนการเงิน",1040,760],financialhealth:["heart-pulse","สุขภาพทางการเงิน",1000,740],
  forecast:["trending-up","คาดการณ์การเงิน",940,720],health:["heart-pulse","สุขภาพทางการเงิน",860,700],assets:["landmark","สินทรัพย์และการลงทุน",900,720],dashboard:["chart","ภาพรวมการเงิน",760,560],cashflow:["trending-up","กระแสเงินสด",820,620],paymentplanner:["calendar","แผนค่าใช้จ่าย",1040,760],goals:["piggy-bank","เป้าหมายการเงิน",760,620],debtplan:["hand-coins","วางแผนชำระหนี้",780,620],emergency:["shield-check","เงินสำรองฉุกเฉิน",760,600],calendar:["calendar","ปฏิทินนัดหมาย",900,680],stocks:["trending-up","หุ้น",900,680],transactions:["receipt","ธุรกรรม",800,500],categories:["tags","จัดการหมวดหมู่",700,520],priority:["list-checks","จัดลำดับความสำคัญ",620,440],budgets:["wallet","งบประมาณ",600,410],accounts:["landmark","บัญชี",580,390],debts:["hand-coins","หนี้สิน",650,420],business:["store","การเงินร้านค้า",680,440],tax:["calculator","คำนวณภาษี",900,680]
 };
 const semanticIconPaths={
@@ -688,14 +689,14 @@ function drawWindows(){
 function refreshDataWindows(keys){
  const targets=new Set();
  const dependencies={
-  transactions:["dashboard","transactions","accounts","budgets","debts","business","tax","forecast","health","paymentplanner"],
+  transactions:["dashboard","transactions","accounts","budgets","debts","business","tax","forecast","health","paymentplanner","financialplanning","financialhealth"],
   appointments:["calendar"],
-  accounts:["dashboard","accounts","categories","transactions","debts","business","tax","forecast","health","paymentplanner"],
-  categories:["categories","priority","budgets","debts","transactions","business","paymentplanner"],
-  priorities:["priority"],budgets:["budgets"],paymentPlans:["paymentplanner"],debts:["debts","health"],
+  accounts:["dashboard","accounts","categories","transactions","debts","business","tax","forecast","health","paymentplanner","financialplanning","financialhealth"],
+  categories:["categories","priority","budgets","debts","transactions","business","paymentplanner","financialplanning"],
+  priorities:["priority"],budgets:["budgets","financialplanning"],paymentPlans:["paymentplanner","financialplanning"],debts:["debts","health","financialhealth"],
   stockQuotes:["stocks"],stockPositions:["stocks"],stockTrades:["stocks"],stockWatchlist:["stocks"],stockUsage:["stocks"],
   taxSettings:["tax"],taxSettingsByAccount:["tax"],taxClassifications:["tax"],taxSelectedYear:["tax"],taxSelectedAccount:["tax"],
-  financialSelectedYear:["dashboard","transactions"],financialGoals:["goals"],debtPlans:["debtplan","health"],emergencyFund:["emergency","health"],assets:["assets","health"]
+  financialSelectedYear:["dashboard","transactions","financialplanning"],financialGoals:["goals"],debtPlans:["debtplan","health","financialhealth"],emergencyFund:["emergency","health","financialhealth"],assets:["assets","health","financialhealth"]
  };
  keys.forEach(key=>(dependencies[key]||[]).forEach(id=>targets.add(id)));
  const host=$("#windows");
@@ -971,7 +972,33 @@ function paymentPlannerPage(){
  '<p class="payment-plan-hint">เงินต้นเดือนคำนวณจากธุรกรรมที่บันทึกก่อนเดือนที่เลือก · เงินคงเหลือเป็นการคาดการณ์จากรายรับ/รายจ่ายจริงและแผนที่ยังไม่ชำระ · ไม่รวมบัญชีหุ้น USD</p>';
 }
 
+function financialPlanningHubPage(){
+ const year=financialYear(),monthKey=date().slice(0,7),monthRows=(db.transactions||[]).filter(tx=>tx.currency!=="USD"&&!tx.stockTradeId&&String(tx.date||"").slice(0,7)===monthKey&&tx.type!=="transfer");
+ const income=monthRows.filter(tx=>tx.type==="income").reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0),expenses=monthRows.filter(tx=>tx.type==="expense").reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0);
+ const plans=paymentPlannerOccurrences(monthKey),unpaid=plans.filter(item=>!item.paid),scheduled=unpaid.reduce((sum,item)=>sum+Math.abs(Number(item.amount)||0),0);
+ const currentBudgets=(db.budgets||[]).filter(item=>item.period===monthKey||item.period===String(year)),budgetLimit=currentBudgets.reduce((sum,item)=>sum+Math.max(0,Number(item.limit)||0),0),budgetSpentTotal=currentBudgets.reduce((sum,item)=>sum+budgetSpent(item),0);
+ const cash=(db.accounts||[]).filter(account=>!isUsdAccount(account)&&account.scope!=="stocks").reduce((sum,account)=>sum+accountBalance(account.id),0),projected=cash-scheduled;
+ return '<div class="finance-hub"><div class="finance-hub-heading"><div><h2>วางแผนการเงิน</h2><p class="subline">มองภาพเงินเข้า เงินออก ภาระที่กำลังจะถึง และงบประมาณในมุมเดียว</p></div>'+financialYearSelect()+'</div>'+
+ '<div class="metric-grid">'+metric("รายรับเดือนนี้",money(income),"positive","trending-up")+metric("รายจ่ายเดือนนี้",money(expenses),"negative","trending-down")+metric("ภาระที่รอชำระ",money(scheduled),"","calendar")+metric("เงินคงเหลือหลังภาระตามแผน",money(projected),projected>=0?"positive":"negative","wallet")+'</div>'+
+ '<section class="financial-overview-panel"><div class="section-title"><h3>งบประมาณที่ใช้อยู่</h3><button class="btn" data-open="budgets">จัดการงบประมาณ</button></div><div class="financial-overview-flow"><div><small>วงเงินรวม</small><b>'+money(budgetLimit)+'</b></div><div><small>ใช้ไป</small><b>'+money(budgetSpentTotal)+'</b></div><div><small>คงเหลือ</small><b class="'+(budgetLimit-budgetSpentTotal>=0?"positive":"negative")+'">'+money(budgetLimit-budgetSpentTotal)+'</b></div></div><div class="budget-progress"><i style="width:'+Math.max(0,Math.min(100,budgetLimit>0?budgetSpentTotal/budgetLimit*100:0))+'%"></i></div></section>'+
+ '<section class="financial-overview-panel"><div class="section-title"><h3>ภาระที่กำลังจะถึง</h3><button class="btn" data-open="paymentplanner">ดูแผนชำระ</button></div>'+(unpaid.length?unpaid.slice(0,4).map(item=>'<div class="account-row"><span>'+esc(item.name)+' <small class="muted">'+esc(item.occurrenceDate)+'</small></span><b>'+money(item.amount)+'</b></div>').join(""):'<div class="empty">ไม่มีรายการที่รอชำระในเดือนนี้</div>')+'</section>'+
+ '<div class="section-title"><h3>เครื่องมือวางแผน</h3><span class="muted">รายละเอียดแต่ละด้าน</span></div><div class="finance-hub-links"><button class="btn" data-open="cashflow">กระแสเงินสด</button><button class="btn" data-open="forecast">คาดการณ์การเงิน</button><button class="btn" data-open="budgets">งบประมาณ</button><button class="btn" data-open="paymentplanner">แผนค่าใช้จ่าย</button></div></div>';
+}
+function financialHealthHubPage(){
+ const debts=(db.debts||[]).map(item=>({...item,...debtTransactionTotals(item)})),debtTotal=debts.reduce((sum,item)=>sum+item.remaining,0),monthlyPayments=debts.reduce((sum,item)=>sum+Math.max(0,Number(item.payment)||0),0);
+ const setting=db.emergencyFund&&typeof db.emergencyFund==="object"?db.emergencyFund:{months:6,savedAmount:0,monthlyContribution:0},saved=Math.max(0,Number(setting.savedAmount)||0);
+ const now=new Date(),start=new Date(now.getFullYear(),now.getMonth()-6,1),end=new Date(now.getFullYear(),now.getMonth(),1),key=value=>[value.getFullYear(),String(value.getMonth()+1).padStart(2,"0"),String(value.getDate()).padStart(2,"0")].join("-");
+ const sixMonthExpenses=(db.transactions||[]).filter(tx=>tx.type==="expense"&&tx.currency!=="USD"&&!tx.stockTradeId&&String(tx.date||"")>=key(start)&&String(tx.date||"")<key(end)).reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0),target=sixMonthExpenses/6*Math.max(1,Number(setting.months)||6);
+ const assetValue=(db.assets||[]).reduce((sum,item)=>sum+Math.max(0,Number(item.currentValue??item.value)||0),0),accountValue=(db.accounts||[]).filter(account=>!isUsdAccount(account)&&account.scope!=="stocks").reduce((sum,account)=>sum+accountBalance(account.id),0),netWorth=assetValue+accountValue-debtTotal;
+ return '<div class="finance-hub"><div class="finance-hub-heading"><div><h2>สุขภาพทางการเงิน</h2><p class="subline">ประเมินความมั่นคงจากสินทรัพย์ หนี้สิน และเงินสำรองฉุกเฉิน</p></div></div>'+
+ '<div class="metric-grid">'+metric("มูลค่าสุทธิประมาณการ",money(netWorth),netWorth>=0?"positive":"negative","chart")+metric("หนี้คงเหลือ",money(debtTotal),"negative","hand-coins")+metric("ค่างวดหนี้ต่อเดือน",money(monthlyPayments),"","calendar")+metric("เงินสำรองที่สะสม",money(saved),saved>=target?"positive":"","shield-check")+'</div>'+
+ '<section class="financial-overview-panel"><div class="section-title"><h3>ความพร้อมเงินสำรอง</h3><button class="btn" data-open="emergency">วางแผนเงินสำรอง</button></div><div class="financial-overview-flow"><div><small>เป้าหมาย</small><b>'+money(target)+'</b></div><div><small>สะสมแล้ว</small><b>'+money(saved)+'</b></div><div><small>ยังขาด</small><b class="'+(target-saved>0?"negative":"positive")+'">'+money(Math.max(0,target-saved))+'</b></div></div><div class="budget-progress"><i style="width:'+Math.max(0,Math.min(100,target>0?saved/target*100:0))+'%"></i></div></section>'+
+ '<section class="financial-overview-panel"><div class="section-title"><h3>ภาระหนี้</h3><button class="btn" data-open="debts">จัดการหนี้สิน</button></div>'+(debts.length?debts.slice(0,4).map(item=>'<div class="account-row"><span>'+esc(debtChildFor(item)?.name||item.name)+'</span><b class="negative">'+money(item.remaining)+'</b></div>').join(""):'<div class="empty">ยังไม่มีรายการหนี้</div>')+'</section>'+
+ '<div class="section-title"><h3>เครื่องมือสุขภาพการเงิน</h3></div><div class="finance-hub-links"><button class="btn" data-open="health">คะแนนสุขภาพการเงิน</button><button class="btn" data-open="debtplan">วางแผนชำระหนี้</button><button class="btn" data-open="assets">สินทรัพย์</button><button class="btn" data-open="goals">เป้าหมายการเงิน</button></div></div>';
+}
 function content(id){
+ if(id==="financialplanning")return financialPlanningHubPage();
+ if(id==="financialhealth")return financialHealthHubPage();
  if(id==="cashflow")return cashFlowPage();
  if(id==="paymentplanner")return paymentPlannerPage();
  if(id==="goals")return financialGoalsPage();
@@ -1684,22 +1711,16 @@ const chatMenuCatalog=[
  {id:"dashboard",name:"ภาพรวมการเงิน",description:"ดูรายรับ รายจ่าย ยอดคงเหลือ และสถานะการเงินโดยรวม",keywords:["ภาพรวมการเงิน","สรุปการเงิน","สถานะการเงิน","ดูเงินทั้งหมด","รายรับรายจ่ายรวม","เงินเหลือเท่าไหร่","ฐานะการเงิน"]},
  {id:"transactions",name:"ธุรกรรม",description:"เพิ่มและตรวจสอบรายการรายรับ รายจ่าย และโอนเงิน",keywords:["บันทึกรายรับ","บันทึกรายจ่าย","เพิ่มรายการ","ประวัติรายการ","ประวัติธุรกรรม","รายการเงินเข้า","รายการเงินออก","ซื้อของ","บันทึกค่าใช้จ่าย"]},
  {id:"accounts",name:"บัญชี",description:"จัดการบัญชีเงินสด ธนาคาร และดูยอดคงเหลือแต่ละบัญชี",keywords:["บัญชีธนาคาร","เพิ่มบัญชี","จัดการบัญชี","ยอดเงินในบัญชี","เงินในธนาคาร","บัญชีที่มี","ยอดบัญชี"]},
- {id:"budgets",name:"งบประมาณ",description:"กำหนดวงเงินรายเดือนหรือรายปี และติดตามว่าใช้เกินงบหรือไม่",keywords:["ตั้งงบประมาณ","งบรายเดือน","งบรายปี","กำหนดงบ","จำกัดค่าใช้จ่าย","คุมงบ","งบค่าใช้จ่าย","ใช้เงินไม่ให้เกิน"]},
- {id:"paymentplanner",name:"แผนค่าใช้จ่าย",description:"วางแผนว่าต้องจ่ายอะไร วันไหน จำนวนเท่าไร และคาดการณ์เงินคงเหลือ",keywords:["แผนค่าใช้จ่าย","วางแผนค่าใช้จ่าย","ต้องจ่ายอะไร","จ่ายวันไหน","วันครบกำหนด","ค่าใช้จ่ายประจำ","บิลรายเดือน","ค่าเช่าบ้าน","ค่าน้ำค่าไฟ","ค่าอินเทอร์เน็ต","กำหนดวันจ่าย","วางแผนจ่ายเงิน"]},
- {id:"cashflow",name:"กระแสเงินสด",description:"ดูจังหวะเงินเข้า–ออกและแนวโน้มเงินคงเหลือตามช่วงเวลา",keywords:["วางแผนการเงิน","กระแสเงินสด","เงินเข้าออก","เงินสดคงเหลือ","เงินจะพอไหม","เงินเหลือปลายเดือน","สภาพคล่อง","รายรับรายจ่ายตามเวลา"]},
- {id:"goals",name:"เป้าหมายการเงิน",description:"ตั้งเป้าหมายออมเงิน ระบุยอดเป้าหมาย วันครบกำหนด และติดตามความคืบหน้า",keywords:["เป้าหมายการเงิน","กำหนดเป้าหมาย","ตั้งเป้าหมาย","เป้าหมายออมเงิน","อยากเก็บเงิน","วางแผนออม","เก็บเงินซื้อ","ออมเงินให้ได้","เงินเก็บเป้าหมาย","เก็บเงินก้อน"]},
- {id:"emergency",name:"เงินสำรองฉุกเฉิน",description:"คำนวณเงินสำรองที่ควรมีและวางแผนทยอยเก็บเงินฉุกเฉิน",keywords:["เงินสำรองฉุกเฉิน","เงินฉุกเฉิน","กองทุนฉุกเฉิน","สำรองเงิน","เงินเผื่อฉุกเฉิน","เก็บเงินสำรอง","ตกงาน","เงินสำรองกี่เดือน"]},
- {id:"debtplan",name:"วางแผนชำระหนี้",description:"จัดลำดับหนี้ วางแผนค่างวด และประเมินระยะเวลาปลดหนี้",keywords:["วางแผนชำระหนี้","แผนปลดหนี้","อยากหมดหนี้","จัดการหนี้","ลดหนี้","ปิดหนี้","จ่ายหนี้ให้หมด","วางแผนหนี้","ค่างวดหนี้"]},
- {id:"debts",name:"หนี้สิน",description:"ดูยอดหนี้ตั้งต้น ยอดที่จ่ายแล้ว และยอดหนี้คงเหลือ",keywords:["ดูหนี้","ยอดหนี้","หนี้คงเหลือ","มีหนี้เท่าไหร่","บันทึกหนี้","รายการหนี้","หนี้สินทั้งหมด"]},
- {id:"categories",name:"จัดการหมวดหมู่",description:"จัดกลุ่มรายรับรายจ่าย เพิ่มหมวดหมู่ย่อย และผูกบัญชีกับหมวดหมู่",keywords:["จัดหมวดหมู่","เพิ่มหมวดหมู่","หมวดรายจ่าย","หมวดค่าใช้จ่าย","หมวดหมู่ย่อย","แก้หมวดหมู่","ประเภทค่าใช้จ่าย"]},
- {id:"priority",name:"จัดลำดับความสำคัญ",description:"กำหนดลำดับความสำคัญของค่าใช้จ่ายและการจัดสรรเงิน",keywords:["ลำดับความสำคัญ","จัดลำดับค่าใช้จ่าย","จัดสรรเงิน","อะไรสำคัญก่อน","ค่าใช้จ่ายจำเป็น","จัดลำดับการเงิน"]},
- {id:"forecast",name:"คาดการณ์การเงิน",description:"ประเมินแนวโน้มรายรับ รายจ่าย และยอดเงินในอนาคต",keywords:["คาดการณ์การเงิน","คาดการณ์เงิน","อนาคตการเงิน","เดือนหน้าจะเหลือ","ปีหน้าจะมีเงิน","ทำนายรายจ่าย","ประมาณการเงิน","คาดการณ์รายรับ"]},
- {id:"health",name:"สุขภาพทางการเงิน",description:"ประเมินภาพรวมความมั่นคง สัดส่วนรายจ่าย หนี้ และเงินออม",keywords:["สุขภาพการเงิน","สุขภาพทางการเงิน","การเงินดีไหม","ฐานะมั่นคงไหม","ประเมินการเงิน","ความมั่นคงทางการเงิน","สถานะหนี้และเงินออม"]},
- {id:"assets",name:"สินทรัพย์และการลงทุน",description:"บันทึกสินทรัพย์และติดตามมูลค่าทรัพย์สินและการลงทุน",keywords:["สินทรัพย์","ทรัพย์สิน","มูลค่าทรัพย์สิน","ลงทุน","พอร์ตลงทุน","ทรัพย์สินทั้งหมด","บันทึกทรัพย์สิน"]},
- {id:"stocks",name:"หุ้น",description:"ติดตามหุ้น รายการซื้อขาย และมูลค่าพอร์ตหุ้น",keywords:["หุ้น","ซื้อหุ้น","ขายหุ้น","พอร์ตหุ้น","ราคาหุ้น","หุ้นที่ถือ","ลงทุนหุ้น"]},
- {id:"tax",name:"คำนวณภาษี",description:"ประเมินภาษีเงินได้และจัดการข้อมูลรายได้ที่ใช้คำนวณภาษี",keywords:["คำนวณภาษี","ภาษีเงินได้","เสียภาษี","ภาษีบุคคลธรรมดา","ลดหย่อนภาษี","รายได้เสียภาษี","ภาษีร้านค้า"]},
- {id:"business",name:"การเงินร้านค้า",description:"ดูยอดขาย ต้นทุน ค่าใช้จ่าย และกำไรของร้านค้า",keywords:["การเงินร้านค้า","บัญชีร้านค้า","ยอดขาย","ต้นทุนร้าน","กำไรร้าน","รายรับร้าน","ค่าใช้จ่ายร้าน","ธุรกิจ"]},
- {id:"calendar",name:"ปฏิทินนัดหมาย",description:"วางแผนและติดตามกำหนดการหรือนัดหมายในปฏิทิน",keywords:["ปฏิทิน","นัดหมาย","กำหนดการ","ตารางเวลา","เตือนความจำ","วางแผนวัน","กิจกรรม"] }
+ {id:"financialplanning",name:"วางแผนการเงิน",description:"ดูงบประมาณ ภาระชำระ กระแสเงินสด และแนวโน้มเงินในหน้าเดียว",keywords:["ตั้งงบประมาณ","งบรายเดือน","งบรายปี","กำหนดงบ","จำกัดค่าใช้จ่าย","คุมงบ","แผนค่าใช้จ่าย","วางแผนค่าใช้จ่าย","ต้องจ่ายอะไร","จ่ายวันไหน","วันครบกำหนด","ค่าใช้จ่ายประจำ","กระแสเงินสด","เงินเข้าออก","เงินสดคงเหลือ","เงินจะพอไหม","เงินเหลือปลายเดือน","คาดการณ์การเงิน","คาดการณ์เงิน","เดือนหน้าจะเหลือ"]},
+ {id:"financialhealth",name:"สุขภาพทางการเงิน",description:"ประเมินสินทรัพย์ หนี้สิน และความพร้อมของเงินสำรองฉุกเฉิน",keywords:["สุขภาพการเงิน","สุขภาพทางการเงิน","การเงินดีไหม","ฐานะมั่นคงไหม","เงินสำรองฉุกเฉิน","เงินฉุกเฉิน","ยอดหนี้","หนี้คงเหลือ","วางแผนชำระหนี้","แผนปลดหนี้","ความมั่นคงทางการเงิน"]},
+ {id:"goals",name:"เป้าหมายการเงิน",description:"ตั้งเป้าหมายออมเงินและติดตามความคืบหน้า",keywords:["เป้าหมายการเงิน","กำหนดเป้าหมาย","ตั้งเป้าหมาย","เป้าหมายออมเงิน","อยากเก็บเงิน","วางแผนออม","เก็บเงินซื้อ","ออมเงินให้ได้"]},
+ {id:"categories",name:"จัดการหมวดหมู่",description:"จัดกลุ่มรายรับรายจ่ายและผูกบัญชีกับหมวดหมู่",keywords:["จัดหมวดหมู่","เพิ่มหมวดหมู่","หมวดรายจ่าย","หมวดหมู่ย่อย","แก้หมวดหมู่"]},
+ {id:"priority",name:"จัดลำดับความสำคัญ",description:"กำหนดลำดับความสำคัญของค่าใช้จ่าย",keywords:["ลำดับความสำคัญ","จัดลำดับค่าใช้จ่าย","จัดสรรเงิน","ค่าใช้จ่ายจำเป็น"]},
+ {id:"assets",name:"สินทรัพย์",description:"บันทึกและติดตามมูลค่าสินทรัพย์",keywords:["สินทรัพย์","ทรัพย์สิน","มูลค่าทรัพย์สิน","บันทึกทรัพย์สิน"]},
+ {id:"stocks",name:"หุ้น",description:"ติดตามหุ้นและมูลค่าพอร์ต",keywords:["หุ้น","ซื้อหุ้น","ขายหุ้น","พอร์ตหุ้น","ราคาหุ้น"]},
+ {id:"tax",name:"ภาษีส่วนบุคคล",description:"ประเมินภาษีเงินได้บุคคลธรรมดาแยกตามบัญชี",keywords:["ภาษีบุคคล","ภาษีเงินได้บุคคลธรรมดา","คำนวณภาษี","ลดหย่อนภาษี","ภาษีเงินได้"]},
+ {id:"business",name:"ผลประกอบการธุรกิจ",description:"ดูยอดขาย ต้นทุน ค่าใช้จ่าย และกำไรของธุรกิจ",keywords:["การเงินร้านค้า","บัญชีร้านค้า","ยอดขาย","ต้นทุนร้าน","กำไรร้าน","รายรับร้าน","ค่าใช้จ่ายร้าน","ธุรกิจ"]},
+ {id:"calendar",name:"ปฏิทินนัดหมาย",description:"วางแผนและติดตามกำหนดการ",keywords:["ปฏิทิน","นัดหมาย","กำหนดการ","ตารางเวลา","เตือนความจำ"]}
 ];
 function chatMenuMatches(message){
  const query=normalizeChatMatchText(message);
