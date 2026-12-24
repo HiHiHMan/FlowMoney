@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#101722"><title>FlowMoney — พื้นที่ทำงาน</title>
-<link rel="stylesheet" href="./assets/css/app.css?v=20261224-icon-rail-1">
+<link rel="stylesheet" href="./assets/css/app.css?v=20261224-icon-rail-labels-1">
 </head>
 <body>
 <div class="boot" id="boot">กำลังเปิดพื้นที่ทำงาน FlowMoney…</div>
@@ -15,7 +15,7 @@
 </header>
 <aside class="dock" aria-label="เมนูหลัก">
   <div class="dock-label">พื้นที่ทำงาน</div>
-  <button class="dock-item dock-home active" data-open="dashboard" type="button"><span>▦</span><small>ภาพรวม</small></button>
+  <button class="dock-item dock-home active" title="ภาพรวม" aria-label="ภาพรวม" data-open="dashboard" type="button"><span>▦</span><small>ภาพรวม</small></button>
   <section class="dock-group">
     <button class="dock-group-toggle" type="button" data-dock-group="activity" aria-label="รายการ" title="รายการ" aria-expanded="false"><span>⇄</span><small>รายการ</small><i>›</i></button>
     <div class="dock-submenu" aria-label="รายการ">
@@ -94,7 +94,7 @@ window.setTimeout(()=>{
 </script>
 <script type="module">
 const boot = document.getElementById("boot");
-import("./assets/js/app.js?v=20261224-icon-rail-1").catch(error => {
+import("./assets/js/app.js?v=20261224-icon-rail-labels-1").catch(error => {
   console.error("FlowMoney module load failed:", error);
   if (boot) boot.textContent = "โหลดแอปไม่สำเร็จ: " + (error?.message || "ไม่สามารถโหลด JavaScript ได้") + " · เปิด F12 > คอนโซล";
 });
