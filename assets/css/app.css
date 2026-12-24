@@ -6157,3 +6157,56 @@ body[data-theme="light"] @media(max-width:760px){}
 .cashflow-category-name span{flex:1;min-width:0}
 .cashflow-category-name b{font:600 10px Manrope,'IBM Plex Sans Thai'}
 @media(max-width:640px){.financial-overview-columns{grid-template-columns:1fr}.financial-overview-flow{grid-template-columns:1fr 1fr}.cashflow-month-row{grid-template-columns:34px minmax(0,1fr)}.cashflow-net{grid-column:2;text-align:right}.cashflow-bar-line{grid-template-columns:20px minmax(30px,1fr) minmax(78px,auto)}}
+
+
+/* Dock: reveal menu labels to the right of icons on hover */
+@media(min-width:761px){
+  #app .dock{
+    width:64px;
+    align-items:stretch;
+    overflow:visible;
+    transition:width .18s ease;
+  }
+  #app .dock:hover{
+    width:224px;
+  }
+  #app .dock-label{
+    overflow:hidden;
+    white-space:nowrap;
+    opacity:0;
+    transition:opacity .15s ease;
+  }
+  #app .dock:hover .dock-label{
+    opacity:1;
+  }
+  #app .dock-item{
+    width:100%;
+    min-height:42px;
+    flex:0 0 42px;
+    flex-direction:row;
+    justify-content:flex-start;
+    gap:13px;
+    padding:0 13px;
+    text-align:left;
+    white-space:nowrap;
+  }
+  #app .dock-item span{
+    display:grid;
+    place-items:center;
+    flex:0 0 20px;
+    width:20px;
+    font-size:19px;
+  }
+  #app .dock-item small{
+    display:block;
+    overflow:hidden;
+    max-width:0;
+    opacity:0;
+    font-size:11px;
+    transition:max-width .18s ease,opacity .15s ease;
+  }
+  #app .dock:hover .dock-item small{
+    max-width:180px;
+    opacity:1;
+  }
+}
