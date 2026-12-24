@@ -6522,3 +6522,69 @@ body[data-theme="light"] @media(max-width:760px){}
   margin-left:190px;
  }
 }
+
+
+/* Keep the home item visually consistent with every dock group while expanded */
+@media(min-width:761px){
+ #app .dock:has(.dock-home:hover),
+ #app .dock:has(.dock-group-toggle:hover),
+ #app .dock:has(.dock-home:focus-visible),
+ #app .dock:has(.dock-group-toggle:focus-visible){
+  align-items:stretch;
+ }
+ #app .dock:has(.dock-home:hover) .dock-item.dock-home,
+ #app .dock:has(.dock-home:hover) .dock-group-toggle,
+ #app .dock:has(.dock-group-toggle:hover) .dock-item.dock-home,
+ #app .dock:has(.dock-group-toggle:hover) .dock-group-toggle,
+ #app .dock:has(.dock-home:focus-visible) .dock-item.dock-home,
+ #app .dock:has(.dock-home:focus-visible) .dock-group-toggle,
+ #app .dock:has(.dock-group-toggle:focus-visible) .dock-item.dock-home,
+ #app .dock:has(.dock-group-toggle:focus-visible) .dock-group-toggle{
+  width:100%;
+  height:46px;
+  min-height:46px;
+  flex:0 0 46px;
+  flex-direction:row;
+  align-items:center;
+  justify-content:flex-start;
+  gap:12px;
+  margin:0;
+  padding:0 12px;
+  border:0!important;
+  border-radius:9px;
+  text-align:left;
+ }
+ #app .dock:has(.dock-home:hover) .dock-item.dock-home>small,
+ #app .dock:has(.dock-home:hover) .dock-group-toggle>small,
+ #app .dock:has(.dock-group-toggle:hover) .dock-item.dock-home>small,
+ #app .dock:has(.dock-group-toggle:hover) .dock-group-toggle>small,
+ #app .dock:has(.dock-home:focus-visible) .dock-item.dock-home>small,
+ #app .dock:has(.dock-home:focus-visible) .dock-group-toggle>small,
+ #app .dock:has(.dock-group-toggle:focus-visible) .dock-item.dock-home>small,
+ #app .dock:has(.dock-group-toggle:focus-visible) .dock-group-toggle>small{
+  display:block!important;
+  width:auto;
+  max-width:none;
+  font-size:11px;
+  line-height:1.4;
+  text-align:left;
+  white-space:nowrap;
+ }
+ #app .dock:has(.dock-home:hover) .dock-group-toggle>i,
+ #app .dock:has(.dock-group-toggle:hover) .dock-group-toggle>i,
+ #app .dock:has(.dock-home:focus-visible) .dock-group-toggle>i,
+ #app .dock:has(.dock-group-toggle:focus-visible) .dock-group-toggle>i{
+  display:none!important;
+ }
+ #app .dock:has(.dock-home:hover) .dock-item.dock-home:after,
+ #app .dock:has(.dock-home:hover) .dock-group-toggle:after,
+ #app .dock:has(.dock-group-toggle:hover) .dock-item.dock-home:after,
+ #app .dock:has(.dock-group-toggle:hover) .dock-group-toggle:after,
+ #app .dock:has(.dock-home:focus-visible) .dock-item.dock-home:after,
+ #app .dock:has(.dock-home:focus-visible) .dock-group-toggle:after,
+ #app .dock:has(.dock-group-toggle:focus-visible) .dock-item.dock-home:after,
+ #app .dock:has(.dock-group-toggle:focus-visible) .dock-group-toggle:after{
+  content:none!important;
+  display:none!important;
+ }
+}
