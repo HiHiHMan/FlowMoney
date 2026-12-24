@@ -6245,3 +6245,30 @@ body[data-theme="light"] @media(max-width:760px){}
 .debt-plan-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.debt-plan-head>div{display:grid;gap:5px}.debt-plan-head small{color:var(--muted);font-size:10px}.debt-plan-head strong{color:#38bdf8;font-size:17px;white-space:nowrap}
 .debt-plan-form,.emergency-fund-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;margin-top:14px}.debt-plan-form label,.emergency-fund-form label{display:grid;gap:6px;color:var(--muted);font-size:10px}.debt-plan-form input,.emergency-fund-form input,.emergency-fund-form select{width:100%;min-width:0;min-height:36px;padding:7px 9px;border:1px solid var(--line);background:#101d29;color:var(--text);font:inherit}.debt-plan-form button,.emergency-fund-form button{min-height:36px}.debt-plan-result{display:grid;grid-template-columns:1fr auto;gap:7px 12px;margin-top:13px;padding-top:11px;border-top:1px solid var(--line);font-size:11px}.debt-plan-result span{color:var(--muted)}.debt-plan-result b{text-align:right}.emergency-fund-progress{margin-top:18px;padding-top:13px;border-top:1px solid var(--line)}.emergency-fund-progress>div:first-child{display:flex;justify-content:space-between;margin-bottom:8px;font-size:11px}.emergency-fund-progress>div:first-child b{color:#4ade80}
 @media(max-width:640px){.debt-plan-form,.emergency-fund-form{grid-template-columns:1fr}.debt-plan-form button,.emergency-fund-form button{width:100%}.debt-plan-head{align-items:center}}
+
+
+/* Phase 3 · Assets and investments */
+.assets-investment-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.assets-investment-panel,.assets-form-panel,.assets-list-panel{min-width:0;margin-top:14px;padding:14px;border:1px solid var(--line);background:rgb(17 28 41 / 45%)}
+.assets-investment-panel{margin-top:0}
+.assets-investment-panel h3,.assets-form-panel h3{margin:0 0 9px;font-size:13px}
+.assets-investment-total{font:700 20px Manrope,'IBM Plex Sans Thai';color:#4ade80;overflow-wrap:anywhere}
+.assets-investment-panel p{font-size:10px;line-height:1.6}
+.assets-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.assets-form label,.asset-update-form label{display:grid;gap:6px;min-width:0;color:var(--muted);font-size:10px}
+.assets-form input,.assets-form select,.asset-update-form input{width:100%;min-width:0;min-height:36px;padding:7px 9px;border:1px solid var(--line);background:#101d29;color:var(--text);font:inherit}
+.assets-form-note{grid-column:span 2}
+.assets-form button{min-height:36px}
+.assets-list-panel .section-title{margin:0 0 12px}
+.asset-item-card{margin:10px 0;padding:13px;border:1px solid var(--line);background:rgb(8 19 26 / 35%)}
+.asset-item-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.asset-item-head>div{display:grid;gap:5px;min-width:0}
+.asset-item-head small{color:var(--muted);font-size:10px}
+.asset-item-head b{font-size:13px;overflow-wrap:anywhere}
+.asset-delete{width:27px;height:27px;border:1px solid var(--line);color:#fb5362;background:transparent;font-size:18px;cursor:pointer}
+.asset-item-value{margin-top:10px;font:700 18px Manrope,'IBM Plex Sans Thai'}
+.asset-item-foot{display:flex;justify-content:space-between;gap:10px;margin-top:6px;color:var(--muted);font-size:10px}
+.asset-update-form{display:flex;align-items:end;gap:9px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.asset-update-form label{flex:1}
+.asset-update-form button{min-height:36px}
+@media(max-width:640px){.assets-investment-columns{grid-template-columns:1fr}.assets-form{grid-template-columns:1fr 1fr}.assets-form-note{grid-column:1/-1}.assets-form button{grid-column:1/-1}.asset-item-foot{flex-direction:column;gap:4px}.asset-update-form{align-items:stretch;flex-direction:column}}
