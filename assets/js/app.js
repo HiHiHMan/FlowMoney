@@ -565,7 +565,7 @@ Object.assign(translations,{
  "ยืนยันการลบสินทรัพย์":"Confirm Asset Deletion","ลบสินทรัพย์เรียบร้อยแล้ว":"Asset deleted"
 });
 const definitions={
- forecast:["trending-up","คาดการณ์การเงิน",940,720],health:["heart-pulse","สุขภาพทางการเงิน",860,700],assets:["landmark","สินทรัพย์และการลงทุน",900,720],dashboard:["chart","ภาพรวมการเงิน",760,560],cashflow:["trending-up","กระแสเงินสด",820,620],paymentplanner:["calendar-check","แผนค่าใช้จ่าย",1040,760],goals:["piggy-bank","เป้าหมายการเงิน",760,620],debtplan:["hand-coins","วางแผนชำระหนี้",780,620],emergency:["shield-check","เงินสำรองฉุกเฉิน",760,600],calendar:["calendar","ปฏิทินนัดหมาย",900,680],stocks:["trending-up","หุ้น",900,680],transactions:["receipt","ธุรกรรม",800,500],categories:["tags","จัดการหมวดหมู่",700,520],priority:["list-checks","จัดลำดับความสำคัญ",620,440],budgets:["wallet","งบประมาณ",600,410],accounts:["landmark","บัญชี",580,390],debts:["hand-coins","หนี้สิน",650,420],business:["store","การเงินร้านค้า",680,440],tax:["calculator","คำนวณภาษี",900,680]
+ forecast:["trending-up","คาดการณ์การเงิน",940,720],health:["heart-pulse","สุขภาพทางการเงิน",860,700],assets:["landmark","สินทรัพย์และการลงทุน",900,720],dashboard:["chart","ภาพรวมการเงิน",760,560],cashflow:["trending-up","กระแสเงินสด",820,620],paymentplanner:["calendar","แผนค่าใช้จ่าย",1040,760],goals:["piggy-bank","เป้าหมายการเงิน",760,620],debtplan:["hand-coins","วางแผนชำระหนี้",780,620],emergency:["shield-check","เงินสำรองฉุกเฉิน",760,600],calendar:["calendar","ปฏิทินนัดหมาย",900,680],stocks:["trending-up","หุ้น",900,680],transactions:["receipt","ธุรกรรม",800,500],categories:["tags","จัดการหมวดหมู่",700,520],priority:["list-checks","จัดลำดับความสำคัญ",620,440],budgets:["wallet","งบประมาณ",600,410],accounts:["landmark","บัญชี",580,390],debts:["hand-coins","หนี้สิน",650,420],business:["store","การเงินร้านค้า",680,440],tax:["calculator","คำนวณภาษี",900,680]
 };
 const semanticIconPaths={
  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
@@ -902,7 +902,7 @@ function paymentPlannerOccurrences(monthKey){
 }
 function paymentPlannerPage(){
  const monthKey=paymentPlannerMonth||(()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")})();
- const parts=monthKey.split("-").map(Number),year=parts[0],month=parts[1],monthStart=monthKey+"-01",monthEnd=new Date(year,month,1),accounts=(db.accounts||[]).filter(item=>!isUsdAccount(item)&&item.scope!=="stocks"),categories=db.categories||[],plans=paymentPlannerOccurrences(monthKey);
+ const parts=monthKey.split("-").map(Number),year=parts[0],month=parts[1],monthStart=monthKey+"-01",monthEndKey=year+(month===12?"-01-01":"-"+String(month+1).padStart(2,"0")+"-01"),accounts=(db.accounts||[]).filter(item=>!isUsdAccount(item)&&item.scope!=="stocks"),categories=db.categories||[],plans=paymentPlannerOccurrences(monthKey);
  const moneyLabel=value=>"฿"+Number(value||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
  const monthTitle=new Date(year,month-1,1).toLocaleDateString(dateLocale(),{month:"long",year:"numeric"});
  const opening=accounts.reduce((total,account)=>total+(db.transactions||[]).reduce((balance,tx)=>{
@@ -914,7 +914,7 @@ function paymentPlannerPage(){
  const events=[];
  (db.transactions||[]).forEach(tx=>{
   const txDate=String(tx.date||"").slice(0,10);
-  if(txDate<monthStart||txDate>=monthEnd.toISOString().slice(0,10)||tx.currency==="USD"||tx.stockTradeId||!["income","expense"].includes(tx.type))return;
+  if(txDate<monthStart||txDate>=monthEndKey||tx.currency==="USD"||tx.stockTradeId||!["income","expense"].includes(tx.type))return;
   const amount=Math.abs(Number(tx.amount)||0);if(!amount)return;
   events.push({date:txDate,title:tx.description||"ธุรกรรม",amount:tx.type==="income"?amount:-amount,kind:tx.type==="income"?"income":"actual",detail:tx.type==="income"?"รายรับ":"รายจ่ายจริง",accountId:tx.accountId});
  });
