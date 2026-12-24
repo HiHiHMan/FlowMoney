@@ -6210,3 +6210,30 @@ body[data-theme="light"] @media(max-width:760px){}
     opacity:1;
   }
 }
+
+
+/* Phase 2 · Financial goals */
+.financial-goal-form-panel,.financial-goal-list-section{margin-top:14px;padding:14px;border:1px solid var(--line);background:rgb(17 28 41 / 45%)}
+.financial-goal-form-panel h3{margin:0 0 12px;font-size:13px}
+.financial-goal-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.financial-goal-form label,.financial-goal-update label{display:grid;gap:5px;min-width:0}
+.financial-goal-form label span,.financial-goal-update label span{font-size:10px;color:var(--muted)}
+.financial-goal-form input,.financial-goal-form select,.financial-goal-update input{width:100%;min-width:0;min-height:36px;padding:7px 9px;border:1px solid var(--line);background:var(--panel, #101d29);color:var(--text);font:inherit;font-size:11px}
+.financial-goal-form button{min-height:36px}
+.financial-goal-list-section .section-title{margin:0 0 12px}
+.financial-goal-card{margin:10px 0;padding:13px;border:1px solid var(--line);background:rgb(8 19 26 / 35%)}
+.financial-goal-card-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.financial-goal-type{font-size:9px;color:var(--muted)}
+.financial-goal-card h4{margin:4px 0 0;font-size:13px}
+.financial-goal-delete{width:26px;height:26px;border:1px solid var(--line);color:#fb5362;background:transparent;font-size:18px;cursor:pointer}
+.financial-goal-values{display:flex;align-items:baseline;gap:5px;margin-top:13px;font-size:11px}
+.financial-goal-values strong{font-size:16px;color:#4ade80}
+.financial-goal-values span{color:var(--muted)}
+.financial-goal-values b{margin-left:auto;font-size:12px}
+.financial-goal-progress{height:7px;margin-top:8px;background:#29394b;overflow:hidden}
+.financial-goal-progress i{display:block;height:100%;background:linear-gradient(90deg,#0ea5e9,#22c55e)}
+.financial-goal-card-foot{display:flex;justify-content:space-between;gap:10px;margin-top:7px;color:var(--muted);font-size:9px}
+.financial-goal-update{display:flex;align-items:end;gap:9px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.financial-goal-update label{flex:1}
+.financial-goal-update button{min-height:36px}
+@media(max-width:640px){.financial-goal-form{grid-template-columns:1fr 1fr}.financial-goal-form button{grid-column:1/-1}.financial-goal-card-foot{flex-direction:column;gap:4px}}
