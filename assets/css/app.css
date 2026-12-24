@@ -6682,3 +6682,13 @@ body[data-theme="light"] @media(max-width:760px){}
   text-align:center;
  }
 }
+
+
+/* Keep the submenu connected to its parent hover area */
+@media(min-width:761px){
+ #app .dock-group{position:relative}
+ #app .dock-group>.dock-submenu{
+  left:100%!important;
+  margin-left:0!important;
+ }
+}
