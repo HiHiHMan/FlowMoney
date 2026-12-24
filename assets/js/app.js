@@ -777,8 +777,8 @@ function financialGoalsPage(){
  const totalTarget=goals.reduce((sum,item)=>sum+Math.max(0,Number(item.targetAmount)||0),0);
  const totalSaved=goals.reduce((sum,item)=>sum+Math.max(0,Number(item.currentAmount)||0),0);
  const dateLabel=value=>{if(!value)return "ไม่กำหนดวันที่";const [y,m,d]=String(value).split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString(dateLocale(),{day:"2-digit",month:"short",year:"numeric"})};
- return \`<h2>เป้าหมายการเงิน</h2><div class="subline">วางแผนเป้าหมายและติดตามความคืบหน้าการออมของคุณ</div>
- <div class="metric-grid financial-goal-summary">\${metric("เป้าหมายทั้งหมด",String(goals.length)+" รายการ","","piggy-bank")}\${metric("ยอดเงินเป้าหมาย",money(totalTarget),"","wallet")}\${metric("สะสมแล้ว",money(totalSaved),"positive","wallet")}</div>
+ return `<h2>เป้าหมายการเงิน</h2><div class="subline">วางแผนเป้าหมายและติดตามความคืบหน้าการออมของคุณ</div>
+ <div class="metric-grid financial-goal-summary">${metric("เป้าหมายทั้งหมด",String(goals.length)+" รายการ","","piggy-bank")}${metric("ยอดเงินเป้าหมาย",money(totalTarget),"","wallet")}${metric("สะสมแล้ว",money(totalSaved),"positive","wallet")}</div>
  <section class="financial-goal-form-panel"><h3>เพิ่มเป้าหมาย</h3><form class="financial-goal-form" data-goal-form>
  <label><span>ชื่อเป้าหมาย</span><input name="name" maxlength="100" required placeholder="เช่น เงินดาวน์บ้าน"></label>
  <label><span>ประเภทเป้าหมาย</span><select name="type"><option value="savings">เงินออม</option><option value="home">บ้าน</option><option value="car">รถ</option><option value="retirement">เกษียณ</option><option value="travel">ท่องเที่ยว</option><option value="other">อื่น ๆ</option></select></label>
@@ -786,9 +786,9 @@ function financialGoalsPage(){
  <label><span>สะสมแล้ว (บาท)</span><input name="currentAmount" type="number" min="0" step="0.01" value="0"></label>
  <label><span>วันที่ต้องการ</span><input name="targetDate" type="date"></label>
  <button class="btn primary" type="submit">＋ เพิ่มเป้าหมาย</button></form></section>
- <section class="financial-goal-list-section"><div class="section-title"><h3>เป้าหมายของฉัน</h3><span class="muted">\${goals.length} รายการ</span></div>
- \${goals.length?goals.map(goal=>{const target=Math.max(0,Number(goal.targetAmount)||0),saved=Math.max(0,Number(goal.currentAmount)||0),rate=target>0?Math.min(100,saved/target*100):0;return \`<article class="financial-goal-card" data-goal-card="\${esc(goal.id)}"><div class="financial-goal-card-head"><div><span class="financial-goal-type">\${esc(typeLabels[goal.type]||typeLabels.other)}</span><h4>\${esc(goal.name||"เป้าหมาย")}</h4></div><button type="button" class="financial-goal-delete" data-goal-delete="\${esc(goal.id)}" aria-label="ลบเป้าหมาย">×</button></div><div class="financial-goal-values"><strong>\${money(saved)}</strong><span> / \${money(target)}</span><b>\${rate.toFixed(1)}%</b></div><div class="financial-goal-progress"><i style="width:\${rate}%"></i></div><div class="financial-goal-card-foot"><span>\${goal.targetDate?"วันที่ต้องการ: "+esc(dateLabel(goal.targetDate)):"ไม่กำหนดวันที่"}</span><span>เหลืออีก \${money(Math.max(0,target-saved))}</span></div><form class="financial-goal-update" data-goal-update-form="\${esc(goal.id)}"><label><span>อัปเดตยอดสะสม</span><input name="currentAmount" type="number" min="0" step="0.01" value="\${saved.toFixed(2)}" required></label><button type="submit" class="btn">บันทึกยอด</button></form></article>\`}).join(""):\`<div class="empty">ยังไม่มีเป้าหมายการเงิน</div>\`}
- </section>\`;
+ <section class="financial-goal-list-section"><div class="section-title"><h3>เป้าหมายของฉัน</h3><span class="muted">${goals.length} รายการ</span></div>
+ ${goals.length?goals.map(goal=>{const target=Math.max(0,Number(goal.targetAmount)||0),saved=Math.max(0,Number(goal.currentAmount)||0),rate=target>0?Math.min(100,saved/target*100):0;return `<article class="financial-goal-card" data-goal-card="${esc(goal.id)}"><div class="financial-goal-card-head"><div><span class="financial-goal-type">${esc(typeLabels[goal.type]||typeLabels.other)}</span><h4>${esc(goal.name||"เป้าหมาย")}</h4></div><button type="button" class="financial-goal-delete" data-goal-delete="${esc(goal.id)}" aria-label="ลบเป้าหมาย">×</button></div><div class="financial-goal-values"><strong>${money(saved)}</strong><span> / ${money(target)}</span><b>${rate.toFixed(1)}%</b></div><div class="financial-goal-progress"><i style="width:${rate}%"></i></div><div class="financial-goal-card-foot"><span>${goal.targetDate?"วันที่ต้องการ: "+esc(dateLabel(goal.targetDate)):"ไม่กำหนดวันที่"}</span><span>เหลืออีก ${money(Math.max(0,target-saved))}</span></div><form class="financial-goal-update" data-goal-update-form="${esc(goal.id)}"><label><span>อัปเดตยอดสะสม</span><input name="currentAmount" type="number" min="0" step="0.01" value="${saved.toFixed(2)}" required></label><button type="submit" class="btn">บันทึกยอด</button></form></article>`}).join(""):`<div class="empty">ยังไม่มีเป้าหมายการเงิน</div>`}
+ </section>`;
 }
 function content(id){
  if(id==="cashflow")return cashFlowPage();
@@ -975,7 +975,7 @@ function bindWindows(){
   });
   host.querySelectorAll("[data-goal-delete]").forEach(button=>button.onclick=()=>{
    const id=button.dataset.goalDelete,goal=(db.financialGoals||[]).find(item=>String(item.id)===String(id));if(!goal)return;
-   confirmAction("ยืนยันการลบเป้าหมาย",\`ต้องการลบเป้าหมาย “\${goal.name}” ใช่หรือไม่?\`,async()=>{const previous=db.financialGoals||[];db.financialGoals=previous.filter(item=>String(item.id)!==String(id));if(!await persist()){db.financialGoals=previous;return;}drawWindows();},"ลบเป้าหมายเรียบร้อยแล้ว",true);
+   confirmAction("ยืนยันการลบเป้าหมาย",`ต้องการลบเป้าหมาย “${goal.name}” ใช่หรือไม่?`,async()=>{const previous=db.financialGoals||[];db.financialGoals=previous.filter(item=>String(item.id)!==String(id));if(!await persist()){db.financialGoals=previous;return;}drawWindows();},"ลบเป้าหมายเรียบร้อยแล้ว",true);
   });
  host.querySelectorAll("[data-tax-class]").forEach(select=>select.onchange=()=>{db.taxClassifications||={};db.taxClassifications[select.dataset.taxClass]=select.value;persist();drawWindows()});
  host.querySelectorAll("[data-tax-setting]").forEach(input=>input.onchange=()=>{const year=taxYear(),accountId=taxAccount();db.taxSettingsByAccount||={};const key=year+":"+accountId;db.taxSettingsByAccount[key]||={...taxSettings(year,accountId)};db.taxSettingsByAccount[key][input.dataset.taxSetting]=Math.max(0,Number(input.value)||0);persist();drawWindows()});
