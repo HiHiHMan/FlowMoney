@@ -816,8 +816,8 @@ function emergencyFundPage(){
 
 function assetsInvestmentPage(){
  const assets=Array.isArray(db.assets)?db.assets:[],accounts=Array.isArray(db.accounts)?db.accounts:[],debts=Array.isArray(db.debts)?db.debts:[];
- const cash=accounts.filter(item=>item.currency!=="USD"&&item.scope!=="stocks").reduce((sum,item)=>sum+Number(item.balance||0),0);
- const liabilities=debts.reduce((sum,item)=>sum+debtTransactionTotals(item).remaining,0)+accounts.filter(item=>item.currency!=="USD"&&item.scope!=="stocks"&&Number(item.balance)<0).reduce((sum,item)=>sum+Math.abs(Number(item.balance)||0),0);
+ const thbAccounts=accounts.filter(item=>!isUsdAccount(item)&&item.scope!=="stocks"),cash=thbAccounts.reduce((sum,item)=>sum+Math.max(0,accountBalance(item.id)),0),accountLiabilities=thbAccounts.reduce((sum,item)=>sum+Math.max(0,-accountBalance(item.id)),0);
+ const liabilities=debts.reduce((sum,item)=>sum+debtTransactionTotals(item).remaining,0)+accountLiabilities;
  const assetTotal=assets.reduce((sum,item)=>sum+Math.max(0,Number(item.currentValue)||0),0),totalAssets=cash+assetTotal;
  const stockRows=Object.entries(db.stockPositions||{}).map(([symbol,position])=>{const quote=db.stockQuotes?.[symbol],quantity=Math.max(0,Number(position?.quantity)||0),market=Number(quote?.close)||0,cost=Math.max(0,Number(position?.totalCost)||0);return {symbol,quantity,marketValue:market*quantity,cost,hasQuote:market>0};}).filter(item=>item.quantity>0);
  const stockValue=stockRows.reduce((sum,item)=>sum+item.marketValue,0),stockCost=stockRows.reduce((sum,item)=>sum+item.cost,0);
