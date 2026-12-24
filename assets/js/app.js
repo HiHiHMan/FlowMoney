@@ -629,8 +629,8 @@ function openWorkspaceFormDialog(button,form,title){
  const close=()=>{if(placeholder.isConnected)placeholder.replaceWith(form);form.hidden=true;overlay.remove();delete form._closeWorkspaceDialog;};
  cancel.onclick=close;overlay.addEventListener("click",event=>{if(event.target===overlay)close()});
  form.hidden=false;form._closeWorkspaceDialog=close;
- if(submit){submit.classList.add("primary");actions.append(cancel,submit)}else actions.append(cancel);
- dialog.append(heading,form,actions);overlay.append(dialog);document.body.append(overlay);applyLanguage(overlay);
+ if(submit)submit.classList.add("primary");
+ actions.append(cancel);dialog.append(heading,form,actions);overlay.append(dialog);document.body.append(overlay);applyLanguage(overlay);
  requestAnimationFrame(()=>form.querySelector("input,select,textarea")?.focus());
 }
 function confirmAction(title,message,action,successMessage="ดำเนินการเรียบร้อยแล้ว",danger=false){
