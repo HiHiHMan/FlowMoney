@@ -6371,7 +6371,6 @@ body[data-theme="light"] @media(max-width:760px){}
   box-shadow:0 8px 24px #0007;
   pointer-events:none;
  }
- #app .dock-group.is-open>.dock-group-toggle:after{display:none}
 }
 
 /* Dock items: no button borders; keep an icon on every navigation item */
