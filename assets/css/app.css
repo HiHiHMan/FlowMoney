@@ -6692,3 +6692,65 @@ body[data-theme="light"] @media(max-width:760px){}
   margin-left:0!important;
  }
 }
+
+
+/* Monthly payment planner */
+#app .payment-planner-toolbar{display:flex;align-items:end;gap:16px;flex-wrap:wrap;margin:16px 0}
+#app .payment-planner-toolbar .financial-year-field{min-width:170px}
+#app .payment-planner-toolbar input[type="month"]{min-height:38px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}
+#app .payment-month-title{font-size:18px;color:var(--text);padding-bottom:7px}
+#app .payment-planner-metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}
+#app .payment-planner-panel{min-width:0;margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--panel) 72%,transparent)}
+#app .payment-planner-panel .section-title{align-items:center;gap:12px;flex-wrap:wrap}
+#app .payment-plan-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+#app .payment-plan-form label{display:flex;flex-direction:column;gap:6px;min-width:0;color:var(--muted);font-size:12px}
+#app .payment-plan-form input,#app .payment-plan-form select{width:100%;min-width:0;min-height:38px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);outline:none}
+#app .payment-plan-form input:focus,#app .payment-plan-form select:focus{border-color:var(--accent)}
+#app .payment-plan-notes{grid-column:span 2}
+#app .payment-plan-form-actions{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+#app .payment-plan-hint{margin:12px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
+#app .payment-plan-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+#app .payment-plan-row{display:grid;grid-template-columns:76px minmax(130px,1fr) 125px auto minmax(180px,auto);align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+#app .payment-plan-row:last-child{border-bottom:0}
+#app .payment-plan-date{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+#app .payment-plan-info{display:flex;flex-direction:column;gap:3px;min-width:0}
+#app .payment-plan-info strong{overflow-wrap:anywhere;color:var(--text)}
+#app .payment-plan-info small{color:var(--muted);font-size:11px}
+#app .payment-plan-amount{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+#app .payment-status{justify-self:start;padding:4px 8px;border-radius:999px;background:var(--panel2);font-size:11px;white-space:nowrap}
+#app .payment-status.is-paid{color:#42c99a}
+#app .payment-status.is-overdue{color:#ff727b}
+#app .payment-status.is-upcoming{color:var(--yellow)}
+#app .payment-plan-actions{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+#app .payment-plan-actions .btn{min-height:30px;padding:5px 9px;font-size:11px}
+#app .payment-plan-actions .btn.danger{color:#ff727b}
+#app .payment-timeline{margin-top:12px}
+#app .payment-timeline-head,#app .payment-timeline-row{display:grid;grid-template-columns:minmax(0,1fr) 130px 145px;align-items:center;gap:12px}
+#app .payment-timeline-head{padding:8px 0;color:var(--muted);font-size:11px;border-bottom:1px solid var(--line)}
+#app .payment-timeline-head span:nth-child(n+2){text-align:right}
+#app .payment-timeline-row{padding:10px 0;border-bottom:1px solid var(--line)}
+#app .payment-timeline-row:last-child{border-bottom:0}
+#app .payment-timeline-info{display:flex;flex-direction:column;gap:3px;min-width:0}
+#app .payment-timeline-info strong{font-weight:500;overflow-wrap:anywhere}
+#app .payment-timeline-info small{color:var(--muted);font-size:11px}
+#app .payment-timeline-amount,#app .payment-timeline-balance{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#app .payment-timeline-balance{font-weight:600}
+@media(max-width:1000px){
+ #app .payment-planner-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app .payment-plan-row{grid-template-columns:70px minmax(120px,1fr) 110px auto}
+ #app .payment-plan-actions{grid-column:2/-1;justify-content:flex-start}
+}
+@media(max-width:700px){
+ #app .payment-planner-panel{padding:12px}
+ #app .payment-plan-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app .payment-plan-notes{grid-column:1/-1}
+ #app .payment-plan-form-actions{grid-column:1/-1}
+ #app .payment-plan-row{grid-template-columns:62px minmax(0,1fr) auto;gap:8px}
+ #app .payment-plan-amount{grid-column:3;grid-row:1}
+ #app .payment-status{grid-column:2;grid-row:2}
+ #app .payment-plan-actions{grid-column:1/-1;grid-row:3}
+ #app .payment-timeline-head,#app .payment-timeline-row{grid-template-columns:minmax(0,1fr) 100px 112px;gap:7px}
+ #app .payment-timeline-info strong{font-size:12px}
+ #app .payment-timeline-info small{font-size:10px}
+ #app .payment-timeline-amount,#app .payment-timeline-balance{font-size:11px}
+}
