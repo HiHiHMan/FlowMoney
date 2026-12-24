@@ -6660,3 +6660,25 @@ body[data-theme="light"] @media(max-width:760px){}
  }
  #app .desktop{transition:margin-left .18s ease}
 }
+
+
+/* Center top-level dock icons on the collapsed rail */
+@media(min-width:761px){
+ #app .dock:not(:hover) .dock-item.dock-home,
+ #app .dock:not(:hover) .dock-group-toggle{
+  width:46px;
+  margin-left:auto;
+  margin-right:auto;
+  padding:0;
+  flex-direction:row;
+  align-items:center;
+  justify-content:center;
+  gap:0;
+ }
+ #app .dock:not(:hover) .dock-item.dock-home>span,
+ #app .dock:not(:hover) .dock-group-toggle>span{
+  display:block;
+  margin:0 auto;
+  text-align:center;
+ }
+}
