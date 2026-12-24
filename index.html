@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#101722"><title>FlowMoney — พื้นที่ทำงาน</title>
-<link rel="stylesheet" href="./assets/css/app.css?v=20261224-phase2-debt-emergency-1">
+<link rel="stylesheet" href="./assets/css/app.css?v=20261224-phase3-assets-1">
 </head>
 <body>
 <div class="boot" id="boot">กำลังเปิดพื้นที่ทำงาน FlowMoney…</div>
@@ -21,6 +21,7 @@
   <button class="dock-item" data-open="goals"><span>◎</span><small>เป้าหมายการเงิน</small></button>
   <button class="dock-item" data-open="debtplan"><span>↘</span><small>วางแผนชำระหนี้</small></button>
   <button class="dock-item" data-open="emergency"><span>◈</span><small>เงินสำรองฉุกเฉิน</small></button>
+  <button class="dock-item" data-open="assets"><span>◫</span><small>สินทรัพย์และการลงทุน</small></button>
   <button class="dock-item" data-open="calendar"><span>▦</span><small>ปฏิทิน</small></button>
   <button class="dock-item" data-open="stocks"><span>↗</span><small>หุ้น</small></button>
   <button class="dock-item" data-open="categories"><span>◉</span><small>หมวดหมู่</small></button>
@@ -76,7 +77,7 @@ window.setTimeout(()=>{
 </script>
 <script type="module">
 const boot = document.getElementById("boot");
-import("./assets/js/app.js?v=20261224-phase2-debt-emergency-1").catch(error => {
+import("./assets/js/app.js?v=20261224-phase3-assets-1").catch(error => {
   console.error("FlowMoney module load failed:", error);
   if (boot) boot.textContent = "โหลดแอปไม่สำเร็จ: " + (error?.message || "ไม่สามารถโหลด JavaScript ได้") + " · เปิด F12 > คอนโซล";
 });
