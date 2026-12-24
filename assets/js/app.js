@@ -617,6 +617,22 @@ function persist(overrides=null){
  });
 }
 function toast(s){const el=$("#toast");el.textContent=translateText(s);el.classList.add("show");clearTimeout(el._hideTimer);el._hideTimer=setTimeout(()=>el.classList.remove("show"),1000)}
+function openWorkspaceFormDialog(button,form,title){
+ if(!button||!form)return;
+ const placeholder=document.createComment("workspace-form-placeholder");form.before(placeholder);
+ const overlay=document.createElement("div");overlay.className="dialog-backdrop workspace-form-backdrop";
+ const dialog=document.createElement("section");dialog.className="dialog dialog-form workspace-form-dialog";dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");
+ const heading=document.createElement("div");heading.className="dialog-form-heading";heading.innerHTML="<h3>"+esc(title)+"</h3><p>กรอกข้อมูลด้านล่างให้ครบถ้วน</p>";
+ const actions=document.createElement("div");actions.className="workspace-form-actions";
+ const cancel=document.createElement("button");cancel.type="button";cancel.className="btn";cancel.textContent="ยกเลิก";
+ const submit=form.querySelector('button[type="submit"]');
+ const close=()=>{if(placeholder.isConnected)placeholder.replaceWith(form);form.hidden=true;overlay.remove();delete form._closeWorkspaceDialog;};
+ cancel.onclick=close;overlay.addEventListener("click",event=>{if(event.target===overlay)close()});
+ form.hidden=false;form._closeWorkspaceDialog=close;
+ if(submit){submit.classList.add("primary");actions.append(cancel,submit)}else actions.append(cancel);
+ dialog.append(heading,form,actions);overlay.append(dialog);document.body.append(overlay);applyLanguage(overlay);
+ requestAnimationFrame(()=>form.querySelector("input,select,textarea")?.focus());
+}
 function confirmAction(title,message,action,successMessage="ดำเนินการเรียบร้อยแล้ว",danger=false){
  const overlay=document.createElement("div");overlay.className="dialog-backdrop action-confirm-backdrop";
  overlay.innerHTML='<section class="dialog action-confirm-dialog" role="alertdialog" aria-modal="true"><div class="action-confirm-icon '+(danger?"danger":"")+'" aria-hidden="true">'+(danger?"!":"✓")+'</div><h3>'+esc(title)+'</h3><p>'+esc(message)+'</p><div class="dialog-actions"><button type="button" class="btn" data-confirm-cancel>ยกเลิก</button><button type="button" class="btn primary '+(danger?"danger":"")+'" data-confirm-accept>'+(danger?"ยืนยันการลบ":"ยืนยัน")+'</button></div></section>';
@@ -797,13 +813,13 @@ function financialGoalsPage(){
  const dateLabel=value=>{if(!value)return "ไม่กำหนดวันที่";const [y,m,d]=String(value).split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString(dateLocale(),{day:"2-digit",month:"short",year:"numeric"})};
  return `<h2>เป้าหมายการเงิน</h2><div class="subline">วางแผนเป้าหมายและติดตามความคืบหน้าการออมของคุณ</div>
  <div class="metric-grid financial-goal-summary">${metric("เป้าหมายทั้งหมด",String(goals.length)+" รายการ","","piggy-bank")}${metric("ยอดเงินเป้าหมาย",money(totalTarget),"","wallet")}${metric("สะสมแล้ว",money(totalSaved),"positive","wallet")}</div>
- <section class="financial-goal-form-panel"><h3>เพิ่มเป้าหมาย</h3><form class="financial-goal-form" data-goal-form>
+ <section class="financial-goal-form-panel"><div class="section-title"><h3>เป้าหมายของฉัน</h3><button type="button" class="btn primary" data-workspace-dialog-open="[data-goal-form]" data-dialog-title="เพิ่มเป้าหมาย">＋ เพิ่มเป้าหมาย</button></div><form class="financial-goal-form" data-goal-form hidden>
  <label><span>ชื่อเป้าหมาย</span><input name="name" maxlength="100" required placeholder="เช่น เงินดาวน์บ้าน"></label>
  <label><span>ประเภทเป้าหมาย</span><select name="type"><option value="savings">เงินออม</option><option value="home">บ้าน</option><option value="car">รถ</option><option value="retirement">เกษียณ</option><option value="travel">ท่องเที่ยว</option><option value="other">อื่น ๆ</option></select></label>
  <label><span>เงินเป้าหมาย (บาท)</span><input name="targetAmount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>
  <label><span>สะสมแล้ว (บาท)</span><input name="currentAmount" type="number" min="0" step="0.01" value="0"></label>
  <label><span>วันที่ต้องการ</span><input name="targetDate" type="date"></label>
- <button class="btn primary" type="submit">＋ เพิ่มเป้าหมาย</button></form></section>
+ <button class="btn primary" type="submit">เพิ่มเป้าหมาย</button></form></section>
  <section class="financial-goal-list-section"><div class="section-title"><h3>เป้าหมายของฉัน</h3><span class="muted">${goals.length} รายการ</span></div>
  ${goals.length?goals.map(goal=>{const target=Math.max(0,Number(goal.targetAmount)||0),saved=Math.max(0,Number(goal.currentAmount)||0),rate=target>0?Math.min(100,saved/target*100):0;return `<article class="financial-goal-card" data-goal-card="${esc(goal.id)}"><div class="financial-goal-card-head"><div><span class="financial-goal-type">${esc(typeLabels[goal.type]||typeLabels.other)}</span><h4>${esc(goal.name||"เป้าหมาย")}</h4></div><button type="button" class="financial-goal-delete" data-goal-delete="${esc(goal.id)}" aria-label="ลบเป้าหมาย">×</button></div><div class="financial-goal-values"><strong>${money(saved)}</strong><span> / ${money(target)}</span><b>${rate.toFixed(1)}%</b></div><div class="financial-goal-progress"><i style="width:${rate}%"></i></div><div class="financial-goal-card-foot"><span>${goal.targetDate?"วันที่ต้องการ: "+esc(dateLabel(goal.targetDate)):"ไม่กำหนดวันที่"}</span><span>เหลืออีก ${money(Math.max(0,target-saved))}</span></div><form class="financial-goal-update" data-goal-update-form="${esc(goal.id)}"><label><span>อัปเดตยอดสะสม</span><input name="currentAmount" type="number" min="0" step="0.01" value="${saved.toFixed(2)}" required></label><button type="submit" class="btn">บันทึกยอด</button></form></article>`}).join(""):`<div class="empty">ยังไม่มีเป้าหมายการเงิน</div>`}
  </section>`;
@@ -870,7 +886,7 @@ function assetsInvestmentPage(){
  return '<h2>สินทรัพย์และการลงทุน</h2><div class="subline">รวบรวมสินทรัพย์ที่คุณบันทึก เงินในบัญชี หนี้สิน และมูลค่าพอร์ตหุ้นจากข้อมูลที่มี</div>'+
  '<div class="metric-grid">'+metric("สินทรัพย์เงินบาท",money(totalAssets),"positive","landmark")+metric("หนี้สินรวม",money(liabilities),"negative","hand-coins")+metric("มูลค่าสุทธิเงินบาท",money(totalAssets-liabilities),totalAssets>=liabilities?"positive":"negative","chart")+'</div>'+
  '<div class="assets-investment-columns"><section class="assets-investment-panel"><h3>สินทรัพย์สภาพคล่อง</h3><div class="assets-investment-total">'+money(cash)+'</div><p class="muted">รวมยอดบัญชีเงินบาทที่ไม่ใช่บัญชีหุ้น</p></section><section class="assets-investment-panel"><h3>พอร์ตหุ้น (USD)</h3><div class="assets-investment-total">'+(stockRows.length?money(stockValue):"—")+'</div><p class="muted">ต้นทุน '+money(stockCost)+' · กำไร/ขาดทุนที่ยังไม่รับรู้ '+(stockRows.length?money(stockValue-stockCost):"—")+'</p><button type="button" class="btn" data-open="stocks">ดูพอร์ตหุ้น</button></section></div>'+
- '<section class="assets-form-panel"><h3>เพิ่มสินทรัพย์</h3><form class="assets-form" data-asset-form><label>ชื่อสินทรัพย์<input name="name" maxlength="100" required placeholder="เช่น รถยนต์ บ้าน หรือทองคำ"></label><label>ประเภท<select name="type"><option value="property">อสังหาริมทรัพย์</option><option value="vehicle">ยานพาหนะ</option><option value="valuable">ของมีค่า</option><option value="other">อื่น ๆ</option></select></label><label>มูลค่าปัจจุบัน (บาท)<input name="currentValue" type="number" min="0" step="0.01" required placeholder="0.00"></label><label>ราคาที่ซื้อมา (บาท)<input name="purchaseValue" type="number" min="0" step="0.01" value="0"></label><label class="assets-form-note">หมายเหตุ<input name="note" maxlength="200" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></label><button type="submit" class="btn primary">＋ เพิ่มสินทรัพย์</button></form></section>'+
+ '<section class="assets-form-panel"><div class="section-title"><h3>สินทรัพย์ที่บันทึก</h3><button type="button" class="btn primary" data-workspace-dialog-open="[data-asset-form]" data-dialog-title="เพิ่มสินทรัพย์">＋ เพิ่มสินทรัพย์</button></div><form class="assets-form" data-asset-form hidden><label>ชื่อสินทรัพย์<input name="name" maxlength="100" required placeholder="เช่น รถยนต์ บ้าน หรือทองคำ"></label><label>ประเภท<select name="type"><option value="property">อสังหาริมทรัพย์</option><option value="vehicle">ยานพาหนะ</option><option value="valuable">ของมีค่า</option><option value="other">อื่น ๆ</option></select></label><label>มูลค่าปัจจุบัน (บาท)<input name="currentValue" type="number" min="0" step="0.01" required placeholder="0.00"></label><label>ราคาที่ซื้อมา (บาท)<input name="purchaseValue" type="number" min="0" step="0.01" value="0"></label><label class="assets-form-note">หมายเหตุ<input name="note" maxlength="200" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></label><button type="submit" class="btn primary">เพิ่มสินทรัพย์</button></form></section>'+
  '<section class="assets-list-panel"><div class="section-title"><h3>สินทรัพย์ที่บันทึก</h3><span class="muted">'+assets.length+' รายการ</span></div>'+
  (assets.length?assets.map(item=>{const value=Math.max(0,Number(item.currentValue)||0),purchase=Math.max(0,Number(item.purchaseValue)||0),diff=value-purchase;return '<article class="asset-item-card"><div class="asset-item-head"><div><small>'+esc(types[item.type]||types.other)+'</small><b>'+esc(item.name||"สินทรัพย์")+'</b></div><button type="button" class="asset-delete" data-asset-delete="'+esc(item.id)+'" aria-label="ลบสินทรัพย์">×</button></div><div class="asset-item-value">'+money(value)+'</div><div class="asset-item-foot"><span>ราคาที่ซื้อ '+money(purchase)+'</span><b class="'+(diff>=0?"positive":"negative")+'">'+(diff>=0?"+":"")+money(diff)+'</b></div><form class="asset-update-form" data-asset-update="'+esc(item.id)+'"><label>มูลค่าปัจจุบัน (บาท)<input name="currentValue" type="number" min="0" step="0.01" value="'+value.toFixed(2)+'" required></label><button type="submit" class="btn">อัปเดตมูลค่า</button></form>'+(item.note?'<p class="muted">'+esc(item.note)+'</p>':"")+'</article>';}).join(""):'<div class="empty">ยังไม่มีสินทรัพย์ที่บันทึก</div>')+'</section>'+
  '<section class="assets-list-panel"><div class="section-title"><h3>รายการลงทุนในหุ้น</h3><span class="muted">'+stockRows.length+' หลักทรัพย์</span></div>'+
@@ -938,8 +954,8 @@ function paymentPlannerPage(){
  return '<h2>แผนค่าใช้จ่าย</h2><div class="subline">กำหนดวันจ่ายล่วงหน้า ดูรายการประจำ และคำนวณเงินคงเหลือตามลำดับวันที่</div>'+
  '<div class="payment-planner-toolbar"><label class="financial-year-field"><span>เลือกเดือน</span><input type="month" value="'+esc(monthKey)+'" data-payment-month></label><strong class="payment-month-title">'+esc(monthTitle)+'</strong></div>'+
  '<div class="metric-grid payment-planner-metrics">'+metric("ยอดต้นเดือน",moneyLabel(opening),opening>=0?"positive":"negative","wallet")+metric("ยอดที่ต้องจ่าย",moneyLabel(scheduled),"negative","calendar")+metric("ชำระตามแผนแล้ว",moneyLabel(paid),"positive","check-circle")+metric("เงินคงเหลือปลายเดือน",moneyLabel(projectedEnd),projectedEnd>=0?"positive":"negative","trending-up")+'</div>'+
- '<section class="payment-planner-panel"><div class="section-title"><h3>เพิ่มแผนค่าใช้จ่าย</h3><small class="muted">รายการประจำจะสร้างกำหนดจ่ายให้อัตโนมัติในเดือนถัดไป</small></div>'+
- '<form class="payment-plan-form" data-payment-form><input type="hidden" name="id" value="">'+
+ '<section class="payment-planner-panel"><div class="section-title"><div><h3>แผนค่าใช้จ่าย</h3><small class="muted">รายการประจำจะสร้างกำหนดจ่ายให้อัตโนมัติในเดือนถัดไป</small></div><button type="button" class="btn primary" data-workspace-dialog-open="[data-payment-form]" data-dialog-title="เพิ่มแผนค่าใช้จ่าย">＋ เพิ่มแผน</button></div>'+
+ '<form class="payment-plan-form" data-payment-form hidden><input type="hidden" name="id" value="">'+
  '<label><span>ชื่อรายการ</span><input name="name" required maxlength="100" placeholder="เช่น ค่าเช่าบ้าน / ค่าอินเทอร์เน็ต"></label>'+
  '<label><span>จำนวนเงิน (บาท)</span><input name="amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>'+
  '<label><span>วันครบกำหนดเริ่มต้น</span><input name="dueDate" type="date" value="'+esc(date())+'" required></label>'+
@@ -947,7 +963,7 @@ function paymentPlannerPage(){
  '<label><span>บัญชีที่จ่าย</span><select name="accountId" required><option value="">เลือกบัญชี</option>'+accountOptions+'</select></label>'+
  '<label><span>หมวดหมู่หลัก</span><select name="categoryId"><option value="">ไม่ระบุหมวดหมู่</option>'+categoryOptions+'</select></label>'+
  '<label class="payment-plan-notes"><span>หมายเหตุ</span><input name="notes" maxlength="240" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></label>'+
- '<div class="payment-plan-form-actions"><button class="btn primary" type="submit" data-payment-submit>เพิ่มรายการ</button><button class="btn" type="button" data-payment-reset>ล้างฟอร์ม</button></div></form>'+
+ '<div class="payment-plan-form-actions"><button class="btn primary" type="submit" data-payment-submit>เพิ่มรายการ</button></div></form>'+
  '<p class="payment-plan-hint">เมื่อกด “ชำระแล้ว” ระบบจะสร้างธุรกรรมรายจ่ายในวันครบกำหนดให้อัตโนมัติ เพื่อให้ยอดบัญชีและรายงานตรงกัน</p></section>'+
  '<section class="payment-planner-panel"><div class="section-title"><h3>รายการที่ต้องจ่ายในเดือนนี้</h3><span class="muted">'+plans.length+' รายการ</span></div><div class="payment-plan-list">'+planRows+'</div></section>'+
  '<section class="payment-planner-panel"><div class="section-title"><h3>ไทม์ไลน์เงินเข้าออก</h3><small class="muted">เรียงตามวัน พร้อมยอดคงเหลือหลังแต่ละรายการ</small></div><div class="payment-timeline"><div class="payment-timeline-head"><span>วันที่ / รายการ</span><span>จำนวนเงิน</span><span>เงินคงเหลือ</span></div>'+timeline+'</div></section>'+
@@ -1130,7 +1146,8 @@ function bindWindows(){
  });
    host.querySelectorAll("[data-financial-year]").forEach(select=>select.onchange=()=>{db.financialSelectedYear=Number(select.value)||new Date().getFullYear();persist();drawWindows()});
  host.querySelectorAll("[data-payment-month]").forEach(input=>input.onchange=()=>{if(/^\d{4}-\d{2}$/.test(input.value)){paymentPlannerMonth=input.value;drawWindows()}});
- host.querySelectorAll("[data-payment-form]").forEach(form=>form.onsubmit=async event=>{
+ host.querySelectorAll("[data-workspace-dialog-open]").forEach(button=>button.onclick=()=>{const form=host.querySelector(button.dataset.workspaceDialogOpen);if(form)openWorkspaceFormDialog(button,form,button.dataset.dialogTitle||"เพิ่มข้อมูล")});
+  host.querySelectorAll("[data-payment-form]").forEach(form=>form.onsubmit=async event=>{
   event.preventDefault();if(!cloudReady||!currentUser){toast("ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase");return;}
   const values=Object.fromEntries(new FormData(form)),name=String(values.name||"").trim(),amount=Number(values.amount),dueDate=String(values.dueDate||""),recurrence=["once","monthly","yearly"].includes(values.recurrence)?values.recurrence:"once";
   const account=(db.accounts||[]).find(item=>String(item.id)===String(values.accountId));
@@ -1141,10 +1158,9 @@ function bindWindows(){
   const record={...(existing||{}),id:existing?.id||uid(),name,amount,dueDate,recurrence,accountId:account.id,categoryId:category?.id||"",scope:account.scope==="business"?"business":"personal",notes:String(values.notes||"").trim(),paidOccurrences:existing?.paidOccurrences&&typeof existing.paidOccurrences==="object"?existing.paidOccurrences:{},active:true,updatedAt:new Date().toISOString(),createdAt:existing?.createdAt||new Date().toISOString()};
   db.paymentPlans=existing?previous.map(item=>String(item.id)===editId?record:item):[...previous,record];
   if(!await persist()){db.paymentPlans=previous;return;}
-  paymentPlannerMonth=dueDate.slice(0,7);drawWindows();
+  form._closeWorkspaceDialog?.();paymentPlannerMonth=dueDate.slice(0,7);drawWindows();
  });
- host.querySelectorAll("[data-payment-reset]").forEach(button=>button.onclick=()=>{const form=button.closest("[data-window]")?.querySelector("[data-payment-form]");if(!form)return;form.reset();form.elements.id.value="";form.querySelector("[data-payment-submit]").textContent="เพิ่มรายการ";});
- host.querySelectorAll("[data-payment-edit]").forEach(button=>button.onclick=()=>{const item=(db.paymentPlans||[]).find(row=>String(row.id)===String(button.dataset.paymentEdit)),form=button.closest("[data-window]")?.querySelector("[data-payment-form]");if(!item||!form)return;for(const key of ["id","name","amount","dueDate","recurrence","accountId","categoryId","notes"])if(form.elements[key])form.elements[key].value=item[key]??"";form.querySelector("[data-payment-submit]").textContent="บันทึกการแก้ไข";form.scrollIntoView({behavior:"smooth",block:"start"});form.elements.name.focus();});
+ host.querySelectorAll("[data-payment-edit]").forEach(button=>button.onclick=()=>{const item=(db.paymentPlans||[]).find(row=>String(row.id)===String(button.dataset.paymentEdit)),form=host.querySelector("[data-payment-form]");if(!item||!form)return;form.reset();for(const key of ["id","name","amount","dueDate","recurrence","accountId","categoryId","notes"])if(form.elements[key])form.elements[key].value=item[key]??"";form.querySelector("[data-payment-submit]").textContent="บันทึกการแก้ไข";openWorkspaceFormDialog(button,form,"แก้ไขแผนค่าใช้จ่าย");});form.elements.name.focus();});
  host.querySelectorAll("[data-payment-delete]").forEach(button=>button.onclick=()=>{const id=button.dataset.paymentDelete,item=(db.paymentPlans||[]).find(row=>String(row.id)===String(id));if(!item)return;confirmAction("ยืนยันการลบแผนค่าใช้จ่าย","ต้องการลบ “"+item.name+"” ใช่หรือไม่? ธุรกรรมที่ชำระไปแล้วจะยังคงอยู่",async()=>{const previous=db.paymentPlans||[];db.paymentPlans=previous.filter(row=>String(row.id)!==String(id));if(!await persist()){db.paymentPlans=previous;return;}drawWindows();},"ลบแผนค่าใช้จ่ายเรียบร้อยแล้ว",true);});
  host.querySelectorAll("[data-payment-paid]").forEach(button=>button.onclick=async()=>{if(!cloudReady||!currentUser){toast("ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase");return;}const id=button.dataset.paymentPaid,dueDate=button.dataset.paymentDate,item=(db.paymentPlans||[]).find(row=>String(row.id)===String(id));if(!item||item.paidOccurrences?.[dueDate])return;const account=(db.accounts||[]).find(row=>String(row.id)===String(item.accountId));if(!account){toast("ไม่พบบัญชีที่ผูกกับรายการนี้ กรุณาแก้ไขแผนก่อน");return;}const previousTransactions=db.transactions,previousPaid=item.paidOccurrences;item.paidOccurrences={...(previousPaid||{}),[dueDate]:true};db.transactions=[...(db.transactions||[]),{id:uid(),description:item.name,type:"expense",amount:Number(item.amount)||0,accountId:account.id,scope:account.scope==="business"?"business":"personal",categoryId:item.categoryId||"",date:date(),time:time(),paidAt:new Date().toISOString(),planItemId:item.id,planOccurrenceDate:dueDate}];if(!await persist()){db.transactions=previousTransactions;item.paidOccurrences=previousPaid||{};return;}toast("บันทึกรายการชำระเงินแล้ว");drawWindows();});
   host.querySelectorAll("[data-goal-form]").forEach(form=>form.onsubmit=async event=>{
@@ -1152,7 +1168,7 @@ function bindWindows(){
    const values=Object.fromEntries(new FormData(form)),name=String(values.name||"").trim(),targetAmount=Number(values.targetAmount),currentAmount=Number(values.currentAmount||0);
    if(!name||!(targetAmount>0)||!Number.isFinite(currentAmount)||currentAmount<0){toast(targetAmount>0?"ยอดสะสมต้องไม่ติดลบ":"ยอดเป้าหมายต้องมากกว่าศูนย์");return;}
    const previous=db.financialGoals||[];db.financialGoals=[...previous,{id:uid(),name,type:values.type||"other",targetAmount,currentAmount,targetDate:values.targetDate||"",createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}];
-   if(!await persist()){db.financialGoals=previous;return;}drawWindows();
+   if(!await persist()){db.financialGoals=previous;return;}form._closeWorkspaceDialog?.();drawWindows();
   });
   host.querySelectorAll("[data-goal-update-form]").forEach(form=>form.onsubmit=async event=>{
    event.preventDefault();if(!cloudReady||!currentUser){toast("ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase");return;}
@@ -1183,7 +1199,7 @@ function bindWindows(){
    const values=Object.fromEntries(new FormData(form).entries()),name=String(values.name||"").trim(),currentValue=Number(values.currentValue),purchaseValue=Number(values.purchaseValue||0);
    if(!name||!Number.isFinite(currentValue)||currentValue<0||!Number.isFinite(purchaseValue)||purchaseValue<0){toast("กรุณาตรวจสอบชื่อและมูลค่าสินทรัพย์");return;}
    const previous=db.assets||[];db.assets=[...previous,{id:uid(),name,type:values.type||"other",currentValue,purchaseValue,note:String(values.note||"").trim(),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}];
-   if(!await persist()){db.assets=previous;return;}drawWindows();
+   if(!await persist()){db.assets=previous;return;}form._closeWorkspaceDialog?.();drawWindows();
   });
   host.querySelectorAll("[data-asset-update]").forEach(form=>form.onsubmit=async event=>{
    event.preventDefault();if(!cloudReady||!currentUser){toast("ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase");return;}
