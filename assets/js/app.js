@@ -1682,6 +1682,18 @@ function chatMenuIntent(message){
  const text=String(message||"").toLocaleLowerCase("th");
  return /เมนู|หน้าไหน|ไปหน้า|อยาก|ช่วย|แนะนำ|วางแผน|กำหนด|ตั้งเป้า|ต้องการ|ดู|เปิด|เช็ค|ตรวจสอบ|จัดการ|คำนวณ|มีเงินเหลือ|ต้องจ่าย/.test(text);
 }
+function chatFinancialAdviceIntent(message){
+ const text=String(message||"").replace(/\\s+/g,"");
+ return /วางแผนการเงิน/.test(text)&&/(อย่างไร|ยังไง|อย่างไง|ทำอย่างไร|เริ่มต้น|ควรทำ)/.test(text);
+}
+function showChatFinancialAdvice(log){
+ const advice=document.createElement("div");advice.className="bubble bot";
+ advice.textContent="การวางแผนการเงินควรเริ่มจากการรู้สถานะการเงินของตัวเอง แล้วค่อยจัดสรรเงินให้สอดคล้องกับเป้าหมาย โดยทำตามขั้นตอนนี้:\\n\\n1. ตรวจสอบรายรับ รายจ่าย และเงินคงเหลือในแต่ละเดือน\\n2. แยกค่าใช้จ่ายจำเป็นออกจากค่าใช้จ่ายที่ลดได้\\n3. กำหนดงบประมาณให้แต่ละหมวด และกันเงินสำหรับภาระที่ต้องจ่าย\\n4. วางแผนชำระหนี้ โดยให้ความสำคัญกับหนี้ดอกเบี้ยสูง\\n5. สร้างเงินสำรองฉุกเฉินให้เพียงพอกับค่าใช้จ่ายหลายเดือน\\n6. ตั้งเป้าหมายการออมที่ชัดเจน พร้อมกำหนดจำนวนเงินและระยะเวลา\\n7. ทบทวนแผนทุกเดือน แล้วปรับตามรายรับและสถานการณ์จริง";
+ log.append(advice);
+ const relatedIds=["cashflow","budgets","debtplan","emergency","goals"];
+ const related=chatMenuCatalog.filter(item=>relatedIds.includes(item.id)).map(item=>({...item,matched:["เกี่ยวข้องกับการวางแผนการเงิน"]}));
+ showChatMenuRecommendations(related,log);
+}
 function showChatMenuRecommendations(matches,log){
  const box=document.createElement("div");box.className="chat-menu-recommendations";
  const heading=document.createElement("strong");heading.className="chat-menu-heading";heading.textContent="เมนูที่แนะนำสำหรับเรื่องนี้";
@@ -1708,7 +1720,9 @@ function chatSend(form){
  if(pendingReceipt){const file=pendingReceipt;pendingReceipt=null;processReceipt(file);return}
  const match=text.match(/([0-9][0-9,]*(?:\.[0-9]{1,2})?)/);
  const menuRecommendations=chatMenuMatches(text);
- if(chatMenuIntent(text)&&menuRecommendations.length&&(!match||/เมนู|หน้าไหน|ไปหน้า|อยาก|ช่วย|แนะนำ|วางแผน|กำหนด|ตั้งเป้า|ต้องการ|ดู|เปิด|เช็ค|ตรวจสอบ|จัดการ|คำนวณ|มีเงินเหลือ|ต้องจ่าย/.test(text))){
+ if(!match&&chatFinancialAdviceIntent(text)){
+  showChatFinancialAdvice(log);
+ }else if(chatMenuIntent(text)&&menuRecommendations.length&&(!match||/เมนู|หน้าไหน|ไปหน้า|อยาก|ช่วย|แนะนำ|วางแผน|กำหนด|ตั้งเป้า|ต้องการ|ดู|เปิด|เช็ค|ตรวจสอบ|จัดการ|คำนวณ|มีเงินเหลือ|ต้องจ่าย/.test(text))){
   showChatMenuRecommendations(menuRecommendations,log);
  }else if(match&&/โอน|ย้ายเงิน/.test(text)){
   bubble("ตรวจพบคำสั่งโอนเงิน แต่ยังต้องระบุบัญชีต้นทางและบัญชีปลายทางก่อนบันทึก กรุณาใช้หน้าธุรกรรมสำหรับการโอนเงิน","bot");
