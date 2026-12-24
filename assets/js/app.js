@@ -564,7 +564,7 @@ Object.assign(translations,{
  "ยืนยันการลบสินทรัพย์":"Confirm Asset Deletion","ลบสินทรัพย์เรียบร้อยแล้ว":"Asset deleted"
 });
 const definitions={
- assets:["landmark","สินทรัพย์และการลงทุน",900,720],dashboard:["chart","ภาพรวมการเงิน",760,560],cashflow:["trending-up","กระแสเงินสด",820,620],goals:["piggy-bank","เป้าหมายการเงิน",760,620],debtplan:["hand-coins","วางแผนชำระหนี้",780,620],emergency:["shield-check","เงินสำรองฉุกเฉิน",760,600],calendar:["calendar","ปฏิทินนัดหมาย",900,680],stocks:["trending-up","หุ้น",900,680],transactions:["receipt","ธุรกรรม",800,500],categories:["tags","จัดการหมวดหมู่",700,520],priority:["list-checks","จัดลำดับความสำคัญ",620,440],budgets:["wallet","งบประมาณ",600,410],accounts:["landmark","บัญชี",580,390],debts:["hand-coins","หนี้สิน",650,420],business:["store","การเงินร้านค้า",680,440],tax:["calculator","คำนวณภาษี",900,680]
+ forecast:["trending-up","คาดการณ์การเงิน",940,720],health:["heart-pulse","สุขภาพทางการเงิน",860,700],assets:["landmark","สินทรัพย์และการลงทุน",900,720],dashboard:["chart","ภาพรวมการเงิน",760,560],cashflow:["trending-up","กระแสเงินสด",820,620],goals:["piggy-bank","เป้าหมายการเงิน",760,620],debtplan:["hand-coins","วางแผนชำระหนี้",780,620],emergency:["shield-check","เงินสำรองฉุกเฉิน",760,600],calendar:["calendar","ปฏิทินนัดหมาย",900,680],stocks:["trending-up","หุ้น",900,680],transactions:["receipt","ธุรกรรม",800,500],categories:["tags","จัดการหมวดหมู่",700,520],priority:["list-checks","จัดลำดับความสำคัญ",620,440],budgets:["wallet","งบประมาณ",600,410],accounts:["landmark","บัญชี",580,390],debts:["hand-coins","หนี้สิน",650,420],business:["store","การเงินร้านค้า",680,440],tax:["calculator","คำนวณภาษี",900,680]
 };
 const semanticIconPaths={
  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
@@ -662,14 +662,14 @@ function drawWindows(){
 function refreshDataWindows(keys){
  const targets=new Set();
  const dependencies={
-  transactions:["dashboard","transactions","accounts","budgets","debts","business","tax"],
+  transactions:["dashboard","transactions","accounts","budgets","debts","business","tax","forecast","health"],
   appointments:["calendar"],
-  accounts:["dashboard","accounts","categories","transactions","debts","business","tax"],
+  accounts:["dashboard","accounts","categories","transactions","debts","business","tax","forecast","health"],
   categories:["categories","priority","budgets","debts","transactions","business"],
-  priorities:["priority"],budgets:["budgets"],debts:["debts"],
+  priorities:["priority"],budgets:["budgets"],debts:["debts","health"],
   stockQuotes:["stocks"],stockPositions:["stocks"],stockTrades:["stocks"],stockWatchlist:["stocks"],stockUsage:["stocks"],
   taxSettings:["tax"],taxSettingsByAccount:["tax"],taxClassifications:["tax"],taxSelectedYear:["tax"],taxSelectedAccount:["tax"],
-  financialSelectedYear:["dashboard","transactions"],financialGoals:["goals"],debtPlans:["debtplan"],emergencyFund:["emergency"],assets:["assets"]
+  financialSelectedYear:["dashboard","transactions"],financialGoals:["goals"],debtPlans:["debtplan","health"],emergencyFund:["emergency","health"],assets:["assets","health"]
  };
  keys.forEach(key=>(dependencies[key]||[]).forEach(id=>targets.add(id)));
  const host=$("#windows");
@@ -814,6 +814,41 @@ function emergencyFundPage(){
  return '<h2>เงินสำรองฉุกเฉิน</h2><div class="subline">ประเมินเงินสำรองจากค่าใช้จ่ายจริงย้อนหลัง 6 เดือนเต็ม และติดตามการสะสมเงินสำรอง</div><div class="metric-grid">'+metric("ค่าใช้จ่ายเฉลี่ย / เดือน",money(average),"","wallet")+metric("เป้าหมายเงินสำรอง",money(target),"","piggy-bank")+metric("เงินที่ยังขาด",money(remaining),remaining>0?"negative":"positive","chart")+'</div><section class="emergency-fund-panel"><h3>ตั้งค่าเงินสำรอง</h3><form class="emergency-fund-form" data-emergency-fund-form><label>ระยะเวลาสำรอง<select name="months"><option value="3" '+(Number(setting.months)===3?"selected":"")+'>3 เดือน</option><option value="6" '+(Number(setting.months)===6?"selected":"")+'>6 เดือน</option><option value="9" '+(Number(setting.months)===9?"selected":"")+'>9 เดือน</option><option value="12" '+(Number(setting.months)===12?"selected":"")+' >12 เดือน</option></select></label><label>เงินสำรองที่มี (บาท)<input name="savedAmount" type="number" min="0" step="0.01" value="'+saved+'"></label><label>ออมเพิ่มต่อเดือน (บาท)<input name="monthlyContribution" type="number" min="0" step="0.01" value="'+contribution+'"></label><button class="btn primary" type="submit">บันทึกข้อมูล</button></form><div class="emergency-fund-progress"><div><span>ความคืบหน้า</span><b>'+progress.toFixed(1)+'%</b></div><div class="financial-goal-progress"><i style="width:'+progress+'%"></i></div><div class="debt-plan-result"><span>เงินสำรองปัจจุบัน</span><b>'+money(saved)+'</b><span>คาดว่าจะครบเป้าใน</span><b>'+finish+'</b></div></div></section><p class="financial-note muted">คำนวณจากรายจ่ายเงินบาท 6 เดือนเต็มก่อนเดือนปัจจุบัน ไม่รวมรายการ USD และธุรกรรมหุ้น ตัวเลขเฉลี่ยอาจเปลี่ยนตามรูปแบบค่าใช้จ่ายของคุณ</p>';
 }
 
+
+function financialPeriodStats(){
+ const now=new Date(),start=new Date(now.getFullYear(),now.getMonth()-6,1),end=new Date(now.getFullYear(),now.getMonth(),1),key=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+ const rows=(db.transactions||[]).filter(tx=>tx.currency!=="USD"&&!tx.stockTradeId&&tx.type!=="transfer"&&(tx.type==="income"||tx.type==="expense")&&String(tx.date||"")>=key(start)&&String(tx.date||"")<key(end));
+ const income=rows.filter(tx=>tx.type==="income").reduce((s,t)=>s+Math.abs(Number(t.amount)||0),0),expenses=rows.filter(tx=>tx.type==="expense").reduce((s,t)=>s+Math.abs(Number(t.amount)||0),0);
+ return {now,rows,income,expenses,averageIncome:income/6,averageExpenses:expenses/6,averageNet:(income-expenses)/6};
+}
+function financialForecastPage(){
+ const stats=financialPeriodStats(),accounts=(db.accounts||[]).filter(a=>!isUsdAccount(a)&&a.scope!=="stocks"),opening=accounts.reduce((s,a)=>s+accountBalance(a.id),0),hasData=stats.rows.length>0;
+ const months=Array.from({length:12},(_,i)=>{const date=new Date(stats.now.getFullYear(),stats.now.getMonth()+i+1,1);return {date,income:stats.averageIncome,expenses:stats.averageExpenses,net:stats.averageNet,balance:opening+stats.averageNet*(i+1)};}),label=d=>d.toLocaleDateString(dateLocale(),{month:"short",year:"numeric"});
+ return '<h2>คาดการณ์การเงิน</h2><div class="subline">จำลองแนวโน้ม 12 เดือนข้างหน้าจากค่าเฉลี่ยรายรับและรายจ่าย 6 เดือนเต็มที่ผ่านมา</div><div class="metric-grid">'+metric("เงินตั้งต้นในบัญชี",money(opening),opening>=0?"positive":"negative","wallet")+metric("รายรับเฉลี่ย / เดือน",money(stats.averageIncome),"positive","trending-up")+metric("รายจ่ายเฉลี่ย / เดือน",money(stats.averageExpenses),"negative","trending-down")+metric("เงินสุทธิเฉลี่ย / เดือน",money(stats.averageNet),stats.averageNet>=0?"positive":"negative","chart")+'</div>'+
+ (hasData?'<section class="forecast-panel"><div class="section-title"><h3>ประมาณการ 12 เดือน</h3><span class="muted">ไม่รวม USD / หุ้น / โอนเงิน</span></div><div class="forecast-table-wrap"><table class="forecast-table"><thead><tr><th>เดือน</th><th>รายรับ</th><th>รายจ่าย</th><th>เงินสุทธิ</th><th>ยอดคงเหลือประมาณการ</th></tr></thead><tbody>'+months.map(m=>'<tr><td>'+label(m.date)+'</td><td class="positive">'+money(m.income)+'</td><td class="negative">'+money(m.expenses)+'</td><td class="'+(m.net>=0?"positive":"negative")+'">'+money(m.net)+'</td><td class="'+(m.balance>=0?"positive":"negative")+'">'+money(m.balance)+'</td></tr>').join("")+'</tbody></table></div><div class="forecast-end-balance"><span>ยอดคงเหลือคาดการณ์ปลาย 12 เดือน</span><b class="'+(months[11].balance>=0?"positive":"negative")+'">'+money(months[11].balance)+'</b></div></section>':'<div class="empty forecast-empty">ยังไม่มีธุรกรรมย้อนหลัง 6 เดือนเต็ม จึงยังคำนวณแนวโน้มไม่ได้</div>')+
+ '<p class="financial-note muted">สมมติว่ารายรับและรายจ่ายในอนาคตเท่ากับค่าเฉลี่ยของ 6 เดือนเต็มก่อนเดือนปัจจุบันทุกเดือน ไม่ใช่การรับประกันผลลัพธ์ และไม่รวมดอกเบี้ย เงินเฟ้อ หรือรายการที่ยังไม่ได้บันทึก</p>';
+}
+function financialHealthPage(){
+ const stats=financialPeriodStats(),accounts=(db.accounts||[]).filter(a=>!isUsdAccount(a)&&a.scope!=="stocks"),accountTotal=accounts.reduce((s,a)=>s+accountBalance(a.id),0),debts=(db.debts||[]).map(debt=>({debt,totals:debtTransactionTotals(debt)})),debtTotal=debts.reduce((s,x)=>s+x.totals.remaining,0),payments=debts.reduce((s,x)=>s+Math.max(0,Number(x.debt.payment)||0),0);
+ const reserve=Math.max(0,Number(db.emergencyFund?.savedAmount)||0),reserveMonths=stats.averageExpenses>0?reserve/stats.averageExpenses:0,assetTotal=(db.assets||[]).reduce((s,x)=>s+Math.max(0,Number(x.currentValue)||0),0),netWorth=accountTotal+assetTotal-debtTotal;
+ const savingsRate=stats.averageIncome>0?(stats.averageIncome-stats.averageExpenses)/stats.averageIncome*100:null,debtRatio=stats.averageIncome>0?payments/stats.averageIncome*100:null;
+ const savingsScore=savingsRate===null?0:savingsRate>=20?30:savingsRate>=10?24:savingsRate>=0?18:5,reserveScore=reserveMonths>=6?30:reserveMonths>=3?24:reserveMonths>=1?15:reserveMonths>0?8:0,debtScore=debtRatio===null?0:debtRatio<=20?25:debtRatio<=35?18:debtRatio<=50?10:3,netScore=netWorth>0?15:netWorth===0?8:0,score=savingsScore+reserveScore+debtScore+netScore;
+ const rows=[{name:"อัตราเงินเหลือจากรายรับ",value:savingsRate===null?"ไม่มีข้อมูล":savingsRate.toFixed(1)+"%",detail:"เป้าหมายอ้างอิง 20% ขึ้นไป",score:savingsScore,max:30},{name:"เงินสำรองฉุกเฉิน",value:reserveMonths.toFixed(1)+" เดือน",detail:"อิงค่าใช้จ่ายเฉลี่ยย้อนหลัง 6 เดือน",score:reserveScore,max:30},{name:"ภาระผ่อนหนี้ต่อรายรับ",value:debtRatio===null?"ไม่มีข้อมูล":debtRatio.toFixed(1)+"%",detail:"ค่างวดหนี้รวมเทียบรายรับเฉลี่ย",score:debtScore,max:25},{name:"มูลค่าสุทธิ",value:money(netWorth),detail:"ยอดบัญชี + สินทรัพย์ - หนี้คงเหลือ",score:netScore,max:15}],enough=stats.rows.length>0||accounts.length>0||debts.length>0||(db.assets||[]).length>0,level=score>=80?"แข็งแรง":score>=60?"ค่อนข้างดี":score>=40?"ควรปรับปรุง":"ต้องใส่ใจเป็นพิเศษ";
+ return '<h2>สุขภาพทางการเงิน</h2><div class="subline">ประเมินภาพรวมจากการออม เงินสำรอง ภาระหนี้ และมูลค่าสุทธิ</div><div class="health-score-panel"><div><small>คะแนนประเมินเบื้องต้น</small><strong>'+score+'<span>/100</span></strong><b>'+(enough?level:"ยังมีข้อมูลไม่เพียงพอ")+'</b></div><p>คะแนนนี้เป็นเกณฑ์ประเมินภายในแอปเพื่อช่วยติดตามแนวโน้ม ไม่ใช่คะแนนเครดิตหรือคำวินิจฉัยทางการเงิน</p></div><div class="metric-grid">'+metric("เงินเหลือเฉลี่ย / เดือน",money(stats.averageNet),stats.averageNet>=0?"positive":"negative","wallet")+metric("เงินสำรองฉุกเฉิน",money(reserve),"","shield-check")+metric("ยอดหนี้คงเหลือ",money(debtTotal),"negative","hand-coins")+metric("มูลค่าสุทธิ",money(netWorth),netWorth>=0?"positive":"negative","chart")+'</div><section class="health-indicators"><div class="section-title"><h3>ตัวชี้วัดสุขภาพการเงิน</h3><span class="muted">คะแนนรวม 100</span></div>'+rows.map(x=>'<article class="health-indicator"><div class="health-indicator-head"><div><b>'+x.name+'</b><small>'+x.detail+'</small></div><strong>'+x.value+'</strong></div><div class="health-indicator-track"><i style="width:'+(x.score/x.max*100)+'%"></i></div><div class="health-indicator-foot"><span>คะแนนที่ได้</span><b>'+x.score+' / '+x.max+'</b></div></article>').join("")+'</section><p class="financial-note muted">ใช้ข้อมูลธุรกรรมเงินบาท 6 เดือนเต็มก่อนเดือนปัจจุบัน · ไม่นับ USD หุ้น และรายการโอน · หากข้อมูลไม่ครบ คะแนนอาจต่ำกว่าความเป็นจริง</p>';
+}
+Object.assign(translations,{
+ "คาดการณ์การเงิน":"Financial Forecast","จำลองแนวโน้ม 12 เดือนข้างหน้าจากค่าเฉลี่ยรายรับและรายจ่าย 6 เดือนเต็มที่ผ่านมา":"Project the next 12 months using average income and expenses from the previous six complete months.",
+ "เงินตั้งต้นในบัญชี":"Starting Account Balance","รายรับเฉลี่ย / เดือน":"Average Monthly Income","รายจ่ายเฉลี่ย / เดือน":"Average Monthly Expenses","เงินสุทธิเฉลี่ย / เดือน":"Average Monthly Net","ประมาณการ 12 เดือน":"12-Month Projection","เดือน":"Month","รายรับ":"Income","รายจ่าย":"Expenses","เงินสุทธิ":"Net Cash Flow","ยอดคงเหลือประมาณการ":"Projected Balance","ยอดคงเหลือคาดการณ์ปลาย 12 เดือน":"Projected Balance After 12 Months",
+ "ยังไม่มีธุรกรรมย้อนหลัง 6 เดือนเต็ม จึงยังคำนวณแนวโน้มไม่ได้":"Not enough transactions in the previous six full months to calculate a forecast.",
+ "สมมติว่ารายรับและรายจ่ายในอนาคตเท่ากับค่าเฉลี่ยของ 6 เดือนเต็มก่อนเดือนปัจจุบันทุกเดือน ไม่ใช่การรับประกันผลลัพธ์ และไม่รวมดอกเบี้ย เงินเฟ้อ หรือรายการที่ยังไม่ได้บันทึก":"Assumes future monthly income and expenses match the previous six full months. This is not a guarantee and excludes interest, inflation, and unrecorded items.",
+ "สุขภาพทางการเงิน":"Financial Health","ประเมินภาพรวมจากการออม เงินสำรอง ภาระหนี้ และมูลค่าสุทธิ":"Review savings, emergency reserves, debt burden, and net worth.","คะแนนประเมินเบื้องต้น":"Preliminary Health Score",
+ "แข็งแรง":"Strong","ค่อนข้างดี":"Fairly Good","ควรปรับปรุง":"Needs Improvement","ต้องใส่ใจเป็นพิเศษ":"Needs Attention","ยังมีข้อมูลไม่เพียงพอ":"Insufficient Data",
+ "คะแนนนี้เป็นเกณฑ์ประเมินภายในแอปเพื่อช่วยติดตามแนวโน้ม ไม่ใช่คะแนนเครดิตหรือคำวินิจฉัยทางการเงิน":"This in-app indicator helps track trends. It is not a credit score or professional financial assessment.",
+ "ตัวชี้วัดสุขภาพการเงิน":"Financial Health Indicators","คะแนนรวม 100":"Score out of 100","อัตราเงินเหลือจากรายรับ":"Savings Rate","เป้าหมายอ้างอิง 20% ขึ้นไป":"Reference target: 20% or higher","ภาระผ่อนหนี้ต่อรายรับ":"Debt Payment-to-Income","ค่างวดหนี้รวมเทียบรายรับเฉลี่ย":"Total monthly debt payments compared with average income",
+ "เงินสำรองฉุกเฉิน":"Emergency Fund","ยอดหนี้คงเหลือ":"Outstanding Debt","มูลค่าสุทธิ":"Net Worth","เงินเหลือเฉลี่ย / เดือน":"Average Monthly Surplus","คะแนนที่ได้":"Score",
+ "ใช้ข้อมูลธุรกรรมเงินบาท 6 เดือนเต็มก่อนเดือนปัจจุบัน · ไม่นับ USD หุ้น และรายการโอน · หากข้อมูลไม่ครบ คะแนนอาจต่ำกว่าความเป็นจริง":"Uses THB transactions from the previous six complete months; excludes USD, stocks, and transfers. Incomplete data may understate the score."
+});
+
 function assetsInvestmentPage(){
  const assets=Array.isArray(db.assets)?db.assets:[],accounts=Array.isArray(db.accounts)?db.accounts:[],debts=Array.isArray(db.debts)?db.debts:[];
  const thbAccounts=accounts.filter(item=>!isUsdAccount(item)&&item.scope!=="stocks"),cash=thbAccounts.reduce((sum,item)=>sum+Math.max(0,accountBalance(item.id)),0),accountLiabilities=thbAccounts.reduce((sum,item)=>sum+Math.max(0,-accountBalance(item.id)),0);
@@ -839,6 +874,8 @@ function content(id){
  if(id==="debtplan")return debtPlanningPage();
  if(id==="emergency")return emergencyFundPage();
  if(id==="assets")return assetsInvestmentPage();
+ if(id==="forecast")return financialForecastPage();
+ if(id==="health")return financialHealthPage();
  if(id==="calendar")return calendarPage();
  if(id==="stocks")return renderStockWindow(db,uiLanguage);
  if(id==="tax")return taxPage();
