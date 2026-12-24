@@ -526,6 +526,35 @@ let calendarViewDate=new Date(),calendarSelectedDate=calendarDateKey(new Date())
 let firebaseServices=null,firebaseApi=null,currentUser=null,cloudReady=false,stopWorkspace=null,stopConnection=null,firebaseSocketConnected=false,rootDataReady=false;
 let authCheckStartedAt=Date.now();
 function waitAuthCheckMinimum(){const remaining=2000-(Date.now()-authCheckStartedAt);return remaining>0?new Promise(resolve=>setTimeout(resolve,remaining)):Promise.resolve();}
+Object.assign(translations,{
+ "เป้าหมายการเงิน":"Financial Goals",
+ "วางแผนเป้าหมายและติดตามความคืบหน้าการออมของคุณ":"Plan your goals and track your savings progress.",
+ "เพิ่มเป้าหมาย":"Add Goal",
+ "ชื่อเป้าหมาย":"Goal Name",
+ "ประเภทเป้าหมาย":"Goal Type",
+ "เงินเป้าหมาย (บาท)":"Target Amount (THB)",
+ "สะสมแล้ว (บาท)":"Saved So Far (THB)",
+ "วันที่ต้องการ":"Target Date",
+ "เป้าหมายทั้งหมด":"Total Goals",
+ "ยอดเงินเป้าหมาย":"Total Target",
+ "เป้าหมายของฉัน":"My Goals",
+ "อัปเดตยอดสะสม":"Update Saved Amount",
+ "บันทึกยอด":"Save Amount",
+ "ไม่มีเป้าหมายการเงิน":"No financial goals yet",
+ "เงินออม":"Savings",
+ "บ้าน":"Home",
+ "รถ":"Car",
+ "เกษียณ":"Retirement",
+ "ท่องเที่ยว":"Travel",
+ "อื่น ๆ":"Other",
+ "ไม่กำหนดวันที่":"No target date",
+ "เหลืออีก":"Remaining",
+ "ยอดสะสมต้องไม่ติดลบ":"Saved amount cannot be negative",
+ "ยอดเป้าหมายต้องมากกว่าศูนย์":"Target amount must be greater than zero",
+ "ยืนยันการลบเป้าหมาย":"Confirm Goal Deletion",
+ "ต้องการลบเป้าหมาย":"Delete goal",
+ "ลบเป้าหมายเรียบร้อยแล้ว":"Goal deleted"
+});
 const definitions={
  dashboard:["chart","ภาพรวมการเงิน",760,560],cashflow:["trending-up","กระแสเงินสด",820,620],goals:["piggy-bank","เป้าหมายการเงิน",760,620],calendar:["calendar","ปฏิทินนัดหมาย",900,680],stocks:["trending-up","หุ้น",900,680],transactions:["receipt","ธุรกรรม",800,500],categories:["tags","จัดการหมวดหมู่",700,520],priority:["list-checks","จัดลำดับความสำคัญ",620,440],budgets:["wallet","งบประมาณ",600,410],accounts:["landmark","บัญชี",580,390],debts:["hand-coins","หนี้สิน",650,420],business:["store","การเงินร้านค้า",680,440],tax:["calculator","คำนวณภาษี",900,680]
 };
