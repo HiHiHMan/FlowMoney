@@ -553,10 +553,18 @@ Object.assign(translations,{
  "ยอดเป้าหมายต้องมากกว่าศูนย์":"Target amount must be greater than zero",
  "ยืนยันการลบเป้าหมาย":"Confirm Goal Deletion",
  "ต้องการลบเป้าหมาย":"Delete goal",
- "ลบเป้าหมายเรียบร้อยแล้ว":"Goal deleted"
+ "ลบเป้าหมายเรียบร้อยแล้ว":"Goal deleted",
+ "สินทรัพย์และการลงทุน":"Assets & Investments","รวบรวมสินทรัพย์ที่คุณบันทึก เงินในบัญชี หนี้สิน และมูลค่าพอร์ตหุ้นจากข้อมูลที่มี":"Track recorded assets, account balances, liabilities, and stock portfolio value.",
+ "สินทรัพย์เงินบาท":"THB Assets","หนี้สินรวม":"Total Liabilities","มูลค่าสุทธิเงินบาท":"THB Net Worth","สินทรัพย์สภาพคล่อง":"Liquid Assets","พอร์ตหุ้น (USD)":"Stock Portfolio (USD)",
+ "กำไร/ขาดทุนที่ยังไม่รับรู้":"Unrealized Gain/Loss","ดูพอร์ตหุ้น":"View Stock Portfolio","เพิ่มสินทรัพย์":"Add Asset","ชื่อสินทรัพย์":"Asset Name",
+ "อสังหาริมทรัพย์":"Real Estate","ยานพาหนะ":"Vehicle","ของมีค่า":"Valuables","มูลค่าปัจจุบัน (บาท)":"Current Value (THB)","ราคาที่ซื้อมา (บาท)":"Purchase Price (THB)",
+ "สินทรัพย์ที่บันทึก":"Recorded Assets","หลักทรัพย์":"Holdings","สัญลักษณ์":"Symbol","มูลค่าตลาด":"Market Value","ไม่มีราคาล่าสุด":"No latest quote",
+ "ยังไม่มีสินทรัพย์ที่บันทึก":"No assets recorded","ยังไม่มีรายการซื้อหุ้น":"No stock purchases","อัปเดตมูลค่า":"Update Value",
+ "มูลค่าสินทรัพย์ต้องไม่ติดลบ":"Asset value cannot be negative","กรุณาตรวจสอบชื่อและมูลค่าสินทรัพย์":"Check the asset name and value",
+ "ยืนยันการลบสินทรัพย์":"Confirm Asset Deletion","ลบสินทรัพย์เรียบร้อยแล้ว":"Asset deleted"
 });
 const definitions={
- dashboard:["chart","ภาพรวมการเงิน",760,560],cashflow:["trending-up","กระแสเงินสด",820,620],goals:["piggy-bank","เป้าหมายการเงิน",760,620],debtplan:["hand-coins","วางแผนชำระหนี้",780,620],emergency:["shield-check","เงินสำรองฉุกเฉิน",760,600],calendar:["calendar","ปฏิทินนัดหมาย",900,680],stocks:["trending-up","หุ้น",900,680],transactions:["receipt","ธุรกรรม",800,500],categories:["tags","จัดการหมวดหมู่",700,520],priority:["list-checks","จัดลำดับความสำคัญ",620,440],budgets:["wallet","งบประมาณ",600,410],accounts:["landmark","บัญชี",580,390],debts:["hand-coins","หนี้สิน",650,420],business:["store","การเงินร้านค้า",680,440],tax:["calculator","คำนวณภาษี",900,680]
+ assets:["landmark","สินทรัพย์และการลงทุน",900,720],dashboard:["chart","ภาพรวมการเงิน",760,560],cashflow:["trending-up","กระแสเงินสด",820,620],goals:["piggy-bank","เป้าหมายการเงิน",760,620],debtplan:["hand-coins","วางแผนชำระหนี้",780,620],emergency:["shield-check","เงินสำรองฉุกเฉิน",760,600],calendar:["calendar","ปฏิทินนัดหมาย",900,680],stocks:["trending-up","หุ้น",900,680],transactions:["receipt","ธุรกรรม",800,500],categories:["tags","จัดการหมวดหมู่",700,520],priority:["list-checks","จัดลำดับความสำคัญ",620,440],budgets:["wallet","งบประมาณ",600,410],accounts:["landmark","บัญชี",580,390],debts:["hand-coins","หนี้สิน",650,420],business:["store","การเงินร้านค้า",680,440],tax:["calculator","คำนวณภาษี",900,680]
 };
 const semanticIconPaths={
  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
@@ -661,7 +669,7 @@ function refreshDataWindows(keys){
   priorities:["priority"],budgets:["budgets"],debts:["debts"],
   stockQuotes:["stocks"],stockPositions:["stocks"],stockTrades:["stocks"],stockWatchlist:["stocks"],stockUsage:["stocks"],
   taxSettings:["tax"],taxSettingsByAccount:["tax"],taxClassifications:["tax"],taxSelectedYear:["tax"],taxSelectedAccount:["tax"],
-  financialSelectedYear:["dashboard","transactions"],financialGoals:["goals"],debtPlans:["debtplan"],emergencyFund:["emergency"]
+  financialSelectedYear:["dashboard","transactions"],financialGoals:["goals"],debtPlans:["debtplan"],emergencyFund:["emergency"],assets:["assets"]
  };
  keys.forEach(key=>(dependencies[key]||[]).forEach(id=>targets.add(id)));
  const host=$("#windows");
@@ -805,11 +813,32 @@ function emergencyFundPage(){
  const average=expenses/6,target=average*Math.max(1,Number(setting.months)||6),saved=Math.max(0,Number(setting.savedAmount)||0),contribution=Math.max(0,Number(setting.monthlyContribution)||0),progress=target>0?Math.min(100,saved/target*100):0,remaining=Math.max(0,target-saved),finish=remaining===0?"ครบเป้าหมายแล้ว":contribution>0?Math.ceil(remaining/contribution)+" เดือน":"ยังไม่กำหนดเงินออมต่อเดือน";
  return '<h2>เงินสำรองฉุกเฉิน</h2><div class="subline">ประเมินเงินสำรองจากค่าใช้จ่ายจริงย้อนหลัง 6 เดือนเต็ม และติดตามการสะสมเงินสำรอง</div><div class="metric-grid">'+metric("ค่าใช้จ่ายเฉลี่ย / เดือน",money(average),"","wallet")+metric("เป้าหมายเงินสำรอง",money(target),"","piggy-bank")+metric("เงินที่ยังขาด",money(remaining),remaining>0?"negative":"positive","chart")+'</div><section class="emergency-fund-panel"><h3>ตั้งค่าเงินสำรอง</h3><form class="emergency-fund-form" data-emergency-fund-form><label>ระยะเวลาสำรอง<select name="months"><option value="3" '+(Number(setting.months)===3?"selected":"")+'>3 เดือน</option><option value="6" '+(Number(setting.months)===6?"selected":"")+'>6 เดือน</option><option value="9" '+(Number(setting.months)===9?"selected":"")+'>9 เดือน</option><option value="12" '+(Number(setting.months)===12?"selected":"")+' >12 เดือน</option></select></label><label>เงินสำรองที่มี (บาท)<input name="savedAmount" type="number" min="0" step="0.01" value="'+saved+'"></label><label>ออมเพิ่มต่อเดือน (บาท)<input name="monthlyContribution" type="number" min="0" step="0.01" value="'+contribution+'"></label><button class="btn primary" type="submit">บันทึกข้อมูล</button></form><div class="emergency-fund-progress"><div><span>ความคืบหน้า</span><b>'+progress.toFixed(1)+'%</b></div><div class="financial-goal-progress"><i style="width:'+progress+'%"></i></div><div class="debt-plan-result"><span>เงินสำรองปัจจุบัน</span><b>'+money(saved)+'</b><span>คาดว่าจะครบเป้าใน</span><b>'+finish+'</b></div></div></section><p class="financial-note muted">คำนวณจากรายจ่ายเงินบาท 6 เดือนเต็มก่อนเดือนปัจจุบัน ไม่รวมรายการ USD และธุรกรรมหุ้น ตัวเลขเฉลี่ยอาจเปลี่ยนตามรูปแบบค่าใช้จ่ายของคุณ</p>';
 }
+
+function assetsInvestmentPage(){
+ const assets=Array.isArray(db.assets)?db.assets:[],accounts=Array.isArray(db.accounts)?db.accounts:[],debts=Array.isArray(db.debts)?db.debts:[];
+ const cash=accounts.filter(item=>item.currency!=="USD"&&item.scope!=="stocks").reduce((sum,item)=>sum+Number(item.balance||0),0);
+ const liabilities=debts.reduce((sum,item)=>sum+debtTransactionTotals(item).remaining,0)+accounts.filter(item=>item.currency!=="USD"&&item.scope!=="stocks"&&Number(item.balance)<0).reduce((sum,item)=>sum+Math.abs(Number(item.balance)||0),0);
+ const assetTotal=assets.reduce((sum,item)=>sum+Math.max(0,Number(item.currentValue)||0),0),totalAssets=cash+assetTotal;
+ const stockRows=Object.entries(db.stockPositions||{}).map(([symbol,position])=>{const quote=db.stockQuotes?.[symbol],quantity=Math.max(0,Number(position?.quantity)||0),market=Number(quote?.close)||0,cost=Math.max(0,Number(position?.totalCost)||0);return {symbol,quantity,marketValue:market*quantity,cost,hasQuote:market>0};}).filter(item=>item.quantity>0);
+ const stockValue=stockRows.reduce((sum,item)=>sum+item.marketValue,0),stockCost=stockRows.reduce((sum,item)=>sum+item.cost,0);
+ const types={property:"อสังหาริมทรัพย์",vehicle:"ยานพาหนะ",valuable:"ของมีค่า",other:"อื่น ๆ"};
+ return '<h2>สินทรัพย์และการลงทุน</h2><div class="subline">รวบรวมสินทรัพย์ที่คุณบันทึก เงินในบัญชี หนี้สิน และมูลค่าพอร์ตหุ้นจากข้อมูลที่มี</div>'+
+ '<div class="metric-grid">'+metric("สินทรัพย์เงินบาท",money(totalAssets),"positive","landmark")+metric("หนี้สินรวม",money(liabilities),"negative","hand-coins")+metric("มูลค่าสุทธิเงินบาท",money(totalAssets-liabilities),totalAssets>=liabilities?"positive":"negative","chart")+'</div>'+
+ '<div class="assets-investment-columns"><section class="assets-investment-panel"><h3>สินทรัพย์สภาพคล่อง</h3><div class="assets-investment-total">'+money(cash)+'</div><p class="muted">รวมยอดบัญชีเงินบาทที่ไม่ใช่บัญชีหุ้น</p></section><section class="assets-investment-panel"><h3>พอร์ตหุ้น (USD)</h3><div class="assets-investment-total">'+(stockRows.length?money(stockValue):"—")+'</div><p class="muted">ต้นทุน '+money(stockCost)+' · กำไร/ขาดทุนที่ยังไม่รับรู้ '+(stockRows.length?money(stockValue-stockCost):"—")+'</p><button type="button" class="btn" data-open="stocks">ดูพอร์ตหุ้น</button></section></div>'+
+ '<section class="assets-form-panel"><h3>เพิ่มสินทรัพย์</h3><form class="assets-form" data-asset-form><label>ชื่อสินทรัพย์<input name="name" maxlength="100" required placeholder="เช่น รถยนต์ บ้าน หรือทองคำ"></label><label>ประเภท<select name="type"><option value="property">อสังหาริมทรัพย์</option><option value="vehicle">ยานพาหนะ</option><option value="valuable">ของมีค่า</option><option value="other">อื่น ๆ</option></select></label><label>มูลค่าปัจจุบัน (บาท)<input name="currentValue" type="number" min="0" step="0.01" required placeholder="0.00"></label><label>ราคาที่ซื้อมา (บาท)<input name="purchaseValue" type="number" min="0" step="0.01" value="0"></label><label class="assets-form-note">หมายเหตุ<input name="note" maxlength="200" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></label><button type="submit" class="btn primary">＋ เพิ่มสินทรัพย์</button></form></section>'+
+ '<section class="assets-list-panel"><div class="section-title"><h3>สินทรัพย์ที่บันทึก</h3><span class="muted">'+assets.length+' รายการ</span></div>'+
+ (assets.length?assets.map(item=>{const value=Math.max(0,Number(item.currentValue)||0),purchase=Math.max(0,Number(item.purchaseValue)||0),diff=value-purchase;return '<article class="asset-item-card"><div class="asset-item-head"><div><small>'+esc(types[item.type]||types.other)+'</small><b>'+esc(item.name||"สินทรัพย์")+'</b></div><button type="button" class="asset-delete" data-asset-delete="'+esc(item.id)+'" aria-label="ลบสินทรัพย์">×</button></div><div class="asset-item-value">'+money(value)+'</div><div class="asset-item-foot"><span>ราคาที่ซื้อ '+money(purchase)+'</span><b class="'+(diff>=0?"positive":"negative")+'">'+(diff>=0?"+":"")+money(diff)+'</b></div><form class="asset-update-form" data-asset-update="'+esc(item.id)+'"><label>มูลค่าปัจจุบัน (บาท)<input name="currentValue" type="number" min="0" step="0.01" value="'+value.toFixed(2)+'" required></label><button type="submit" class="btn">อัปเดตมูลค่า</button></form>'+(item.note?'<p class="muted">'+esc(item.note)+'</p>':"")+'</article>';}).join(""):'<div class="empty">ยังไม่มีสินทรัพย์ที่บันทึก</div>')+'</section>'+
+ '<section class="assets-list-panel"><div class="section-title"><h3>รายการลงทุนในหุ้น</h3><span class="muted">'+stockRows.length+' หลักทรัพย์</span></div>'+
+ (stockRows.length?'<div class="table-wrap"><table><thead><tr><th>สัญลักษณ์</th><th>จำนวน</th><th>มูลค่าตลาด</th><th>ต้นทุน</th><th>กำไร/ขาดทุน</th></tr></thead><tbody>'+stockRows.map(item=>'<tr><td><b>'+esc(item.symbol)+'</b></td><td>'+number(item.quantity)+'</td><td>'+(item.hasQuote?money(item.marketValue):"ไม่มีราคาล่าสุด")+'</td><td>'+money(item.cost)+'</td><td class="'+(item.marketValue-item.cost>=0?"positive":"negative")+'">'+(item.hasQuote?money(item.marketValue-item.cost):"—")+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">ยังไม่มีรายการซื้อหุ้น</div>')+
+ '<p class="financial-note muted">มูลค่าพอร์ตหุ้นแสดงเป็น USD แยกจากสินทรัพย์เงินบาท และยังไม่รวมในมูลค่าสุทธิ เพื่อหลีกเลี่ยงการแปลงสกุลเงินโดยไม่มีอัตราแลกเปลี่ยนที่ยืนยันได้</p></section>';
+}
+
 function content(id){
  if(id==="cashflow")return cashFlowPage();
  if(id==="goals")return financialGoalsPage();
  if(id==="debtplan")return debtPlanningPage();
  if(id==="emergency")return emergencyFundPage();
+ if(id==="assets")return assetsInvestmentPage();
  if(id==="calendar")return calendarPage();
  if(id==="stocks")return renderStockWindow(db,uiLanguage);
  if(id==="tax")return taxPage();
@@ -1007,7 +1036,25 @@ function bindWindows(){
   if(![3,6,9,12].includes(months)||!Number.isFinite(savedAmount)||savedAmount<0||!Number.isFinite(monthlyContribution)||monthlyContribution<0){toast("กรุณาตรวจสอบจำนวนเงิน");return;}
   const previous=db.emergencyFund;db.emergencyFund={months,savedAmount,monthlyContribution,updatedAt:new Date().toISOString()};if(!await persist()){db.emergencyFund=previous;return;}drawWindows();
  });
- host.querySelectorAll("[data-tax-class]").forEach(select=>select.onchange=()=>{db.taxClassifications||={};db.taxClassifications[select.dataset.taxClass]=select.value;persist();drawWindows()});
+   host.querySelectorAll("[data-asset-form]").forEach(form=>form.onsubmit=async event=>{
+   event.preventDefault();if(!cloudReady||!currentUser){toast("ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase");return;}
+   const values=Object.fromEntries(new FormData(form).entries()),name=String(values.name||"").trim(),currentValue=Number(values.currentValue),purchaseValue=Number(values.purchaseValue||0);
+   if(!name||!Number.isFinite(currentValue)||currentValue<0||!Number.isFinite(purchaseValue)||purchaseValue<0){toast("กรุณาตรวจสอบชื่อและมูลค่าสินทรัพย์");return;}
+   const previous=db.assets||[];db.assets=[...previous,{id:uid(),name,type:values.type||"other",currentValue,purchaseValue,note:String(values.note||"").trim(),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}];
+   if(!await persist()){db.assets=previous;return;}drawWindows();
+  });
+  host.querySelectorAll("[data-asset-update]").forEach(form=>form.onsubmit=async event=>{
+   event.preventDefault();if(!cloudReady||!currentUser){toast("ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase");return;}
+   const id=form.dataset.assetUpdate,value=Number(new FormData(form).get("currentValue")),previous=db.assets||[];
+   if(!Number.isFinite(value)||value<0){toast("มูลค่าสินทรัพย์ต้องไม่ติดลบ");return;}
+   db.assets=previous.map(item=>String(item.id)===String(id)?{...item,currentValue:value,updatedAt:new Date().toISOString()}:item);
+   if(!await persist()){db.assets=previous;return;}drawWindows();
+  });
+  host.querySelectorAll("[data-asset-delete]").forEach(button=>button.onclick=()=>{
+   const id=button.dataset.assetDelete,item=(db.assets||[]).find(row=>String(row.id)===String(id));if(!item)return;
+   confirmAction("ยืนยันการลบสินทรัพย์",`ต้องการลบ “${item.name}” ใช่หรือไม่?`,async()=>{const previous=db.assets||[];db.assets=previous.filter(row=>String(row.id)!==String(id));if(!await persist()){db.assets=previous;return;}drawWindows();},"ลบสินทรัพย์เรียบร้อยแล้ว",true);
+  });
+  host.querySelectorAll("[data-tax-class]").forEach(select=>select.onchange=()=>{db.taxClassifications||={};db.taxClassifications[select.dataset.taxClass]=select.value;persist();drawWindows()});
  host.querySelectorAll("[data-tax-setting]").forEach(input=>input.onchange=()=>{const year=taxYear(),accountId=taxAccount();db.taxSettingsByAccount||={};const key=year+":"+accountId;db.taxSettingsByAccount[key]||={...taxSettings(year,accountId)};db.taxSettingsByAccount[key][input.dataset.taxSetting]=Math.max(0,Number(input.value)||0);persist();drawWindows()});
  host.querySelectorAll("[data-tax-account]").forEach(select=>select.onchange=()=>{db.taxSelectedAccount=select.value;persist();drawWindows()});
  host.querySelectorAll("[data-tax-year]").forEach(select=>select.onchange=()=>{db.taxSelectedYear=Number(select.value);persist();drawWindows()});
@@ -1607,7 +1654,7 @@ function openAuth(){hideAuthCheck();const panel=$("#auth-panel");if(panel)panel.
 function closeAuth(){const panel=$("#auth-panel");if(!currentUser||!rootDataReady)return;if(panel)panel.hidden=true}
 function setAuthMode(){const form=$("#auth-form");if(form)form.dataset.mode="login";}
 function emptyWorkspace(){
- return {accounts:[],appointments:[],budgets:[],customTables:[],debts:[],debtPlans:[],emergencyFund:{months:6,savedAmount:0,monthlyContribution:0},financialGoals:[],priorities:[],transactions:[],categories:[],chatMatches:{},taxSettings:{},taxSettingsByAccount:{},taxClassifications:{},stockWatchlist:["MSFT","GOOGL","AMZN","NVDA","JPM","V","LLY"],stockQuotes:{},stockPositions:{},stockUsage:{date:new Date().toISOString().slice(0,10),credits:0}};
+ return {accounts:[],appointments:[],assets:[],budgets:[],customTables:[],debts:[],debtPlans:[],emergencyFund:{months:6,savedAmount:0,monthlyContribution:0},financialGoals:[],priorities:[],transactions:[],categories:[],chatMatches:{},taxSettings:{},taxSettingsByAccount:{},taxClassifications:{},stockWatchlist:["MSFT","GOOGL","AMZN","NVDA","JPM","V","LLY"],stockQuotes:{},stockPositions:{},stockUsage:{date:new Date().toISOString().slice(0,10),credits:0}};
 }
 function workspaceList(value){
  if(Array.isArray(value))return value;
@@ -1627,7 +1674,7 @@ function normalizeCloudWorkspace(value){
  normalized.stockTrades=remote.stockTrades&&typeof remote.stockTrades==="object"?remote.stockTrades:{};
  normalized.stockUsage=remote.stockUsage&&typeof remote.stockUsage==="object"?remote.stockUsage:{date:new Date().toISOString().slice(0,10),credits:0};
  normalized.chatMatches=remote.chatMatches&&typeof remote.chatMatches==="object"?remote.chatMatches:{};
- for(const key of ["accounts","appointments","budgets","customTables","debts","debtPlans","financialGoals","priorities","transactions"])normalized[key]=workspaceList(remote[key]);
+ for(const key of ["accounts","appointments","assets","budgets","customTables","debts","debtPlans","financialGoals","priorities","transactions"])normalized[key]=workspaceList(remote[key]);
  normalized.debtPlans=workspaceList(remote.debtPlans);normalized.emergencyFund=remote.emergencyFund&&typeof remote.emergencyFund==="object"?remote.emergencyFund:{months:6,savedAmount:0,monthlyContribution:0};
  normalized.transactions.forEach(item=>{if(item.currency==="USD"||item.stockTradeId){item.scope="stocks";return}const account=normalized.accounts.find(entry=>String(entry.id)===String(item.accountId));if(account)item.scope=account.scope==="stocks"?"stocks":account.scope==="business"?"business":"personal";});
  normalized.taxSettings=remote.taxSettings&&typeof remote.taxSettings==="object"?remote.taxSettings:{};
@@ -1638,7 +1685,7 @@ function normalizeCloudWorkspace(value){
 }
 function serializeRootData(value){
  const output={};
- for(const key of ["accounts","appointments","budgets","customTables","debts","financialGoals","priorities","transactions"])output[key]=Array.isArray(value[key])?value[key]:[];
+ for(const key of ["accounts","appointments","assets","budgets","customTables","debts","financialGoals","priorities","transactions"])output[key]=Array.isArray(value[key])?value[key]:[];
  output.categories=Array.isArray(value.categories)?value.categories:[];
  output.debtPlans=Array.isArray(value.debtPlans)?value.debtPlans:[];
  output.emergencyFund=value.emergencyFund&&typeof value.emergencyFund==="object"?value.emergencyFund:{months:6,savedAmount:0,monthlyContribution:0};
