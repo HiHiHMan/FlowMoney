@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#101722"><title>FlowMoney — พื้นที่ทำงาน</title>
-<link rel="stylesheet" href="./assets/css/app.css?v=20261224-phase3-tax-planning-1">
+<link rel="stylesheet" href="./assets/css/app.css?v=20261224-dock-groups-1">
 </head>
 <body>
 <div class="boot" id="boot">กำลังเปิดพื้นที่ทำงาน FlowMoney…</div>
@@ -13,26 +13,41 @@
   <div class="top-center"><span class="live-dot"></span> พื้นที่ทำงานส่วนตัว <span class="top-date" id="today"></span></div>
   <button class="dock-menu-toggle" type="button" aria-label="เปิดเมนูหลัก" aria-expanded="false"><span></span><span></span><span></span></button><button class="mobile-top-menu" type="button" aria-label="เมนูเพิ่มเติม" aria-expanded="false"><span aria-hidden="true">⋮</span></button><div class="top-actions"><span class="status-connect" id="status-connect">สถานะการเชื่อมต่อ Firebase</span><div class="theme-radio language-radio" id="language-toggle" role="radiogroup" aria-label="Language"><label class="theme-radio-option"><input type="radio" name="language" value="th" checked><span>TH</span></label><label class="theme-radio-option"><input type="radio" name="language" value="en"><span>EN</span></label></div><div class="theme-radio" role="radiogroup" aria-label="เลือกธีม"><label class="theme-radio-option"><input type="radio" name="theme" value="dark" checked><span>โหมดมืด</span></label><label class="theme-radio-option"><input type="radio" name="theme" value="light"><span>โหมดสว่าง</span></label></div><button class="avatar" title="พื้นที่ทำงาน">N</button></div>
 </header>
-<aside class="dock">
+<aside class="dock" aria-label="เมนูหลัก">
   <div class="dock-label">พื้นที่ทำงาน</div>
-  <button class="dock-item active" data-open="dashboard"><span>▦</span><small>ภาพรวม</small></button>
-  <button class="dock-item" data-open="transactions"><span>⇄</span><small>ธุรกรรม</small></button>
-  <button class="dock-item" data-open="cashflow"><span>↗</span><small>กระแสเงินสด</small></button>
-  <button class="dock-item" data-open="goals"><span>◎</span><small>เป้าหมายการเงิน</small></button>
-  <button class="dock-item" data-open="debtplan"><span>↘</span><small>วางแผนชำระหนี้</small></button>
-  <button class="dock-item" data-open="emergency"><span>◈</span><small>เงินสำรองฉุกเฉิน</small></button>
-  <button class="dock-item" data-open="assets"><span>◫</span><small>สินทรัพย์และการลงทุน</small></button>
-  <button class="dock-item" data-open="forecast"><span>↗</span><small>คาดการณ์การเงิน</small></button>
-  <button class="dock-item" data-open="health"><span>♥</span><small>สุขภาพทางการเงิน</small></button>
-  <button class="dock-item" data-open="calendar"><span>▦</span><small>ปฏิทิน</small></button>
-  <button class="dock-item" data-open="stocks"><span>↗</span><small>หุ้น</small></button>
-  <button class="dock-item" data-open="categories"><span>◉</span><small>หมวดหมู่</small></button>
-  <button class="dock-item" data-open="priority"><span>↟</span><small>จัดลำดับความสำคัญ</small></button>
-  <button class="dock-item" data-open="budgets"><span>◫</span><small>งบประมาณ</small></button>
-  <button class="dock-item" data-open="accounts" aria-label="บัญชี"><span>▣</span><small>บัญชี</small></button>
-  <button class="dock-item" data-open="debts"><span>▤</span><small>หนี้สิน</small></button>
-  <button class="dock-item" data-open="business"><span>▧</span><small>ร้านค้า</small></button>
-  <button class="dock-item" data-open="tax"><span>฿</span><small>วางแผนภาษี</small></button>
+  <button class="dock-item dock-home active" data-open="dashboard" type="button"><span>▦</span><small>ภาพรวม</small></button>
+  <section class="dock-group">
+    <button class="dock-group-toggle" type="button" data-dock-group="activity" aria-expanded="false"><span>⇄</span><small>รายการ</small><i>›</i></button>
+    <div class="dock-submenu" aria-label="รายการ">
+      <button class="dock-item" data-open="transactions" type="button"><span>⇄</span><small>ธุรกรรม</small></button>
+      <button class="dock-item" data-open="calendar" type="button"><span>▦</span><small>ปฏิทิน</small></button>
+    </div>
+  </section>
+  <section class="dock-group">
+    <button class="dock-group-toggle" type="button" data-dock-group="planning" aria-expanded="false"><span>◫</span><small>วางแผน</small><i>›</i></button>
+    <div class="dock-submenu" aria-label="วางแผน">
+      <button class="dock-item" data-open="cashflow" type="button"><span>↗</span><small>กระแสเงินสด</small></button>
+      <button class="dock-item" data-open="budgets" type="button"><span>◫</span><small>งบประมาณ</small></button>
+      <button class="dock-item" data-open="goals" type="button"><span>◎</span><small>เป้าหมายการเงิน</small></button>
+      <button class="dock-item" data-open="debtplan" type="button"><span>↘</span><small>วางแผนชำระหนี้</small></button>
+      <button class="dock-item" data-open="emergency" type="button"><span>◈</span><small>เงินสำรองฉุกเฉิน</small></button>
+      <button class="dock-item" data-open="assets" type="button"><span>◫</span><small>สินทรัพย์และการลงทุน</small></button>
+      <button class="dock-item" data-open="forecast" type="button"><span>↗</span><small>คาดการณ์การเงิน</small></button>
+      <button class="dock-item" data-open="health" type="button"><span>♥</span><small>สุขภาพทางการเงิน</small></button>
+      <button class="dock-item" data-open="tax" type="button"><span>฿</span><small>วางแผนภาษี</small></button>
+    </div>
+  </section>
+  <section class="dock-group">
+    <button class="dock-group-toggle" type="button" data-dock-group="manage" aria-expanded="false"><span>⚙</span><small>จัดการ</small><i>›</i></button>
+    <div class="dock-submenu" aria-label="จัดการ">
+      <button class="dock-item" data-open="stocks" type="button"><span>↗</span><small>หุ้น</small></button>
+      <button class="dock-item" data-open="categories" type="button"><span>◉</span><small>หมวดหมู่</small></button>
+      <button class="dock-item" data-open="priority" type="button"><span>↟</span><small>จัดลำดับความสำคัญ</small></button>
+      <button class="dock-item" data-open="accounts" type="button"><span>▣</span><small>บัญชี</small></button>
+      <button class="dock-item" data-open="debts" type="button"><span>▤</span><small>หนี้สิน</small></button>
+      <button class="dock-item" data-open="business" type="button"><span>▧</span><small>ร้านค้า</small></button>
+    </div>
+  </section>
   <div class="dock-spacer"></div>
 </aside>
 <main class="desktop" id="desktop">
@@ -79,7 +94,7 @@ window.setTimeout(()=>{
 </script>
 <script type="module">
 const boot = document.getElementById("boot");
-import("./assets/js/app.js?v=20261224-phase3-tax-planning-1").catch(error => {
+import("./assets/js/app.js?v=20261224-dock-groups-1").catch(error => {
   console.error("FlowMoney module load failed:", error);
   if (boot) boot.textContent = "โหลดแอปไม่สำเร็จ: " + (error?.message || "ไม่สามารถโหลด JavaScript ได้") + " · เปิด F12 > คอนโซล";
 });
