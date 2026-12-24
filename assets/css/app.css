@@ -6374,3 +6374,24 @@ body[data-theme="light"] @media(max-width:760px){}
   pointer-events:none;
  }
 }
+
+/* Dock items: no button borders; keep an icon on every navigation item */
+#app .dock .dock-item,
+#app .dock .dock-group-toggle,
+#app .dock .dock-item:hover,
+#app .dock .dock-item:focus-visible,
+#app .dock .dock-item.active,
+#app .dock .dock-group-toggle:hover,
+#app .dock .dock-group-toggle:focus-visible,
+#app .dock .dock-group.has-active>.dock-group-toggle,
+#app .dock .dock-group.is-open>.dock-group-toggle{
+  border:0!important;
+}
+#app .dock .dock-item>span,
+#app .dock .dock-group-toggle>span{
+  display:grid;
+  place-items:center;
+  flex:0 0 22px;
+  width:22px;
+  line-height:1;
+}
