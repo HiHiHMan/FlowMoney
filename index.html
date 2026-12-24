@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#101722"><title>FlowMoney — พื้นที่ทำงาน</title>
-<link rel="stylesheet" href="./assets/css/app.css?v=20261224-unified-legacy-buttons-2">
+<link rel="stylesheet" href="./assets/css/app.css?v=20261225-finance-hubs-1">
 </head>
 <body>
 <div class="boot" id="boot">กำลังเปิดพื้นที่ทำงาน FlowMoney…</div>
@@ -26,27 +26,21 @@
   <section class="dock-group">
     <button class="dock-group-toggle" type="button" data-dock-group="planning" aria-label="วางแผน" title="วางแผน" aria-expanded="false"><span>◫</span><small>วางแผน</small><i>›</i></button>
     <div class="dock-submenu" aria-label="วางแผน">
-      <button class="dock-item" data-open="cashflow" type="button"><span>↗</span><small>กระแสเงินสด</small></button>
-      <button class="dock-item" data-open="paymentplanner" type="button"><span>▤</span><small>แผนค่าใช้จ่าย</small></button>
-      <button class="dock-item" data-open="budgets" type="button"><span>◫</span><small>งบประมาณ</small></button>
+      <button class="dock-item" data-open="financialplanning" type="button"><span>◫</span><small>วางแผนการเงิน</small></button>
+      <button class="dock-item" data-open="financialhealth" type="button"><span>♥</span><small>สุขภาพทางการเงิน</small></button>
       <button class="dock-item" data-open="goals" type="button"><span>◎</span><small>เป้าหมายการเงิน</small></button>
-      <button class="dock-item" data-open="debtplan" type="button"><span>↘</span><small>วางแผนชำระหนี้</small></button>
-      <button class="dock-item" data-open="emergency" type="button"><span>◈</span><small>เงินสำรองฉุกเฉิน</small></button>
-      <button class="dock-item" data-open="assets" type="button"><span>◫</span><small>สินทรัพย์และการลงทุน</small></button>
-      <button class="dock-item" data-open="forecast" type="button"><span>↗</span><small>คาดการณ์การเงิน</small></button>
-      <button class="dock-item" data-open="health" type="button"><span>♥</span><small>สุขภาพทางการเงิน</small></button>
-      <button class="dock-item" data-open="tax" type="button"><span>฿</span><small>วางแผนภาษี</small></button>
+      <button class="dock-item" data-open="assets" type="button"><span>◈</span><small>สินทรัพย์</small></button>
+      <button class="dock-item" data-open="stocks" type="button"><span>↗</span><small>หุ้น</small></button>
+      <button class="dock-item" data-open="tax" type="button"><span>฿</span><small>ภาษีส่วนบุคคล</small></button>
     </div>
   </section>
   <section class="dock-group">
     <button class="dock-group-toggle" type="button" data-dock-group="manage" aria-label="จัดการ" title="จัดการ" aria-expanded="false"><span>⚙</span><small>จัดการ</small><i>›</i></button>
     <div class="dock-submenu" aria-label="จัดการ">
-      <button class="dock-item" data-open="stocks" type="button"><span>↗</span><small>หุ้น</small></button>
       <button class="dock-item" data-open="categories" type="button"><span>◉</span><small>หมวดหมู่</small></button>
       <button class="dock-item" data-open="priority" type="button"><span>↟</span><small>จัดลำดับความสำคัญ</small></button>
       <button class="dock-item" data-open="accounts" type="button"><span>▣</span><small>บัญชี</small></button>
-      <button class="dock-item" data-open="debts" type="button"><span>▤</span><small>หนี้สิน</small></button>
-      <button class="dock-item" data-open="business" type="button"><span>▧</span><small>ร้านค้า</small></button>
+      <button class="dock-item" data-open="business" type="button"><span>▧</span><small>ผลประกอบการธุรกิจ</small></button>
     </div>
   </section>
   <div class="dock-spacer"></div>
@@ -95,7 +89,7 @@ window.setTimeout(()=>{
 </script>
 <script type="module">
 const boot = document.getElementById("boot");
-import("./assets/js/app.js?v=20261225-demo-data-1").catch(error => {
+import("./assets/js/app.js?v=20261225-finance-hubs-1").catch(error => {
   console.error("FlowMoney module load failed:", error);
   if (boot) boot.textContent = "โหลดแอปไม่สำเร็จ: " + (error?.message || "ไม่สามารถโหลด JavaScript ได้") + " · เปิด F12 > คอนโซล";
 });
