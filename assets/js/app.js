@@ -1366,19 +1366,27 @@ function bindWindows(scope=null){
 function focus(id){active=id;const w=find(id);if(!w)return;w.z=++z;$$("[data-window]").forEach(el=>{el.classList.toggle("active",el.dataset.window===id);const item=find(el.dataset.window);el.style.zIndex=String(item?.z??1)});$$(".task-window").forEach(el=>el.classList.toggle("active",el.dataset.restore===id))}
 
 function find(id){return windows.find(w=>w.id===id)}
+let dragFrame=0,dragPointer=null;
 document.addEventListener("pointermove",e=>{
  if(!drag)return;
- const el=$(`[data-window="${drag.id}"]`);if(!el)return;
- if(drag.kind==="resize"){const workspace=$("#desktop-welcome");const w=find(drag.id);if(drag.edge==="bottom"){const h=Math.max(240,Math.min(1200,drag.startHeight+e.clientY-drag.startY));el.style.height=h+"px";if(w)w.height=h;}else{const edgeDirection=drag.edge==="right"?1:-1;const columnDirection=drag.column===0?1:-1;const delta=columnDirection*edgeDirection*(e.clientX-drag.startX);const left=Math.max(310,Math.min(drag.available-310,drag.startLeft+delta));const right=drag.available-left;columnWidths=[left,right];workspace.style.gridTemplateColumns=`${left}px ${right}px`;}return}
- const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
- if(Math.hypot(dx,dy)>5)drag.moved=true;
- if(drag.moved){
-  el.classList.add("dragging");
-  el.style.transform="translate("+dx+"px,"+dy+"px)";
-  $$("[data-window]").forEach(x=>x.classList.remove("drop-target"));
-  const target=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-window]");
-  if(target&&target.dataset.window!==drag.id)target.classList.add("drop-target");
- }
+ dragPointer={x:e.clientX,y:e.clientY};
+ if(dragFrame)return;
+ dragFrame=requestAnimationFrame(()=>{
+  dragFrame=0;
+  if(!drag||!dragPointer)return;
+  const point=dragPointer;dragPointer=null;const x=point.x,y=point.y;
+  const el=$(`[data-window="${drag.id}"]`);if(!el)return;
+  if(drag.kind==="resize"){const workspace=$("#desktop-welcome");const w=find(drag.id);if(drag.edge==="bottom"){const h=Math.max(240,Math.min(1200,drag.startHeight+y-drag.startY));el.style.height=h+"px";if(w)w.height=h;}else{const edgeDirection=drag.edge==="right"?1:-1;const columnDirection=drag.column===0?1:-1;const delta=columnDirection*edgeDirection*(x-drag.startX);const left=Math.max(310,Math.min(drag.available-310,drag.startLeft+delta));const right=drag.available-left;columnWidths=[left,right];workspace.style.gridTemplateColumns=`${left}px ${right}px`;}return}
+  const dx=x-drag.startX,dy=y-drag.startY;
+  if(Math.hypot(dx,dy)>5)drag.moved=true;
+  if(drag.moved){
+   el.classList.add("dragging");
+   el.style.transform="translate("+dx+"px,"+dy+"px)";
+   $("[data-window]").forEach(item=>item.classList.remove("drop-target"));
+   const target=document.elementFromPoint(x,y)?.closest("[data-window]");
+   if(target&&target.dataset.window!==drag.id)target.classList.add("drop-target");
+  }
+ });
 });
 document.addEventListener("pointerup",e=>{
  if(!drag)return;
