@@ -639,10 +639,19 @@ function budgetSpent(b){const period=String(b.period||"");if(!period)return Numb
 function total(type,scope,year=null){return db.transactions.filter(t=>t.currency!=="USD"&&(year===null||String(t.date||"").slice(0,4)===String(year))&&t.type!=="transfer"&&(!type||t.type===type)&&(!scope||t.scope===scope)).reduce((a,t)=>a+Number(t.amount),0)}
 function isUsdAccount(account){return ["Portfolio","USD","หุ้น USD"].includes(String(account?.type||""))}
 function accountBalance(accountId){const transactions=db.transactions.reduce((sum,t)=>{if(t.currency==="USD"||t.stockTradeId)return sum;const amount=Math.abs(Number(t.amount)||0);if(t.type==="transfer")return sum+(String(t.accountId)===String(accountId)?-amount:String(t.toAccountId)===String(accountId)?amount:0);return sum+(String(t.accountId)===String(accountId)?(t.type==="income"?amount:-amount):0)},0);const purchases=Object.values(db.stockTrades||{}).flatMap(items=>Object.values(items||{})).filter(trade=>trade?.type==="buy"&&String(trade.accountId||"")===String(accountId)).reduce((sum,trade)=>sum+Number(trade.total||((Number(trade.quantity)||0)*(Number(trade.price)||0))),0);return transactions-purchases}
-function openWindow(id){let w=windows.find(x=>x.id===id);if(w){w.minimized=false;w.maximized=false;w.z=++z;active=id;drawWindows();saveLayout();return}
+function syncDockActive(id){
+ const dock=$("#app .dock");
+ if(!dock)return;
+ dock.querySelectorAll(".dock-item[data-open]").forEach(item=>item.classList.toggle("active",item.dataset.open===id));
+ dock.querySelectorAll(".dock-group").forEach(group=>{
+  const active=!!group.querySelector(".dock-item.active");
+  group.classList.toggle("has-active",active);
+ });
+}
+function openWindow(id){let w=windows.find(x=>x.id===id);if(w){w.minimized=false;w.maximized=false;w.z=++z;active=id;syncDockActive(id);drawWindows();saveLayout();return}
  const d=definitions[id];if(!d)return;const desk=$("#desktop"),n=windows.length;
  w={id,x:Math.max(14,Math.min(90,55+n*28)),y:Math.max(18,Math.min(85,50+n*24)),width:d[2],height:d[3],z:++z,minimized:false,maximized:false,restore:null};
- windows.push(w);active=id;drawWindows();saveLayout();
+ windows.push(w);active=id;syncDockActive(id);drawWindows();saveLayout();
 }
 function drawWindows(){
  if(pendingDataKeys.size){const changed=[...pendingDataKeys];pendingDataKeys.clear();refreshDataWindows(changed);return;}
@@ -1892,18 +1901,26 @@ function start(){
  });
  $("#app").addEventListener("click",e=>{
   if(e.target.closest(".dock-menu-toggle")){const opened=dock.classList.toggle("is-open");dockToggle.setAttribute("aria-expanded",String(opened));return;}
+  const groupToggle=e.target.closest("[data-dock-group]");
+  if(groupToggle){
+   const group=groupToggle.closest(".dock-group"),opening=!group.classList.contains("is-open");
+   dock?.querySelectorAll(".dock-group").forEach(item=>{item.classList.remove("is-open");item.querySelector("[data-dock-group]")?.setAttribute("aria-expanded","false");});
+   if(opening){group.classList.add("is-open");groupToggle.setAttribute("aria-expanded","true");}
+   return;
+  }
   if(e.target.closest(".mobile-top-menu"))return;
   if(e.target.matches('input[type="radio"]')){
    topbar?.classList.remove("top-actions-open");
    topMenu?.setAttribute("aria-expanded","false");
   }
   if(e.target.closest(".dock-item")){
+   dock?.querySelectorAll(".dock-group").forEach(group=>{group.classList.remove("is-open");group.querySelector("[data-dock-group]")?.setAttribute("aria-expanded","false");});
    dock?.classList.remove("is-open");
    dockToggle?.setAttribute("aria-expanded","false");
    topbar?.classList.remove("top-actions-open");
    topMenu?.setAttribute("aria-expanded","false");
   }else{
-   if(!e.target.closest(".dock")){dock?.classList.remove("is-open");dockToggle?.setAttribute("aria-expanded","false");}
+   if(!e.target.closest(".dock")){dock?.classList.remove("is-open");dockToggle?.setAttribute("aria-expanded","false");dock?.querySelectorAll(".dock-group").forEach(group=>{group.classList.remove("is-open");group.querySelector("[data-dock-group]")?.setAttribute("aria-expanded","false");});}
    if(!e.target.closest(".topbar")){topbar?.classList.remove("top-actions-open");topMenu?.setAttribute("aria-expanded","false");}
   }
   const b=e.target.closest("[data-open]");
