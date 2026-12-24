@@ -527,7 +527,7 @@ let firebaseServices=null,firebaseApi=null,currentUser=null,cloudReady=false,sto
 let authCheckStartedAt=Date.now();
 function waitAuthCheckMinimum(){const remaining=2000-(Date.now()-authCheckStartedAt);return remaining>0?new Promise(resolve=>setTimeout(resolve,remaining)):Promise.resolve();}
 const definitions={
- dashboard:["chart","ภาพรวมการเงิน",760,560],cashflow:["trending-up","กระแสเงินสด",820,620],calendar:["calendar","ปฏิทินนัดหมาย",900,680],stocks:["trending-up","หุ้น",900,680],transactions:["receipt","ธุรกรรม",800,500],categories:["tags","จัดการหมวดหมู่",700,520],priority:["list-checks","จัดลำดับความสำคัญ",620,440],budgets:["wallet","งบประมาณ",600,410],accounts:["landmark","บัญชี",580,390],debts:["hand-coins","หนี้สิน",650,420],business:["store","การเงินร้านค้า",680,440],tax:["calculator","คำนวณภาษี",900,680]
+ dashboard:["chart","ภาพรวมการเงิน",760,560],cashflow:["trending-up","กระแสเงินสด",820,620],goals:["piggy-bank","เป้าหมายการเงิน",760,620],calendar:["calendar","ปฏิทินนัดหมาย",900,680],stocks:["trending-up","หุ้น",900,680],transactions:["receipt","ธุรกรรม",800,500],categories:["tags","จัดการหมวดหมู่",700,520],priority:["list-checks","จัดลำดับความสำคัญ",620,440],budgets:["wallet","งบประมาณ",600,410],accounts:["landmark","บัญชี",580,390],debts:["hand-coins","หนี้สิน",650,420],business:["store","การเงินร้านค้า",680,440],tax:["calculator","คำนวณภาษี",900,680]
 };
 const semanticIconPaths={
  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
@@ -632,7 +632,7 @@ function refreshDataWindows(keys){
   priorities:["priority"],budgets:["budgets"],debts:["debts"],
   stockQuotes:["stocks"],stockPositions:["stocks"],stockTrades:["stocks"],stockWatchlist:["stocks"],stockUsage:["stocks"],
   taxSettings:["tax"],taxSettingsByAccount:["tax"],taxClassifications:["tax"],taxSelectedYear:["tax"],taxSelectedAccount:["tax"],
-  financialSelectedYear:["dashboard","transactions"]
+  financialSelectedYear:["dashboard","transactions"],financialGoals:["goals"]
  };
  keys.forEach(key=>(dependencies[key]||[]).forEach(id=>targets.add(id)));
  const host=$("#windows");
@@ -742,8 +742,28 @@ function cashFlowPage(){
  <section class="cashflow-section"><div class="section-title"><h3>เปรียบเทียบรายเดือน</h3><small class="muted">ปี ${year}</small></div><div class="cashflow-month-list">${months.map(item=>`<div class="cashflow-month-row"><div class="cashflow-month-label">${monthName(item.index)}</div><div class="cashflow-bars"><div class="cashflow-bar-line"><span>รับ</span><div class="cashflow-track"><i class="cashflow-income-bar" style="width:${item.income/max*100}%"></i></div><b>${money(item.income)}</b></div><div class="cashflow-bar-line"><span>จ่าย</span><div class="cashflow-track"><i class="cashflow-expense-bar" style="width:${item.expense/max*100}%"></i></div><b>${money(item.expense)}</b></div></div><strong class="cashflow-net ${item.net>=0?"positive":"negative"}">${money(item.net)}</strong></div>`).join("")}</div></section>
  <section class="cashflow-section"><div class="section-title"><h3>รายจ่ายแยกตามหมวดหมู่</h3><small class="muted">สูงสุด 8 หมวด</small></div>${categories.length?categories.map(item=>`<div class="cashflow-category-row"><div class="cashflow-category-name"><i style="background:${esc(item.color)}"></i><span>${esc(item.name)}</span><b>${money(item.total)}</b></div><div class="cashflow-track"><i style="width:${item.total/categoryMax*100}%;background:${esc(item.color)}"></i></div></div>`).join(""):`<div class="empty">ยังไม่มีรายจ่ายในปีนี้</div>`}</section>`;
 }
+function financialGoalsPage(){
+ const goals=Array.isArray(db.financialGoals)?db.financialGoals:[];
+ const typeLabels={savings:"เงินออม",home:"บ้าน",car:"รถ",retirement:"เกษียณ",travel:"ท่องเที่ยว",other:"อื่น ๆ"};
+ const totalTarget=goals.reduce((sum,item)=>sum+Math.max(0,Number(item.targetAmount)||0),0);
+ const totalSaved=goals.reduce((sum,item)=>sum+Math.max(0,Number(item.currentAmount)||0),0);
+ const dateLabel=value=>{if(!value)return "ไม่กำหนดวันที่";const [y,m,d]=String(value).split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString(dateLocale(),{day:"2-digit",month:"short",year:"numeric"})};
+ return \`<h2>เป้าหมายการเงิน</h2><div class="subline">วางแผนเป้าหมายและติดตามความคืบหน้าการออมของคุณ</div>
+ <div class="metric-grid financial-goal-summary">\${metric("เป้าหมายทั้งหมด",String(goals.length)+" รายการ","","piggy-bank")}\${metric("ยอดเงินเป้าหมาย",money(totalTarget),"","wallet")}\${metric("สะสมแล้ว",money(totalSaved),"positive","wallet")}</div>
+ <section class="financial-goal-form-panel"><h3>เพิ่มเป้าหมาย</h3><form class="financial-goal-form" data-goal-form>
+ <label><span>ชื่อเป้าหมาย</span><input name="name" maxlength="100" required placeholder="เช่น เงินดาวน์บ้าน"></label>
+ <label><span>ประเภทเป้าหมาย</span><select name="type"><option value="savings">เงินออม</option><option value="home">บ้าน</option><option value="car">รถ</option><option value="retirement">เกษียณ</option><option value="travel">ท่องเที่ยว</option><option value="other">อื่น ๆ</option></select></label>
+ <label><span>เงินเป้าหมาย (บาท)</span><input name="targetAmount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>
+ <label><span>สะสมแล้ว (บาท)</span><input name="currentAmount" type="number" min="0" step="0.01" value="0"></label>
+ <label><span>วันที่ต้องการ</span><input name="targetDate" type="date"></label>
+ <button class="btn primary" type="submit">＋ เพิ่มเป้าหมาย</button></form></section>
+ <section class="financial-goal-list-section"><div class="section-title"><h3>เป้าหมายของฉัน</h3><span class="muted">\${goals.length} รายการ</span></div>
+ \${goals.length?goals.map(goal=>{const target=Math.max(0,Number(goal.targetAmount)||0),saved=Math.max(0,Number(goal.currentAmount)||0),rate=target>0?Math.min(100,saved/target*100):0;return \`<article class="financial-goal-card" data-goal-card="\${esc(goal.id)}"><div class="financial-goal-card-head"><div><span class="financial-goal-type">\${esc(typeLabels[goal.type]||typeLabels.other)}</span><h4>\${esc(goal.name||"เป้าหมาย")}</h4></div><button type="button" class="financial-goal-delete" data-goal-delete="\${esc(goal.id)}" aria-label="ลบเป้าหมาย">×</button></div><div class="financial-goal-values"><strong>\${money(saved)}</strong><span> / \${money(target)}</span><b>\${rate.toFixed(1)}%</b></div><div class="financial-goal-progress"><i style="width:\${rate}%"></i></div><div class="financial-goal-card-foot"><span>\${goal.targetDate?"วันที่ต้องการ: "+esc(dateLabel(goal.targetDate)):"ไม่กำหนดวันที่"}</span><span>เหลืออีก \${money(Math.max(0,target-saved))}</span></div><form class="financial-goal-update" data-goal-update-form="\${esc(goal.id)}"><label><span>อัปเดตยอดสะสม</span><input name="currentAmount" type="number" min="0" step="0.01" value="\${saved.toFixed(2)}" required></label><button type="submit" class="btn">บันทึกยอด</button></form></article>\`}).join(""):\`<div class="empty">ยังไม่มีเป้าหมายการเงิน</div>\`}
+ </section>\`;
+}
 function content(id){
  if(id==="cashflow")return cashFlowPage();
+ if(id==="goals")return financialGoalsPage();
  if(id==="calendar")return calendarPage();
  if(id==="stocks")return renderStockWindow(db,uiLanguage);
  if(id==="tax")return taxPage();
@@ -909,7 +929,25 @@ function bindWindows(){
   table.addEventListener("change",e=>{if(e.target.matches("[data-tx-page-input]"))filterBusinessTransactions(table.closest("[data-window]"),Number(e.target.value)||1);});
   table.addEventListener("keydown",e=>{if(e.target.matches("[data-tx-page-input]")&&e.key==="Enter"){e.preventDefault();filterBusinessTransactions(table.closest("[data-window]"),Number(e.target.value)||1);}});
  });
- host.querySelectorAll("[data-financial-year]").forEach(select=>select.onchange=()=>{db.financialSelectedYear=Number(select.value)||new Date().getFullYear();persist();drawWindows()});
+   host.querySelectorAll("[data-financial-year]").forEach(select=>select.onchange=()=>{db.financialSelectedYear=Number(select.value)||new Date().getFullYear();persist();drawWindows()});
+  host.querySelectorAll("[data-goal-form]").forEach(form=>form.onsubmit=async event=>{
+   event.preventDefault();if(!cloudReady||!currentUser){toast("ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase");return;}
+   const values=Object.fromEntries(new FormData(form)),name=String(values.name||"").trim(),targetAmount=Number(values.targetAmount),currentAmount=Number(values.currentAmount||0);
+   if(!name||!(targetAmount>0)||!Number.isFinite(currentAmount)||currentAmount<0){toast(targetAmount>0?"ยอดสะสมต้องไม่ติดลบ":"ยอดเป้าหมายต้องมากกว่าศูนย์");return;}
+   const previous=db.financialGoals||[];db.financialGoals=[...previous,{id:uid(),name,type:values.type||"other",targetAmount,currentAmount,targetDate:values.targetDate||"",createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}];
+   if(!await persist()){db.financialGoals=previous;return;}drawWindows();
+  });
+  host.querySelectorAll("[data-goal-update-form]").forEach(form=>form.onsubmit=async event=>{
+   event.preventDefault();if(!cloudReady||!currentUser){toast("ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase");return;}
+   const id=form.dataset.goalUpdateForm,value=Number(new FormData(form).get("currentAmount")),previous=db.financialGoals||[];
+   if(!Number.isFinite(value)||value<0){toast("ยอดสะสมต้องไม่ติดลบ");return;}
+   db.financialGoals=previous.map(goal=>String(goal.id)===String(id)?{...goal,currentAmount:value,updatedAt:new Date().toISOString()}:goal);
+   if(!await persist()){db.financialGoals=previous;return;}drawWindows();
+  });
+  host.querySelectorAll("[data-goal-delete]").forEach(button=>button.onclick=()=>{
+   const id=button.dataset.goalDelete,goal=(db.financialGoals||[]).find(item=>String(item.id)===String(id));if(!goal)return;
+   confirmAction("ยืนยันการลบเป้าหมาย",\`ต้องการลบเป้าหมาย “\${goal.name}” ใช่หรือไม่?\`,async()=>{const previous=db.financialGoals||[];db.financialGoals=previous.filter(item=>String(item.id)!==String(id));if(!await persist()){db.financialGoals=previous;return;}drawWindows();},"ลบเป้าหมายเรียบร้อยแล้ว",true);
+  });
  host.querySelectorAll("[data-tax-class]").forEach(select=>select.onchange=()=>{db.taxClassifications||={};db.taxClassifications[select.dataset.taxClass]=select.value;persist();drawWindows()});
  host.querySelectorAll("[data-tax-setting]").forEach(input=>input.onchange=()=>{const year=taxYear(),accountId=taxAccount();db.taxSettingsByAccount||={};const key=year+":"+accountId;db.taxSettingsByAccount[key]||={...taxSettings(year,accountId)};db.taxSettingsByAccount[key][input.dataset.taxSetting]=Math.max(0,Number(input.value)||0);persist();drawWindows()});
  host.querySelectorAll("[data-tax-account]").forEach(select=>select.onchange=()=>{db.taxSelectedAccount=select.value;persist();drawWindows()});
@@ -1510,7 +1548,7 @@ function openAuth(){hideAuthCheck();const panel=$("#auth-panel");if(panel)panel.
 function closeAuth(){const panel=$("#auth-panel");if(!currentUser||!rootDataReady)return;if(panel)panel.hidden=true}
 function setAuthMode(){const form=$("#auth-form");if(form)form.dataset.mode="login";}
 function emptyWorkspace(){
- return {accounts:[],appointments:[],budgets:[],customTables:[],debts:[],priorities:[],transactions:[],categories:[],chatMatches:{},taxSettings:{},taxSettingsByAccount:{},taxClassifications:{},stockWatchlist:["MSFT","GOOGL","AMZN","NVDA","JPM","V","LLY"],stockQuotes:{},stockPositions:{},stockUsage:{date:new Date().toISOString().slice(0,10),credits:0}};
+ return {accounts:[],appointments:[],budgets:[],customTables:[],debts:[],financialGoals:[],priorities:[],transactions:[],categories:[],chatMatches:{},taxSettings:{},taxSettingsByAccount:{},taxClassifications:{},stockWatchlist:["MSFT","GOOGL","AMZN","NVDA","JPM","V","LLY"],stockQuotes:{},stockPositions:{},stockUsage:{date:new Date().toISOString().slice(0,10),credits:0}};
 }
 function workspaceList(value){
  if(Array.isArray(value))return value;
@@ -1530,7 +1568,7 @@ function normalizeCloudWorkspace(value){
  normalized.stockTrades=remote.stockTrades&&typeof remote.stockTrades==="object"?remote.stockTrades:{};
  normalized.stockUsage=remote.stockUsage&&typeof remote.stockUsage==="object"?remote.stockUsage:{date:new Date().toISOString().slice(0,10),credits:0};
  normalized.chatMatches=remote.chatMatches&&typeof remote.chatMatches==="object"?remote.chatMatches:{};
- for(const key of ["accounts","appointments","budgets","customTables","debts","priorities","transactions"])normalized[key]=workspaceList(remote[key]);
+ for(const key of ["accounts","appointments","budgets","customTables","debts","financialGoals","priorities","transactions"])normalized[key]=workspaceList(remote[key]);
  normalized.transactions.forEach(item=>{if(item.currency==="USD"||item.stockTradeId){item.scope="stocks";return}const account=normalized.accounts.find(entry=>String(entry.id)===String(item.accountId));if(account)item.scope=account.scope==="stocks"?"stocks":account.scope==="business"?"business":"personal";});
  normalized.taxSettings=remote.taxSettings&&typeof remote.taxSettings==="object"?remote.taxSettings:{};
  normalized.taxSettingsByAccount=remote.taxSettingsByAccount&&typeof remote.taxSettingsByAccount==="object"?remote.taxSettingsByAccount:{};
@@ -1540,7 +1578,7 @@ function normalizeCloudWorkspace(value){
 }
 function serializeRootData(value){
  const output={};
- for(const key of ["accounts","appointments","budgets","customTables","debts","priorities","transactions"])output[key]=Array.isArray(value[key])?value[key]:[];
+ for(const key of ["accounts","appointments","budgets","customTables","debts","financialGoals","priorities","transactions"])output[key]=Array.isArray(value[key])?value[key]:[];
  output.categories=Array.isArray(value.categories)?value.categories:[];
  output.stockWatchlist=Array.isArray(value.stockWatchlist)?value.stockWatchlist:[];
  output.stockQuotes=value.stockQuotes&&typeof value.stockQuotes==="object"?value.stockQuotes:{};
