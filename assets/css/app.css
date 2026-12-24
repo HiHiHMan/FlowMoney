@@ -6398,3 +6398,20 @@ body[data-theme="light"] @media(max-width:760px){}
 /* Dock submenu: open only after clicking its group toggle */
 #app .dock-group:not(.is-open)>.dock-submenu{display:none!important}
 #app .dock-group.is-open>.dock-submenu{display:flex!important}
+
+
+/* Dock submenu labels are always visible beside their icons */
+@media(min-width:761px){
+ #app .dock-submenu .dock-item>small,
+ #app .dock .dock-submenu .dock-item>small,
+ #app .dock:hover .dock-submenu .dock-item>small{
+  display:block!important;
+  width:auto!important;
+  max-width:220px!important;
+  overflow:visible!important;
+  opacity:1!important;
+  font-size:11px!important;
+  white-space:nowrap;
+  transition:none!important;
+ }
+}
