@@ -308,6 +308,7 @@ Object.assign(translations,{
 
 
 Object.assign(translations,{
+ "กระแสเงินสด":"Cash Flow","สินทรัพย์ในบัญชี":"Account Assets","หนี้สินรวม":"Total Liabilities","มูลค่าสุทธิ":"Net Worth","กระแสเงินสดสุทธิ":"Net Cash Flow","รายรับรวม":"Total Income","รายจ่ายรวม":"Total Expenses","เปรียบเทียบรายเดือน":"Monthly Comparison","รายจ่ายแยกตามหมวดหมู่":"Expenses by Category","สูงสุด 8 หมวด":"Top 8 Categories","ยังไม่มีรายจ่ายในปีนี้":"No expenses this year","บัญชีเงินบาท":"THB Accounts","ยอดหนี้ตามรายการ":"Debt Outstanding","ยอดติดลบในบัญชี":"Negative Account Balances","อัตราเงินเหลือจากรายรับ":"Savings Rate","รับ":"In","จ่าย":"Out","สรุปสินทรัพย์ หนี้สิน และผลการเงินจากข้อมูลที่บันทึกไว้":"Summary of assets, liabilities, and financial performance from recorded data","ติดตามรายรับ รายจ่าย และเงินเหลือรายเดือน โดยไม่นับรายการโอนเงิน":"Track monthly income, expenses, and net cash flow, excluding transfers","ยังไม่รวมพอร์ตหุ้นและบัญชี USD ในมูลค่าสุทธิ เนื่องจากยังไม่มีอัตราแลกเปลี่ยนกลางสำหรับแปลงเป็นเงินบาท":"Stock portfolios and USD accounts are excluded from net worth because no shared exchange rate is configured",
  "ช่วงราคาหุ้น":"Stock Price Range",
  "ช่วงราคา หุ้น":"Stock Price Range",
   "หุ้น":"Stocks",
