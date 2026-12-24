@@ -6124,3 +6124,36 @@ body[data-theme="light"] @media(max-width:760px){}
   #app .calendar-day-event>*{display:none!important}
   #app .calendar-day>i{display:none!important}
 }
+
+/* Phase 1 · Financial overview and cash flow */
+.financial-overview-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.financial-overview-panel,.cashflow-section{min-width:0;padding:13px;border:1px solid var(--line);background:rgb(17 28 41 / 45%)}
+.financial-overview-panel .section-title,.cashflow-section .section-title{margin:0 0 12px}
+.financial-overview-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.financial-overview-flow>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.financial-overview-flow small{color:var(--muted);font-size:10px}
+.financial-overview-flow b{font:700 13px Manrope,'IBM Plex Sans Thai';overflow-wrap:anywhere}
+.financial-saving-rate{margin-top:15px}
+.financial-saving-rate>div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted);margin-bottom:7px}
+.financial-saving-rate .bar{margin:0}
+.financial-note{font-size:10px;line-height:1.6;margin:10px 0 0}
+.financial-account-list{border:1px solid var(--line);padding:0 10px}
+.cashflow-section{margin-top:14px}
+.cashflow-month-list{display:grid;gap:10px}
+.cashflow-month-row{display:grid;grid-template-columns:42px minmax(0,1fr) minmax(110px,auto);gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.cashflow-month-row:last-child{border-bottom:0}
+.cashflow-month-label{font-size:11px;color:var(--muted)}
+.cashflow-bars{display:grid;gap:5px;min-width:0}
+.cashflow-bar-line{display:grid;grid-template-columns:24px minmax(40px,1fr) minmax(90px,auto);gap:7px;align-items:center;font-size:9px;color:var(--muted)}
+.cashflow-bar-line b{font:600 10px Manrope,'IBM Plex Sans Thai';color:var(--text);text-align:right}
+.cashflow-track{height:6px;background:#29394b;overflow:hidden}
+.cashflow-track i{display:block;height:100%;min-width:0}
+.cashflow-income-bar{background:#35bd83}
+.cashflow-expense-bar{background:#ef5350}
+.cashflow-net{font:600 10px Manrope,'IBM Plex Sans Thai';text-align:right;white-space:nowrap}
+.cashflow-category-row{margin:11px 0}
+.cashflow-category-name{display:flex;align-items:center;gap:8px;font-size:10px;margin-bottom:6px}
+.cashflow-category-name i{width:8px;height:8px;flex:0 0 8px;border-radius:50%}
+.cashflow-category-name span{flex:1;min-width:0}
+.cashflow-category-name b{font:600 10px Manrope,'IBM Plex Sans Thai'}
+@media(max-width:640px){.financial-overview-columns{grid-template-columns:1fr}.financial-overview-flow{grid-template-columns:1fr 1fr}.cashflow-month-row{grid-template-columns:34px minmax(0,1fr)}.cashflow-net{grid-column:2;text-align:right}.cashflow-bar-line{grid-template-columns:20px minmax(30px,1fr) minmax(78px,auto)}}
