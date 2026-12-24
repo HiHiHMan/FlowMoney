@@ -6813,3 +6813,7 @@ body[data-theme="light"] @media(max-width:760px){}
  .workspace-form-dialog .payment-plan-notes{grid-column:1}
  .workspace-form-dialog form button[type="submit"]{width:100%}
 }
+
+#app [data-goal-form][hidden],
+#app [data-asset-form][hidden],
+#app [data-payment-form][hidden]{display:none!important}
