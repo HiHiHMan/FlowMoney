@@ -6588,3 +6588,20 @@ body[data-theme="light"] @media(max-width:760px){}
   display:none!important;
  }
 }
+
+
+/* Dock labels: reveal names only on hover or keyboard focus */
+@media(min-width:761px){
+ #app .dock .dock-submenu .dock-item{position:relative}
+ #app .dock .dock-submenu .dock-item>small{
+  display:block!important;
+  opacity:0!important;
+  visibility:hidden!important;
+  transition:opacity .14s ease,visibility .14s ease!important;
+ }
+ #app .dock .dock-submenu .dock-item:hover>small,
+ #app .dock .dock-submenu .dock-item:focus-visible>small{
+  opacity:1!important;
+  visibility:visible!important;
+ }
+}
