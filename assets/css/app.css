@@ -6237,3 +6237,11 @@ body[data-theme="light"] @media(max-width:760px){}
 .financial-goal-update label{flex:1}
 .financial-goal-update button{min-height:36px}
 @media(max-width:640px){.financial-goal-form{grid-template-columns:1fr 1fr}.financial-goal-form button{grid-column:1/-1}.financial-goal-card-foot{flex-direction:column;gap:4px}}
+
+
+/* Phase 2: debt planning and emergency fund */
+.debt-plan-list,.emergency-fund-panel{margin-top:18px;padding:14px;border:1px solid var(--line);background:rgb(8 19 26 / 30%)}
+.debt-plan-card{margin:12px 0;padding:13px;border:1px solid var(--line);background:rgb(8 19 26 / 35%)}
+.debt-plan-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.debt-plan-head>div{display:grid;gap:5px}.debt-plan-head small{color:var(--muted);font-size:10px}.debt-plan-head strong{color:#38bdf8;font-size:17px;white-space:nowrap}
+.debt-plan-form,.emergency-fund-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;margin-top:14px}.debt-plan-form label,.emergency-fund-form label{display:grid;gap:6px;color:var(--muted);font-size:10px}.debt-plan-form input,.emergency-fund-form input,.emergency-fund-form select{width:100%;min-width:0;min-height:36px;padding:7px 9px;border:1px solid var(--line);background:#101d29;color:var(--text);font:inherit}.debt-plan-form button,.emergency-fund-form button{min-height:36px}.debt-plan-result{display:grid;grid-template-columns:1fr auto;gap:7px 12px;margin-top:13px;padding-top:11px;border-top:1px solid var(--line);font-size:11px}.debt-plan-result span{color:var(--muted)}.debt-plan-result b{text-align:right}.emergency-fund-progress{margin-top:18px;padding-top:13px;border-top:1px solid var(--line)}.emergency-fund-progress>div:first-child{display:flex;justify-content:space-between;margin-bottom:8px;font-size:11px}.emergency-fund-progress>div:first-child b{color:#4ade80}
+@media(max-width:640px){.debt-plan-form,.emergency-fund-form{grid-template-columns:1fr}.debt-plan-form button,.emergency-fund-form button{width:100%}.debt-plan-head{align-items:center}}
