@@ -523,6 +523,7 @@ const date=()=>new Date().toISOString().slice(0,10),time=()=>{const d=new Date()
 const formatDateDisplay=value=>{const parts=String(value||"").split("-");return parts.length===3&&parts.every(Boolean)?`${parts[2]}-${parts[1]}-${parts[0]}`:"—"};
 let db,uiLanguage="th",windows=[],z=10,active=null,drag=null,columnWidths=[null,null];
 let calendarViewDate=new Date(),calendarSelectedDate=calendarDateKey(new Date()),calendarFormOpen=false,calendarEditingId=null,calendarCopyOpen=false,calendarCopySourceDate=null;
+let paymentPlannerMonth=(()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")})();
 let firebaseServices=null,firebaseApi=null,currentUser=null,cloudReady=false,stopWorkspace=null,stopConnection=null,firebaseSocketConnected=false,rootDataReady=false;
 let authCheckStartedAt=Date.now();
 function waitAuthCheckMinimum(){const remaining=2000-(Date.now()-authCheckStartedAt);return remaining>0?new Promise(resolve=>setTimeout(resolve,remaining)):Promise.resolve();}
@@ -564,7 +565,7 @@ Object.assign(translations,{
  "ยืนยันการลบสินทรัพย์":"Confirm Asset Deletion","ลบสินทรัพย์เรียบร้อยแล้ว":"Asset deleted"
 });
 const definitions={
- forecast:["trending-up","คาดการณ์การเงิน",940,720],health:["heart-pulse","สุขภาพทางการเงิน",860,700],assets:["landmark","สินทรัพย์และการลงทุน",900,720],dashboard:["chart","ภาพรวมการเงิน",760,560],cashflow:["trending-up","กระแสเงินสด",820,620],goals:["piggy-bank","เป้าหมายการเงิน",760,620],debtplan:["hand-coins","วางแผนชำระหนี้",780,620],emergency:["shield-check","เงินสำรองฉุกเฉิน",760,600],calendar:["calendar","ปฏิทินนัดหมาย",900,680],stocks:["trending-up","หุ้น",900,680],transactions:["receipt","ธุรกรรม",800,500],categories:["tags","จัดการหมวดหมู่",700,520],priority:["list-checks","จัดลำดับความสำคัญ",620,440],budgets:["wallet","งบประมาณ",600,410],accounts:["landmark","บัญชี",580,390],debts:["hand-coins","หนี้สิน",650,420],business:["store","การเงินร้านค้า",680,440],tax:["calculator","คำนวณภาษี",900,680]
+ forecast:["trending-up","คาดการณ์การเงิน",940,720],health:["heart-pulse","สุขภาพทางการเงิน",860,700],assets:["landmark","สินทรัพย์และการลงทุน",900,720],dashboard:["chart","ภาพรวมการเงิน",760,560],cashflow:["trending-up","กระแสเงินสด",820,620],paymentplanner:["calendar-check","แผนค่าใช้จ่าย",1040,760],goals:["piggy-bank","เป้าหมายการเงิน",760,620],debtplan:["hand-coins","วางแผนชำระหนี้",780,620],emergency:["shield-check","เงินสำรองฉุกเฉิน",760,600],calendar:["calendar","ปฏิทินนัดหมาย",900,680],stocks:["trending-up","หุ้น",900,680],transactions:["receipt","ธุรกรรม",800,500],categories:["tags","จัดการหมวดหมู่",700,520],priority:["list-checks","จัดลำดับความสำคัญ",620,440],budgets:["wallet","งบประมาณ",600,410],accounts:["landmark","บัญชี",580,390],debts:["hand-coins","หนี้สิน",650,420],business:["store","การเงินร้านค้า",680,440],tax:["calculator","คำนวณภาษี",900,680]
 };
 const semanticIconPaths={
  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
@@ -671,11 +672,11 @@ function drawWindows(){
 function refreshDataWindows(keys){
  const targets=new Set();
  const dependencies={
-  transactions:["dashboard","transactions","accounts","budgets","debts","business","tax","forecast","health"],
+  transactions:["dashboard","transactions","accounts","budgets","debts","business","tax","forecast","health","paymentplanner"],
   appointments:["calendar"],
-  accounts:["dashboard","accounts","categories","transactions","debts","business","tax","forecast","health"],
-  categories:["categories","priority","budgets","debts","transactions","business"],
-  priorities:["priority"],budgets:["budgets"],debts:["debts","health"],
+  accounts:["dashboard","accounts","categories","transactions","debts","business","tax","forecast","health","paymentplanner"],
+  categories:["categories","priority","budgets","debts","transactions","business","paymentplanner"],
+  priorities:["priority"],budgets:["budgets"],paymentPlans:["paymentplanner"],debts:["debts","health"],
   stockQuotes:["stocks"],stockPositions:["stocks"],stockTrades:["stocks"],stockWatchlist:["stocks"],stockUsage:["stocks"],
   taxSettings:["tax"],taxSettingsByAccount:["tax"],taxClassifications:["tax"],taxSelectedYear:["tax"],taxSelectedAccount:["tax"],
   financialSelectedYear:["dashboard","transactions"],financialGoals:["goals"],debtPlans:["debtplan","health"],emergencyFund:["emergency","health"],assets:["assets","health"]
@@ -877,8 +878,85 @@ function assetsInvestmentPage(){
  '<p class="financial-note muted">มูลค่าพอร์ตหุ้นแสดงเป็น USD แยกจากสินทรัพย์เงินบาท และยังไม่รวมในมูลค่าสุทธิ เพื่อหลีกเลี่ยงการแปลงสกุลเงินโดยไม่มีอัตราแลกเปลี่ยนที่ยืนยันได้</p></section>';
 }
 
+
+Object.assign(translations,{
+ "แผนค่าใช้จ่าย":"Payment Planner","เพิ่มแผนค่าใช้จ่าย":"Add Payment Plan","ชื่อรายการ":"Payment Name","จำนวนเงิน (บาท)":"Amount (THB)","วันครบกำหนดเริ่มต้น":"First Due Date","ความถี่":"Frequency","ครั้งเดียว":"One-time","ทุกเดือน":"Monthly","ทุกปี":"Yearly","บัญชีที่จ่าย":"Pay From Account","หมวดหมู่หลัก":"Main Category","หมายเหตุ":"Notes","เพิ่มรายการ":"Add Item","บันทึกการแก้ไข":"Save Changes","รายการที่ต้องจ่ายในเดือนนี้":"Payments Due This Month","ยอดต้นเดือน":"Opening Balance","ยอดที่ต้องจ่าย":"Scheduled Amount","ชำระตามแผนแล้ว":"Paid as Planned","เงินคงเหลือปลายเดือน":"Projected Ending Balance","เลือกเดือน":"Select Month","ไทม์ไลน์เงินเข้าออก":"Cash Timeline","รายการตามแผน":"Planned Payment","รายจ่ายจริง":"Actual Expense","เงินคงเหลือหลังรายการ":"Balance After Item","ไม่มีรายการที่วางแผนไว้ในเดือนนี้":"No planned payments this month","ไม่มีรายการในเดือนนี้":"No events this month","เลยกำหนด":"Overdue","รอถึงกำหนด":"Upcoming","ชำระแล้ว":"Paid","ล้างฟอร์ม":"Clear Form","แก้ไข":"Edit","ลบ":"Delete","เลือกบัญชี":"Select account","ไม่ระบุหมวดหมู่":"Uncategorized","กำหนดวันจ่ายล่วงหน้า ดูรายการประจำ และคำนวณเงินคงเหลือตามลำดับวันที่":"Plan due dates, track recurring payments, and calculate your running balance.","รายการประจำจะสร้างกำหนดจ่ายให้อัตโนมัติในเดือนถัดไป":"Recurring items automatically appear in future months.","เมื่อกด “ชำระแล้ว” ระบบจะสร้างธุรกรรมรายจ่ายในวันครบกำหนดให้อัตโนมัติ เพื่อให้ยอดบัญชีและรายงานตรงกัน":"Marking a payment as paid automatically creates an expense transaction.","เงินต้นเดือนคำนวณจากธุรกรรมที่บันทึกก่อนเดือนที่เลือก · เงินคงเหลือเป็นการคาดการณ์จากรายรับ/รายจ่ายจริงและแผนที่ยังไม่ชำระ · ไม่รวมบัญชีหุ้น USD":"Opening balance uses transactions before the selected month. Projection includes actual income/expenses and unpaid planned items; USD stock accounts are excluded."
+});
+function paymentPlannerOccurrences(monthKey){
+ const parts=monthKey.split("-").map(Number),year=parts[0],month=parts[1],lastDay=new Date(year,month,0).getDate(),rows=[];
+ (db.paymentPlans||[]).filter(item=>item.active!==false).forEach(item=>{
+  const start=String(item.dueDate||"").slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(start))return;
+  const recurrence=item.recurrence||"once";let dueDate="";
+  if(recurrence==="monthly"){
+   if(monthKey<start.slice(0,7))return;
+   const day=Math.min(Number(start.slice(8,10))||1,lastDay);dueDate=year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+  }else if(recurrence==="yearly"){
+   if(month!==Number(start.slice(5,7))||year<Number(start.slice(0,4)))return;
+   const day=Math.min(Number(start.slice(8,10))||1,lastDay);dueDate=year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+  }else{
+   if(start.slice(0,7)!==monthKey)return;dueDate=start;
+  }
+  rows.push({...item,occurrenceDate:dueDate,paid:!!item.paidOccurrences?.[dueDate]});
+ });
+ return rows.sort((a,b)=>a.occurrenceDate.localeCompare(b.occurrenceDate)||String(a.name).localeCompare(String(b.name)));
+}
+function paymentPlannerPage(){
+ const monthKey=paymentPlannerMonth||(()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")})();
+ const parts=monthKey.split("-").map(Number),year=parts[0],month=parts[1],monthStart=monthKey+"-01",monthEnd=new Date(year,month,1),accounts=(db.accounts||[]).filter(item=>!isUsdAccount(item)&&item.scope!=="stocks"),categories=db.categories||[],plans=paymentPlannerOccurrences(monthKey);
+ const moneyLabel=value=>"฿"+Number(value||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const monthTitle=new Date(year,month-1,1).toLocaleDateString(dateLocale(),{month:"long",year:"numeric"});
+ const opening=accounts.reduce((total,account)=>total+(db.transactions||[]).reduce((balance,tx)=>{
+  if(tx.currency==="USD"||tx.stockTradeId||String(tx.date||"")>=monthStart)return balance;
+  const amount=Math.abs(Number(tx.amount)||0);
+  if(tx.type==="transfer")return balance+(String(tx.accountId)===String(account.id)?-amount:String(tx.toAccountId)===String(account.id)?amount:0);
+  return balance+(String(tx.accountId)===String(account.id)?(tx.type==="income"?amount:tx.type==="expense"?-amount:0):0);
+ },0),0);
+ const events=[];
+ (db.transactions||[]).forEach(tx=>{
+  const txDate=String(tx.date||"").slice(0,10);
+  if(txDate<monthStart||txDate>=monthEnd.toISOString().slice(0,10)||tx.currency==="USD"||tx.stockTradeId||!["income","expense"].includes(tx.type))return;
+  const amount=Math.abs(Number(tx.amount)||0);if(!amount)return;
+  events.push({date:txDate,title:tx.description||"ธุรกรรม",amount:tx.type==="income"?amount:-amount,kind:tx.type==="income"?"income":"actual",detail:tx.type==="income"?"รายรับ":"รายจ่ายจริง",accountId:tx.accountId});
+ });
+ plans.filter(item=>!item.paid).forEach(item=>events.push({date:item.occurrenceDate,title:item.name,amount:-Math.abs(Number(item.amount)||0),kind:"planned",detail:"รายการตามแผน",accountId:item.accountId,planId:item.id}));
+ events.sort((a,b)=>a.date.localeCompare(b.date)||(b.amount-a.amount)||a.title.localeCompare(b.title));
+ let running=opening;events.forEach(event=>{running+=event.amount;event.balance=running;});
+ const scheduled=plans.filter(item=>!item.paid).reduce((sum,item)=>sum+Math.abs(Number(item.amount)||0),0);
+ const paid=plans.filter(item=>item.paid).reduce((sum,item)=>sum+Math.abs(Number(item.amount)||0),0);
+ const projectedEnd=running;
+ const accountOptions=accounts.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.name)+'</option>').join("");
+ const categoryOptions=categories.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.name)+'</option>').join("");
+ const renderDate=value=>{const parts=String(value).split("-").map(Number);return new Date(parts[0],parts[1]-1,parts[2]).toLocaleDateString(dateLocale(),{day:"numeric",month:"short"});};
+ const planRows=plans.length?plans.map(item=>{
+  const isLate=!item.paid&&item.occurrenceDate<date(),status=item.paid?"ชำระแล้ว":isLate?"เลยกำหนด":"รอถึงกำหนด";
+  const accountName=accounts.find(account=>String(account.id)===String(item.accountId))?.name||"ไม่พบบัญชี";
+  const actions=(item.paid?"":'<button class="btn primary" type="button" data-payment-paid="'+esc(item.id)+'" data-payment-date="'+esc(item.occurrenceDate)+'">ชำระแล้ว</button>')+
+   '<button class="btn" type="button" data-payment-edit="'+esc(item.id)+'">แก้ไข</button><button class="btn danger" type="button" data-payment-delete="'+esc(item.id)+'">ลบ</button>';
+  return '<div class="payment-plan-row"><div class="payment-plan-date">'+renderDate(item.occurrenceDate)+'</div><div class="payment-plan-info"><strong>'+esc(item.name)+'</strong><small>'+esc(accountName)+' · '+(item.recurrence==="monthly"?"ทุกเดือน":item.recurrence==="yearly"?"ทุกปี":"ครั้งเดียว")+'</small></div><div class="payment-plan-amount">'+moneyLabel(item.amount)+'</div><span class="payment-status '+(item.paid?"is-paid":isLate?"is-overdue":"is-upcoming")+'">'+status+'</span><div class="payment-plan-actions">'+actions+'</div></div>';
+ }).join(""):'<div class="empty">ไม่มีรายการที่วางแผนไว้ในเดือนนี้</div>';
+ const timeline=events.length?events.map(event=>'<div class="payment-timeline-row"><div class="payment-timeline-info"><strong>'+esc(renderDate(event.date)+' · '+event.title)+'</strong><small>'+event.detail+(event.accountId?" · "+esc(accounts.find(item=>String(item.id)===String(event.accountId))?.name||"บัญชีที่ไม่มีแล้ว"):"")+'</small></div><div class="payment-timeline-amount '+(event.amount>=0?"positive":"negative")+'">'+(event.amount>=0?"+":"−")+moneyLabel(Math.abs(event.amount))+'</div><div class="payment-timeline-balance">'+moneyLabel(event.balance)+'</div></div>').join(""):'<div class="empty">ไม่มีรายการในเดือนนี้</div>';
+ return '<h2>แผนค่าใช้จ่าย</h2><div class="subline">กำหนดวันจ่ายล่วงหน้า ดูรายการประจำ และคำนวณเงินคงเหลือตามลำดับวันที่</div>'+
+ '<div class="payment-planner-toolbar"><label class="financial-year-field"><span>เลือกเดือน</span><input type="month" value="'+esc(monthKey)+'" data-payment-month></label><strong class="payment-month-title">'+esc(monthTitle)+'</strong></div>'+
+ '<div class="metric-grid payment-planner-metrics">'+metric("ยอดต้นเดือน",moneyLabel(opening),opening>=0?"positive":"negative","wallet")+metric("ยอดที่ต้องจ่าย",moneyLabel(scheduled),"negative","calendar")+metric("ชำระตามแผนแล้ว",moneyLabel(paid),"positive","check-circle")+metric("เงินคงเหลือปลายเดือน",moneyLabel(projectedEnd),projectedEnd>=0?"positive":"negative","trending-up")+'</div>'+
+ '<section class="payment-planner-panel"><div class="section-title"><h3>เพิ่มแผนค่าใช้จ่าย</h3><small class="muted">รายการประจำจะสร้างกำหนดจ่ายให้อัตโนมัติในเดือนถัดไป</small></div>'+
+ '<form class="payment-plan-form" data-payment-form><input type="hidden" name="id" value="">'+
+ '<label><span>ชื่อรายการ</span><input name="name" required maxlength="100" placeholder="เช่น ค่าเช่าบ้าน / ค่าอินเทอร์เน็ต"></label>'+
+ '<label><span>จำนวนเงิน (บาท)</span><input name="amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>'+
+ '<label><span>วันครบกำหนดเริ่มต้น</span><input name="dueDate" type="date" value="'+esc(date())+'" required></label>'+
+ '<label><span>ความถี่</span><select name="recurrence"><option value="once">ครั้งเดียว</option><option value="monthly">ทุกเดือน</option><option value="yearly">ทุกปี</option></select></label>'+
+ '<label><span>บัญชีที่จ่าย</span><select name="accountId" required><option value="">เลือกบัญชี</option>'+accountOptions+'</select></label>'+
+ '<label><span>หมวดหมู่หลัก</span><select name="categoryId"><option value="">ไม่ระบุหมวดหมู่</option>'+categoryOptions+'</select></label>'+
+ '<label class="payment-plan-notes"><span>หมายเหตุ</span><input name="notes" maxlength="240" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></label>'+
+ '<div class="payment-plan-form-actions"><button class="btn primary" type="submit" data-payment-submit>เพิ่มรายการ</button><button class="btn" type="button" data-payment-reset>ล้างฟอร์ม</button></div></form>'+
+ '<p class="payment-plan-hint">เมื่อกด “ชำระแล้ว” ระบบจะสร้างธุรกรรมรายจ่ายในวันครบกำหนดให้อัตโนมัติ เพื่อให้ยอดบัญชีและรายงานตรงกัน</p></section>'+
+ '<section class="payment-planner-panel"><div class="section-title"><h3>รายการที่ต้องจ่ายในเดือนนี้</h3><span class="muted">'+plans.length+' รายการ</span></div><div class="payment-plan-list">'+planRows+'</div></section>'+
+ '<section class="payment-planner-panel"><div class="section-title"><h3>ไทม์ไลน์เงินเข้าออก</h3><small class="muted">เรียงตามวัน พร้อมยอดคงเหลือหลังแต่ละรายการ</small></div><div class="payment-timeline"><div class="payment-timeline-head"><span>วันที่ / รายการ</span><span>จำนวนเงิน</span><span>เงินคงเหลือ</span></div>'+timeline+'</div></section>'+
+ '<p class="payment-plan-hint">เงินต้นเดือนคำนวณจากธุรกรรมที่บันทึกก่อนเดือนที่เลือก · เงินคงเหลือเป็นการคาดการณ์จากรายรับ/รายจ่ายจริงและแผนที่ยังไม่ชำระ · ไม่รวมบัญชีหุ้น USD</p>';
+}
+
 function content(id){
  if(id==="cashflow")return cashFlowPage();
+ if(id==="paymentplanner")return paymentPlannerPage();
  if(id==="goals")return financialGoalsPage();
  if(id==="debtplan")return debtPlanningPage();
  if(id==="emergency")return emergencyFundPage();
@@ -1051,6 +1129,24 @@ function bindWindows(){
   table.addEventListener("keydown",e=>{if(e.target.matches("[data-tx-page-input]")&&e.key==="Enter"){e.preventDefault();filterBusinessTransactions(table.closest("[data-window]"),Number(e.target.value)||1);}});
  });
    host.querySelectorAll("[data-financial-year]").forEach(select=>select.onchange=()=>{db.financialSelectedYear=Number(select.value)||new Date().getFullYear();persist();drawWindows()});
+ host.querySelectorAll("[data-payment-month]").forEach(input=>input.onchange=()=>{if(/^\d{4}-\d{2}$/.test(input.value)){paymentPlannerMonth=input.value;drawWindows()}});
+ host.querySelectorAll("[data-payment-form]").forEach(form=>form.onsubmit=async event=>{
+  event.preventDefault();if(!cloudReady||!currentUser){toast("ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase");return;}
+  const values=Object.fromEntries(new FormData(form)),name=String(values.name||"").trim(),amount=Number(values.amount),dueDate=String(values.dueDate||""),recurrence=["once","monthly","yearly"].includes(values.recurrence)?values.recurrence:"once";
+  const account=(db.accounts||[]).find(item=>String(item.id)===String(values.accountId));
+  const category=(db.categories||[]).find(item=>String(item.id)===String(values.categoryId));
+  if(!name||!Number.isFinite(amount)||amount<=0||!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)||!account||isUsdAccount(account)||account.scope==="stocks"){toast("กรุณาตรวจสอบชื่อ จำนวนเงิน วันที่ และบัญชีที่ใช้จ่าย");return;}
+  if(category&&(budgetCategoryScope(category)!==(account.scope==="business"?"business":"personal")||((category.accountIds||[]).length&&!category.accountIds.map(String).includes(String(account.id))))){toast("บัญชีที่เลือกไม่ตรงกับหมวดหมู่ค่าใช้จ่าย");return;}
+  const previous=db.paymentPlans||[],editId=String(values.id||""),existing=previous.find(item=>String(item.id)===editId);
+  const record={...(existing||{}),id:existing?.id||uid(),name,amount,dueDate,recurrence,accountId:account.id,categoryId:category?.id||"",scope:account.scope==="business"?"business":"personal",notes:String(values.notes||"").trim(),paidOccurrences:existing?.paidOccurrences&&typeof existing.paidOccurrences==="object"?existing.paidOccurrences:{},active:true,updatedAt:new Date().toISOString(),createdAt:existing?.createdAt||new Date().toISOString()};
+  db.paymentPlans=existing?previous.map(item=>String(item.id)===editId?record:item):[...previous,record];
+  if(!await persist()){db.paymentPlans=previous;return;}
+  paymentPlannerMonth=dueDate.slice(0,7);drawWindows();
+ });
+ host.querySelectorAll("[data-payment-reset]").forEach(button=>button.onclick=()=>{const form=button.closest("[data-window]")?.querySelector("[data-payment-form]");if(!form)return;form.reset();form.elements.id.value="";form.querySelector("[data-payment-submit]").textContent="เพิ่มรายการ";});
+ host.querySelectorAll("[data-payment-edit]").forEach(button=>button.onclick=()=>{const item=(db.paymentPlans||[]).find(row=>String(row.id)===String(button.dataset.paymentEdit)),form=button.closest("[data-window]")?.querySelector("[data-payment-form]");if(!item||!form)return;for(const key of ["id","name","amount","dueDate","recurrence","accountId","categoryId","notes"])if(form.elements[key])form.elements[key].value=item[key]??"";form.querySelector("[data-payment-submit]").textContent="บันทึกการแก้ไข";form.scrollIntoView({behavior:"smooth",block:"start"});form.elements.name.focus();});
+ host.querySelectorAll("[data-payment-delete]").forEach(button=>button.onclick=()=>{const id=button.dataset.paymentDelete,item=(db.paymentPlans||[]).find(row=>String(row.id)===String(id));if(!item)return;confirmAction("ยืนยันการลบแผนค่าใช้จ่าย","ต้องการลบ “"+item.name+"” ใช่หรือไม่? ธุรกรรมที่ชำระไปแล้วจะยังคงอยู่",async()=>{const previous=db.paymentPlans||[];db.paymentPlans=previous.filter(row=>String(row.id)!==String(id));if(!await persist()){db.paymentPlans=previous;return;}drawWindows();},"ลบแผนค่าใช้จ่ายเรียบร้อยแล้ว",true);});
+ host.querySelectorAll("[data-payment-paid]").forEach(button=>button.onclick=async()=>{if(!cloudReady||!currentUser){toast("ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase");return;}const id=button.dataset.paymentPaid,dueDate=button.dataset.paymentDate,item=(db.paymentPlans||[]).find(row=>String(row.id)===String(id));if(!item||item.paidOccurrences?.[dueDate])return;const account=(db.accounts||[]).find(row=>String(row.id)===String(item.accountId));if(!account){toast("ไม่พบบัญชีที่ผูกกับรายการนี้ กรุณาแก้ไขแผนก่อน");return;}const previousTransactions=db.transactions,previousPaid=item.paidOccurrences;item.paidOccurrences={...(previousPaid||{}),[dueDate]:true};db.transactions=[...(db.transactions||[]),{id:uid(),description:item.name,type:"expense",amount:Number(item.amount)||0,accountId:account.id,scope:account.scope==="business"?"business":"personal",categoryId:item.categoryId||"",date:dueDate,time:time(),planItemId:item.id,planOccurrenceDate:dueDate}];if(!await persist()){db.transactions=previousTransactions;item.paidOccurrences=previousPaid||{};return;}toast("บันทึกรายการชำระเงินแล้ว");drawWindows();});
   host.querySelectorAll("[data-goal-form]").forEach(form=>form.onsubmit=async event=>{
    event.preventDefault();if(!cloudReady||!currentUser){toast("ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase");return;}
    const values=Object.fromEntries(new FormData(form)),name=String(values.name||"").trim(),targetAmount=Number(values.targetAmount),currentAmount=Number(values.currentAmount||0);
@@ -1700,7 +1796,7 @@ function openAuth(){hideAuthCheck();const panel=$("#auth-panel");if(panel)panel.
 function closeAuth(){const panel=$("#auth-panel");if(!currentUser||!rootDataReady)return;if(panel)panel.hidden=true}
 function setAuthMode(){const form=$("#auth-form");if(form)form.dataset.mode="login";}
 function emptyWorkspace(){
- return {accounts:[],appointments:[],assets:[],budgets:[],customTables:[],debts:[],debtPlans:[],emergencyFund:{months:6,savedAmount:0,monthlyContribution:0},financialGoals:[],priorities:[],transactions:[],categories:[],chatMatches:{},taxSettings:{},taxSettingsByAccount:{},taxClassifications:{},stockWatchlist:["MSFT","GOOGL","AMZN","NVDA","JPM","V","LLY"],stockQuotes:{},stockPositions:{},stockUsage:{date:new Date().toISOString().slice(0,10),credits:0}};
+ return {accounts:[],appointments:[],assets:[],budgets:[],paymentPlans:[],customTables:[],debts:[],debtPlans:[],emergencyFund:{months:6,savedAmount:0,monthlyContribution:0},financialGoals:[],priorities:[],transactions:[],categories:[],chatMatches:{},taxSettings:{},taxSettingsByAccount:{},taxClassifications:{},stockWatchlist:["MSFT","GOOGL","AMZN","NVDA","JPM","V","LLY"],stockQuotes:{},stockPositions:{},stockUsage:{date:new Date().toISOString().slice(0,10),credits:0}};
 }
 function workspaceList(value){
  if(Array.isArray(value))return value;
@@ -1720,7 +1816,7 @@ function normalizeCloudWorkspace(value){
  normalized.stockTrades=remote.stockTrades&&typeof remote.stockTrades==="object"?remote.stockTrades:{};
  normalized.stockUsage=remote.stockUsage&&typeof remote.stockUsage==="object"?remote.stockUsage:{date:new Date().toISOString().slice(0,10),credits:0};
  normalized.chatMatches=remote.chatMatches&&typeof remote.chatMatches==="object"?remote.chatMatches:{};
- for(const key of ["accounts","appointments","assets","budgets","customTables","debts","debtPlans","financialGoals","priorities","transactions"])normalized[key]=workspaceList(remote[key]);
+ for(const key of ["accounts","appointments","assets","budgets","paymentPlans","customTables","debts","debtPlans","financialGoals","priorities","transactions"])normalized[key]=workspaceList(remote[key]);
  normalized.debtPlans=workspaceList(remote.debtPlans);normalized.emergencyFund=remote.emergencyFund&&typeof remote.emergencyFund==="object"?remote.emergencyFund:{months:6,savedAmount:0,monthlyContribution:0};
  normalized.transactions.forEach(item=>{if(item.currency==="USD"||item.stockTradeId){item.scope="stocks";return}const account=normalized.accounts.find(entry=>String(entry.id)===String(item.accountId));if(account)item.scope=account.scope==="stocks"?"stocks":account.scope==="business"?"business":"personal";});
  normalized.taxSettings=remote.taxSettings&&typeof remote.taxSettings==="object"?remote.taxSettings:{};
@@ -1731,7 +1827,7 @@ function normalizeCloudWorkspace(value){
 }
 function serializeRootData(value){
  const output={};
- for(const key of ["accounts","appointments","assets","budgets","customTables","debts","financialGoals","priorities","transactions"])output[key]=Array.isArray(value[key])?value[key]:[];
+ for(const key of ["accounts","appointments","assets","budgets","paymentPlans","customTables","debts","financialGoals","priorities","transactions"])output[key]=Array.isArray(value[key])?value[key]:[];
  output.categories=Array.isArray(value.categories)?value.categories:[];
  output.debtPlans=Array.isArray(value.debtPlans)?value.debtPlans:[];
  output.emergencyFund=value.emergencyFund&&typeof value.emergencyFund==="object"?value.emergencyFund:{months:6,savedAmount:0,monthlyContribution:0};
