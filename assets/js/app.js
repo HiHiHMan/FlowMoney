@@ -1680,7 +1680,7 @@ function chatMenuMatches(message){
 }
 function chatMenuIntent(message){
  const text=String(message||"").toLocaleLowerCase("th");
- return /เมนู|หน้าไหน|ไปหน้า|อยาก|ช่วย|แนะนำ|วางแผน|กำหนด|ตั้งเป้า|ต้องการ|ดูภาพรวม|ตรวจสอบ|จัดการ|คำนวณ|มีเงินเหลือ|ต้องจ่าย/.test(text);
+ return /เมนู|หน้าไหน|ไปหน้า|อยาก|ช่วย|แนะนำ|วางแผน|กำหนด|ตั้งเป้า|ต้องการ|ดู|เปิด|เช็ค|ตรวจสอบ|จัดการ|คำนวณ|มีเงินเหลือ|ต้องจ่าย/.test(text);
 }
 function showChatMenuRecommendations(matches,log){
  const box=document.createElement("div");box.className="chat-menu-recommendations";
@@ -1708,7 +1708,7 @@ function chatSend(form){
  if(pendingReceipt){const file=pendingReceipt;pendingReceipt=null;processReceipt(file);return}
  const match=text.match(/([0-9][0-9,]*(?:\.[0-9]{1,2})?)/);
  const menuRecommendations=chatMenuMatches(text);
- if(chatMenuIntent(text)&&menuRecommendations.length&&(!match||/เมนู|หน้าไหน|ไปหน้า|อยาก|ช่วย|แนะนำ|วางแผน|กำหนด|ตั้งเป้า|ต้องการ|ดูภาพรวม|ตรวจสอบ|จัดการ|คำนวณ|มีเงินเหลือ|ต้องจ่าย/.test(text))){
+ if(chatMenuIntent(text)&&menuRecommendations.length&&(!match||/เมนู|หน้าไหน|ไปหน้า|อยาก|ช่วย|แนะนำ|วางแผน|กำหนด|ตั้งเป้า|ต้องการ|ดู|เปิด|เช็ค|ตรวจสอบ|จัดการ|คำนวณ|มีเงินเหลือ|ต้องจ่าย/.test(text))){
   showChatMenuRecommendations(menuRecommendations,log);
  }else if(match&&/โอน|ย้ายเงิน/.test(text)){
   bubble("ตรวจพบคำสั่งโอนเงิน แต่ยังต้องระบุบัญชีต้นทางและบัญชีปลายทางก่อนบันทึก กรุณาใช้หน้าธุรกรรมสำหรับการโอนเงิน","bot");
