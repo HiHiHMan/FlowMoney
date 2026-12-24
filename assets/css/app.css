@@ -6912,3 +6912,13 @@ body[data-theme="light"] @media(max-width:760px){}
   background:linear-gradient(135deg,#8bd9c2 0%,#55a990 100%)!important;
   transform:translateY(0);
 }
+
+/* Unified finance hubs */
+.finance-hub{display:grid;gap:16px}
+.finance-hub-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.finance-hub-heading h2{margin:0}
+.finance-hub-heading .subline{margin-top:5px}
+.finance-hub-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px}
+.finance-hub-links .btn{min-height:42px;text-align:left;justify-content:flex-start}
+.finance-hub .financial-overview-panel{margin:0}
+@media(max-width:640px){.finance-hub-links{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-hub-links .btn{font-size:12px;padding:9px 10px}}
