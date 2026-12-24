@@ -6872,3 +6872,43 @@ body[data-theme="light"] @media(max-width:760px){}
 }
 #app .window-body button.btn:disabled,
 #app .window-body .btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+
+/* Match legacy primary buttons to the exact new dialog button treatment */
+#app .window-body .btn.primary,
+#app .window-body button.btn.primary,
+#app .window-body button[data-add],
+#app .window-body button[data-custom-addrow],
+#app .window-body button[data-custom-addcol]{
+  min-width:94px!important;
+  min-height:38px!important;
+  padding:7px 14px!important;
+  border:1px solid #82d4bb!important;
+  border-radius:8px!important;
+  background:linear-gradient(135deg,#a2ead4 0%,#65bda5 100%)!important;
+  background-size:100% 100%!important;
+  background-repeat:no-repeat!important;
+  color:#10251f!important;
+  font-size:11px!important;
+  font-weight:700!important;
+  box-shadow:0 5px 15px #4d9b8133!important;
+}
+#app .window-body .btn.primary:hover:not(:disabled),
+#app .window-body button.btn.primary:hover:not(:disabled),
+#app .window-body button[data-add]:hover:not(:disabled),
+#app .window-body button[data-custom-addrow]:hover:not(:disabled),
+#app .window-body button[data-custom-addcol]:hover:not(:disabled){
+  background:linear-gradient(135deg,#b8f2df 0%,#78cdb4 100%)!important;
+  background-size:100% 100%!important;
+  border-color:#a2ead4!important;
+  color:#10251f!important;
+  filter:none!important;
+  transform:translateY(-1px);
+}
+#app .window-body .btn.primary:active:not(:disabled),
+#app .window-body button.btn.primary:active:not(:disabled),
+#app .window-body button[data-add]:active:not(:disabled),
+#app .window-body button[data-custom-addrow]:active:not(:disabled),
+#app .window-body button[data-custom-addcol]:active:not(:disabled){
+  background:linear-gradient(135deg,#8bd9c2 0%,#55a990 100%)!important;
+  transform:translateY(0);
+}
