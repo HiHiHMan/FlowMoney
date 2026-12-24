@@ -1636,6 +1636,70 @@ function chatTransactionType(message,categoryMatch=null){
  if(/รายจ่าย|ค่าใช้จ่าย|ค่าใช้|ค่าอาหาร|ค่าบ้าน|ค่าเดินทาง|ค่าไฟ|ค่าน้ำ|ค่าจ้าง|ต้นทุน|หนี้|ชำระหนี้/.test(categoryText))return "expense";
  return "expense";
 }
+
+const chatMenuCatalog=[
+ {id:"dashboard",name:"ภาพรวมการเงิน",description:"ดูรายรับ รายจ่าย ยอดคงเหลือ และสถานะการเงินโดยรวม",keywords:["ภาพรวมการเงิน","สรุปการเงิน","สถานะการเงิน","ดูเงินทั้งหมด","รายรับรายจ่ายรวม","เงินเหลือเท่าไหร่","ฐานะการเงิน"]},
+ {id:"transactions",name:"ธุรกรรม",description:"เพิ่มและตรวจสอบรายการรายรับ รายจ่าย และโอนเงิน",keywords:["บันทึกรายรับ","บันทึกรายจ่าย","เพิ่มรายการ","ประวัติรายการ","ประวัติธุรกรรม","รายการเงินเข้า","รายการเงินออก","ซื้อของ","บันทึกค่าใช้จ่าย"]},
+ {id:"accounts",name:"บัญชี",description:"จัดการบัญชีเงินสด ธนาคาร และดูยอดคงเหลือแต่ละบัญชี",keywords:["บัญชีธนาคาร","เพิ่มบัญชี","จัดการบัญชี","ยอดเงินในบัญชี","เงินในธนาคาร","บัญชีที่มี","ยอดบัญชี"]},
+ {id:"budgets",name:"งบประมาณ",description:"กำหนดวงเงินรายเดือนหรือรายปี และติดตามว่าใช้เกินงบหรือไม่",keywords:["ตั้งงบประมาณ","งบรายเดือน","งบรายปี","กำหนดงบ","จำกัดค่าใช้จ่าย","คุมงบ","งบค่าใช้จ่าย","ใช้เงินไม่ให้เกิน"]},
+ {id:"paymentplanner",name:"แผนค่าใช้จ่าย",description:"วางแผนว่าต้องจ่ายอะไร วันไหน จำนวนเท่าไร และคาดการณ์เงินคงเหลือ",keywords:["แผนค่าใช้จ่าย","วางแผนค่าใช้จ่าย","ต้องจ่ายอะไร","จ่ายวันไหน","วันครบกำหนด","ค่าใช้จ่ายประจำ","บิลรายเดือน","ค่าเช่าบ้าน","ค่าน้ำค่าไฟ","ค่าอินเทอร์เน็ต","กำหนดวันจ่าย","วางแผนจ่ายเงิน"]},
+ {id:"cashflow",name:"กระแสเงินสด",description:"ดูจังหวะเงินเข้า–ออกและแนวโน้มเงินคงเหลือตามช่วงเวลา",keywords:["วางแผนการเงิน","กระแสเงินสด","เงินเข้าออก","เงินสดคงเหลือ","เงินจะพอไหม","เงินเหลือปลายเดือน","สภาพคล่อง","รายรับรายจ่ายตามเวลา"]},
+ {id:"goals",name:"เป้าหมายการเงิน",description:"ตั้งเป้าหมายออมเงิน ระบุยอดเป้าหมาย วันครบกำหนด และติดตามความคืบหน้า",keywords:["เป้าหมายการเงิน","กำหนดเป้าหมาย","ตั้งเป้าหมาย","เป้าหมายออมเงิน","อยากเก็บเงิน","วางแผนออม","เก็บเงินซื้อ","ออมเงินให้ได้","เงินเก็บเป้าหมาย","เก็บเงินก้อน"]},
+ {id:"emergency",name:"เงินสำรองฉุกเฉิน",description:"คำนวณเงินสำรองที่ควรมีและวางแผนทยอยเก็บเงินฉุกเฉิน",keywords:["เงินสำรองฉุกเฉิน","เงินฉุกเฉิน","กองทุนฉุกเฉิน","สำรองเงิน","เงินเผื่อฉุกเฉิน","เก็บเงินสำรอง","ตกงาน","เงินสำรองกี่เดือน"]},
+ {id:"debtplan",name:"วางแผนชำระหนี้",description:"จัดลำดับหนี้ วางแผนค่างวด และประเมินระยะเวลาปลดหนี้",keywords:["วางแผนชำระหนี้","แผนปลดหนี้","อยากหมดหนี้","จัดการหนี้","ลดหนี้","ปิดหนี้","จ่ายหนี้ให้หมด","วางแผนหนี้","ค่างวดหนี้"]},
+ {id:"debts",name:"หนี้สิน",description:"ดูยอดหนี้ตั้งต้น ยอดที่จ่ายแล้ว และยอดหนี้คงเหลือ",keywords:["ดูหนี้","ยอดหนี้","หนี้คงเหลือ","มีหนี้เท่าไหร่","บันทึกหนี้","รายการหนี้","หนี้สินทั้งหมด"]},
+ {id:"categories",name:"จัดการหมวดหมู่",description:"จัดกลุ่มรายรับรายจ่าย เพิ่มหมวดหมู่ย่อย และผูกบัญชีกับหมวดหมู่",keywords:["จัดหมวดหมู่","เพิ่มหมวดหมู่","หมวดรายจ่าย","หมวดค่าใช้จ่าย","หมวดหมู่ย่อย","แก้หมวดหมู่","ประเภทค่าใช้จ่าย"]},
+ {id:"priority",name:"จัดลำดับความสำคัญ",description:"กำหนดลำดับความสำคัญของค่าใช้จ่ายและการจัดสรรเงิน",keywords:["ลำดับความสำคัญ","จัดลำดับค่าใช้จ่าย","จัดสรรเงิน","อะไรสำคัญก่อน","ค่าใช้จ่ายจำเป็น","จัดลำดับการเงิน"]},
+ {id:"forecast",name:"คาดการณ์การเงิน",description:"ประเมินแนวโน้มรายรับ รายจ่าย และยอดเงินในอนาคต",keywords:["คาดการณ์การเงิน","คาดการณ์เงิน","อนาคตการเงิน","เดือนหน้าจะเหลือ","ปีหน้าจะมีเงิน","ทำนายรายจ่าย","ประมาณการเงิน","คาดการณ์รายรับ"]},
+ {id:"health",name:"สุขภาพทางการเงิน",description:"ประเมินภาพรวมความมั่นคง สัดส่วนรายจ่าย หนี้ และเงินออม",keywords:["สุขภาพการเงิน","สุขภาพทางการเงิน","การเงินดีไหม","ฐานะมั่นคงไหม","ประเมินการเงิน","ความมั่นคงทางการเงิน","สถานะหนี้และเงินออม"]},
+ {id:"assets",name:"สินทรัพย์และการลงทุน",description:"บันทึกสินทรัพย์และติดตามมูลค่าทรัพย์สินและการลงทุน",keywords:["สินทรัพย์","ทรัพย์สิน","มูลค่าทรัพย์สิน","ลงทุน","พอร์ตลงทุน","ทรัพย์สินทั้งหมด","บันทึกทรัพย์สิน"]},
+ {id:"stocks",name:"หุ้น",description:"ติดตามหุ้น รายการซื้อขาย และมูลค่าพอร์ตหุ้น",keywords:["หุ้น","ซื้อหุ้น","ขายหุ้น","พอร์ตหุ้น","ราคาหุ้น","หุ้นที่ถือ","ลงทุนหุ้น"]},
+ {id:"tax",name:"คำนวณภาษี",description:"ประเมินภาษีเงินได้และจัดการข้อมูลรายได้ที่ใช้คำนวณภาษี",keywords:["คำนวณภาษี","ภาษีเงินได้","เสียภาษี","ภาษีบุคคลธรรมดา","ลดหย่อนภาษี","รายได้เสียภาษี","ภาษีร้านค้า"]},
+ {id:"business",name:"การเงินร้านค้า",description:"ดูยอดขาย ต้นทุน ค่าใช้จ่าย และกำไรของร้านค้า",keywords:["การเงินร้านค้า","บัญชีร้านค้า","ยอดขาย","ต้นทุนร้าน","กำไรร้าน","รายรับร้าน","ค่าใช้จ่ายร้าน","ธุรกิจ"]},
+ {id:"calendar",name:"ปฏิทินนัดหมาย",description:"วางแผนและติดตามกำหนดการหรือนัดหมายในปฏิทิน",keywords:["ปฏิทิน","นัดหมาย","กำหนดการ","ตารางเวลา","เตือนความจำ","วางแผนวัน","กิจกรรม"] }
+];
+function chatMenuMatches(message){
+ const query=normalizeChatMatchText(message);
+ if(!query)return [];
+ const results=chatMenuCatalog.map(item=>{
+  let score=0,matched=[];
+  item.keywords.forEach(keyword=>{
+   const key=normalizeChatMatchText(keyword);
+   if(key&&query.includes(key)){
+    const weight=Math.min(1.8,0.65+Array.from(key).length/12);
+    score+=weight;matched.push(keyword);
+   }
+  });
+  const title=normalizeChatMatchText(item.name);
+  if(title&&query.includes(title)){score+=1.4;matched.push(item.name);}
+  const unique=[...new Set(matched)];
+  return {...item,score,matched:unique};
+ }).filter(item=>item.score>=0.9)
+ .sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name,"th"));
+ return results.slice(0,3);
+}
+function chatMenuIntent(message){
+ const text=String(message||"").toLocaleLowerCase("th");
+ return /เมนู|หน้าไหน|ไปหน้า|อยาก|ช่วย|แนะนำ|วางแผน|กำหนด|ตั้งเป้า|ต้องการ|ดูภาพรวม|ตรวจสอบ|จัดการ|คำนวณ|มีเงินเหลือ|ต้องจ่าย/.test(text);
+}
+function showChatMenuRecommendations(matches,log){
+ const box=document.createElement("div");box.className="chat-menu-recommendations";
+ const heading=document.createElement("strong");heading.className="chat-menu-heading";heading.textContent="เมนูที่แนะนำสำหรับเรื่องนี้";
+ const intro=document.createElement("p");intro.className="chat-menu-intro";intro.textContent="ผมจับคู่จากคำสำคัญและความหมายของสิ่งที่คุณต้องการ แล้วเลือกหน้าที่เกี่ยวข้องที่สุด";
+ const list=document.createElement("div");list.className="chat-menu-list";
+ matches.forEach((item,index)=>{
+  const card=document.createElement("article");card.className="chat-menu-card";
+  const copy=document.createElement("div");copy.className="chat-menu-card-copy";
+  const title=document.createElement("strong");title.textContent=(index+1)+". "+item.name;
+  const description=document.createElement("small");description.textContent=item.description;
+  const matched=document.createElement("small");matched.className="chat-menu-match-terms";matched.textContent="คำที่ตรงกัน: "+item.matched.slice(0,3).join(" · ");
+  const button=document.createElement("button");button.type="button";button.className="btn primary chat-menu-open";button.textContent="เปิดเมนู";
+  button.onclick=()=>{openWindow(item.id);$("#ai-chat-panel").hidden=true;};
+  copy.append(title,description,matched);card.append(copy,button);list.append(card);
+ });
+ box.append(heading,intro,list);log.append(box);applyLanguage(box);
+}
+
 function chatSend(form){
  const input=form.elements.message,text=input.value.trim();if(!text&&!pendingReceipt)return;
  const log=$("[data-chat-log]"),bubble=(s,cls)=>{const el=document.createElement("div");el.className="bubble "+cls;el.textContent=s;if(cls!=="user")applyLanguage(el);log.append(el);return el};
@@ -1643,7 +1707,10 @@ function chatSend(form){
  if(text)input.value="";
  if(pendingReceipt){const file=pendingReceipt;pendingReceipt=null;processReceipt(file);return}
  const match=text.match(/([0-9][0-9,]*(?:\.[0-9]{1,2})?)/);
- if(match&&/โอน|ย้ายเงิน/.test(text)){
+ const menuRecommendations=chatMenuMatches(text);
+ if(chatMenuIntent(text)&&menuRecommendations.length&&(!match||/เมนู|หน้าไหน|ไปหน้า|อยาก|ช่วย|แนะนำ|วางแผน|กำหนด|ตั้งเป้า|ต้องการ|ดูภาพรวม|ตรวจสอบ|จัดการ|คำนวณ|มีเงินเหลือ|ต้องจ่าย/.test(text))){
+  showChatMenuRecommendations(menuRecommendations,log);
+ }else if(match&&/โอน|ย้ายเงิน/.test(text)){
   bubble("ตรวจพบคำสั่งโอนเงิน แต่ยังต้องระบุบัญชีต้นทางและบัญชีปลายทางก่อนบันทึก กรุณาใช้หน้าธุรกรรมสำหรับการโอนเงิน","bot");
  }else if(match&&(chatCategoryMatches(text).length||/บันทึก|จ่าย|ซื้อ|ค่า|ออม|ลงทุน|เก็บเงิน|รับเงิน|รายรับ|ได้เงิน|เงินเข้า|ขายได้|รับชำระ/.test(text))){
   const ranked=chatCategoryMatches(text),top=ranked.slice(0,3),amount=Number(match[0].replace(/,/g,""));
