@@ -6344,14 +6344,12 @@ body[data-theme="light"] @media(max-width:760px){}
 }
 
 
-/* Icon Rail labels appear to the right on hover/focus */
+/* Icon Rail labels stay visible to the right of each icon */
 @media(min-width:761px){
  #app .dock-item.dock-home,
  #app .dock-group-toggle{position:relative}
- #app .dock-item.dock-home:hover:after,
- #app .dock-item.dock-home:focus-visible:after,
- #app .dock-group-toggle:hover:after,
- #app .dock-group-toggle:focus-visible:after{
+ #app .dock-item.dock-home:after,
+ #app .dock-group-toggle:after{
   content:attr(title);
   position:absolute;
   left:calc(100% + 12px);
@@ -6373,6 +6371,7 @@ body[data-theme="light"] @media(max-width:760px){}
   box-shadow:0 8px 24px #0007;
   pointer-events:none;
  }
+ #app .dock-group.is-open>.dock-group-toggle:after{display:none}
 }
 
 /* Dock items: no button borders; keep an icon on every navigation item */
