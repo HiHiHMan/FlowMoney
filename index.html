@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#101722"><title>FlowMoney — พื้นที่ทำงาน</title>
-<link rel="stylesheet" href="./assets/css/app.css?v=20261224-dock-groups-1">
+<link rel="stylesheet" href="./assets/css/app.css?v=20261224-icon-rail-1">
 </head>
 <body>
 <div class="boot" id="boot">กำลังเปิดพื้นที่ทำงาน FlowMoney…</div>
@@ -17,14 +17,14 @@
   <div class="dock-label">พื้นที่ทำงาน</div>
   <button class="dock-item dock-home active" data-open="dashboard" type="button"><span>▦</span><small>ภาพรวม</small></button>
   <section class="dock-group">
-    <button class="dock-group-toggle" type="button" data-dock-group="activity" aria-expanded="false"><span>⇄</span><small>รายการ</small><i>›</i></button>
+    <button class="dock-group-toggle" type="button" data-dock-group="activity" aria-label="รายการ" title="รายการ" aria-expanded="false"><span>⇄</span><small>รายการ</small><i>›</i></button>
     <div class="dock-submenu" aria-label="รายการ">
       <button class="dock-item" data-open="transactions" type="button"><span>⇄</span><small>ธุรกรรม</small></button>
       <button class="dock-item" data-open="calendar" type="button"><span>▦</span><small>ปฏิทิน</small></button>
     </div>
   </section>
   <section class="dock-group">
-    <button class="dock-group-toggle" type="button" data-dock-group="planning" aria-expanded="false"><span>◫</span><small>วางแผน</small><i>›</i></button>
+    <button class="dock-group-toggle" type="button" data-dock-group="planning" aria-label="วางแผน" title="วางแผน" aria-expanded="false"><span>◫</span><small>วางแผน</small><i>›</i></button>
     <div class="dock-submenu" aria-label="วางแผน">
       <button class="dock-item" data-open="cashflow" type="button"><span>↗</span><small>กระแสเงินสด</small></button>
       <button class="dock-item" data-open="budgets" type="button"><span>◫</span><small>งบประมาณ</small></button>
@@ -38,7 +38,7 @@
     </div>
   </section>
   <section class="dock-group">
-    <button class="dock-group-toggle" type="button" data-dock-group="manage" aria-expanded="false"><span>⚙</span><small>จัดการ</small><i>›</i></button>
+    <button class="dock-group-toggle" type="button" data-dock-group="manage" aria-label="จัดการ" title="จัดการ" aria-expanded="false"><span>⚙</span><small>จัดการ</small><i>›</i></button>
     <div class="dock-submenu" aria-label="จัดการ">
       <button class="dock-item" data-open="stocks" type="button"><span>↗</span><small>หุ้น</small></button>
       <button class="dock-item" data-open="categories" type="button"><span>◉</span><small>หมวดหมู่</small></button>
@@ -94,7 +94,7 @@ window.setTimeout(()=>{
 </script>
 <script type="module">
 const boot = document.getElementById("boot");
-import("./assets/js/app.js?v=20261224-dock-groups-1").catch(error => {
+import("./assets/js/app.js?v=20261224-icon-rail-1").catch(error => {
   console.error("FlowMoney module load failed:", error);
   if (boot) boot.textContent = "โหลดแอปไม่สำเร็จ: " + (error?.message || "ไม่สามารถโหลด JavaScript ได้") + " · เปิด F12 > คอนโซล";
 });
