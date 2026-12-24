@@ -6165,10 +6165,6 @@ body[data-theme="light"] @media(max-width:760px){}
     width:64px;
     align-items:stretch;
     overflow:visible;
-    transition:width .18s ease;
-  }
-  #app .dock:hover{
-    width:224px;
   }
   #app .dock-label{
     overflow:hidden;
