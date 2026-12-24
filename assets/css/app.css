@@ -6395,3 +6395,8 @@ body[data-theme="light"] @media(max-width:760px){}
   width:22px;
   line-height:1;
 }
+
+
+/* Dock submenu: open only after clicking its group toggle */
+#app .dock-group:not(.is-open)>.dock-submenu{display:none!important}
+#app .dock-group.is-open>.dock-submenu{display:flex!important}
