@@ -6443,3 +6443,30 @@ body[data-theme="light"] @media(max-width:760px){}
   text-align:center;white-space:normal;
  }
 }
+
+
+/* Desktop dock labels: appear to the right only while hovering the item */
+@media(min-width:761px){
+ #app .dock-item.dock-home,
+ #app .dock-group-toggle{position:relative}
+ #app .dock-item.dock-home>small,
+ #app .dock-group-toggle>small{display:none!important}
+ #app .dock-item.dock-home:after,
+ #app .dock-group-toggle:after{
+  content:attr(title)!important;
+  position:absolute;left:calc(100% + 12px);top:50%;
+  transform:translateY(-50%);z-index:2800;
+  display:block!important;width:max-content;max-width:220px;
+  padding:7px 11px;border:1px solid #34495d;border-radius:8px;
+  background:#172332;color:var(--text);font-size:11px;
+  font-weight:500;line-height:1.4;white-space:nowrap;
+  box-shadow:0 8px 24px #0007;pointer-events:none;
+  opacity:0;visibility:hidden;transition:opacity .14s ease,visibility .14s ease;
+ }
+ #app .dock-item.dock-home:hover:after,
+ #app .dock-item.dock-home:focus-visible:after,
+ #app .dock-group-toggle:hover:after,
+ #app .dock-group-toggle:focus-visible:after{
+  opacity:1;visibility:visible;
+ }
+}
