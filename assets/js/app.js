@@ -707,12 +707,13 @@ function refreshDataWindows(keys){
  };
  keys.forEach(key=>(dependencies[key]||[]).forEach(id=>targets.add(id)));
  const host=$("#windows");
+ const refreshed=[];
  for(const id of targets){
   const win=host?.querySelector(`[data-window="${id}"]`),body=win?.querySelector(".window-body");
   if(!body)continue;
-  body.innerHTML=content(id);applyLanguage(body);
+  body.innerHTML=content(id);applyLanguage(body);refreshed.push(win);
  }
- if(targets.size)bindWindows();
+ refreshed.forEach(win=>bindWindows(win));
 }
 function taxYear(){return Number(db.taxSelectedYear||$("#windows [data-tax-year]")?.value||new Date().getFullYear())}
 function taxAccount(){const accounts=Array.isArray(db.accounts)?db.accounts:[];const selected=String(db.taxSelectedAccount||"");return accounts.some(a=>String(a.id)===selected)?selected:String(accounts[0]?.id||"")}
@@ -1130,8 +1131,8 @@ function filterBusinessTransactions(win,page){
  const year=financialYear();const items=db.transactions.filter(t=>t.scope==="business"&&String(t.date||"").slice(0,4)===String(year)).slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(b.time||"").localeCompare(String(a.time||"")));
  const current=page??Number(table.dataset.page||1);table.dataset.page=String(current);table.innerHTML=transactionPageMarkup(items,current,10,false);
 }
-function bindWindows(){
- const host=$("#windows");
+function bindWindows(scope=null){
+ const host=scope||$("#windows");
  bindStockWindow(host,db,persist,toast,drawWindows,uiLanguage);
  host.removeEventListener("click",host._calendarClickHandler);
  host._calendarClickHandler=async e=>{let target=e.target.closest("[data-calendar-menu-toggle],[data-calendar-day-menu-toggle],[data-calendar-copy-day],[data-calendar-paste-day],[data-calendar-clear-day],[data-calendar-clear-day],[data-calendar-complete],[data-calendar-prev],[data-calendar-next],[data-calendar-today],[data-calendar-day],[data-calendar-add],[data-calendar-copy-cancel],[data-calendar-cancel],[data-calendar-edit],[data-calendar-delete],[data-calendar-toggle-cancel]");if(!target&&e.target.matches("[data-calendar-backdrop]"))target=e.target;if(!target||!host.contains(target))return;
