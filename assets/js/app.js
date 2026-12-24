@@ -681,7 +681,7 @@ function drawWindows(){
  const maximized=windows.filter(w=>(w.maximized||w.id==="accounts")&&!w.minimized);
  const maximizedIds=new Set(maximized.map(w=>w.id));
  const visible=windows.filter(w=>!maximizedIds.has(w.id));
- const structure=windows.map(w=>w.id+":"+(w.maximized||w.id==="accounts"?"max":"normal")).join("|");
+ const structure=windows.map(w=>w.id+":"+(w.maximized||w.id==="accounts"?"max":"normal")+(w.id==="accounts"&&w.minimized?":min":"")).join("|");
  if(structure===lastWindowStructure){
   windows.forEach((w,i)=>{const element=host.querySelector('[data-window="'+w.id+'"]');if(!element)return;element.classList.toggle("active",w.id===active);element.classList.toggle("maximized",w.maximized||w.id==="accounts");element.classList.toggle("minimized",!!w.minimized);element.dataset.column=String(i%2);});
   $("#taskbar-windows").innerHTML=windows.map(w=>'<button class="task-window '+(w.id===active&&!w.minimized?"active":"")+'" data-restore="'+w.id+'">'+definitions[w.id][1]+'</button>').join("")+(windows.length?'<button class="taskbar-close-all" type="button" data-close-all title="ปิดหน้าต่างทั้งหมด" aria-label="ปิดหน้าต่างทั้งหมด"><span></span></button>':"");
