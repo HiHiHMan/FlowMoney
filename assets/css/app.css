@@ -6817,3 +6817,58 @@ body[data-theme="light"] @media(max-width:760px){}
 #app [data-goal-form][hidden],
 #app [data-asset-form][hidden],
 #app [data-payment-form][hidden]{display:none!important}
+
+/* Unified button design for legacy workspace pages */
+#app .window-body button.btn,
+#app .window-body .btn{
+  appearance:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:32px;
+  padding:6px 11px;
+  border:1px solid #40566a;
+  border-radius:8px;
+  background:linear-gradient(180deg,#293b4d 0%,#1c2b3b 100%);
+  color:#dce8f0;
+  font:600 11px 'IBM Plex Sans Thai',sans-serif;
+  line-height:1.35;
+  white-space:nowrap;
+  transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease;
+}
+#app .window-body button.btn:hover:not(:disabled),
+#app .window-body .btn:hover:not(:disabled){
+  border-color:#83d6c1;
+  background:linear-gradient(180deg,#344b5e 0%,#24394a 100%);
+  color:#fff;
+}
+#app .window-body button.btn:active:not(:disabled),
+#app .window-body .btn:active:not(:disabled){transform:translateY(1px)}
+#app .window-body button.btn.primary,
+#app .window-body .btn.primary{
+  border-color:#82d4bb;
+  background:linear-gradient(135deg,#a2ead4 0%,#65bda5 100%);
+  color:#10251f;
+  font-weight:700;
+}
+#app .window-body button.btn.primary:hover:not(:disabled),
+#app .window-body .btn.primary:hover:not(:disabled){
+  border-color:#a2ead4;
+  background:linear-gradient(135deg,#b8f2df 0%,#78cdb4 100%);
+  color:#10251f;
+}
+#app .window-body button.btn.danger,
+#app .window-body .btn.danger{
+  border-color:#9d4d59;
+  background:linear-gradient(180deg,#59313b 0%,#3d2730 100%);
+  color:#ff9aa2;
+}
+#app .window-body button.btn.danger:hover:not(:disabled),
+#app .window-body .btn.danger:hover:not(:disabled){
+  border-color:#fb5362;
+  background:linear-gradient(180deg,#713b47 0%,#512c37 100%);
+  color:#ffdce0;
+}
+#app .window-body button.btn:disabled,
+#app .window-body .btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
