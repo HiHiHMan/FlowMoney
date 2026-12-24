@@ -6605,3 +6605,58 @@ body[data-theme="light"] @media(max-width:760px){}
   visibility:visible!important;
  }
 }
+
+
+/* Dock hover behavior: expand and reveal labels from the rail, not individual buttons */
+@media(min-width:761px){
+ #app .dock{width:64px;transition:width .18s ease}
+ #app .dock:hover{width:190px}
+ #app .dock:hover~.desktop{margin-left:190px}
+ #app .dock .dock-item.dock-home,
+ #app .dock .dock-group-toggle{
+  position:relative;
+  width:46px;
+  height:46px;
+  min-height:46px;
+  flex:0 0 46px;
+  margin:0 auto;
+  padding:0;
+  flex-direction:row;
+  align-items:center;
+  justify-content:flex-start;
+  gap:12px;
+ }
+ #app .dock:hover .dock-item.dock-home,
+ #app .dock:hover .dock-group-toggle{
+  width:100%;
+  margin:0;
+  padding:0 12px;
+ }
+ #app .dock .dock-item.dock-home>small,
+ #app .dock .dock-group-toggle>small{display:none!important}
+ #app .dock:hover .dock-item.dock-home>small,
+ #app .dock:hover .dock-group-toggle>small{
+  display:block!important;
+  width:auto;
+  max-width:none;
+  overflow:visible;
+  opacity:1;
+  font-size:11px;
+  line-height:1.4;
+  text-align:left;
+  white-space:nowrap;
+ }
+ #app .dock .dock-item.dock-home:after,
+ #app .dock .dock-group-toggle:after{content:none!important;display:none!important}
+ #app .dock .dock-group-toggle>i{display:none!important}
+ #app .dock .dock-submenu .dock-item>small{
+  opacity:1!important;
+  visibility:visible!important;
+ }
+ #app .dock .dock-submenu .dock-item:hover>small,
+ #app .dock .dock-submenu .dock-item:focus-visible>small{
+  opacity:1!important;
+  visibility:visible!important;
+ }
+ #app .desktop{transition:margin-left .18s ease}
+}
