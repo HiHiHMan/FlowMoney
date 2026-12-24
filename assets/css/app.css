@@ -6772,3 +6772,44 @@ body[data-theme="light"] @media(max-width:760px){}
  #app .chat-menu-card{align-items:flex-start;flex-direction:column}
  #app .chat-menu-open{align-self:flex-end}
 }
+
+
+/* Consistent dialogs for newer workspace pages */
+.workspace-form-backdrop{z-index:10050}
+.workspace-form-dialog{width:min(680px,100%);max-height:min(88dvh,820px);overflow:auto}
+.workspace-form-dialog>form{margin:0;padding:0}
+.workspace-form-dialog .financial-goal-form,
+.workspace-form-dialog .assets-form,
+.workspace-form-dialog .payment-plan-form,
+.workspace-form-dialog .debt-plan-form,
+.workspace-form-dialog .emergency-fund-form{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0;align-items:end
+}
+.workspace-form-dialog .financial-goal-form[hidden],
+.workspace-form-dialog .assets-form[hidden],
+.workspace-form-dialog .payment-plan-form[hidden],
+.workspace-form-dialog .debt-plan-form[hidden],
+.workspace-form-dialog .emergency-fund-form[hidden]{display:none!important}
+.workspace-form-dialog form label{display:flex;flex-direction:column;gap:7px;min-width:0;color:var(--text);font-size:11px}
+.workspace-form-dialog form input,
+.workspace-form-dialog form select{box-sizing:border-box;width:100%;min-width:0;min-height:40px;padding:9px 11px;border:1px solid #405268;border-radius:8px;background:#111c29;color:#f1f5f8;font:inherit;font-size:12px}
+.workspace-form-dialog form input:focus,
+.workspace-form-dialog form select:focus{outline:0;border-color:#83d6c1;box-shadow:0 0 0 3px #83d6c11c}
+.workspace-form-dialog .assets-form-note,
+.workspace-form-dialog .payment-plan-notes{grid-column:1/-1}
+.workspace-form-dialog .financial-goal-form button[type="submit"],
+.workspace-form-dialog .assets-form button[type="submit"],
+.workspace-form-dialog .payment-plan-form-actions{grid-column:1/-1}
+.workspace-form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.workspace-form-dialog .workspace-form-actions .btn{min-width:88px;min-height:36px}
+@media(max-width:600px){
+ .workspace-form-dialog{padding:20px 16px 16px}
+ .workspace-form-dialog .financial-goal-form,
+ .workspace-form-dialog .assets-form,
+ .workspace-form-dialog .payment-plan-form,
+ .workspace-form-dialog .debt-plan-form,
+ .workspace-form-dialog .emergency-fund-form{grid-template-columns:1fr}
+ .workspace-form-dialog .assets-form-note,
+ .workspace-form-dialog .payment-plan-notes{grid-column:1}
+ .workspace-form-dialog form button[type="submit"]{width:100%}
+}
