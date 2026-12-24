@@ -521,7 +521,7 @@ function bindCustomSelects(root){
 }
 const date=()=>new Date().toISOString().slice(0,10),time=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`},uid=()=>Math.random().toString(36).slice(2,9);
 const formatDateDisplay=value=>{const parts=String(value||"").split("-");return parts.length===3&&parts.every(Boolean)?`${parts[2]}-${parts[1]}-${parts[0]}`:"—"};
-let db,uiLanguage="th",windows=[],z=10,active=null,drag=null,columnWidths=[null,null];
+let db,uiLanguage="th",windows=[],z=10,active=null,drag=null,columnWidths=[null,null],lastWindowStructure="";
 let calendarViewDate=new Date(),calendarSelectedDate=calendarDateKey(new Date()),calendarFormOpen=false,calendarEditingId=null,calendarCopyOpen=false,calendarCopySourceDate=null;
 let paymentPlannerMonth=(()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")})();
 let firebaseServices=null,firebaseApi=null,currentUser=null,cloudReady=false,stopWorkspace=null,stopConnection=null,firebaseSocketConnected=false,rootDataReady=false;
@@ -681,8 +681,15 @@ function drawWindows(){
  const maximized=windows.filter(w=>(w.maximized||w.id==="accounts")&&!w.minimized);
  const maximizedIds=new Set(maximized.map(w=>w.id));
  const visible=windows.filter(w=>!maximizedIds.has(w.id));
+ const structure=windows.map(w=>w.id+":"+(w.maximized||w.id==="accounts"?"max":"normal")).join("|");
+ if(structure===lastWindowStructure){
+  windows.forEach((w,i)=>{const element=host.querySelector('[data-window="'+w.id+'"]');if(!element)return;element.classList.toggle("active",w.id===active);element.classList.toggle("maximized",w.maximized||w.id==="accounts");element.classList.toggle("minimized",!!w.minimized);element.dataset.column=String(i%2);});
+  $("#taskbar-windows").innerHTML=windows.map(w=>'<button class="task-window '+(w.id===active&&!w.minimized?"active":"")+'" data-restore="'+w.id+'">'+definitions[w.id][1]+'</button>').join("")+(windows.length?'<button class="taskbar-close-all" type="button" data-close-all title="ปิดหน้าต่างทั้งหมด" aria-label="ปิดหน้าต่างทั้งหมด"><span></span></button>':"");
+  applyLanguage($("#taskbar-windows"));updateClockLanguage();return;
+ }
  host.innerHTML=[...maximized.map(w=>`<div class="window-maximized-row">${renderWindow(w.id==="accounts"?{...w,maximized:true}:w,windows.indexOf(w))}</div>`),...[0,1].map(column=>`<div class="window-column" data-window-column="${column}">${visible.map((w)=>({w,i:windows.indexOf(w)})).filter(item=>item.i%2===column).map(({w,i})=>renderWindow(w,i)).join("")}</div>`) ].join("");
  $("#taskbar-windows").innerHTML=windows.map(w=>`<button class="task-window ${w.id===active&&!w.minimized?"active":""}" data-restore="${w.id}">${definitions[w.id][1]}</button>`).join("")+(windows.length?`<button class="taskbar-close-all" type="button" data-close-all title="ปิดหน้าต่างทั้งหมด" aria-label="ปิดหน้าต่างทั้งหมด"><span></span></button>`:"");
+ lastWindowStructure=structure;
  bindWindows();
  applyLanguage(document);updateClockLanguage();
 }
