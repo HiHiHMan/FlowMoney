@@ -6316,3 +6316,33 @@ body[data-theme="light"] @media(max-width:760px){}
  #app .dock-group:focus-within>.dock-submenu,#app .dock-group.is-open>.dock-submenu{display:flex}
  #app .dock-submenu .dock-item{min-height:39px;padding-left:10px}
 }
+
+
+/* Icon Rail navigation */
+@media(min-width:761px){
+ #app .dock{width:64px;padding:14px 6px;gap:8px;overflow:visible}
+ #app .dock-label{width:100%;height:1px;margin:0 0 5px;overflow:hidden;font-size:0}
+ #app .dock-item.dock-home{width:46px;min-height:46px;flex:0 0 46px;margin:0 auto;border-radius:12px}
+ #app .dock-item.dock-home span{font-size:21px}
+ #app .dock-item.dock-home small{display:none}
+ #app .dock-group{width:100%;flex:0 0 auto}
+ #app .dock-group-toggle{width:46px;height:46px;min-height:46px;gap:0;margin:0 auto;padding:0;border:1px solid transparent;border-radius:12px}
+ #app .dock-group-toggle>span{font-size:21px}
+ #app .dock-group-toggle>small,#app .dock-group-toggle>i{display:none}
+ #app .dock-group-toggle:hover,#app .dock-group-toggle:focus-visible,
+ #app .dock-group.has-active>.dock-group-toggle,
+ #app .dock-group.is-open>.dock-group-toggle{border-color:#344b5e;background:#26384a;color:var(--accent)}
+ #app .dock-submenu{position:absolute;top:0;left:calc(100% + 10px);display:none;min-width:210px;max-width:260px;max-height:calc(100dvh - 90px);gap:4px;padding:9px;border:1px solid #34495d;border-radius:12px;background:#172332;box-shadow:0 16px 40px #0008;z-index:2600}
+ #app .dock-group.is-open>.dock-submenu{display:flex}
+ #app .dock-submenu:before{content:attr(aria-label);display:block;padding:3px 8px 8px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.4px}
+ #app .dock-submenu .dock-item{width:100%;min-height:40px;flex-direction:row;justify-content:flex-start;gap:11px;padding:0 10px;border-radius:8px;text-align:left}
+ #app .dock-submenu .dock-item span{width:22px;text-align:center}
+ #app .dock-submenu .dock-item small{font-size:11px}
+ #app .desktop{margin-left:64px}
+}
+@media(max-width:760px){
+ #app .dock{width:min(270px,calc(100vw - 42px))}
+ #app .dock-group-toggle>small{display:block}
+ #app .dock-group-toggle>i{display:block}
+ #app .dock-submenu{position:static;min-width:0;max-width:none;box-shadow:none}
+}
