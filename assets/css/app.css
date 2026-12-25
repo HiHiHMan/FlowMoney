@@ -7306,3 +7306,82 @@ body[data-theme="light"] @media(max-width:760px){}
  #app .calendar-picker-legend i{width:5px;height:5px;border-radius:50%;background:#38bdf8}
 }
 @keyframes calendar-picker-in{from{opacity:0;translate:0 -5px}to{opacity:1;translate:0 0}}
+
+
+/* Financial Overview · focused component refresh */
+#app .financial-overview-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:12px}
+#app .financial-overview-heading h2{margin:0}
+#app .financial-overview-heading .subline{margin-top:4px}
+#app .financial-overview-heading .dashboard-year-toolbar{margin:0;flex:none}
+#app .financial-overview-metrics{gap:12px}
+#app .financial-overview-metrics>.metric{position:relative;min-width:0;min-height:112px;padding:16px 16px 14px 58px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,rgb(28 43 59 / 88%),rgb(16 27 40 / 92%));transition:border-color .18s ease,transform .18s ease}
+#app .financial-overview-metrics>.metric:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));transform:translateY(-2px)}
+#app .financial-overview-metrics .metric-icon{position:absolute;left:15px;top:17px;width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;background:rgb(131 214 193 / 9%);color:var(--accent)}
+#app .financial-overview-metrics .metric-icon svg{width:16px;height:16px}
+#app .financial-overview-metrics .metric>small{display:block;margin-bottom:8px;color:var(--muted);font-size:11px}
+#app .financial-overview-metrics .metric>strong{display:block;font:700 clamp(16px,2vw,22px) Manrope,'IBM Plex Sans Thai';overflow-wrap:anywhere}
+#app .financial-overview-columns{align-items:stretch;gap:14px;margin-top:14px}
+#app .financial-overview-panel,#app .financial-overview-section{min-width:0;padding:16px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,rgb(23 37 52 / 72%),rgb(15 25 37 / 84%))}
+#app .financial-overview-panel .section-title,#app .financial-overview-section .section-title{align-items:center;margin:0 0 14px}
+#app .financial-overview-panel .section-title h3,#app .financial-overview-section .section-title h3{margin:0;font-size:13px}
+#app .financial-panel-caption{display:block;margin-top:3px;color:var(--muted);font-size:10px;font-weight:400}
+#app .financial-overview-flow{gap:8px;padding:12px;border:1px solid rgb(131 214 193 / 12%);border-radius:9px;background:rgb(8 17 27 / 28%)}
+#app .financial-overview-flow small{font-size:10px}
+#app .financial-overview-flow b{font-size:13px}
+#app .financial-month-chart{height:104px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:end;gap:6px;margin-top:18px;padding:0 2px}
+#app .financial-month-column{height:100%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px}
+#app .financial-month-bars{width:100%;height:78px;display:flex;align-items:flex-end;justify-content:center;gap:3px;border-bottom:1px solid var(--line)}
+#app .financial-month-bars i{display:block;width:min(11px,42%);min-height:0;border-radius:3px 3px 0 0}
+#app .financial-month-bars i.income{background:var(--accent)}
+#app .financial-month-bars i.expense{background:var(--red)}
+#app .financial-month-column small{color:var(--muted);font-size:9px;white-space:nowrap}
+#app .financial-chart-legend{display:flex;justify-content:flex-end;gap:14px;margin-top:8px;color:var(--muted);font-size:10px}
+#app .financial-chart-legend span{display:flex;align-items:center;gap:5px}
+#app .financial-chart-legend i{width:7px;height:7px;border-radius:2px}
+#app .financial-chart-legend i.income{background:var(--accent)}
+#app .financial-chart-legend i.expense{background:var(--red)}
+#app .financial-saving-rate{margin-top:14px}
+#app .financial-saving-rate>div:first-child{font-size:11px}
+#app .financial-overview-debts{display:flex;flex-direction:column}
+#app .financial-debt-total{display:flex;flex-direction:column;gap:7px;padding:15px;border:1px solid rgb(255 142 145 / 18%);border-radius:9px;background:rgb(255 142 145 / 5%)}
+#app .financial-debt-total small{color:var(--muted);font-size:10px}
+#app .financial-debt-total strong{font:700 clamp(20px,2.3vw,27px) Manrope,'IBM Plex Sans Thai';overflow-wrap:anywhere}
+#app .financial-debt-breakdown{display:grid;gap:0;margin-top:10px}
+#app .financial-debt-breakdown>div{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:11px}
+#app .financial-debt-breakdown>div:last-child{border-bottom:0}
+#app .financial-debt-breakdown span{color:var(--muted)}
+#app .financial-debt-breakdown b{font-size:12px;text-align:right}
+#app .financial-debt-footnote{display:flex;align-items:center;gap:7px;margin-top:auto;padding-top:15px;color:var(--muted);font-size:10px}
+#app .financial-status-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px rgb(131 214 193 / 35%)}
+#app .financial-overview-section{margin-top:14px}
+#app .financial-overview-section .financial-account-list{overflow:hidden;border:1px solid var(--line);border-radius:9px;background:rgb(8 17 27 / 22%)}
+#app .financial-overview-section .account-row{padding:12px 10px}
+#app .financial-recent-list{display:grid;gap:0}
+#app .financial-recent-item{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:11px;padding:11px 4px;border-bottom:1px solid var(--line)}
+#app .financial-recent-item:last-child{border-bottom:0}
+#app .financial-recent-marker{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgb(255 142 145 / 9%)}
+#app .financial-recent-marker.income{background:var(--accent);box-shadow:0 0 0 4px rgb(131 214 193 / 9%)}
+#app .financial-recent-copy{display:grid;gap:3px;min-width:0}
+#app .financial-recent-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:600}
+#app .financial-recent-copy small{color:var(--muted);font-size:10px}
+#app .financial-recent-item>b{font:700 12px Manrope,'IBM Plex Sans Thai';text-align:right;white-space:nowrap}
+@media(max-width:760px){
+ #app .financial-overview-heading{align-items:flex-start;flex-direction:column;gap:8px}
+ #app .financial-overview-heading .dashboard-year-toolbar{width:100%;justify-content:flex-start}
+ #app .financial-overview-metrics>.metric{min-height:96px;padding:13px 10px 12px 48px}
+ #app .financial-overview-metrics .metric-icon{left:10px;top:13px;width:27px;height:27px}
+ #app .financial-overview-columns{grid-template-columns:1fr}
+ #app .financial-overview-panel,#app .financial-overview-section{padding:12px}
+ #app .financial-month-chart{gap:3px;height:94px}
+ #app .financial-month-bars{height:68px;gap:2px}
+ #app .financial-month-bars i{width:42%}
+ #app .financial-month-column small{font-size:8px}
+ #app .financial-overview-panel .section-title,#app .financial-overview-section .section-title{gap:8px}
+ #app .financial-recent-item{gap:8px}
+}
+@media(max-width:390px){
+ #app .financial-overview-metrics{grid-template-columns:1fr}
+ #app .financial-overview-metrics>.metric{min-height:78px}
+ #app .financial-overview-flow{grid-template-columns:1fr 1fr}
+ #app .financial-overview-flow>div:last-child{grid-column:1/-1}
+}
