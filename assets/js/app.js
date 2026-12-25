@@ -1347,7 +1347,8 @@ function bindWindows(scope=null){
   try{handle.setPointerCapture(e.pointerId)}catch{}
   const rect=host.querySelector(`[data-window="${w.id}"]`).getBoundingClientRect();
   const workspace=$("#desktop-welcome");
-  drag={kind:"resize",id:w.id,edge:handle.dataset.edge||"bottom",startX:e.clientX,startY:e.clientY,startHeight:rect.height,startWidth:rect.width,startOffset:Number(w.offsetX)||0};
+  const desk=$("#desktop-welcome"),available=Math.max(620,(desk?.clientWidth||rect.width*2)-60),startColumns=columnWidths.every(Number.isFinite)?[...columnWidths]:[available/2,available/2];
+   drag={kind:"resize",id:w.id,edge:handle.dataset.edge||"bottom",startX:e.clientX,startY:e.clientY,startHeight:rect.height,startWidth:rect.width,startOffset:Number(w.offsetX)||0,column:Number(windows.indexOf(w)%2),startColumnWidths:startColumns,availableColumns:available};
  }));
  $$("[data-min]",host).forEach(b=>b.onclick=()=>{const w=find(b.dataset.min);if(!w)return;w.minimized=true;if(active===w.id){const next=windows.find(x=>!x.minimized);active=next?.id||null;}saveLayout();drawWindows()});
  // Handle window controls in capture phase so nested window interactions cannot swallow clicks.
@@ -1427,22 +1428,17 @@ document.addEventListener("pointermove",e=>{
     const h=Math.max(240,Math.min(1200,drag.startHeight+y-drag.startY));
     el.style.height=h+"px";if(w)w.height=h;
    }else{
-    const parent=el.parentElement;
-    const parentWidth=Math.max(310,parent?.clientWidth||workspace.clientWidth);
-    const minWidth=Math.min(310,parentWidth);
-    let width,offset;
-    if(drag.edge==="left"){
-     const fixedRight=drag.startOffset+drag.startWidth;
-     offset=Math.max(0,Math.min(fixedRight-minWidth,drag.startOffset+(x-drag.startX)));
-     width=fixedRight-offset;
-    }else{
-     offset=Math.max(0,Math.min(parentWidth-minWidth,drag.startOffset));
-     width=Math.max(minWidth,Math.min(parentWidth-offset,drag.startWidth+(x-drag.startX)));
-    }
-    // Keep the complete window inside its own column/row; never overlap its neighbor.
-    if(w){w.resizedWidth=width;w.offsetX=offset;}
-    el.style.setProperty("--window-width",width+"px");
-    el.style.setProperty("--window-offset-x",offset+"px");
+    const delta=x-drag.startX;
+    const next=[...drag.startColumnWidths];
+    const column=drag.column;
+    const change=drag.edge==="left"?-delta:delta;
+    next[column]=Math.max(310,Math.min(drag.availableColumns-310,drag.startColumnWidths[column]+change));
+    next[1-column]=drag.availableColumns-next[column];
+    columnWidths=next;
+    workspace.style.gridTemplateColumns=next[0]+"px "+next[1]+"px";
+    // Every window follows its column width; no individual width may overlap its neighbor.
+    windows.forEach(item=>{item.resizedWidth=0;item.offsetX=0;});
+    $$("[data-window]",host).forEach(item=>{item.style.removeProperty("--window-width");item.style.removeProperty("--window-offset-x");});
    }
    return;
   }
