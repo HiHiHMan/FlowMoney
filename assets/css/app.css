@@ -7421,13 +7421,13 @@ body[data-theme="light"] @media(max-width:760px){}
 /* UIForU-inspired shared component layer — applied across FlowMoney pages */
 #app .window-body>h2{font-size:19px;line-height:1.35;font-weight:750;letter-spacing:-.025em;margin:0 0 5px}
 #app .window-body>.subline{max-width:780px;margin:0 0 17px;font-size:11px;line-height:1.65;color:var(--muted)}
-#app .window-body .metric-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:11px;margin:0 0 16px}
-#app .window-body .metric-grid>.metric{position:relative;display:flex;flex-direction:column;justify-content:center;gap:5px;min-height:94px;padding:14px 15px;border:1px solid rgb(132 167 190 / 18%);border-radius:12px;background:linear-gradient(145deg,rgb(29 46 62 / 96%),rgb(19 31 45 / 96%));transition:border-color .18s ease,transform .18s ease,background .18s ease}
-#app .window-body .metric-grid>.metric:hover{border-color:rgb(131 214 193 / 44%);background:linear-gradient(145deg,rgb(34 56 68 / 98%),rgb(20 35 48 / 98%));transform:translateY(-2px)}
-#app .window-body .metric-grid>.metric>small{font-size:10px;line-height:1.5;color:var(--muted)}
-#app .window-body .metric-grid>.metric>strong{margin:2px 0 0;font-size:clamp(16px,1.8vw,22px);line-height:1.3;font-weight:750;font-variant-numeric:tabular-nums}
-#app .window-body .metric-grid>.metric .metric-icon{top:12px;right:12px;width:25px;height:25px;display:grid;place-items:center;border:1px solid rgb(131 214 193 / 18%);border-radius:8px;background:rgb(131 214 193 / 8%);color:var(--accent)}
-#app .window-body .metric-grid>.metric .metric-icon svg{width:15px;height:15px}
+#app .window-body .metric-grid:not(.financial-overview-metrics){grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:11px;margin:0 0 16px}
+#app .window-body .metric-grid:not(.financial-overview-metrics)>.metric{position:relative;display:flex;flex-direction:column;justify-content:center;gap:5px;min-height:94px;padding:14px 15px;border:1px solid rgb(132 167 190 / 18%);border-radius:12px;background:linear-gradient(145deg,rgb(29 46 62 / 96%),rgb(19 31 45 / 96%));transition:border-color .18s ease,transform .18s ease,background .18s ease}
+#app .window-body .metric-grid:not(.financial-overview-metrics)>.metric:hover{border-color:rgb(131 214 193 / 44%);background:linear-gradient(145deg,rgb(34 56 68 / 98%),rgb(20 35 48 / 98%));transform:translateY(-2px)}
+#app .window-body .metric-grid:not(.financial-overview-metrics)>.metric>small{font-size:10px;line-height:1.5;color:var(--muted)}
+#app .window-body .metric-grid:not(.financial-overview-metrics)>.metric>strong{margin:2px 0 0;font-size:clamp(16px,1.8vw,22px);line-height:1.3;font-weight:750;font-variant-numeric:tabular-nums}
+#app .window-body .metric-grid:not(.financial-overview-metrics)>.metric .metric-icon{top:12px;right:12px;width:25px;height:25px;display:grid;place-items:center;border:1px solid rgb(131 214 193 / 18%);border-radius:8px;background:rgb(131 214 193 / 8%);color:var(--accent)}
+#app .window-body .metric-grid:not(.financial-overview-metrics)>.metric .metric-icon svg{width:15px;height:15px}
 #app .window-body .section-title:not(.account-toolbar){display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 10px;padding:0 0 9px;border-bottom:1px solid rgb(132 167 190 / 14%)}
 #app .window-body .section-title:not(.account-toolbar) h3{font-size:13px;line-height:1.4;font-weight:700;letter-spacing:-.01em}
 #app .window-body .section-title:not(.account-toolbar)>small,#app .window-body .section-title:not(.account-toolbar)>.muted{font-size:10px}
@@ -7480,18 +7480,18 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .window-body .stock-page .stock-mini-card{border-radius:12px}
 @media(max-width:760px){
  #app .window-body{padding:12px}
- #app .window-body .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- #app .window-body .metric-grid>.metric{min-height:82px;padding:11px}
- #app .window-body .metric-grid>.metric>strong{font-size:16px}
+ #app .window-body .metric-grid:not(.financial-overview-metrics){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #app .window-body .metric-grid:not(.financial-overview-metrics)>.metric{min-height:82px;padding:11px}
+ #app .window-body .metric-grid:not(.financial-overview-metrics)>.metric>strong{font-size:16px}
  #app .window-body .section-title:not(.account-toolbar){align-items:flex-start;flex-wrap:wrap}
  #app .window-body .section-title:not(.account-toolbar)>.btn{margin-left:auto}
  #app .window-body .field-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:380px){
- #app .window-body .metric-grid{grid-template-columns:minmax(0,1fr)}
+ #app .window-body .metric-grid:not(.financial-overview-metrics){grid-template-columns:minmax(0,1fr)}
  #app .window-body .section-title:not(.account-toolbar)>.btn{width:100%}
 }
 @media(prefers-reduced-motion:reduce){
- #app .window-body .metric-grid>.metric,#app .window-body .btn{transition:none}
- #app .window-body .metric-grid>.metric:hover{transform:none}
+ #app .window-body .metric-grid:not(.financial-overview-metrics)>.metric,#app .window-body .btn{transition:none}
+ #app .window-body .metric-grid:not(.financial-overview-metrics)>.metric:hover{transform:none}
 }
