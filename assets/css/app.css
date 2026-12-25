@@ -7416,3 +7416,82 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .window[data-window="accounts"] .account-mini-card .account-owner-text{color:var(--muted)}
 @media(max-width:520px){#app .account-page-heading{align-items:flex-start}#app .account-total-summary{padding:13px}#app .account-total-values{grid-template-columns:1fr 1fr}#app .account-total-item{padding:10px}#app .account-total-item strong{font-size:16px}#app .account-toolbar{align-items:flex-start}#app .account-toolbar .btn{flex:none}}
 @media(max-width:360px){#app .account-total-values{grid-template-columns:1fr}}
+
+
+/* UIForU-inspired shared component layer — applied across FlowMoney pages */
+#app .window-body>h2{font-size:19px;line-height:1.35;font-weight:750;letter-spacing:-.025em;margin:0 0 5px}
+#app .window-body>.subline{max-width:780px;margin:0 0 17px;font-size:11px;line-height:1.65;color:var(--muted)}
+#app .window-body .metric-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:11px;margin:0 0 16px}
+#app .window-body .metric-grid>.metric{position:relative;display:flex;flex-direction:column;justify-content:center;gap:5px;min-height:94px;padding:14px 15px;border:1px solid rgb(132 167 190 / 18%);border-radius:12px;background:linear-gradient(145deg,rgb(29 46 62 / 96%),rgb(19 31 45 / 96%));transition:border-color .18s ease,transform .18s ease,background .18s ease}
+#app .window-body .metric-grid>.metric:hover{border-color:rgb(131 214 193 / 44%);background:linear-gradient(145deg,rgb(34 56 68 / 98%),rgb(20 35 48 / 98%));transform:translateY(-2px)}
+#app .window-body .metric-grid>.metric>small{font-size:10px;line-height:1.5;color:var(--muted)}
+#app .window-body .metric-grid>.metric>strong{margin:2px 0 0;font-size:clamp(16px,1.8vw,22px);line-height:1.3;font-weight:750;font-variant-numeric:tabular-nums}
+#app .window-body .metric-grid>.metric .metric-icon{top:12px;right:12px;width:25px;height:25px;display:grid;place-items:center;border:1px solid rgb(131 214 193 / 18%);border-radius:8px;background:rgb(131 214 193 / 8%);color:var(--accent)}
+#app .window-body .metric-grid>.metric .metric-icon svg{width:15px;height:15px}
+#app .window-body .section-title:not(.account-toolbar){display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 10px;padding:0 0 9px;border-bottom:1px solid rgb(132 167 190 / 14%)}
+#app .window-body .section-title:not(.account-toolbar) h3{font-size:13px;line-height:1.4;font-weight:700;letter-spacing:-.01em}
+#app .window-body .section-title:not(.account-toolbar)>small,#app .window-body .section-title:not(.account-toolbar)>.muted{font-size:10px}
+#app .window-body .btn{min-height:33px;padding:7px 11px;border-radius:8px;font-size:11px;font-weight:650;transition:transform .16s ease,border-color .16s ease,background .16s ease,filter .16s ease}
+#app .window-body .btn:active{transform:translateY(1px) scale(.985)}
+#app .window-body .btn:focus-visible,#app .window-body button:focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 75%,white);outline-offset:2px}
+#app .window-body .btn.primary{background:linear-gradient(115deg,#73d6b3,#36a98d);border-color:#55c5a3;color:#09251f}
+#app .window-body .btn.primary:hover{filter:brightness(1.08)}
+#app .window-body .field input,#app .window-body .field select,#app .window-body input.field,#app .window-body select.field,#app .window-body textarea.field,
+#app .window-body .tax-year-field select,#app .window-body .tax-table select{min-height:36px;border:1px solid rgb(132 167 190 / 24%);border-radius:8px;background:rgb(10 22 34 / 88%);color:var(--text);transition:border-color .16s ease,box-shadow .16s ease}
+#app .window-body .field input:focus,#app .window-body .field select:focus,#app .window-body input.field:focus,#app .window-body select.field:focus,#app .window-body textarea.field:focus,
+#app .window-body .tax-year-field select:focus,#app .window-body .tax-table select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgb(131 214 193 / 10%);outline:none}
+#app .window-body .field-grid{gap:12px}
+#app .window-body .table-wrap,#app .window-body .forecast-table-wrap{border:1px solid rgb(132 167 190 / 18%);border-radius:11px;background:rgb(9 20 31 / 35%)}
+#app .window-body .table-wrap table,#app .window-body .forecast-table-wrap table{border-collapse:separate;border-spacing:0}
+#app .window-body .table-wrap thead th,#app .window-body .forecast-table-wrap thead th{position:sticky;top:0;z-index:1;background:rgb(27 43 58 / 98%);color:#a9bac9;font-size:10px;font-weight:700;letter-spacing:.015em}
+#app .window-body .table-wrap tbody tr,#app .window-body .forecast-table-wrap tbody tr{transition:background .14s ease}
+#app .window-body .table-wrap tbody tr:hover,#app .window-body .forecast-table-wrap tbody tr:hover{background:rgb(131 214 193 / 5%)}
+#app .window-body .table-wrap td,#app .window-body .forecast-table-wrap td{font-size:10px}
+#app .window-body .table-wrap tbody tr:last-child td,#app .window-body .forecast-table-wrap tbody tr:last-child td{border-bottom:0}
+#app .window-body .empty:not(td),#app .window-body .forecast-empty{padding:24px 16px;border:1px dashed rgb(132 167 190 / 28%);border-radius:11px;background:rgb(12 25 38 / 40%);color:var(--muted);font-size:11px;line-height:1.7}
+#app .window-body .budget-row,#app .window-body .priority-row,#app .window-body .debt-plan-card,
+#app .window-body .financial-overview-panel,#app .window-body .cashflow-section,
+#app .window-body .payment-planner-panel,#app .window-body .assets-investment-panel,
+#app .window-body .financial-goal-form-panel,#app .window-body .financial-goal-list-section,
+#app .window-body .emergency-fund-panel,#app .window-body .forecast-panel,
+#app .window-body .tax-section,#app .window-body .tax-stat{
+ border-color:rgb(132 167 190 / 18%);border-radius:12px;
+}
+#app .window-body .financial-overview-panel,#app .window-body .cashflow-section,
+#app .window-body .payment-planner-panel,#app .window-body .assets-investment-panel,
+#app .window-body .financial-goal-form-panel,#app .window-body .financial-goal-list-section,
+#app .window-body .emergency-fund-panel,#app .window-body .forecast-panel{
+ background:linear-gradient(145deg,rgb(25 41 56 / 94%),rgb(14 26 39 / 96%));
+}
+#app .window-body .budget-progress,#app .window-body .financial-goal-progress,
+#app .window-body .debt-progress-track,#app .window-body .emergency-fund-progress>div,
+#app .window-body .health-progress-track{overflow:hidden;border-radius:999px}
+#app .window-body .tag,#app .window-body .category-tag,#app .window-body .category-badge,
+#app .window-body .tx-type,#app .window-body .account-scope-text{border-radius:999px}
+#app .window-body .transaction-pagination{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:10px}
+#app .window-body .transaction-page-btn{width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--surface-soft);color:var(--text)}
+#app .window-body .transaction-page-btn:not(:disabled):hover{border-color:var(--accent);color:var(--accent)}
+#app .window-body .transaction-page-btn:disabled{opacity:.35;cursor:not-allowed}
+#app .window-body .tabs,#app .window-body .segments,#app .window-body .form-select-menu{border-radius:10px}
+#app .window-body .form-select-trigger{min-height:37px;border-radius:8px}
+#app .window-body .dialog-form-heading{border-bottom:1px solid rgb(132 167 190 / 16%)}
+#app .window-body .financial-note,#app .window-body .tax-note{padding:10px 12px;border-left:2px solid rgb(131 214 193 / 55%);border-radius:0 8px 8px 0;background:rgb(131 214 193 / 5%);font-size:10px;line-height:1.7}
+#app .window-body .health-score-panel,#app .window-body .tax-total-card{border-radius:14px}
+#app .window-body .stock-page .stock-mini-card{border-radius:12px}
+@media(max-width:760px){
+ #app .window-body{padding:12px}
+ #app .window-body .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #app .window-body .metric-grid>.metric{min-height:82px;padding:11px}
+ #app .window-body .metric-grid>.metric>strong{font-size:16px}
+ #app .window-body .section-title:not(.account-toolbar){align-items:flex-start;flex-wrap:wrap}
+ #app .window-body .section-title:not(.account-toolbar)>.btn{margin-left:auto}
+ #app .window-body .field-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:380px){
+ #app .window-body .metric-grid{grid-template-columns:minmax(0,1fr)}
+ #app .window-body .section-title:not(.account-toolbar)>.btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+ #app .window-body .metric-grid>.metric,#app .window-body .btn{transition:none}
+ #app .window-body .metric-grid>.metric:hover{transform:none}
+}
