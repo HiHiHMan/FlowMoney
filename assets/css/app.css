@@ -7306,3 +7306,183 @@ body[data-theme="light"] @media(max-width:760px){}
  #app .calendar-picker-legend i{width:5px;height:5px;border-radius:50%;background:#38bdf8}
 }
 @keyframes calendar-picker-in{from{opacity:0;translate:0 -5px}to{opacity:1;translate:0 0}}
+
+
+/* =========================================================
+   FlowMoney Design Foundation · Phase 1
+   Semantic tokens only; application logic and data remain untouched.
+   ========================================================= */
+:root{
+  color-scheme:dark;
+  --fm-bg:#080f16;
+  --fm-bg-elevated:#0d1721;
+  --fm-surface:#111e29;
+  --fm-surface-raised:#172734;
+  --fm-surface-hover:#1c3340;
+  --fm-border:#263b48;
+  --fm-border-strong:#365464;
+  --fm-text:#e8f2f4;
+  --fm-text-secondary:#a3b7bd;
+  --fm-text-muted:#718991;
+  --fm-accent:#72d8c2;
+  --fm-accent-strong:#91ead5;
+  --fm-accent-soft:rgba(91,211,183,.13);
+  --fm-accent-contrast:#08231f;
+  --fm-info:#8bbdff;
+  --fm-success:#70d9a9;
+  --fm-warning:#f0c879;
+  --fm-danger:#ff858d;
+  --fm-focus:rgba(114,216,194,.48);
+  --fm-radius-xs:5px;
+  --fm-radius-sm:8px;
+  --fm-radius-md:12px;
+  --fm-radius-lg:16px;
+  --fm-space-1:4px;
+  --fm-space-2:8px;
+  --fm-space-3:12px;
+  --fm-space-4:16px;
+  --fm-space-5:20px;
+  --fm-space-6:24px;
+  --fm-motion-fast:140ms;
+  --fm-motion-normal:200ms;
+  --fm-ease:cubic-bezier(.2,.75,.25,1);
+  --bg:var(--fm-bg);
+  --panel:var(--fm-surface);
+  --panel2:var(--fm-surface-raised);
+  --line:var(--fm-border);
+  --muted:var(--fm-text-secondary);
+  --text:var(--fm-text);
+  --accent:var(--fm-accent);
+  --blue:var(--fm-info);
+  --red:var(--fm-danger);
+  --yellow:var(--fm-warning);
+}
+body{
+  background:
+    radial-gradient(ellipse at 78% 8%,rgba(35,111,104,.15),transparent 43%),
+    radial-gradient(ellipse at 12% 88%,rgba(23,63,78,.13),transparent 48%),
+    linear-gradient(135deg,#080f16 0%,#0d1821 52%,#09131b 100%);
+  color:var(--fm-text);
+}
+body[data-theme="light"]{
+  color-scheme:light;
+  --fm-bg:#f1f5f5;
+  --fm-bg-elevated:#eaf0f0;
+  --fm-surface:#ffffff;
+  --fm-surface-raised:#f5f9f8;
+  --fm-surface-hover:#eaf4f1;
+  --fm-border:#d6e2df;
+  --fm-border-strong:#b8cec7;
+  --fm-text:#182b2a;
+  --fm-text-secondary:#526a68;
+  --fm-text-muted:#748985;
+  --fm-accent:#258d78;
+  --fm-accent-strong:#18715f;
+  --fm-accent-soft:rgba(37,141,120,.10);
+  --fm-accent-contrast:#ffffff;
+  --fm-info:#397cc1;
+  --fm-success:#23865a;
+  --fm-warning:#a66b12;
+  --fm-danger:#c83f50;
+  --fm-focus:rgba(37,141,120,.28);
+  --bg:var(--fm-bg);
+  --panel:var(--fm-surface);
+  --panel2:var(--fm-surface-raised);
+  --line:var(--fm-border);
+  --muted:var(--fm-text-secondary);
+  --text:var(--fm-text);
+  --accent:var(--fm-accent);
+  --blue:var(--fm-info);
+  --red:var(--fm-danger);
+  --yellow:var(--fm-warning);
+}
+body,button,input,select,textarea{
+  font-family:'IBM Plex Sans Thai',sans-serif;
+}
+button,input,select,textarea{
+  accent-color:var(--fm-accent);
+}
+:where(button,input,select,textarea,[tabindex]):focus-visible{
+  outline:2px solid var(--fm-focus);
+  outline-offset:2px;
+}
+::selection{
+  background:var(--fm-accent-soft);
+  color:var(--fm-text);
+}
+:where(.topbar,.dock,.taskbar){
+  background:var(--fm-bg-elevated);
+  border-color:var(--fm-border);
+}
+.desktop{
+  background:
+    radial-gradient(ellipse at 72% 12%,rgba(38,111,112,.14),transparent 42%),
+    linear-gradient(135deg,#09131b 0%,#0d1922 58%,#101e28 100%);
+}
+.window{
+  background:rgba(15,28,38,.97);
+  border-color:var(--fm-border-strong);
+  box-shadow:none!important;
+}
+.window-head{
+  background:var(--fm-surface-raised);
+  border-bottom-color:var(--fm-border);
+}
+.window-title,.window-body{
+  color:var(--fm-text);
+}
+.metric,.priority-row,.dialog,.task-window{
+  background:var(--fm-surface);
+  border-color:var(--fm-border);
+}
+.btn{
+  background:var(--fm-surface-raised);
+  border-color:var(--fm-border);
+  border-radius:var(--fm-radius-sm);
+  transition:background var(--fm-motion-fast) var(--fm-ease),border-color var(--fm-motion-fast) var(--fm-ease),color var(--fm-motion-fast) var(--fm-ease),transform var(--fm-motion-fast) var(--fm-ease);
+}
+.btn:hover{
+  background:var(--fm-surface-hover);
+  border-color:var(--fm-accent);
+}
+.btn.primary{
+  background:var(--fm-accent);
+  border-color:var(--fm-accent);
+  color:var(--fm-accent-contrast);
+}
+.toolbar input,.toolbar select,.field input,.field select,.chat-input input,
+.receipt-fields input{
+  background:var(--fm-bg-elevated);
+  border-color:var(--fm-border);
+  color:var(--fm-text);
+}
+.toolbar input:focus,.toolbar select:focus,.field input:focus,.field select:focus,
+.chat-input input:focus,.receipt-fields input:focus{
+  border-color:var(--fm-accent);
+}
+.table-wrap{
+  border-color:var(--fm-border);
+}
+.table-wrap th{
+  color:var(--fm-text-secondary);
+}
+.dock-item:hover,.dock-item.active{
+  background:var(--fm-accent-soft);
+  color:var(--fm-accent-strong);
+}
+.toast{
+  background:var(--fm-surface-raised);
+  border-color:var(--fm-border-strong);
+  color:var(--fm-text);
+}
+.dialog{
+  border-color:var(--fm-border-strong);
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
