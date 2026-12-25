@@ -705,10 +705,9 @@ function drawWindows(){
  const renderWindow=(w,i)=>{const d=definitions[w.id];return `<section class="window ${w.id===active?"active":""} ${w.maximized?"maximized":""} ${w.minimized?"minimized":""}" data-window="${w.id}" data-column="${i%2}" style="${w.height? "height:"+w.height+"px;":""}${w.resizedWidth? "--window-width:"+w.resizedWidth+"px;":""}${w.offsetX? "--window-offset-x:"+w.offsetX+"px;":""}">
  <header class="window-head" data-drag="${w.id}"><span class="window-icon">${semanticIcon(d[0])}</span><span class="window-title">${d[1]}</span><div class="window-controls"><button data-min="${w.id}" title="ย่อ">—</button><button data-max="${w.id}" title="ขยายเต็มพื้นที่">□</button><button class="close" data-close="${w.id}" title="ปิด">×</button></div></header><div class="window-body">${content(w.id)}</div><div class="resize-edge resize-left" data-resize="${w.id}" data-edge="left" title="ลากขอบซ้ายเพื่อปรับความกว้าง"></div><div class="resize-edge resize-right" data-resize="${w.id}" data-edge="right" title="ลากขอบขวาเพื่อปรับความกว้าง"></div><div class="resize-edge resize-bottom" data-resize="${w.id}" data-edge="bottom" title="ลากขอบล่างเพื่อปรับความสูง"></div></section>`};
  const maximized=windows.filter(w=>w.maximized&&!w.minimized);
- const wide=windows.filter(w=>w.id==="accounts"&&!w.maximized&&!w.minimized);
- const excludedIds=new Set([...maximized,...wide].map(w=>w.id));
- const visible=windows.filter(w=>!excludedIds.has(w.id));
- const structure=windows.map(w=>w.id+":"+(w.maximized?"max":w.id==="accounts"?"wide":"normal")).join("|");
+ const maximizedIds=new Set(maximized.map(w=>w.id));
+ const visible=windows.filter(w=>!maximizedIds.has(w.id));
+ const structure=windows.map(w=>w.id+":"+(w.maximized?"max":"normal")).join("|");
  if(structure===lastWindowStructure){
   windows.forEach((w,i)=>{const element=host.querySelector('[data-window="'+w.id+'"]');if(!element)return;element.classList.toggle("active",w.id===active);element.classList.toggle("maximized",!!w.maximized);element.classList.toggle("minimized",!!w.minimized);element.dataset.column=String(i%2);});
   $("#taskbar-windows").innerHTML=windows.map(w=>'<button class="task-window '+(w.id===active&&!w.minimized?"active":"")+'" data-restore="'+w.id+'">'+definitions[w.id][1]+'</button>').join("")+(windows.length?'<button class="taskbar-close-all" type="button" data-close-all title="ปิดหน้าต่างทั้งหมด" aria-label="ปิดหน้าต่างทั้งหมด"><span></span></button>':"");
