@@ -7117,3 +7117,142 @@ body[data-theme="light"] @media(max-width:760px){}
  #app .calendar-mobile-day-head>.calendar-today{margin:0;padding:7px 10px;min-height:36px}
  #app .calendar-mobile-day-view>.calendar-day{width:100%;min-width:0;min-height:165px;box-sizing:border-box}
 }
+
+
+/* Mobile calendar: keep full appointment details visible inside the single day tile. */
+@media(max-width:760px){
+ #app .calendar-mobile-day-view>.calendar-day{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  gap:9px!important;
+  min-height:150px!important;
+  padding:12px!important;
+ }
+ #app .calendar-mobile-day-view>.calendar-day>.calendar-day-top{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  width:100%!important;
+ }
+ #app .calendar-mobile-day-view .calendar-day-event{
+  display:flex!important;
+  flex:0 0 auto!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  min-height:32px!important;
+  margin:0!important;
+  padding:5px 0!important;
+  border:0!important;
+  border-bottom:1px solid var(--line)!important;
+  border-radius:0!important;
+  background:transparent!important;
+  overflow:visible!important;
+  font-size:inherit!important;
+  line-height:normal!important;
+ }
+ #app .calendar-mobile-day-view .calendar-day-event>*{
+  display:flex!important;
+  font-size:inherit!important;
+  line-height:normal!important;
+ }
+ #app .calendar-mobile-day-view .calendar-day-event-check{
+  display:grid!important;
+  flex:0 0 17px!important;
+  width:17px!important;
+  height:17px!important;
+  min-height:17px!important;
+  padding:0!important;
+  border:2px solid var(--event-color,#38bdf8)!important;
+  border-radius:4px!important;
+  background:transparent!important;
+ }
+ #app .calendar-mobile-day-view .calendar-day-event-number{
+  display:inline-flex!important;
+  flex:0 0 16px!important;
+  width:auto!important;
+  height:auto!important;
+  margin:0!important;
+  padding:0!important;
+  color:var(--event-color,#38bdf8)!important;
+  font-size:11px!important;
+  line-height:1.4!important;
+ }
+ #app .calendar-mobile-day-view .calendar-day-event-content{
+  display:flex!important;
+  flex:1!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  gap:3px!important;
+  min-width:0!important;
+  margin:0!important;
+  overflow:visible!important;
+ }
+ #app .calendar-mobile-day-view .calendar-day-event-content small{
+  display:block!important;
+  color:var(--event-color,#38bdf8)!important;
+  font-size:10px!important;
+ }
+ #app .calendar-mobile-day-view .calendar-day-event-content b{
+  display:block!important;
+  color:var(--text)!important;
+  font-size:12px!important;
+  line-height:1.4!important;
+  white-space:normal!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+ }
+ #app .calendar-mobile-day-view .calendar-day-event-menu{
+  display:inline-flex!important;
+  flex:0 0 24px!important;
+  width:24px!important;
+  height:auto!important;
+  margin-left:auto!important;
+ }
+ #app .calendar-mobile-day-view .calendar-day-event-menu-trigger{
+  display:grid!important;
+  place-items:center!important;
+  width:24px!important;
+  height:28px!important;
+  margin:0!important;
+  padding:0!important;
+  font-size:17px!important;
+ }
+ #app .calendar-mobile-day-view .calendar-day-event-menu-pop[hidden],
+ #app .calendar-mobile-day-view .calendar-day-mini-menu-pop[hidden]{
+  display:none!important;
+ }
+ #app .calendar-mobile-day-view .calendar-day-event-menu-pop{
+  position:absolute!important;
+  top:28px!important;
+  right:0!important;
+  z-index:150!important;
+  display:flex!important;
+  flex-direction:column!important;
+  min-width:130px!important;
+  height:auto!important;
+  padding:5px!important;
+  border:1px solid var(--line)!important;
+  border-radius:8px!important;
+  background:#101d29!important;
+ }
+ #app .calendar-mobile-day-view .calendar-day-event-menu-pop>[role="menuitem"]{
+  display:block!important;
+  padding:8px 10px!important;
+  font-size:11px!important;
+  white-space:nowrap!important;
+ }
+ #app .calendar-mobile-day-view .calendar-day>i{
+  display:block!important;
+  align-self:flex-start!important;
+  width:auto!important;
+  height:auto!important;
+  min-height:18px!important;
+  font-size:10px!important;
+  line-height:18px!important;
+ }
+}
