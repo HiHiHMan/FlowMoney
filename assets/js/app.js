@@ -1431,7 +1431,9 @@ document.addEventListener("pointermove",e=>{
     const width=Math.max(310,Math.min(Math.max(310,workspace.clientWidth-24),drag.startWidth+(drag.edge==="right"?delta:-delta)));
     const offset=drag.edge==="left"?drag.startOffset+delta:drag.startOffset;
     if(w){w.resizedWidth=width;w.offsetX=offset;}
-    el.style.width=width+"px";el.style.left=offset+"px";
+    // Width is controlled by the CSS custom property in the two-column layout.
+    el.style.setProperty("--window-width",width+"px");
+    el.style.setProperty("--window-offset-x",offset+"px");
    }
    return;
   }
