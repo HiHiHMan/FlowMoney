@@ -6954,3 +6954,32 @@ body[data-theme="light"] @media(max-width:760px){}
 @media(max-width:760px){
  #app .desktop{margin-left:58px!important}
 }
+
+
+/* Accounts keep their full-width workspace row without being forced into maximize mode. */
+#app .window-wide-row{
+ grid-column:1/-1!important;
+ grid-row:auto!important;
+ width:100%!important;
+ min-width:0!important;
+ align-self:start!important;
+}
+#app .window-wide-row>.window.wide{
+ position:relative!important;
+ inset:auto!important;
+ display:flex!important;
+ grid-column:1/-1!important;
+ grid-row:auto!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:none!important;
+ min-height:240px!important;
+ height:480px;
+ margin:0!important;
+ z-index:1!important;
+ border-radius:10px!important;
+}
+@media(max-width:900px){
+ #app .window-wide-row{grid-column:1!important;}
+ #app .window-wide-row>.window.wide{width:100%!important;min-width:0!important;}
+}
