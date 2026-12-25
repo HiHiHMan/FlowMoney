@@ -1397,6 +1397,20 @@ function bindWindows(scope=null){
 function focus(id){active=id;const w=find(id);if(!w)return;w.z=++z;$$("[data-window]").forEach(el=>{el.classList.toggle("active",el.dataset.window===id);const item=find(el.dataset.window);el.style.zIndex=String(item?.z??1)});$$(".task-window").forEach(el=>el.classList.toggle("active",el.dataset.restore===id))}
 
 function find(id){return windows.find(w=>w.id===id)}
+function windowAtPoint(x,y,excludeId=""){
+ const candidates=$$("[data-window]").filter(element=>{
+  if(element.dataset.window===excludeId||element.classList.contains("minimized"))return false;
+  const rect=element.getBoundingClientRect();
+  return rect.width>0&&rect.height>0&&x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom;
+ });
+ if(!candidates.length)return null;
+ return candidates.sort((a,b)=>{
+  const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
+  const da=Math.hypot(x-(ra.left+ra.width/2),y-(ra.top+ra.height/2));
+  const db=Math.hypot(x-(rb.left+rb.width/2),y-(rb.top+rb.height/2));
+  return da-db;
+ })[0];
+}
 let dragFrame=0,dragPointer=null;
 document.addEventListener("pointermove",e=>{
  if(!drag)return;
@@ -1407,54 +1421,67 @@ document.addEventListener("pointermove",e=>{
   if(!drag||!dragPointer)return;
   const point=dragPointer;dragPointer=null;const x=point.x,y=point.y;
   const el=$(`[data-window="${drag.id}"]`);if(!el)return;
-  if(drag.kind==="resize"){const workspace=$("#desktop-welcome");const w=find(drag.id);if(drag.edge==="bottom"){const h=Math.max(240,Math.min(1200,drag.startHeight+y-drag.startY));el.style.height=h+"px";if(w)w.height=h;}else{const delta=x-drag.startX;const width=Math.max(310,Math.min(Math.max(310,workspace.clientWidth-24),drag.startWidth+(drag.edge==="right"?delta:-delta)));const offset=drag.edge==="left"?drag.startOffset+delta:drag.startOffset;if(w){w.resizedWidth=width;w.offsetX=offset;}el.style.width=width+"px";el.style.left=offset+"px";}return}
-  const dx=x-drag.startX,dy=y-drag.startY;
-  if(Math.hypot(dx,dy)>5)drag.moved=true;
+  if(drag.kind==="resize"){
+   const workspace=$("#desktop-welcome"),w=find(drag.id);
+   if(drag.edge==="bottom"){
+    const h=Math.max(240,Math.min(1200,drag.startHeight+y-drag.startY));
+    el.style.height=h+"px";if(w)w.height=h;
+   }else{
+    const delta=x-drag.startX;
+    const width=Math.max(310,Math.min(Math.max(310,workspace.clientWidth-24),drag.startWidth+(drag.edge==="right"?delta:-delta)));
+    const offset=drag.edge==="left"?drag.startOffset+delta:drag.startOffset;
+    if(w){w.resizedWidth=width;w.offsetX=offset;}
+    el.style.width=width+"px";el.style.left=offset+"px";
+   }
+   return;
+  }
+  if(Math.hypot(x-drag.startX,y-drag.startY)>5)drag.moved=true;
   if(drag.moved){
-   // Windows stay in their grid slots while dragging; only a valid target is highlighted.
-   $("[data-window]").forEach(item=>item.classList.remove("drop-target"));
-   const target=document.elementFromPoint(x,y)?.closest("[data-window]");
-   if(target&&target.dataset.window!==drag.id&&!target.classList.contains("minimized"))target.classList.add("drop-target");
+   $$(".window.drop-target").forEach(item=>item.classList.remove("drop-target"));
+   const target=windowAtPoint(x,y,drag.id);
+   if(target)target.classList.add("drop-target");
   }
  });
 });
 document.addEventListener("pointerup",e=>{
  if(!drag)return;
  const current=drag;drag=null;
+ if(dragFrame){cancelAnimationFrame(dragFrame);dragFrame=0;}
+ dragPointer=null;
  let swapped=false,previousRects=null;
- if(current.kind==="move"&&current.moved){
-  const source=find(current.id),targetEl=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-window]");
-  if(source&&targetEl&&targetEl.dataset.window!==current.id){
+ if(current.kind==="move"&&Math.hypot(e.clientX-current.startX,e.clientY-current.startY)>5){
+  const source=find(current.id),targetEl=windowAtPoint(e.clientX,e.clientY,current.id);
+  if(source&&targetEl){
    const target=find(targetEl.dataset.window);
    const from=windows.indexOf(source),to=windows.indexOf(target);
-   if(from>=0&&to>=0){
-    // Swap positions only. Each window keeps its own size and maximize state.
-    $("[data-window]").forEach(x=>{x.style.transform="";});
-    previousRects=new Map($("[data-window]").map(x=>[x.dataset.window,x.getBoundingClientRect()]));
+   if(from>=0&&to>=0&&from!==to){
+    previousRects=new Map($$("[data-window]").map(element=>[element.dataset.window,element.getBoundingClientRect()]));
     [windows[from],windows[to]]=[windows[to],windows[from]];
     swapped=true;
    }
   }
  }
- $("[data-window]").forEach(x=>{x.classList.remove("dragging","drop-target");x.style.transform="";});
- saveLayout();drawWindows();
- if(swapped&&previousRects){
+ $$("[data-window]").forEach(element=>{element.classList.remove("dragging","drop-target");element.style.transform="";});
+ if(swapped){
+  saveLayout();drawWindows();
   requestAnimationFrame(()=>{
-   previousRects.forEach((before,id)=>{
-    const element=$('#windows [data-window="'+id+'"]');
-    if(!element)return;
-    const after=element.getBoundingClientRect();
-    const dx=before.left-after.left,dy=before.top-after.top;
+   previousRects?.forEach((before,id)=>{
+    const element=$('#windows [data-window="'+id+'"]');if(!element)return;
+    const after=element.getBoundingClientRect(),dx=before.left-after.left,dy=before.top-after.top;
     if(Math.abs(dx)+Math.abs(dy)<2)return;
-    element.animate(
-     [{transform:`translate(${dx}px,${dy}px)`},{transform:"translate(0,0)"}],
-     {duration:280,easing:"cubic-bezier(.2,.75,.25,1)"}
-    );
+    element.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"translate(0,0)"}],{duration:280,easing:"cubic-bezier(.2,.75,.25,1)"});
    });
   });
+ }else if(current.kind==="move"){
+  saveLayout();
  }
 });
-document.addEventListener("pointercancel",()=>{if(!drag)return;drag=null;$$("[data-window]").forEach(x=>{x.classList.remove("dragging","drop-target");x.style.transform="";});saveLayout();drawWindows()});
+document.addEventListener("pointercancel",()=>{
+ if(!drag)return;
+ drag=null;if(dragFrame){cancelAnimationFrame(dragFrame);dragFrame=0;}dragPointer=null;
+ $$("[data-window]").forEach(element=>{element.classList.remove("dragging","drop-target");element.style.transform="";});
+ saveLayout();
+});
 
 function addForm(kind){const schemas={
  transaction:["เพิ่มธุรกรรม",[["description","รายละเอียด","text"],["type","ประเภท","select:income,expense,transfer"],["amount","จำนวนเงิน","number"],["subcategoryId","หมวดหมู่ย่อย","subcategory"],["accountId","บัญชีที่ใช้ดำเนินธุรกรรม","account-select"],["fromAccountId","บัญชีต้นทาง","account-select-from"],["toAccountId","บัญชีปลายทาง","account-select-to"],["date","วันที่","date"],["time","เวลา","time"]]],
