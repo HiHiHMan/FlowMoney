@@ -1135,7 +1135,7 @@ function importTwoMonthDemoData(){
  },"เพิ่มข้อมูลตัวอย่างเรียบร้อยแล้ว");
 }
 function removeTwoMonthDemoData(){
- const demoPattern=/^demo-2026-\\d{3}$/;
+ const demoPattern=/^demo-2026-\d{3}$/;
  const demoCount=(db.transactions||[]).filter(item=>demoPattern.test(String(item.id||""))).length;
  if(!demoCount){toast("ไม่พบข้อมูลตัวอย่าง 2 เดือน");return}
  confirmAction("ลบข้อมูลตัวอย่าง 2 เดือน","ระบบจะลบเฉพาะธุรกรรมตัวอย่าง "+demoCount+" รายการ (รหัส demo-2026-...) ข้อมูลธุรกรรมอื่นจะไม่ถูกลบ",()=>{
