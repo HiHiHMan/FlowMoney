@@ -691,7 +691,7 @@ function syncDockActive(id){
   group.classList.toggle("has-active",active);
  });
 }
-function openWindow(id){let w=windows.find(x=>x.id===id);if(w){w.minimized=false;w.maximized=false;w.z=++z;active=id;syncDockActive(id);drawWindows();saveLayout();return}
+function openWindow(id){let w=windows.find(x=>x.id===id);if(w){if(active===id&&!w.minimized&&!w.maximized)return;w.minimized=false;w.maximized=false;w.z=++z;active=id;syncDockActive(id);drawWindows();saveLayout();return}
  const d=definitions[id];if(!d)return;const desk=$("#desktop"),n=windows.length;
  w={id,x:Math.max(14,Math.min(90,55+n*28)),y:Math.max(18,Math.min(85,50+n*24)),width:d[2],height:d[3],z:++z,minimized:false,maximized:false,restore:null};
  windows.push(w);active=id;syncDockActive(id);drawWindows();saveLayout();
