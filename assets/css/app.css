@@ -7051,3 +7051,14 @@ body[data-theme="light"] @media(max-width:760px){}
 @media(max-width:600px){
  #app .calendar-day-event{padding:0!important}
 }
+
+
+/* Keep each calendar appointment overflow menu at the far right of its row. */
+#app .calendar-day-event-menu{
+ margin-left:auto!important;
+ align-self:center!important;
+ flex:0 0 18px!important;
+}
+#app .calendar-day-event-head{
+ width:100%!important;
+}
