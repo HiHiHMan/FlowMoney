@@ -6983,3 +6983,31 @@ body[data-theme="light"] @media(max-width:760px){}
  #app .window-wide-row{grid-column:1!important;}
  #app .window-wide-row>.window.wide{width:100%!important;min-width:0!important;}
 }
+
+/* Restore the original two-column window controls: per-window side and bottom resizing. */
+@media(min-width:901px){
+ #app .window-column .window:not(.maximized){
+  box-sizing:border-box!important;
+  width:var(--window-width,100%)!important;
+  max-width:none!important;
+  justify-self:start!important;
+  position:relative!important;
+  left:var(--window-offset-x,0px)!important;
+ }
+}
+@media(max-width:900px){
+ #app .window-column .window:not(.maximized){
+  width:100%!important;
+  max-width:100%!important;
+  left:0!important;
+ }
+ #app .window-column .window:not(.maximized)>.resize-left,
+ #app .window-column .window:not(.maximized)>.resize-right{display:none!important}
+}
+#app .window:not(.maximized):not(.wide)>.resize-edge{
+ display:block!important;
+ pointer-events:auto!important;
+}
+#app .window.maximized>.resize-edge{display:none!important}
+#app .window.wide>.resize-left,
+#app .window.wide>.resize-right{display:none!important}
