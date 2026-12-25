@@ -7271,3 +7271,10 @@ body[data-theme="light"] @media(max-width:760px){}
   box-shadow:none!important;
  }
 }
+
+
+/* Do not reserve the mobile dock gutter while the dock is hidden. */
+@media(max-width:760px){
+ #app .dock:not(.is-open)~.desktop{margin-left:0!important}
+ #app .dock.is-open~.desktop{margin-left:58px!important}
+}
