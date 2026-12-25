@@ -6944,3 +6944,13 @@ body[data-theme="light"] @media(max-width:760px){}
   margin-left:0!important;
  }
 }
+
+
+/* Keep a fixed content gutter for the collapsed dock; expansion floats over content. */
+@media(min-width:761px){
+ #app .desktop{margin-left:64px!important}
+ #app .dock:hover~.desktop{margin-left:64px!important}
+}
+@media(max-width:760px){
+ #app .desktop{margin-left:58px!important}
+}
