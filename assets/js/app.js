@@ -1424,14 +1424,24 @@ document.addEventListener("pointermove",e=>{
   if(drag.kind==="resize"){
    const workspace=$("#desktop-welcome"),w=find(drag.id);
    if(drag.edge==="bottom"){
+    // The window stays in normal grid flow, so the next window is pushed down.
     const h=Math.max(240,Math.min(1200,drag.startHeight+y-drag.startY));
     el.style.height=h+"px";if(w)w.height=h;
    }else{
-    const delta=x-drag.startX;
-    const width=Math.max(310,Math.min(Math.max(310,workspace.clientWidth-24),drag.startWidth+(drag.edge==="right"?delta:-delta)));
-    const offset=drag.edge==="left"?drag.startOffset+delta:drag.startOffset;
+    const parent=el.parentElement;
+    const parentWidth=Math.max(310,parent?.clientWidth||workspace.clientWidth);
+    const minWidth=Math.min(310,parentWidth);
+    let width,offset;
+    if(drag.edge==="left"){
+     const fixedRight=drag.startOffset+drag.startWidth;
+     offset=Math.max(0,Math.min(fixedRight-minWidth,drag.startOffset+(x-drag.startX)));
+     width=fixedRight-offset;
+    }else{
+     offset=Math.max(0,Math.min(parentWidth-minWidth,drag.startOffset));
+     width=Math.max(minWidth,Math.min(parentWidth-offset,drag.startWidth+(x-drag.startX)));
+    }
+    // Keep the complete window inside its own column/row; never overlap its neighbor.
     if(w){w.resizedWidth=width;w.offsetX=offset;}
-    // Width is controlled by the CSS custom property in the two-column layout.
     el.style.setProperty("--window-width",width+"px");
     el.style.setProperty("--window-offset-x",offset+"px");
    }
@@ -1480,7 +1490,7 @@ document.addEventListener("pointerup",e=>{
     element.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"translate(0,0)"}],{duration:280,easing:"cubic-bezier(.2,.75,.25,1)"});
    });
   });
- }else if(current.kind==="move"){
+ }else if(current.kind==="move"||current.kind==="resize"){
   saveLayout();
  }
 });
