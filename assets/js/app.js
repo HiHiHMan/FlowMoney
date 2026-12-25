@@ -1464,9 +1464,10 @@ document.addEventListener("pointerup",e=>{
     previousRects=new Map($$("[data-window]").map(element=>[element.dataset.window,element.getBoundingClientRect()]));
     // Swap layout slots and dimensions together so each destination inherits
     // the other window's width, height, and horizontal offset.
-    const geometryA={height:source.height,resizedWidth:source.resizedWidth,offsetX:source.offsetX};
-    const geometryB={height:target.height,resizedWidth:target.resizedWidth,offsetX:target.offsetX};
+    const geometryA={height:source.height,resizedWidth:source.resizedWidth,offsetX:source.offsetX,maximized:source.maximized};
+    const geometryB={height:target.height,resizedWidth:target.resizedWidth,offsetX:target.offsetX,maximized:target.maximized};
     [windows[from],windows[to]]=[windows[to],windows[from]];
+    // A maximized window transfers its full-screen state to the window it swaps with.
     Object.assign(source,geometryB);
     Object.assign(target,geometryA);
     swapped=true;
