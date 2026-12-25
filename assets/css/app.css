@@ -7008,9 +7008,7 @@ body[data-theme="light"] @media(max-width:760px){}
   min-width:310px!important;
   max-width:100%!important;
  }
- #app .window-wide-row{
-  min-width:0!important;
-  overflow:visible!important;
+
  }
  #app .window-wide-row>.window.wide{
   box-sizing:border-box!important;
