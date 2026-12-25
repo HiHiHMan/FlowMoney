@@ -5976,7 +5976,7 @@ body[data-theme="light"] @media(max-width:760px){}
 #app .calendar-event-actions{display:flex;gap:5px}
 #app .calendar-event-actions .btn{padding:6px 8px;font-size:10px}
 #app .calendar-event-actions .calendar-delete{color:#fb5362;border-color:#fb5362}
-#app .calendar-dialog-backdrop{position:fixed;inset:0;z-index:1200;display:flex;justify-content:flex-end;background:rgba(0,0,0,.48);backdrop-filter:blur(3px)}
+#app .window[data-window="calendar"]{position:relative}#app .window[data-window="calendar"]>.calendar-dialog-backdrop{position:absolute;inset:0;z-index:1200;display:flex;justify-content:flex-end;background:rgba(0,0,0,.48);backdrop-filter:blur(3px)}
 #app .calendar-form{display:flex;flex-direction:column;gap:15px;width:min(440px,100%);height:100%;max-height:100dvh;overflow-y:auto;box-sizing:border-box;padding:22px;border:0;border-left:1px solid var(--line);background:linear-gradient(155deg,#102331 0%,#08131d 100%);box-shadow:-18px 0 48px rgba(0,0,0,.3);animation:calendar-side-in .2s ease-out}
 #app .calendar-form-title{position:sticky;top:-22px;z-index:1;margin:-22px -22px 4px;padding:19px 22px;background:rgba(8,19,29,.96);border-bottom:1px solid var(--line)}
 #app .calendar-form-title strong{font-size:16px}
