@@ -509,14 +509,23 @@ let languageContentObserver=null;
 function observeLanguageContent(){
  if(languageContentObserver||!document.body)return;
  languageContentObserver=new MutationObserver(records=>{
-  const added=new Set();
-  records.forEach(record=>record.addedNodes.forEach(node=>{
-   const target=node.nodeType===1?node:node.parentElement;
-   if(target&&target!==document.body&&target!==document.documentElement)added.add(target);
-  }));
-  added.forEach(node=>applyLanguage(node));
+  const targets=new Set();
+  records.forEach(record=>{
+   if(record.type==="childList")record.addedNodes.forEach(node=>{
+    const target=node.nodeType===1?node:node.parentElement;
+    if(target&&target!==document.body&&target!==document.documentElement)targets.add(target);
+   });
+   else{
+    const target=record.target.nodeType===1?record.target:record.target.parentElement;
+    if(target&&target!==document.body&&target!==document.documentElement)targets.add(target);
+   }
+  });
+  targets.forEach(node=>applyLanguage(node));
  });
- languageContentObserver.observe(document.body,{childList:true,subtree:true});
+ languageContentObserver.observe(document.body,{
+  childList:true,subtree:true,characterData:true,attributes:true,
+  attributeFilter:["placeholder","title","aria-label","alt"]
+ });
 }
 
 const money=n=>"฿ "+new Intl.NumberFormat(dateLocale(),{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n)||0);
