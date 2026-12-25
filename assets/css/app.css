@@ -6994,8 +6994,7 @@ body[data-theme="light"] @media(max-width:760px){}
 
 
 
-/* Prevent resized windows from escaping their own grid track. Grid rows grow with
-   each window's explicit height, keeping following windows below instead of overlapping. */
+/* Keep each window inside its shared column track. */
 @media(min-width:901px){
  #app .window-column{
   min-width:0!important;
@@ -7004,13 +7003,6 @@ body[data-theme="light"] @media(max-width:760px){}
   align-content:start!important;
  }
  #app .window-column>.window{
-  box-sizing:border-box!important;
-  min-width:310px!important;
-  max-width:100%!important;
- }
-
- }
- #app .window-wide-row>.window.wide{
   box-sizing:border-box!important;
   min-width:310px!important;
   max-width:100%!important;
