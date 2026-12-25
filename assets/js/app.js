@@ -1411,11 +1411,10 @@ document.addEventListener("pointermove",e=>{
   const dx=x-drag.startX,dy=y-drag.startY;
   if(Math.hypot(dx,dy)>5)drag.moved=true;
   if(drag.moved){
-   el.classList.add("dragging");
-   el.style.transform="translate("+dx+"px,"+dy+"px)";
+   // Windows stay in their grid slots while dragging; only a valid target is highlighted.
    $("[data-window]").forEach(item=>item.classList.remove("drop-target"));
    const target=document.elementFromPoint(x,y)?.closest("[data-window]");
-   if(target&&target.dataset.window!==drag.id)target.classList.add("drop-target");
+   if(target&&target.dataset.window!==drag.id&&!target.classList.contains("minimized"))target.classList.add("drop-target");
   }
  });
 });
