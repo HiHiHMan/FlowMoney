@@ -7008,3 +7008,6 @@ body[data-theme="light"] @media(max-width:760px){}
   max-width:100%!important;
  }
 }
+
+/* Calendar side panel: avoid a costly backdrop blur while the appointment form is open. */
+#app .window[data-window="calendar"]>.calendar-dialog-backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
