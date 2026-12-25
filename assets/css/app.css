@@ -7278,3 +7278,31 @@ body[data-theme="light"] @media(max-width:760px){}
  #app .dock:not(.is-open)~.desktop{margin-left:0!important}
  #app .dock.is-open~.desktop{margin-left:58px!important}
 }
+
+
+/* FlowMoney mobile date picker adapted from ProjectTest UIForU Date Picker. */
+@media(max-width:760px){
+ #app .calendar-date-picker{position:relative;flex:1;min-width:0;z-index:30}
+ #app .calendar-date-picker>.picker-trigger{width:100%;min-height:38px;padding:7px 9px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:9px;background:var(--surface-soft,#101a2a);color:var(--text);font:inherit;font-size:11px;font-weight:700;text-align:center}
+ #app .calendar-date-picker>.picker-trigger[aria-expanded="true"]{border-color:var(--accent);background:var(--surface-soft,#101a2a)}
+ #app .calendar-date-picker>.picker-trigger svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+ #app .calendar-picker-popover{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:300;width:min(286px,calc(100vw - 38px));padding:11px;border:1px solid var(--line);border-radius:13px;background:var(--panel,#101a27);color:var(--text);box-shadow:0 14px 34px #0008;animation:calendar-picker-in .16s ease-out}
+ #app .calendar-picker-popover[hidden]{display:none}
+ #app .calendar-picker-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 1px 10px}
+ #app .calendar-picker-head strong{font-size:12px;font-weight:750}
+ #app .calendar-picker-head button{width:29px;height:29px;border:0;border-radius:7px;background:var(--surface-soft,#182536);color:var(--text);font-size:19px;line-height:1}
+ #app .calendar-picker-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+ #app .calendar-picker-weekdays span{display:grid;place-items:center;height:25px;color:var(--muted);font-size:9px;font-weight:750}
+ #app .calendar-picker-days .calendar-picker-empty{height:34px}
+ #app .calendar-picker-days button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:34px;min-width:0;padding:2px;border:0;border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:11px}
+ #app .calendar-picker-days button.is-today{color:var(--accent);font-weight:850}
+ #app .calendar-picker-days button.is-selected{background:var(--accent);color:#fff;font-weight:800}
+ #app .calendar-picker-days button:hover{background:var(--surface-soft,#243348)}
+ #app .calendar-picker-days button.is-selected:hover{background:var(--accent)}
+ #app .calendar-picker-days button i{width:4px;height:4px;border-radius:50%;background:#38bdf8;box-shadow:0 0 0 1px #38bdf844}
+ #app .calendar-picker-days button.is-selected i{background:#fff;box-shadow:none}
+ #app .calendar-picker-today{display:block;width:100%;margin-top:9px;padding:7px 9px;border:0;border-radius:8px;background:var(--surface-soft,#182536);color:var(--text);font:inherit;font-size:10px;font-weight:750}
+ #app .calendar-picker-legend{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;color:var(--muted);font-size:9px}
+ #app .calendar-picker-legend i{width:5px;height:5px;border-radius:50%;background:#38bdf8}
+}
+@keyframes calendar-picker-in{from{opacity:0;translate:0 -5px}to{opacity:1;translate:0 0}}
