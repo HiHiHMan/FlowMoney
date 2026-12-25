@@ -1426,21 +1426,38 @@ document.addEventListener("pointermove",e=>{
 document.addEventListener("pointerup",e=>{
  if(!drag)return;
  const current=drag;drag=null;
+ let swapped=false,previousRects=null;
  if(current.kind==="move"&&current.moved){
   const source=find(current.id),targetEl=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-window]");
   if(source&&targetEl&&targetEl.dataset.window!==current.id){
    const target=find(targetEl.dataset.window);
    const from=windows.indexOf(source),to=windows.indexOf(target);
    if(from>=0&&to>=0){
-    // Swap both grid positions and window sizes: the maximized state moves
-    // to the window that occupied the dragged window's original position.
-    [source.maximized,target.maximized]=[target.maximized,source.maximized];
+    // Swap positions only. Each window keeps its own size and maximize state.
+    $("[data-window]").forEach(x=>{x.style.transform="";});
+    previousRects=new Map($("[data-window]").map(x=>[x.dataset.window,x.getBoundingClientRect()]));
     [windows[from],windows[to]]=[windows[to],windows[from]];
+    swapped=true;
    }
   }
  }
- $$("[data-window]").forEach(x=>{x.classList.remove("dragging","drop-target");x.style.transform="";});
+ $("[data-window]").forEach(x=>{x.classList.remove("dragging","drop-target");x.style.transform="";});
  saveLayout();drawWindows();
+ if(swapped&&previousRects){
+  requestAnimationFrame(()=>{
+   previousRects.forEach((before,id)=>{
+    const element=$('#windows [data-window="'+id+'"]');
+    if(!element)return;
+    const after=element.getBoundingClientRect();
+    const dx=before.left-after.left,dy=before.top-after.top;
+    if(Math.abs(dx)+Math.abs(dy)<2)return;
+    element.animate(
+     [{transform:`translate(${dx}px,${dy}px)`},{transform:"translate(0,0)"}],
+     {duration:280,easing:"cubic-bezier(.2,.75,.25,1)"}
+    );
+   });
+  });
+ }
 });
 document.addEventListener("pointercancel",()=>{if(!drag)return;drag=null;$$("[data-window]").forEach(x=>{x.classList.remove("dragging","drop-target");x.style.transform="";});saveLayout();drawWindows()});
 
