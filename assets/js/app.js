@@ -691,9 +691,10 @@ function syncDockActive(id){
   group.classList.toggle("has-active",active);
  });
 }
-function openWindow(id){let w=windows.find(x=>x.id===id);if(w){if(active===id&&!w.minimized&&!w.maximized)return;w.minimized=false;w.maximized=false;w.z=++z;active=id;syncDockActive(id);drawWindows();saveLayout();return}
- const d=definitions[id];if(!d)return;const desk=$("#desktop"),n=windows.length;
- w={id,x:Math.max(14,Math.min(90,55+n*28)),y:Math.max(18,Math.min(85,50+n*24)),width:d[2],height:d[3],z:++z,minimized:false,maximized:false,restore:null};
+function openWindow(id){let w=windows.find(x=>x.id===id);if(w){if(active===id&&!w.minimized&&!w.maximized)return;windows.forEach(item=>{item.maximized=false;});w.minimized=false;w.maximized=false;w.z=++z;active=id;syncDockActive(id);drawWindows();saveLayout();return}
+ const d=definitions[id];if(!d)return;const n=windows.length;
+ windows.forEach(item=>{item.maximized=false;});
+ w={id,x:Math.max(14,Math.min(90,55+n*28)),y:Math.max(18,Math.min(85,50+n*24)),width:d[2],height:d[3],resizedWidth:0,offsetX:0,z:++z,minimized:false,maximized:false,restore:null};
  windows.push(w);active=id;syncDockActive(id);drawWindows();saveLayout();
 }
 function drawWindows(){
@@ -701,7 +702,7 @@ function drawWindows(){
  const host=$("#windows");
  const desk=$("#desktop-welcome");
  if(desk){if(Number.isFinite(columnWidths[0])&&Number.isFinite(columnWidths[1])){const available=Math.max(620,desk.clientWidth-60);const left=Math.max(310,Math.min(available-310,columnWidths[0]));columnWidths=[left,available-left];desk.style.gridTemplateColumns=`${columnWidths[0]}px ${columnWidths[1]}px`;}else if(Number.isFinite(columnWidths[0]))desk.style.gridTemplateColumns=`${columnWidths[0]}px minmax(310px,1fr)`;else if(Number.isFinite(columnWidths[1]))desk.style.gridTemplateColumns=`minmax(310px,1fr) ${columnWidths[1]}px`;}
- const renderWindow=(w,i)=>{const d=definitions[w.id];return `<section class="window ${w.id===active?"active":""} ${w.maximized?"maximized":""} ${w.id==="accounts"?"wide":""} ${w.minimized?"minimized":""}" data-window="${w.id}" data-column="${i%2}" style="${w.height? "height:"+w.height+"px;":""}">
+ const renderWindow=(w,i)=>{const d=definitions[w.id];return `<section class="window ${w.id===active?"active":""} ${w.maximized?"maximized":""} ${w.id==="accounts"?"wide":""} ${w.minimized?"minimized":""}" data-window="${w.id}" data-column="${i%2}" style="${w.height? "height:"+w.height+"px;":""}${w.resizedWidth? "--window-width:"+w.resizedWidth+"px;":""}${w.offsetX? "--window-offset-x:"+w.offsetX+"px;":""}">
  <header class="window-head" data-drag="${w.id}"><span class="window-icon">${semanticIcon(d[0])}</span><span class="window-title">${d[1]}</span><div class="window-controls"><button data-min="${w.id}" title="ย่อ">—</button><button data-max="${w.id}" title="ขยายเต็มพื้นที่">□</button><button class="close" data-close="${w.id}" title="ปิด">×</button></div></header><div class="window-body">${content(w.id)}</div><div class="resize-edge resize-left" data-resize="${w.id}" data-edge="left" title="ลากขอบซ้ายเพื่อปรับความกว้าง"></div><div class="resize-edge resize-right" data-resize="${w.id}" data-edge="right" title="ลากขอบขวาเพื่อปรับความกว้าง"></div><div class="resize-edge resize-bottom" data-resize="${w.id}" data-edge="bottom" title="ลากขอบล่างเพื่อปรับความสูง"></div></section>`};
  const maximized=windows.filter(w=>w.maximized&&!w.minimized);
  const wide=windows.filter(w=>w.id==="accounts"&&!w.maximized&&!w.minimized);
@@ -1347,12 +1348,7 @@ function bindWindows(scope=null){
   try{handle.setPointerCapture(e.pointerId)}catch{}
   const rect=host.querySelector(`[data-window="${w.id}"]`).getBoundingClientRect();
   const workspace=$("#desktop-welcome");
-  const column=Number(handle.closest("[data-window]")?.dataset.column||0);
-  const tracks=getComputedStyle(workspace).gridTemplateColumns.split(" ").map(parseFloat);
-  const available=Math.max(620,workspace.clientWidth-60);
-  const startLeft=Number.isFinite(tracks[0])?tracks[0]:available/2;
-  const startRight=Number.isFinite(tracks[1])?tracks[1]:available-startLeft;
-  drag={kind:"resize",id:w.id,edge:handle.dataset.edge||"bottom",startX:e.clientX,startY:e.clientY,startHeight:rect.height,column,startLeft,startRight,available};
+  drag={kind:"resize",id:w.id,edge:handle.dataset.edge||"bottom",startX:e.clientX,startY:e.clientY,startHeight:rect.height,startWidth:rect.width,startOffset:Number(w.offsetX)||0};
  }));
  $$("[data-min]",host).forEach(b=>b.onclick=()=>{const w=find(b.dataset.min);if(!w)return;w.minimized=true;if(active===w.id){const next=windows.find(x=>!x.minimized);active=next?.id||null;}saveLayout();drawWindows()});
  // Handle window controls in capture phase so nested window interactions cannot swallow clicks.
@@ -1362,7 +1358,7 @@ function bindWindows(scope=null){
   const close=e.target.closest("[data-close]");
   if(!maximize&&!close)return;
   e.preventDefault();e.stopPropagation();
-  if(maximize){const w=find(maximize.dataset.max);if(!w)return;w.maximized=!w.maximized;if(w.maximized){w.minimized=false;active=w.id;w.z=++z;}}
+  if(maximize){const w=find(maximize.dataset.max);if(!w)return;const shouldMaximize=!w.maximized;windows.forEach(item=>{item.maximized=false;});w.maximized=shouldMaximize;if(w.maximized){w.minimized=false;active=w.id;w.z=++z;}}
   else if(close){windows=windows.filter(w=>w.id!==close.dataset.close);active=windows.filter(w=>!w.minimized).at(-1)?.id||null;}
   saveLayout();drawWindows();
  };
@@ -1411,7 +1407,7 @@ document.addEventListener("pointermove",e=>{
   if(!drag||!dragPointer)return;
   const point=dragPointer;dragPointer=null;const x=point.x,y=point.y;
   const el=$(`[data-window="${drag.id}"]`);if(!el)return;
-  if(drag.kind==="resize"){const workspace=$("#desktop-welcome");const w=find(drag.id);if(drag.edge==="bottom"){const h=Math.max(240,Math.min(1200,drag.startHeight+y-drag.startY));el.style.height=h+"px";if(w)w.height=h;}else{const edgeDirection=drag.edge==="right"?1:-1;const columnDirection=drag.column===0?1:-1;const delta=columnDirection*edgeDirection*(x-drag.startX);const left=Math.max(310,Math.min(drag.available-310,drag.startLeft+delta));const right=drag.available-left;columnWidths=[left,right];workspace.style.gridTemplateColumns=`${left}px ${right}px`;}return}
+  if(drag.kind==="resize"){const workspace=$("#desktop-welcome");const w=find(drag.id);if(drag.edge==="bottom"){const h=Math.max(240,Math.min(1200,drag.startHeight+y-drag.startY));el.style.height=h+"px";if(w)w.height=h;}else{const delta=x-drag.startX;const width=Math.max(310,Math.min(Math.max(310,workspace.clientWidth-24),drag.startWidth+(drag.edge==="right"?delta:-delta)));const offset=drag.edge==="left"?drag.startOffset+delta:drag.startOffset;if(w){w.resizedWidth=width;w.offsetX=offset;}el.style.width=width+"px";el.style.left=offset+"px";}return}
   const dx=x-drag.startX,dy=y-drag.startY;
   if(Math.hypot(dx,dy)>5)drag.moved=true;
   if(drag.moved){
@@ -2165,7 +2161,7 @@ function firebaseAuthError(error){
 
 function saveLayout(){
  const layout={
-  windows:windows.map(w=>({id:w.id,x:w.x,y:w.y,width:w.width,height:w.height,maximized:!!w.maximized})),
+  windows:windows.map(w=>({id:w.id,x:w.x,y:w.y,width:w.width,height:w.height,resizedWidth:w.resizedWidth||0,offsetX:w.offsetX||0,maximized:!!w.maximized})),
   columnWidths:columnWidths.map(value=>Number.isFinite(value)?value:null)
  };
  try{localStorage.setItem("flowmoney.layout",JSON.stringify(layout));}catch(error){console.error("Window layout cache failed:",error);}
@@ -2176,7 +2172,7 @@ function restoreLocalCache(){
  try{
   const layout=JSON.parse(localStorage.getItem("flowmoney.layout")||"null");
   if(layout&&Array.isArray(layout.windows)){
-   windows=layout.windows.filter(w=>w&&definitions[w.id]).map(w=>({id:w.id,x:Number(w.x)||0,y:Number(w.y)||0,width:Number(w.width)||definitions[w.id][2],height:Number(w.height)||definitions[w.id][3],z:++z,minimized:false,maximized:!!w.maximized,restore:null}));
+   windows=layout.windows.filter(w=>w&&definitions[w.id]).map(w=>({id:w.id,x:Number(w.x)||0,y:Number(w.y)||0,width:Number(w.width)||definitions[w.id][2],height:Number(w.height)||definitions[w.id][3],resizedWidth:Number(w.resizedWidth)||0,offsetX:Number(w.offsetX)||0,z:++z,minimized:false,maximized:!!w.maximized,restore:null}));
    active=null;
    columnWidths=Array.isArray(layout.columnWidths)&&layout.columnWidths.length===2
     ?layout.columnWidths.map(value=>value!==null&&Number.isFinite(Number(value))?Number(value):null)
