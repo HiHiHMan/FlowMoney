@@ -7486,3 +7486,62 @@ button,input,select,textarea{
     transition-duration:.01ms!important;
   }
 }
+
+
+/* Preserve the existing light theme while sharing the new semantic tokens. */
+body[data-theme="light"] .topbar,
+body[data-theme="light"] .dock,
+body[data-theme="light"] .taskbar{
+  background:#f8fbfa;
+  border-color:var(--fm-border);
+}
+body[data-theme="light"] .desktop{
+  background:
+    radial-gradient(ellipse at 72% 12%,rgba(37,141,120,.08),transparent 42%),
+    linear-gradient(135deg,#f1f5f5 0%,#eaf1ef 58%,#f6f8f7 100%);
+}
+body[data-theme="light"] .window{
+  background:rgba(255,255,255,.98);
+  border-color:var(--fm-border-strong);
+  color:var(--fm-text);
+}
+body[data-theme="light"] .window-head{
+  background:var(--fm-surface-raised);
+  border-bottom-color:var(--fm-border);
+}
+body[data-theme="light"] .metric,
+body[data-theme="light"] .priority-row,
+body[data-theme="light"] .dialog,
+body[data-theme="light"] .task-window{
+  background:var(--fm-surface);
+  border-color:var(--fm-border);
+}
+body[data-theme="light"] .btn{
+  background:var(--fm-surface-raised);
+  border-color:var(--fm-border);
+  color:var(--fm-text);
+}
+body[data-theme="light"] .btn.primary{
+  background:var(--fm-accent);
+  border-color:var(--fm-accent);
+  color:var(--fm-accent-contrast);
+}
+body[data-theme="light"] .toolbar input,
+body[data-theme="light"] .toolbar select,
+body[data-theme="light"] .field input,
+body[data-theme="light"] .field select,
+body[data-theme="light"] .chat-input input,
+body[data-theme="light"] .receipt-fields input{
+  background:#fff;
+  border-color:var(--fm-border);
+  color:var(--fm-text);
+}
+body[data-theme="light"] .table-wrap th{
+  color:var(--fm-text-secondary);
+  background:#edf3f1!important;
+}
+body[data-theme="light"] .toast{
+  background:var(--fm-surface);
+  border-color:var(--fm-border-strong);
+  color:var(--fm-text);
+}
