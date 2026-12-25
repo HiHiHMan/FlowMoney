@@ -6922,3 +6922,10 @@ body[data-theme="light"] @media(max-width:760px){}
 .finance-hub-links .btn{min-height:42px;text-align:left;justify-content:flex-start}
 .finance-hub .financial-overview-panel{margin:0}
 @media(max-width:640px){.finance-hub-links{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-hub-links .btn{font-size:12px;padding:9px 10px}}
+
+
+/* Performance: workspace windows use opaque surfaces; avoid per-window backdrop blur during scroll and repaint. */
+#app .window{
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+}
