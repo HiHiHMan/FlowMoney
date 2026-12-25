@@ -716,7 +716,7 @@ function drawWindows(){
  $("#taskbar-windows").innerHTML=windows.map(w=>`<button class="task-window ${w.id===active&&!w.minimized?"active":""}" data-restore="${w.id}">${definitions[w.id][1]}</button>`).join("")+(windows.length?`<button class="taskbar-close-all" type="button" data-close-all title="ปิดหน้าต่างทั้งหมด" aria-label="ปิดหน้าต่างทั้งหมด"><span></span></button>`:"");
  lastWindowStructure=structure;
  bindWindows();
- applyLanguage(document);updateClockLanguage();
+ applyLanguage(host);applyLanguage($("#taskbar-windows"));updateClockLanguage();
 }
 function refreshDataWindows(keys){
  const targets=new Set();
