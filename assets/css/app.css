@@ -7256,3 +7256,18 @@ body[data-theme="light"] @media(max-width:760px){}
   line-height:18px!important;
  }
 }
+
+
+/* Mobile calendar day tile: no border or outline. */
+@media(max-width:760px){
+ #app .calendar-mobile-day-view>.calendar-day{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+ }
+ #app .calendar-mobile-day-view>.calendar-day::before,
+ #app .calendar-mobile-day-view>.calendar-day::after{
+  border:0!important;
+  box-shadow:none!important;
+ }
+}
