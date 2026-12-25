@@ -7011,3 +7011,43 @@ body[data-theme="light"] @media(max-width:760px){}
 
 /* Calendar side panel: avoid a costly backdrop blur while the appointment form is open. */
 #app .window[data-window="calendar"]>.calendar-dialog-backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
+
+/* Calendar day events: minimal text rows, color carried by the checkbox and labels. */
+#app .calendar-day-event{
+ display:flex!important;
+ flex-direction:row!important;
+ align-items:center!important;
+ gap:5px!important;
+ width:100%!important;
+ min-width:0!important;
+ padding:3px 0!important;
+ border:0!important;
+ border-left:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ text-align:left!important;
+}
+#app .calendar-day-event-check{
+ border:2px solid var(--event-color,#38bdf8)!important;
+ background:transparent!important;
+ color:transparent!important;
+ box-shadow:none!important;
+}
+#app .calendar-day-event-check:hover{
+ border-color:var(--event-color,#38bdf8)!important;
+ box-shadow:0 0 0 2px color-mix(in srgb,var(--event-color,#38bdf8) 22%,transparent)!important;
+}
+#app .calendar-day-event-check[aria-checked="true"]{
+ border-color:var(--event-color,#38bdf8)!important;
+ background:var(--event-color,#38bdf8)!important;
+ color:#101722!important;
+ box-shadow:none!important;
+}
+#app .calendar-day-event-number{color:var(--event-color,#38bdf8)!important}
+#app .calendar-day-event small{color:var(--event-color,#38bdf8)!important}
+#app .calendar-day-event b{color:var(--text)!important}
+#app .calendar-day-event.is-cancelled{opacity:.48}
+@media(max-width:600px){
+ #app .calendar-day-event{padding:0!important}
+}
