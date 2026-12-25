@@ -6929,3 +6929,18 @@ body[data-theme="light"] @media(max-width:760px){}
  -webkit-backdrop-filter:none!important;
  backdrop-filter:none!important;
 }
+
+
+/* Floating dock: overlay the workspace without reserving or shifting content width. */
+#app .dock{
+ position:absolute!important;
+ z-index:2200!important;
+}
+#app .desktop{
+ margin-left:0!important;
+}
+@media(min-width:761px){
+ #app .dock:hover~.desktop{
+  margin-left:0!important;
+ }
+}
