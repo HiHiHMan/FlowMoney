@@ -1457,7 +1457,7 @@ document.addEventListener("pointerup",e=>{
    const target=find(targetEl.dataset.window);
    const from=windows.indexOf(source),to=windows.indexOf(target);
    if(from>=0&&to>=0&&from!==to){
-    previousRects=new Map($("[data-window]").map(element=>[element.dataset.window,element.getBoundingClientRect()]));
+    previousRects=new Map($$("[data-window]").map(element=>[element.dataset.window,element.getBoundingClientRect()]));
     // Swap layout slots and dimensions together so each destination inherits
     // the other window's width, height, and horizontal offset.
     const geometryA={height:source.height,resizedWidth:source.resizedWidth,offsetX:source.offsetX};
