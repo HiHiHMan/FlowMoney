@@ -7004,10 +7004,16 @@ body[data-theme="light"] @media(max-width:760px){}
  #app .window-column .window:not(.maximized)>.resize-left,
  #app .window-column .window:not(.maximized)>.resize-right{display:none!important}
 }
-#app .window:not(.maximized):not(.wide)>.resize-edge{
+#app .window:not(.maximized)>.resize-edge{
  display:block!important;
  pointer-events:auto!important;
 }
 #app .window.maximized>.resize-edge{display:none!important}
-#app .window.wide>.resize-left,
-#app .window.wide>.resize-right{display:none!important}
+@media(min-width:901px){
+ #app .window-wide-row>.window.wide{
+  width:var(--window-width,100%)!important;
+  max-width:none!important;
+  justify-self:start!important;
+  left:var(--window-offset-x,0px)!important;
+ }
+}
