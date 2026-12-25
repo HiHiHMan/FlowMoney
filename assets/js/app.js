@@ -701,18 +701,19 @@ function drawWindows(){
  const host=$("#windows");
  const desk=$("#desktop-welcome");
  if(desk){if(Number.isFinite(columnWidths[0])&&Number.isFinite(columnWidths[1])){const available=Math.max(620,desk.clientWidth-60);const left=Math.max(310,Math.min(available-310,columnWidths[0]));columnWidths=[left,available-left];desk.style.gridTemplateColumns=`${columnWidths[0]}px ${columnWidths[1]}px`;}else if(Number.isFinite(columnWidths[0]))desk.style.gridTemplateColumns=`${columnWidths[0]}px minmax(310px,1fr)`;else if(Number.isFinite(columnWidths[1]))desk.style.gridTemplateColumns=`minmax(310px,1fr) ${columnWidths[1]}px`;}
- const renderWindow=(w,i)=>{const d=definitions[w.id];return `<section class="window ${w.id===active?"active":""} ${w.maximized?"maximized":""} ${w.minimized?"minimized":""}" data-window="${w.id}" data-column="${i%2}" style="${w.height? "height:"+w.height+"px;":""}">
+ const renderWindow=(w,i)=>{const d=definitions[w.id];return `<section class="window ${w.id===active?"active":""} ${w.maximized?"maximized":""} ${w.id==="accounts"?"wide":""} ${w.minimized?"minimized":""}" data-window="${w.id}" data-column="${i%2}" style="${w.height? "height:"+w.height+"px;":""}">
  <header class="window-head" data-drag="${w.id}"><span class="window-icon">${semanticIcon(d[0])}</span><span class="window-title">${d[1]}</span><div class="window-controls"><button data-min="${w.id}" title="ย่อ">—</button><button data-max="${w.id}" title="ขยายเต็มพื้นที่">□</button><button class="close" data-close="${w.id}" title="ปิด">×</button></div></header><div class="window-body">${content(w.id)}</div><div class="resize-edge resize-left" data-resize="${w.id}" data-edge="left" title="ลากขอบซ้ายเพื่อปรับความกว้าง"></div><div class="resize-edge resize-right" data-resize="${w.id}" data-edge="right" title="ลากขอบขวาเพื่อปรับความกว้าง"></div><div class="resize-edge resize-bottom" data-resize="${w.id}" data-edge="bottom" title="ลากขอบล่างเพื่อปรับความสูง"></div></section>`};
- const maximized=windows.filter(w=>(w.maximized||w.id==="accounts")&&!w.minimized);
- const maximizedIds=new Set(maximized.map(w=>w.id));
- const visible=windows.filter(w=>!maximizedIds.has(w.id));
- const structure=windows.map(w=>w.id+":"+(w.maximized||w.id==="accounts"?"max":"normal")+(w.id==="accounts"&&w.minimized?":min":"")).join("|");
+ const maximized=windows.filter(w=>w.maximized&&!w.minimized);
+ const wide=windows.filter(w=>w.id==="accounts"&&!w.maximized&&!w.minimized);
+ const excludedIds=new Set([...maximized,...wide].map(w=>w.id));
+ const visible=windows.filter(w=>!excludedIds.has(w.id));
+ const structure=windows.map(w=>w.id+":"+(w.maximized?"max":w.id==="accounts"?"wide":"normal")).join("|");
  if(structure===lastWindowStructure){
-  windows.forEach((w,i)=>{const element=host.querySelector('[data-window="'+w.id+'"]');if(!element)return;element.classList.toggle("active",w.id===active);element.classList.toggle("maximized",w.maximized||w.id==="accounts");element.classList.toggle("minimized",!!w.minimized);element.dataset.column=String(i%2);});
+  windows.forEach((w,i)=>{const element=host.querySelector('[data-window="'+w.id+'"]');if(!element)return;element.classList.toggle("active",w.id===active);element.classList.toggle("maximized",!!w.maximized);element.classList.toggle("wide",w.id==="accounts");element.classList.toggle("minimized",!!w.minimized);element.dataset.column=String(i%2);});
   $("#taskbar-windows").innerHTML=windows.map(w=>'<button class="task-window '+(w.id===active&&!w.minimized?"active":"")+'" data-restore="'+w.id+'">'+definitions[w.id][1]+'</button>').join("")+(windows.length?'<button class="taskbar-close-all" type="button" data-close-all title="ปิดหน้าต่างทั้งหมด" aria-label="ปิดหน้าต่างทั้งหมด"><span></span></button>':"");
   applyLanguage($("#taskbar-windows"));updateClockLanguage();return;
  }
- host.innerHTML=[...maximized.map(w=>`<div class="window-maximized-row">${renderWindow(w.id==="accounts"?{...w,maximized:true}:w,windows.indexOf(w))}</div>`),...[0,1].map(column=>`<div class="window-column" data-window-column="${column}">${visible.map((w)=>({w,i:windows.indexOf(w)})).filter(item=>item.i%2===column).map(({w,i})=>renderWindow(w,i)).join("")}</div>`) ].join("");
+ host.innerHTML=[...maximized.map(w=>`<div class="window-maximized-row">${renderWindow(w,windows.indexOf(w))}</div>`),...wide.map(w=>`<div class="window-wide-row">${renderWindow(w,windows.indexOf(w))}</div>`),...[0,1].map(column=>`<div class="window-column" data-window-column="${column}">${visible.map((w)=>({w,i:windows.indexOf(w)})).filter(item=>item.i%2===column).map(({w,i})=>renderWindow(w,i)).join("")}</div>`) ].join("");
  $("#taskbar-windows").innerHTML=windows.map(w=>`<button class="task-window ${w.id===active&&!w.minimized?"active":""}" data-restore="${w.id}">${definitions[w.id][1]}</button>`).join("")+(windows.length?`<button class="taskbar-close-all" type="button" data-close-all title="ปิดหน้าต่างทั้งหมด" aria-label="ปิดหน้าต่างทั้งหมด"><span></span></button>`:"");
  lastWindowStructure=structure;
  bindWindows();
