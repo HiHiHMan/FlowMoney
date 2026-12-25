@@ -475,6 +475,23 @@ function updateClockLanguage(){
 }
 const languageTextState=new WeakMap(),languageAttributeState=new WeakMap();
 let languageTitleState=null;
+const languageAttributes=["placeholder","title","aria-label","alt"];
+function translateLanguageAttributes(root,includeRoot=false){
+ const elements=[];
+ if(includeRoot&&root.nodeType===1)elements.push(root);
+ root.querySelectorAll?.("*").forEach(el=>elements.push(el));
+ elements.forEach(el=>{
+  if(el.matches?.("script,style"))return;
+  let states=languageAttributeState.get(el);if(!states){states={};languageAttributeState.set(el,states);}
+  languageAttributes.forEach(attr=>{
+   const value=el.getAttribute(attr);if(!value)return;
+   let state=states[attr];if(!state||value!==state.rendered)state={source:value,rendered:value};
+   const translated=translateText(state.source);
+   if(translated!==value)el.setAttribute(attr,translated);
+   state.rendered=translated;states[attr]=state;
+  });
+ });
+}
 function applyLanguage(root=document){
  const language=uiLanguage==="en"?"en":"th";
  const languageOptions=$("#language-toggle")?.querySelectorAll('input[name="language"]');languageOptions?.forEach(input=>{input.checked=input.value===language});const languageGroup=$("#language-toggle");if(languageGroup)languageGroup.setAttribute("aria-label",language==="en"?"Language":"ภาษา");
@@ -484,8 +501,9 @@ function applyLanguage(root=document){
  const translatedTitle=translateText(languageTitleState.source);
  if(title!==translatedTitle)document.title=translatedTitle;
  languageTitleState.rendered=translatedTitle;
+ if(root.nodeType===1&&root.matches?.("script,style"))return;
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
- const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ const nodes=[];while(walker.nextNode()){const node=walker.currentNode;if(!node.parentElement?.closest("script,style"))nodes.push(node);}
  for(const node of nodes){
   const raw=node.nodeValue;
   let state=languageTextState.get(node);
@@ -494,40 +512,33 @@ function applyLanguage(root=document){
   if(translated!==raw)node.nodeValue=translated;
   state.rendered=translated;languageTextState.set(node,state);
  }
- const attrs=["placeholder","title","aria-label","alt"];
- root.querySelectorAll?.("*").forEach(el=>attrs.forEach(attr=>{
-  const value=el.getAttribute(attr);if(!value)return;
-  let states=languageAttributeState.get(el);if(!states){states={};languageAttributeState.set(el,states);}
-  let state=states[attr];if(!state||value!==state.rendered)state={source:value,rendered:value};
-  const translated=translateText(state.source);
-  if(translated!==value)el.setAttribute(attr,translated);
-  state.rendered=translated;states[attr]=state;
- }));
+ translateLanguageAttributes(root,true);
 }
 
 let languageContentObserver=null;
 function observeLanguageContent(){
  if(languageContentObserver||!document.body)return;
  languageContentObserver=new MutationObserver(records=>{
-  const targets=new Set();
+  const roots=new Set(),attributeRecords=[];
   records.forEach(record=>{
-   if(record.type==="childList")record.addedNodes.forEach(node=>{
-    const target=node.nodeType===1?node:node.parentElement;
-    if(target&&target!==document.body&&target!==document.documentElement)targets.add(target);
-   });
-   else{
-    const target=record.target.nodeType===1?record.target:record.target.parentElement;
-    if(target&&target!==document.body&&target!==document.documentElement)targets.add(target);
+   if(record.type==="childList"){
+    record.addedNodes.forEach(node=>{
+     const target=node.nodeType===1?node:node.parentElement;
+     if(target&&target!==document.body&&target!==document.documentElement&&!target.matches?.("script,style"))roots.add(target);
+    });
+   }else if(record.type==="attributes"&&record.target!==document.body&&record.target!==document.documentElement){
+    attributeRecords.push(record);
    }
   });
+  const targets=[...roots].filter(node=>![...roots].some(other=>other!==node&&other.contains?.(node)));
   targets.forEach(node=>applyLanguage(node));
+  attributeRecords.forEach(record=>translateLanguageAttributes(record.target,true));
  });
  languageContentObserver.observe(document.body,{
-  childList:true,subtree:true,characterData:true,attributes:true,
-  attributeFilter:["placeholder","title","aria-label","alt"]
+  childList:true,subtree:true,attributes:true,
+  attributeFilter:languageAttributes
  });
 }
-
 const money=n=>"฿ "+new Intl.NumberFormat(dateLocale(),{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n)||0);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
