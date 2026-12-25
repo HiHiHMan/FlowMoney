@@ -7495,3 +7495,110 @@ body[data-theme="light"] @media(max-width:760px){}
  #app .window-body .metric-grid:not(.financial-overview-metrics)>.metric,#app .window-body .btn{transition:none}
  #app .window-body .metric-grid:not(.financial-overview-metrics)>.metric:hover{transform:none}
 }
+
+
+/* Theme-aware tokens for shared UI components */
+body{
+ --ui-card:linear-gradient(145deg,#1d2e3e,#131f2d);
+ --ui-card-hover:linear-gradient(145deg,#223844,#142330);
+ --ui-field:rgba(10,22,34,.9);
+ --ui-table-head:rgba(27,43,58,.98);
+ --ui-table-head-text:#a9bac9;
+ --ui-border:rgba(132,167,190,.2);
+ --ui-hover:rgba(131,214,193,.07);
+ --ui-empty:rgba(12,25,38,.42);
+ --ui-note:rgba(131,214,193,.06);
+ --ui-primary:linear-gradient(115deg,#73d6b3,#36a98d);
+ --ui-primary-text:#09251f;
+}
+body[data-theme="light"]{
+ --ui-card:linear-gradient(145deg,#fff,#f2f5f7);
+ --ui-card-hover:linear-gradient(145deg,#f3faf7,#eaf3ef);
+ --ui-field:#fff;
+ --ui-table-head:#e9eef2;
+ --ui-table-head-text:#344253;
+ --ui-border:rgba(73,91,108,.2);
+ --ui-hover:rgba(44,133,105,.08);
+ --ui-empty:#f7f9fa;
+ --ui-note:rgba(44,133,105,.07);
+ --ui-primary:linear-gradient(115deg,#72cbb0,#3a9d83);
+ --ui-primary-text:#10251f;
+}
+#app .window-body .metric-grid:not(.financial-overview-metrics)>.metric,
+#app .window-body .financial-overview-panel,
+#app .window-body .cashflow-section,
+#app .window-body .payment-planner-panel,
+#app .window-body .assets-investment-panel,
+#app .window-body .financial-goal-form-panel,
+#app .window-body .financial-goal-list-section,
+#app .window-body .emergency-fund-panel,
+#app .window-body .forecast-panel{
+ background:var(--ui-card);
+ border-color:var(--ui-border);
+ color:var(--text);
+}
+#app .window-body .metric-grid:not(.financial-overview-metrics)>.metric:hover{
+ background:var(--ui-card-hover);
+ border-color:color-mix(in srgb,var(--accent) 48%,transparent);
+}
+#app .window-body .field input,
+#app .window-body .field select,
+#app .window-body input.field,
+#app .window-body select.field,
+#app .window-body textarea.field,
+#app .window-body .tax-year-field select,
+#app .window-body .tax-table select{
+ background:var(--ui-field);
+ color:var(--text);
+ border-color:var(--ui-border);
+}
+#app .window-body .table-wrap,
+#app .window-body .forecast-table-wrap{
+ border-color:var(--ui-border);
+ background:var(--ui-empty);
+}
+#app .window-body .table-wrap thead th,
+#app .window-body .forecast-table-wrap thead th{
+ background:var(--ui-table-head);
+ color:var(--ui-table-head-text);
+}
+#app .window-body .table-wrap tbody tr:hover,
+#app .window-body .forecast-table-wrap tbody tr:hover{
+ background:var(--ui-hover);
+}
+#app .window-body .empty:not(td),
+#app .window-body .forecast-empty{
+ border-color:var(--ui-border);
+ background:var(--ui-empty);
+ color:var(--muted);
+}
+#app .window-body .financial-note,
+#app .window-body .tax-note{
+ background:var(--ui-note);
+ border-left-color:color-mix(in srgb,var(--accent) 65%,transparent);
+ color:var(--text);
+}
+#app .window-body .btn.primary{
+ background:var(--ui-primary);
+ border-color:color-mix(in srgb,var(--accent) 70%,transparent);
+ color:var(--ui-primary-text);
+}
+body[data-theme="light"] #app .window-body .metric-grid:not(.financial-overview-metrics)>.metric>strong,
+body[data-theme="light"] #app .window-body .section-title h3,
+body[data-theme="light"] #app .window-body .dialog-form-heading,
+body[data-theme="light"] #app .window-body .field,
+body[data-theme="light"] #app .window-body label{
+ color:var(--text);
+}
+body[data-theme="light"] #app .window-body .metric-grid:not(.financial-overview-metrics)>.metric .metric-icon{
+ background:rgba(44,133,105,.09);
+ border-color:rgba(44,133,105,.2);
+ color:#28785f;
+}
+body[data-theme="light"] #app .window-body .section-title:not(.account-toolbar){
+ border-bottom-color:var(--ui-border);
+}
+body[data-theme="light"] #app .window-body .table-wrap td,
+body[data-theme="light"] #app .window-body .forecast-table-wrap td{
+ color:#26313d;
+}
