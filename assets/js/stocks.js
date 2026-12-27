@@ -360,18 +360,21 @@ function bindStockWindow(root,db,persist,toast,drawWindows,language="th"){
  };
  search?.addEventListener("input",filterCards);
  sort?.addEventListener("change",()=>{stockSort=sort.value;filterCards()});
- page.removeEventListener("click",page._stockRefreshHandler);
- page._stockRefreshHandler=event=>{
-  const button=event.target.closest("[data-stock-refresh]");
-  if(!button||!page.contains(button))return;
+ root.removeEventListener("click",root._stockRefreshHandler,true);
+ root._stockRefreshHandler=event=>{
+  const target=event.target instanceof Element?event.target:null;
+  const button=target?.closest("[data-stock-refresh]");
+  if(!button||!root.contains(button))return;
   event.preventDefault();
-  const currentKey=String(page.querySelector("[data-stock-key]")?.value||apiKey).trim();
+  event.stopPropagation();
+  const stockPage=button.closest("[data-stock-app]");
+  const currentKey=String(stockPage?.querySelector("[data-stock-key]")?.value||apiKey).trim();
   apiKey=currentKey;
-  if(!apiKey){toast("กรุณาใส่ Twelve Data API Key ก่อน");page.querySelector("[data-stock-key]")?.focus();return;}
+  if(!apiKey){toast("กรุณาใส่ Twelve Data API Key ก่อน");stockPage?.querySelector("[data-stock-key]")?.focus();return;}
   if(running)return;
   runStockQueue(db,persist,toast,drawWindows);
  };
- page.addEventListener("click",page._stockRefreshHandler);
+ root.addEventListener("click",root._stockRefreshHandler,true);
 }
 async function runStockQueue(db,persist,toast,drawWindows){
  if(running)return;
