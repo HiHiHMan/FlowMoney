@@ -1,5 +1,5 @@
 import {renderStockWindow,bindStockWindow} from "./stocks.js?v=20261216-35";
-import {renderAllocationGame,bindAllocationGame} from "./allocation-game.js?v=20261227-25";
+import {renderAllocationGame,bindAllocationGame} from "./allocation-game.js?v=20261227-26";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const translations={
  "ภาพรวม":"Overview","ภาพรวมการเงิน":"Financial Overview","ธุรกรรม":"Transactions","จัดการหมวดหมู่":"Manage Categories","Priority":"Priority","งบประมาณ":"Budgets","บัญชี":"Accounts","หนี้สิน":"Debts","การเงินร้านค้า":"Business Finance","ร้านค้า":"Shop","วางแผนภาษี":"Tax Planning","ปฏิทินนัดหมาย":"Appointment Calendar","ปฏิทิน":"Calendar","นัดหมาย":"Appointments","เพิ่มนัดหมาย":"Add Appointment","วันนี้":"Today","เดือนก่อนหน้า":"Previous month","เดือนถัดไป":"Next month","ไม่มีนัดหมายในวันนี้":"No appointments for this day","หัวข้อนัดหมาย":"Appointment title","สถานที่":"Location","รายละเอียดเพิ่มเติม":"Additional details","บันทึกนัดหมาย":"Save appointment","แก้ไขนัดหมาย":"Edit appointment","ลบนัดหมาย":"Delete appointment","ยืนยันการลบนัดหมาย":"Confirm appointment deletion","ต้องการลบนัดหมายนี้ใช่หรือไม่?":"Delete this appointment?","เลือกวันที่":"Select a date","ทำซ้ำทุกวัน":"Repeat daily","นัดหมายประจำวัน":"Daily appointment",
@@ -637,23 +637,29 @@ let persistedDataSnapshot=null;
 let lastLocalWriteFingerprint=null;
 let pendingDataKeys=new Set();
 let workspaceWrites=0;
+let persistQueue=Promise.resolve();
 function persist(overrides=null){
  const successMessage=nextPersistMessage||"บันทึกข้อมูลลง Firebase แล้ว";nextPersistMessage=null;
- if(!cloudReady||!currentUser){toast("ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase");return Promise.resolve(false);}
- const snapshot=overrides&&typeof overrides==="object"
-  ?{...db,...overrides,stockQuotes:overrides.stockQuotes?{...(db.stockQuotes||{}),...overrides.stockQuotes}:(db.stockQuotes||{}),stockPositions:overrides.stockPositions?{...(db.stockPositions||{}),...overrides.stockPositions}:(db.stockPositions||{}),stockTrades:overrides.stockTrades||db.stockTrades||{},stockUsage:overrides.stockUsage||db.stockUsage}
-  :db;
- const serialized=serializeRootData(snapshot),fingerprint=JSON.stringify(serialized);
- const previous=persistedDataSnapshot?JSON.parse(persistedDataSnapshot):null;
- const changedKeys=Object.keys(serialized).filter(key=>!previous||JSON.stringify(serialized[key])!==JSON.stringify(previous[key]));
- if(!(overrides&&Object.keys(overrides).every(key=>key==="stockQuotes"||key==="stockUsage")))changedKeys.forEach(key=>pendingDataKeys.add(key));
+ if(!cloudReady||!currentUser||!firebaseServices?.db){toast("ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase");return Promise.resolve(false);}
+ const saveUser=currentUser,saveDb=firebaseServices.db;
  workspaceWrites++;
- return firebaseApi.writeRootData(firebaseServices.db,serialized).then(()=>{
+ const task=persistQueue.catch(()=>false).then(async()=>{
+  if(!cloudReady||!currentUser||currentUser.uid!==saveUser.uid||firebaseServices?.db!==saveDb)return false;
+  const snapshot=overrides&&typeof overrides==="object"
+   ?{...db,...overrides,stockQuotes:overrides.stockQuotes?{...(db.stockQuotes||{}),...overrides.stockQuotes}:(db.stockQuotes||{}),stockPositions:overrides.stockPositions?{...(db.stockPositions||{}),...overrides.stockPositions}:(db.stockPositions||{}),stockTrades:overrides.stockTrades||db.stockTrades||{},stockUsage:overrides.stockUsage||db.stockUsage}
+   :db;
+  const serialized=serializeRootData(snapshot),fingerprint=JSON.stringify(serialized);
+  const previous=persistedDataSnapshot?JSON.parse(persistedDataSnapshot):null;
+  const changedKeys=Object.keys(serialized).filter(key=>!previous||JSON.stringify(serialized[key])!==JSON.stringify(previous[key]));
+  if(!(overrides&&Object.keys(overrides).every(key=>key==="stockQuotes"||key==="stockUsage")))changedKeys.forEach(key=>pendingDataKeys.add(key));
+  await firebaseApi.writeRootData(saveDb,serialized);
   persistedDataSnapshot=fingerprint;lastLocalWriteFingerprint=fingerprint;
   toast(successMessage);return true;
  }).catch(error=>{
   console.error("Firebase save failed:",error);toast("บันทึก Firebase ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ฐานข้อมูล");return false;
  }).finally(()=>{workspaceWrites=Math.max(0,workspaceWrites-1)});
+ persistQueue=task;
+ return task;
 }
 function toast(s){const el=$("#toast");el.textContent=translateText(s);el.classList.add("show");clearTimeout(el._hideTimer);el._hideTimer=setTimeout(()=>el.classList.remove("show"),1000)}
 function openWorkspaceFormDialog(button,form,title){
@@ -2244,6 +2250,7 @@ function watchCloudWorkspace(){
  stopWorkspace=firebaseApi.watchRootData(firebaseServices.db,value=>{
   const incoming=value&&typeof value==="object"?normalizeCloudWorkspace(value):emptyWorkspace();
   const fingerprint=JSON.stringify(serializeRootData(incoming));
+   if(workspaceWrites>0)return;
   if(fingerprint===lastLocalWriteFingerprint){persistedDataSnapshot=fingerprint;lastLocalWriteFingerprint=null;return;}
   const previous=persistedDataSnapshot?JSON.parse(persistedDataSnapshot):null;
   db=incoming;
@@ -2279,7 +2286,7 @@ async function handleFirebaseUser(user){
   persistedDataSnapshot=JSON.stringify(serializeRootData(db));lastLocalWriteFingerprint=null;
   await waitAuthCheckMinimum();
   if(!currentUser||currentUser.uid!==user.uid)return;
-  cloudReady=true;rootDataReady=true;drawWindows();$("#app").hidden=false;hideAuthCheck();updateFirebaseConnectionStatus();closeAuth();
+  cloudReady=true;rootDataReady=true;watchCloudWorkspace();drawWindows();$("#app").hidden=false;hideAuthCheck();updateFirebaseConnectionStatus();closeAuth();
   if(!remote)toast("เชื่อมต่อแล้ว · ยังไม่มีข้อมูลใน Firebase");
   else toast("โหลดข้อมูลจาก Firebase แล้ว");
  }catch(error){
