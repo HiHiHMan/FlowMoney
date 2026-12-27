@@ -1,4 +1,4 @@
-import {renderStockWindow,bindStockWindow} from "./stocks.js?v=20261216-35";
+import {renderStockWindow,bindStockWindow} from "./stocks.js?v=20261227-stock-refresh-click";
 import {renderAllocationGame,bindAllocationGame} from "./allocation-game.js?v=20261227-checkbox-refresh";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const translations={
