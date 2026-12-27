@@ -82,6 +82,9 @@ export function bindAllocationGame(host,db,persist,toast,drawWindows,language="t
  host.removeEventListener("dragover",host._allocationDragOver);
  host._allocationDragOver=event=>{if(event.target.closest("[data-allocation-drop],.allocation-target-wallet")){event.preventDefault();event.dataTransfer.dropEffect="copy";}};
  host.addEventListener("dragover",host._allocationDragOver);
+ host.removeEventListener("drop",host._allocationPreventWalletNativeDrop,true);
+ host._allocationPreventWalletNativeDrop=event=>{if(event.target.closest?.(".allocation-target-wallet"))event.preventDefault();};
+ host.addEventListener("drop",host._allocationPreventWalletNativeDrop,true);
  host.removeEventListener("drop",host._allocationDrop);
  host._allocationDrop=async event=>{const wallet=event.target.closest(".allocation-target-wallet"),target=event.target.closest("[data-allocation-drop]");host.querySelectorAll(".allocation-item.drag-over").forEach(item=>item.classList.remove("drag-over"));if(!host.contains(wallet||target))return;event.preventDefault();const amount=Math.max(0,Number(event.dataTransfer.getData("text/plain"))||0);if(!amount)return;if(wallet){host._allocationSuppressWalletClickUntil=Date.now()+800;const source=host.querySelector(`[data-allocation-chip="${amount}"]`);flyChipIntoWallet(source,wallet,amount,()=>{const input=wallet.querySelector('input[name="target"]');if(input)input.value=String((Number(input.value)||0)+amount);});return;}host._allocationSuppressDropClickUntil=Date.now()+900;const root=target.closest("[data-allocation-game]");await allocate(root,target.dataset.allocationDrop,amount);};
  host.addEventListener("drop",host._allocationDrop);
