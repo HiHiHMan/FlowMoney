@@ -2386,6 +2386,7 @@ function start(){
  document.querySelectorAll('input[name="theme"]').forEach(input=>input.addEventListener("change",()=>{if(input.checked)applyTheme(input.value)}));
  $("#boot").remove();
  $("#app").hidden=false;
+ hideAuthCheck();
   updateClockLanguage();
  const dock=$("#app .dock"),topMenu=$("#app .mobile-top-menu"),topActions=$("#app .top-actions"),dockToggle=$("#app .dock-menu-toggle"),authButton=$("#auth-open"),topbar=$("#app .topbar");
  dock?.querySelectorAll(".dock-item[data-open]").forEach(item=>{const id=item.dataset.open,definition=definitions[id],icon=item.querySelector("span");if(definition&&icon){icon.innerHTML=semanticIcon(definition[0]);icon.setAttribute("aria-hidden","true");}});
