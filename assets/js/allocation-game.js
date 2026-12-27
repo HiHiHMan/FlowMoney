@@ -33,6 +33,7 @@ export function bindAllocationGame(host,db,persist,toast,drawWindows,language="t
   const root=event.target.closest("[data-allocation-game]");if(!root||!host.contains(root))return;
   const chip=event.target.closest("[data-allocation-chip]");
   if(chip){selectedChip=Number(chip.dataset.allocationChip)||0;const body=root.closest(".window-body");if(body)body.innerHTML=renderAllocationGame(db,language);return;}
+  const targetWallet=event.target.closest(".allocation-target-wallet");if(targetWallet&&selectedChip){const targetInput=targetWallet.querySelector('input[name="target"]');if(targetInput)targetInput.value=String((Number(targetInput.value)||0)+selectedChip);return;}
   const dropCard=event.target.closest("[data-allocation-drop]");if(dropCard&&selectedChip&&!event.target.closest("button,input,label")){await allocate(root,dropCard.dataset.allocationDrop,selectedChip);return;}
   const remove=event.target.closest("[data-allocation-remove]");
   if(remove){const month=root.querySelector("[data-allocation-month]")?.value||monthNow(),plan=getPlan(db,month),id=remove.dataset.allocationRemove,old=JSON.parse(JSON.stringify(plan));plan.items=plan.items.filter(item=>String(item.id)!==String(id));if(!await persist()){Object.assign(plan,old);return;}drawWindows();return;}
@@ -57,10 +58,10 @@ export function bindAllocationGame(host,db,persist,toast,drawWindows,language="t
  host._allocationDragStart=event=>{const chip=event.target.closest("[data-allocation-chip]");if(!chip)return;event.dataTransfer.setData("text/plain",chip.dataset.allocationChip);event.dataTransfer.effectAllowed="copy";};
  host.addEventListener("dragstart",host._allocationDragStart);
  host.removeEventListener("dragover",host._allocationDragOver);
- host._allocationDragOver=event=>{if(event.target.closest("[data-allocation-drop]")){event.preventDefault();event.dataTransfer.dropEffect="copy";}};
+ host._allocationDragOver=event=>{if(event.target.closest("[data-allocation-drop],.allocation-target-wallet")){event.preventDefault();event.dataTransfer.dropEffect="copy";}};
  host.addEventListener("dragover",host._allocationDragOver);
  host.removeEventListener("drop",host._allocationDrop);
- host._allocationDrop=async event=>{const target=event.target.closest("[data-allocation-drop]");host.querySelectorAll(".allocation-item.drag-over").forEach(item=>item.classList.remove("drag-over"));if(!target||!host.contains(target))return;event.preventDefault();const root=target.closest("[data-allocation-game]"),amount=Math.max(0,Number(event.dataTransfer.getData("text/plain"))||0);if(!amount)return;await allocate(root,target.dataset.allocationDrop,amount);};
+ host._allocationDrop=async event=>{const wallet=event.target.closest(".allocation-target-wallet"),target=event.target.closest("[data-allocation-drop]");host.querySelectorAll(".allocation-item.drag-over").forEach(item=>item.classList.remove("drag-over"));if(!host.contains(wallet||target))return;event.preventDefault();const amount=Math.max(0,Number(event.dataTransfer.getData("text/plain"))||0);if(!amount)return;if(wallet){const input=wallet.querySelector('input[name="target"]');if(input)input.value=String((Number(input.value)||0)+amount);return;}const root=target.closest("[data-allocation-game]");await allocate(root,target.dataset.allocationDrop,amount);};
  host.addEventListener("drop",host._allocationDrop);
  async function allocate(root,itemId,amount){const month=root.querySelector("[data-allocation-month]")?.value||monthNow(),plan=getPlan(db,month),item=plan.items.find(row=>String(row.id)===String(itemId));if(!item||item.done)return;const remaining=Math.max(0,Number(plan.budget)-sum(plan.items,"allocated")),need=Math.max(0,Number(item.target)-Number(item.allocated));const add=Math.min(amount,remaining,need);if(add<=0){toast(language==="en"?"No available money or this goal is full":"เงินไม่พอจัดสรร หรือรายการนี้ครบแล้ว");return;}const old=Number(item.allocated)||0;item.allocated=old+add;if(!await persist()){item.allocated=old;return;}drawWindows();}
 }
