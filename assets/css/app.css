@@ -7709,3 +7709,8 @@ body[data-theme="light"] #app .window-body .forecast-table-wrap td{
 #app .allocation-goal-name-wrap>.allocation-goal-history:empty{display:none}
 #app .allocation-goal-name-wrap>.allocation-goal-history-chip[hidden]{display:none}
 #app .allocation-add-form .allocation-goal-name-wrap>input{width:100%;min-height:38px}
+
+/* Keep reusable goal names separate from the add-goal form */
+#app .allocation-goal-history-area{display:flex;flex-direction:column;gap:8px;margin:10px 0 12px;min-width:0}
+#app .allocation-goal-history-area>.allocation-goal-history{position:static;display:flex;flex-wrap:wrap;gap:7px;max-height:none;overflow:visible;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+#app .allocation-goal-history-area>.allocation-goal-history:empty{display:none}
