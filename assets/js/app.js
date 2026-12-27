@@ -729,10 +729,56 @@ function syncDockActive(id){
   group.classList.toggle("has-active",active);
  });
 }
-function openWindow(id){let w=windows.find(x=>x.id===id);if(w){if(active===id&&!w.minimized)return;const wasMinimized=w.minimized;w.minimized=false;w.z=++z;active=id;syncDockActive(id);drawWindows();saveLayout();if(wasMinimized)refreshWorkspaceForWindow(id);return}
+function openWindow(id){let w=windows.find(x=>x.id===id);if(w){if(active===id&&!w.minimized){refreshWorkspaceForWindow(id);return}w.minimized=false;w.z=++z;active=id;syncDockActive(id);drawWindows();saveLayout();refreshWorkspaceForWindow(id);return}
  const d=definitions[id];if(!d)return;const n=windows.length;
  w={id,x:Math.max(14,Math.min(90,55+n*28)),y:Math.max(18,Math.min(85,50+n*24)),width:d[2],height:d[3],resizedWidth:0,offsetX:0,z:++z,minimized:false,maximized:false,restore:null};
  windows.push(w);active=id;syncDockActive(id);drawWindows();saveLayout();refreshWorkspaceForWindow(id);
+}
+let workspaceRefreshPromise=null;
+let workspaceRefreshWindowIds=new Set();
+function refreshWorkspaceForWindow(id){
+ if(!currentUser||!firebaseServices||!cloudReady){toast("ยังไม่พร้อมโหลดข้อมูลจาก Firebase");return Promise.resolve(false);}
+ workspaceRefreshWindowIds.add(id);
+ const loadingIds=[...workspaceRefreshWindowIds];
+ loadingIds.forEach(windowId=>{
+  const win=$("[data-window]",$("#windows")).find(el=>el.dataset.window===windowId);
+  const body=win?.querySelector(".window-body");
+  if(body){body.setAttribute("aria-busy","true");body.innerHTML='<div class="workspace-loading" role="status" style="display:grid;place-items:center;min-height:120px;color:var(--muted,#9aa8b7)">กำลังโหลดข้อมูลล่าสุดจาก Firebase…</div>';}
+ });
+ if(workspaceRefreshPromise)return workspaceRefreshPromise;
+ workspaceRefreshPromise=(async()=>{
+  try{
+   while(workspaceWrites>0)await new Promise(resolve=>setTimeout(resolve,50));
+   const remote=await firebaseApi.readRootData(firebaseServices.db);
+   if(!currentUser)return false;
+   const incoming=remote&&typeof remote==="object"?normalizeCloudWorkspace(remote):emptyWorkspace();
+   const previous=persistedDataSnapshot?JSON.parse(persistedDataSnapshot):null;
+   db=incoming;
+   const serialized=serializeRootData(db);
+   const changed=Object.keys(serialized).filter(key=>!previous||JSON.stringify(serialized[key])!==JSON.stringify(previous[key]));
+   persistedDataSnapshot=JSON.stringify(serialized);lastLocalWriteFingerprint=null;
+   if(changed.length)refreshDataWindows(changed);
+   const refreshIds=[...workspaceRefreshWindowIds];workspaceRefreshWindowIds.clear();
+   refreshIds.forEach(windowId=>{
+    const win=$("[data-window]",$("#windows")).find(el=>el.dataset.window===windowId);
+    const body=win?.querySelector(".window-body");
+    if(body){body.innerHTML=content(windowId);body.removeAttribute("aria-busy");applyLanguage(body);bindWindows(win);}
+   });
+   updateFirebaseConnectionStatus();
+   return true;
+  }catch(error){
+   console.error("Firebase window refresh failed:",error);
+   const refreshIds=[...workspaceRefreshWindowIds];workspaceRefreshWindowIds.clear();
+   refreshIds.forEach(windowId=>{
+    const win=$("[data-window]",$("#windows")).find(el=>el.dataset.window===windowId);
+    const body=win?.querySelector(".window-body");
+    if(body){body.innerHTML=content(windowId);body.removeAttribute("aria-busy");applyLanguage(body);bindWindows(win);}
+   });
+   toast("โหลดข้อมูลจาก Firebase ไม่สำเร็จ");
+   return false;
+  }finally{workspaceRefreshPromise=null;}
+ })();
+ return workspaceRefreshPromise;
 }
 let workspaceRefreshPromise=null;
 let workspaceRefreshWindowIds=new Set();
