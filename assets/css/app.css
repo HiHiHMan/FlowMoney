@@ -7639,8 +7639,6 @@ body[data-theme="light"] #app .window-body .forecast-table-wrap td{
 #app .allocation-item-amount{display:flex;align-items:baseline;gap:5px;margin:10px 0 7px}
 #app .allocation-item-amount b{font:700 17px Manrope}
 #app .allocation-item-amount span{color:var(--muted);font-size:10px}
-#app .allocation-track{height:5px;border-radius:8px;background:#2b3b4d;overflow:hidden}
-#app .allocation-track i{display:block;height:100%;background:var(--accent);border-radius:8px}
 #app .allocation-item-foot{margin-top:9px;color:var(--muted);font-size:9px}
 #app .allocation-check{display:flex;align-items:center;gap:5px;white-space:nowrap;color:#b7c8d2}
 #app .allocation-check input{accent-color:#83d6c1}
