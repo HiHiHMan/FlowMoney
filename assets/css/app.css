@@ -7690,3 +7690,15 @@ body[data-theme="light"] #app .window-body .forecast-table-wrap td{
 #app .allocation-refresh.is-refreshing svg{animation:allocation-refresh-spin .8s linear infinite}
 @keyframes allocation-refresh-spin{to{transform:rotate(360deg)}}
 @media(max-width:520px){#app .allocation-heading-actions{align-items:stretch;flex-direction:column-reverse;gap:6px}#app .allocation-refresh{align-self:flex-start}}
+
+/* Reusable goal-name chips fly into the title field */
+#app .allocation-goal-name-wrap{position:relative;min-width:0}
+#app .allocation-add-form .allocation-goal-name-wrap>input{width:100%;height:100%;min-height:38px}
+#app .allocation-goal-history{position:absolute;top:calc(100% + 7px);left:0;right:0;z-index:30;display:flex;flex-wrap:wrap;gap:7px;max-height:150px;overflow:auto;padding:9px;border:1px solid #3b6259;border-radius:10px;background:#14242d;box-shadow:0 12px 28px #0008}
+#app .allocation-goal-history[hidden]{display:none}
+#app .allocation-goal-history-chip{border:1px solid #3b6259;border-radius:999px;padding:6px 10px;background:#203b3a;color:var(--text);font-size:10px;transition:background .15s,border-color .15s}
+#app .allocation-goal-history-chip:hover{border-color:var(--accent);background:#2a5149}
+#app .allocation-goal-name-wrap.is-catching>input{animation:allocation-goal-name-catch .52s cubic-bezier(.2,.8,.25,1)}
+.allocation-goal-name-flight{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes allocation-goal-name-catch{0%,100%{border-color:var(--line);box-shadow:0 0 0 0 #83d6c100}35%{border-color:var(--accent);box-shadow:0 0 0 5px #83d6c12b,0 0 22px #83d6c144}70%{border-color:var(--accent);box-shadow:0 0 0 2px #83d6c11c}}
+@media(prefers-reduced-motion:reduce){#app .allocation-goal-name-wrap.is-catching>input{animation:none}}
