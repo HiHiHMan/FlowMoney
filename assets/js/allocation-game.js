@@ -30,10 +30,15 @@ function flyChipIntoWallet(source,wallet,amount,onArrive){
  const from=source?.getBoundingClientRect(),to=wallet.getBoundingClientRect();
  const start=from?{x:from.left+from.width/2,y:from.top+from.height/2}:{x:to.left+to.width/2,y:to.top+to.height/2-90};
  const end={x:to.left+to.width/2,y:to.top+to.height/2};
- const flyer=document.createElement("span");
- flyer.className="allocation-arc-flight";
- flyer.textContent="+"+money(amount);
+ const flyer=source?.cloneNode(true)||document.createElement("span");
+ flyer.classList.add("allocation-arc-flight");
+ flyer.removeAttribute("data-allocation-chip");
+ flyer.removeAttribute("draggable");
+ flyer.setAttribute("aria-hidden","true");
+ flyer.style.position="fixed";
  flyer.style.left=start.x+"px";flyer.style.top=start.y+"px";
+ flyer.style.width=(from?.width||76)+"px";flyer.style.height=(from?.height||40)+"px";
+ flyer.style.margin="0";flyer.style.zIndex="99999";flyer.style.pointerEvents="none";
  document.body.appendChild(flyer);
  wallet.classList.remove("is-catching");
  void wallet.offsetWidth;
@@ -42,7 +47,7 @@ function flyChipIntoWallet(source,wallet,amount,onArrive){
  if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches||!flyer.animate){finish();return;}
  const dx=end.x-start.x,dy=end.y-start.y,lift=Math.min(105,Math.max(55,Math.abs(dx)*.22+Math.abs(dy)*.18));
  flyer.animate([
-  {transform:"translate(-50%,-50%) translate(0,0) scale(1)",opacity:0},
+  {transform:"translate(-50%,-50%) translate(0,0) scale(1)",opacity:1},
   {transform:"translate(-50%,-50%) translate("+dx*.24+"px,"+(dy*.24-lift*.72)+"px) scale(1.08)",opacity:1,offset:.24},
   {transform:"translate(-50%,-50%) translate("+dx*.68+"px,"+(dy*.68-lift)+"px) scale(.92)",opacity:1,offset:.68},
   {transform:"translate(-50%,-50%) translate("+dx+"px,"+dy+"px) scale(.35)",opacity:.15}
