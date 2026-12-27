@@ -735,8 +735,10 @@ function openWindow(id){let w=windows.find(x=>x.id===id);if(w){if(active===id&&!
  windows.push(w);active=id;syncDockActive(id);drawWindows();saveLayout();refreshWorkspaceForWindow(id);
 }
 let workspaceRefreshPromise=null;
+let workspaceRefreshWindowIds=new Set();
 function refreshWorkspaceForWindow(id){
  if(!currentUser||!firebaseServices||!cloudReady||workspaceWrites)return Promise.resolve(false);
+ workspaceRefreshWindowIds.add(id);
  if(workspaceRefreshPromise)return workspaceRefreshPromise;
  workspaceRefreshPromise=(async()=>{
   try{
@@ -749,9 +751,12 @@ function refreshWorkspaceForWindow(id){
    const changed=Object.keys(serialized).filter(key=>!previous||JSON.stringify(serialized[key])!==JSON.stringify(previous[key]));
    persistedDataSnapshot=JSON.stringify(serialized);lastLocalWriteFingerprint=null;
    if(changed.length)refreshDataWindows(changed);
-   const win=$("[data-window]",$("#windows")).find(el=>el.dataset.window===id);
-   const body=win?.querySelector(".window-body");
-   if(body){body.innerHTML=content(id);applyLanguage(body);bindWindows(win);}
+   const refreshIds=[...workspaceRefreshWindowIds];workspaceRefreshWindowIds.clear();
+   refreshIds.forEach(windowId=>{
+    const win=$("[data-window]",$("#windows")).find(el=>el.dataset.window===windowId);
+    const body=win?.querySelector(".window-body");
+    if(body){body.innerHTML=content(windowId);applyLanguage(body);bindWindows(win);}
+   });
    updateFirebaseConnectionStatus();
    return true;
   }catch(error){console.error("Firebase window refresh failed:",error);return false;}
