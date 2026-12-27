@@ -21,11 +21,29 @@ export function renderAllocationGame(db,language="th"){
  <header class="allocation-heading"><div><h2>${t("เกมจัดสรรเงิน","Money Allocation")}</h2><p>${t("ลากเงินจากกระเป๋าไปวางในเป้าหมายของคุณ","Drag money from your wallet into your goals.")}</p></div><div class="allocation-heading-actions"><button type="button" class="allocation-refresh" data-allocation-refresh><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9a7 7 0 0 1 12-2L20 12M4 12l2.4 5a7 7 0 0 0 12-2"/></svg><span>${t("รีเฟรชข้อมูล","Refresh data")}</span></button><label class="allocation-month"><span>${t("เดือน","Month")}</span><input type="month" data-allocation-month value="${month}"></label></div></header>
  <section class="allocation-wallet"><div><span>${t("เงินตั้งต้น","Starting money")}</span><label class="allocation-budget"><span>฿</span><input type="number" min="0" step="100" data-allocation-budget value="${budget}" aria-label="Starting money"></label></div><div class="allocation-wallet-stats"><div><small>${t("ยังไม่จัดสรร","Available")}</small><b class="is-positive">${money(available)}</b></div><div><small>${t("จัดสรรแล้ว","Allocated")}</small><b>${money(allocated)}</b></div><div><small>${t("จ่ายแล้ว","Paid")}</small><b>${money(completed)}</b></div></div></section>
  <section class="allocation-play-area"><div class="allocation-section-head"><div><h3>${t("กระเป๋าเงิน","Money wallet")}</h3><small>${t("เลือกหรือ ลากจำนวนเงินไปวางในช่องเป้าหมาย","Select or drag an amount into a goal.")}</small></div><span class="allocation-available">${money(available)}</span></div><div class="allocation-chips">${chips}</div>
- <form class="allocation-add-form" data-allocation-add><input name="title" maxlength="60" list="allocation-goal-name-history" autocomplete="off" required placeholder="${t("เลือกหรือพิมพ์ชื่อเป้าหมายเดิม","Choose or type a previous goal name")}"><datalist id="allocation-goal-name-history">${reusableGoalNames.map(name=>`<option value="${escapeHTML(name)}"></option>`).join("")}</datalist><label class="allocation-target-wallet" aria-label="${t("จำนวนเงินเป้าหมาย","Target amount")}"><svg viewBox="0 0 48 40" aria-hidden="true" focusable="false"><path d="M5 14V9.5A4.5 4.5 0 0 1 9.5 5H36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 14h34a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M32 22h11v9H32a4.5 4.5 0 0 1 0-9Z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="34" cy="26.5" r="1.4" fill="currentColor"/></svg><span>฿</span><input name="target" type="number" min="1" step="1" required placeholder="${t("ยอดเป้าหมาย","Target amount")}" aria-label="${t("ยอดเป้าหมายเป็นบาท","Target amount in baht")}"></label><button type="submit">${t("+ เพิ่มช่อง","＋ Add goal")}</button></form>
+ <form class="allocation-add-form" data-allocation-add><div class="allocation-goal-name-wrap"><input name="title" maxlength="60" autocomplete="off" required placeholder="${t("เลือกหรือพิมพ์ชื่อเป้าหมายเดิม","Choose or type a previous goal name")}" aria-label="${t("ชื่อเป้าหมาย","Goal name")}" aria-autocomplete="list" aria-expanded="false"><div class="allocation-goal-history" data-allocation-goal-history hidden>${reusableGoalNames.map(name=>`<button type="button" class="allocation-goal-history-chip" data-allocation-goal-history-name="${escapeHTML(name)}">${escapeHTML(name)}</button>`).join("")}</div></div><label class="allocation-target-wallet" aria-label="${t("จำนวนเงินเป้าหมาย","Target amount")}"><svg viewBox="0 0 48 40" aria-hidden="true" focusable="false"><path d="M5 14V9.5A4.5 4.5 0 0 1 9.5 5H36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 14h34a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M32 22h11v9H32a4.5 4.5 0 0 1 0-9Z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="34" cy="26.5" r="1.4" fill="currentColor"/></svg><span>฿</span><input name="target" type="number" min="1" step="1" required placeholder="${t("ยอดเป้าหมาย","Target amount")}" aria-label="${t("ยอดเป้าหมายเป็นบาท","Target amount in baht")}"></label><button type="submit">${t("+ เพิ่มช่อง","＋ Add goal")}</button></form>
  <div class="allocation-section-head allocation-goal-heading"><div><h3>${t("ช่องเป้าหมาย","Your goals")}</h3><small>${t("วางเงินเพื่อเติมยอดที่ต้องการ","Drop money to fill each target.")}</small></div><span>${items.length} ${t("รายการ","items")}</span></div>
  <div class="allocation-goals">${itemCards||`<div class="allocation-empty">${t("ยังไม่มีเป้าหมาย ลองเพิ่มรายการแรกของคุณ","No goals yet. Add your first goal.")}</div>`}</div>
  </section><footer class="allocation-footer"><span>✦ ${t("จัดสรรครบตามแผน รับดาวความสำเร็จเล็ก ๆ","Complete your plan to earn a little star.")}</span><button type="button" data-allocation-reset>${t("คืนเงินที่จัดสรร","Return all money")}</button></footer>
  </div>`;
+}
+function flyGoalName(source,input,name){
+ const from=source.getBoundingClientRect(),to=input.getBoundingClientRect();
+ const start={x:from.left+from.width/2,y:from.top+from.height/2},end={x:to.left+Math.min(to.width*.35,110),y:to.top+to.height/2};
+ const flyer=source.cloneNode(true);flyer.classList.add("allocation-arc-flight","allocation-goal-name-flight");
+ flyer.removeAttribute("data-allocation-goal-history-name");flyer.setAttribute("aria-hidden","true");
+ Object.assign(flyer.style,{position:"fixed",left:start.x+"px",top:start.y+"px",width:Math.max(90,from.width)+"px",height:from.height+"px",margin:"0",zIndex:"99999",pointerEvents:"none"});
+ document.body.appendChild(flyer);
+ const finish=()=>{flyer.remove();input.value=name;input.dispatchEvent(new Event("input",{bubbles:true}));input.focus();input.closest(".allocation-goal-name-wrap")?.classList.remove("is-catching");};
+ const wrap=input.closest(".allocation-goal-name-wrap");wrap?.classList.add("is-catching");
+ if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches||!flyer.animate){finish();return;}
+ const dx=end.x-start.x,dy=end.y-start.y,lift=Math.min(95,Math.max(45,Math.abs(dx)*.18+Math.abs(dy)*.2));
+ flyer.animate([
+  {transform:"translate(-50%,-50%) translate(0,0) scale(1)",opacity:1},
+  {transform:"translate(-50%,-50%) translate("+dx*.3+"px,"+(dy*.3-lift)+"px) scale(1.06)",opacity:1,offset:.3},
+  {transform:"translate(-50%,-50%) translate("+dx*.72+"px,"+(dy*.72-lift*.55)+"px) scale(.94)",opacity:1,offset:.72},
+  {transform:"translate(-50%,-50%) translate("+dx+"px,"+dy+"px) scale(.35)",opacity:.12}
+ ],{duration:620,easing:"cubic-bezier(.22,.75,.25,1)",fill:"forwards"}).onfinish=finish;
 }
 function flyChipIntoWallet(source,wallet,amount,onArrive){
  const from=source?.getBoundingClientRect(),to=wallet.getBoundingClientRect();
@@ -65,6 +83,12 @@ export function bindAllocationGame(host,db,persist,toast,drawWindows,language="t
   const root=event.target.closest("[data-allocation-game]");if(!root||!host.contains(root))return;
   const refresh=event.target.closest("[data-allocation-refresh]");
   if(refresh){if(typeof refreshData!=="function")return;refresh.disabled=true;refresh.classList.add("is-refreshing");try{await refreshData();}finally{refresh.disabled=false;refresh.classList.remove("is-refreshing");}return;}
+  const historyChip=event.target.closest("[data-allocation-goal-history-name]");
+  if(historyChip){
+   const input=root.querySelector('input[name="title"]');
+   if(input){flyGoalName(historyChip,input,historyChip.dataset.allocationGoalHistoryName);const panel=root.querySelector("[data-allocation-goal-history]");if(panel)panel.hidden=true;input.setAttribute("aria-expanded","false");}
+   return;
+  }
   const chip=event.target.closest("[data-allocation-chip]");
   if(chip){
    const amount=Math.max(0,Number(chip.dataset.allocationChip)||0),wallet=root.querySelector(".allocation-target-wallet");
@@ -94,6 +118,28 @@ export function bindAllocationGame(host,db,persist,toast,drawWindows,language="t
   if(check){const month=root.querySelector("[data-allocation-month]")?.value||monthNow(),plan=getPlan(db,month),item=plan.items.find(row=>String(row.id)===String(check.dataset.allocationDone));if(!item)return;const oldDone=!!item.done,oldAllocated=Number(item.allocated)||0;item.done=check.checked;if(check.checked)item.allocated=Math.max(oldAllocated,Math.max(0,Number(item.target)||0));const body=root.closest(".window-body");if(body)body.innerHTML=renderAllocationGame(db,language);if(!await persist()){item.done=oldDone;item.allocated=oldAllocated;drawWindows();return;}drawWindows();}
  };
  host.addEventListener("change",host._allocationChange);
+ host.addEventListener("focusin",event=>{
+  const input=event.target.closest('[data-allocation-add] input[name="title"]');if(!input||!host.contains(input))return;
+  const root=input.closest("[data-allocation-game]"),panel=root?.querySelector("[data-allocation-goal-history]");
+  if(panel&&panel.children.length){panel.hidden=false;input.setAttribute("aria-expanded","true");}
+ });
+ host.addEventListener("input",event=>{
+  const input=event.target.closest('[data-allocation-add] input[name="title"]');if(!input||!host.contains(input))return;
+  const root=input.closest("[data-allocation-game]"),panel=root?.querySelector("[data-allocation-goal-history]");
+  if(!panel)return;
+  const query=input.value.trim().toLocaleLowerCase();
+  let visible=0;
+  panel.querySelectorAll("[data-allocation-goal-history-name]").forEach(button=>{
+   const match=!query||button.dataset.allocationGoalHistoryName.toLocaleLowerCase().includes(query);
+   button.hidden=!match;if(match)visible++;
+  });
+  panel.hidden=visible===0;input.setAttribute("aria-expanded",String(visible>0));
+ });
+ host.addEventListener("focusout",event=>{
+  const input=event.target.closest('[data-allocation-add] input[name="title"]');if(!input||!host.contains(input))return;
+  setTimeout(()=>{const root=input.closest("[data-allocation-game]"),panel=root?.querySelector("[data-allocation-goal-history]");if(panel&&!panel.contains(document.activeElement)){panel.hidden=true;input.setAttribute("aria-expanded","false");}},140);
+ });
+
  host.removeEventListener("input",host._allocationInput);
  host._allocationInput=event=>{
   const input=event.target.closest("[data-allocation-budget]");if(!input||!host.contains(input))return;
