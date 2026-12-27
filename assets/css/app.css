@@ -7614,7 +7614,7 @@ body[data-theme="light"] #app .window-body .forecast-table-wrap td{
 #app .allocation-wallet>div:first-child>span{display:block;color:#b2c9c2;font-size:10px}
 #app .allocation-budget{display:flex;align-items:center;gap:5px;font:700 24px Manrope;color:var(--accent)}
 #app .allocation-budget input{width:100%;max-width:180px;min-width:0;border:0;border-bottom:1px solid #52796f;background:transparent;color:var(--text);font:700 24px Manrope;outline:0}
-#app .allocation-wallet-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#app .allocation-wallet-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #app .allocation-wallet-stats small{display:block;color:#a9bbb9;font-size:9px}
 #app .allocation-wallet-stats b{display:block;margin-top:4px;font:700 clamp(12px,1.4vw,17px) Manrope;overflow-wrap:anywhere}
 #app .allocation-wallet-stats .is-positive{color:var(--accent)}
