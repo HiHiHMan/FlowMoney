@@ -7659,6 +7659,14 @@ body[data-theme="light"] #app .window-body .forecast-table-wrap td{
 #app .allocation-item{background:linear-gradient(145deg,#1b2d3b,#172535);border-style:solid;border-color:#344b5b}
 #app .allocation-item.drag-over{border-color:var(--accent);background:linear-gradient(145deg,#21483f,#1b3540);box-shadow:0 0 0 2px #83d6c122}
 
+/* Moving in Arcs: money chip flies into the target wallet */
+#app .allocation-arc-flight{position:fixed;z-index:99999;pointer-events:none;transform:translate(-50%,-50%);padding:7px 11px;border:1px solid #83d6c1;border-radius:999px;background:linear-gradient(135deg,#244e45,#172f3b);color:#d9fff3;font:700 12px Manrope, sans-serif;white-space:nowrap;box-shadow:0 8px 24px #0007,0 0 18px #83d6c155}
+#app .allocation-target-wallet{position:relative;overflow:visible}
+#app .allocation-target-wallet.is-catching{animation:allocation-wallet-catch .52s cubic-bezier(.2,.8,.25,1)}
+#app .allocation-target-wallet.is-catching svg{animation:allocation-wallet-bounce .52s cubic-bezier(.2,.8,.25,1)}
+@keyframes allocation-wallet-catch{0%,100%{border-color:#3b6259;box-shadow:0 0 0 0 #83d6c100}35%{border-color:#83d6c1;box-shadow:0 0 0 5px #83d6c12b,0 0 22px #83d6c144}70%{border-color:#83d6c1;box-shadow:0 0 0 2px #83d6c11c}}
+@keyframes allocation-wallet-bounce{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-3px) scale(1.13)}65%{transform:translateY(1px) scale(.96)}}
+@media(prefers-reduced-motion:reduce){#app .allocation-target-wallet.is-catching,#app .allocation-target-wallet.is-catching svg{animation:none}}
 /* Allocation form spacing and wallet-shaped target amount field */
 #app .allocation-add-form{margin-top:18px;align-items:stretch;gap:9px}
 #app .allocation-target-wallet{display:flex;align-items:center;gap:7px;min-width:0;padding:0 10px;border:1px solid #3b6259;border-radius:9px;background:linear-gradient(145deg,#1b3936,#172b39);color:var(--accent);transition:border-color .15s,box-shadow .15s}
