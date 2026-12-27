@@ -1,5 +1,5 @@
 import {renderStockWindow,bindStockWindow} from "./stocks.js?v=20261216-35";
-import {renderAllocationGame,bindAllocationGame} from "./allocation-game.js?v=20261227-4";
+import {renderAllocationGame,bindAllocationGame} from "./allocation-game.js?v=20261227-5";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const translations={
  "ภาพรวม":"Overview","ภาพรวมการเงิน":"Financial Overview","ธุรกรรม":"Transactions","จัดการหมวดหมู่":"Manage Categories","Priority":"Priority","งบประมาณ":"Budgets","บัญชี":"Accounts","หนี้สิน":"Debts","การเงินร้านค้า":"Business Finance","ร้านค้า":"Shop","วางแผนภาษี":"Tax Planning","ปฏิทินนัดหมาย":"Appointment Calendar","ปฏิทิน":"Calendar","นัดหมาย":"Appointments","เพิ่มนัดหมาย":"Add Appointment","วันนี้":"Today","เดือนก่อนหน้า":"Previous month","เดือนถัดไป":"Next month","ไม่มีนัดหมายในวันนี้":"No appointments for this day","หัวข้อนัดหมาย":"Appointment title","สถานที่":"Location","รายละเอียดเพิ่มเติม":"Additional details","บันทึกนัดหมาย":"Save appointment","แก้ไขนัดหมาย":"Edit appointment","ลบนัดหมาย":"Delete appointment","ยืนยันการลบนัดหมาย":"Confirm appointment deletion","ต้องการลบนัดหมายนี้ใช่หรือไม่?":"Delete this appointment?","เลือกวันที่":"Select a date","ทำซ้ำทุกวัน":"Repeat daily","นัดหมายประจำวัน":"Daily appointment",
