@@ -7782,3 +7782,54 @@ body[data-theme="light"] #app .window-body :is(
 ) :is(input,select,textarea){
  color:var(--ui-light-text);
 }
+
+/* Light theme: consistent text, divider, and icon contrast */
+body[data-theme="light"]{
+ --text:#252f38;
+ --muted:#687681;
+ --line:#d7dee3;
+ --ui-icon:#52636f;
+ --ui-divider:#dce2e6;
+}
+body[data-theme="light"] #app .window-body :is(h1,h2,h3,h4,h5,h6,.section-title,.dialog-form-heading){
+ color:var(--ui-light-text,#252f38);
+}
+body[data-theme="light"] #app .window-body :is(
+ .muted,.subline,.description,.helper-text,.field-hint,.section-description,
+ .allocation-heading p,.allocation-section-head small,.empty,.empty-state
+){
+ color:var(--ui-light-muted,#687681)!important;
+}
+body[data-theme="light"] #app .window-body :is(p,li,label,legend,dt,dd,th,td,.field,.form-label){
+ color:var(--ui-light-text,#252f38);
+}
+body[data-theme="light"] #app .window-body :is(small,.hint,.caption,.meta,.secondary-text){
+ color:var(--ui-light-muted,#687681);
+}
+body[data-theme="light"] #app .window-body :is(
+ [class*="icon"],[class*="-icon"],button:not(.primary):not(.danger):not(.positive):not(.negative)
+) svg{
+ color:var(--ui-icon,#52636f);
+}
+body[data-theme="light"] #app .window-body svg[stroke="currentColor"]{
+ color:var(--ui-icon,#52636f);
+}
+body[data-theme="light"] #app .window-body :is(hr,.divider,.separator){
+ border-color:var(--ui-divider,#dce2e6)!important;
+ background-color:var(--ui-divider,#dce2e6);
+}
+body[data-theme="light"] #app .window-body :not(:is(
+ [class*="status"],[class*="badge"],[class*="tag"],[class*="success"],
+ [class*="error"],[class*="danger"],[class*="positive"],[class*="negative"],
+ [class*="income"],[class*="expense"],[class*="is-up"],[class*="is-down"],
+ [class*="selected"],[class*="active"]
+)){
+ border-color:var(--ui-light-border,#dce2e6);
+}
+body[data-theme="light"] #app .window-body :is(
+ .positive,.income,.account-balance-positive,.is-positive
+){color:#21845b!important}
+body[data-theme="light"] #app .window-body :is(
+ .negative,.expense,.account-balance-negative,.is-negative
+){color:#c34b55!important}
+
