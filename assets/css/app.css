@@ -7818,14 +7818,80 @@ body[data-theme="light"] #app .window-body :is(hr,.divider,.separator){
  border-color:var(--ui-divider,#dce2e6)!important;
  background-color:var(--ui-divider,#dce2e6);
 }
-body[data-theme="light"] #app .window-body :not(:is(
- [class*="status"],[class*="badge"],[class*="tag"],[class*="success"],
- [class*="error"],[class*="danger"],[class*="positive"],[class*="negative"],
- [class*="income"],[class*="expense"],[class*="is-up"],[class*="is-down"],
- [class*="selected"],[class*="active"]
-)){
- border-color:var(--ui-light-border,#dce2e6);
+/* Light theme semantic component colors: stock, calendar, allocation */
+body[data-theme="light"] #app .stock-page{
+ color:var(--ui-light-text)!important;
 }
+body[data-theme="light"] #app .stock-page :is(
+ .stock-page-sub,.stock-updated,.stock-api-head small,.stock-key-field,
+ .stock-sync-status,.stock-quota-meta,.stock-queue-heading small,
+ .stock-queue-meta,.stock-queue-batch-head small,.stock-queue-batch-head span,
+ .stock-queue-empty,.stock-list-heading span,.stock-mini-names small,
+ .stock-mini-volume,.stock-mini-range-head,.stock-mini-range-values small,
+ .stock-mini-footer,.stock-footnote,.stock-trade-panel label,
+ .stock-trade-panel legend,.stock-trade-quantity-label small,
+ .stock-trade-summary span,.stock-portfolio-screen-head p,
+ .stock-fx-kicker,.stock-fx-info small,.stock-fx-rate small,
+ .stock-fx-rate>span,.stock-fx-convert>span,.stock-fx-convert>i
+){
+ color:var(--ui-light-muted)!important;
+}
+body[data-theme="light"] #app .stock-page :is(
+ .stock-api-head b,.stock-queue-heading b,.stock-queue-batch-head b,
+ .stock-mini-names b,.stock-mini-range-values b,.stock-mini-footer b,
+ .stock-trade-panel h3,.stock-trade-panel legend,
+ .stock-trade-summary strong,.stock-fx-info>b,.stock-fx-convert strong,
+ .stock-trade-price-control input
+){
+ color:var(--ui-light-text)!important;
+}
+body[data-theme="light"] #app .stock-page :is(
+ .stock-key-field input,.stock-add-field input,.stock-search input,
+ .stock-tools select,.stock-trade-panel input,.stock-fx-convert input
+){
+ background:#fff!important;
+ color:var(--ui-light-text)!important;
+ border-color:var(--ui-light-border-strong)!important;
+}
+body[data-theme="light"] #app .stock-page :is(
+ .stock-search,.stock-tools select,.stock-trade-panel .stock-trade-summary,
+ .stock-trade-panel .stock-trade-price-control
+){
+ background:var(--ui-light-surface-soft)!important;
+ border-color:var(--ui-light-border)!important;
+}
+body[data-theme="light"] #app .stock-page :is(
+ .stock-mini-card,.stock-queue-batch,.stock-trade-panel,
+ .stock-position,.stock-portfolio-panel,.stock-fx-panel
+){
+ border-color:var(--ui-light-border)!important;
+}
+body[data-theme="light"] #app .stock-page :is(
+ .stock-mini-card,.stock-queue-batch,.stock-trade-panel,
+ .stock-position,.stock-portfolio-panel,.stock-fx-panel
+) :is(svg,[class*="icon"]){
+ color:var(--ui-icon)!important;
+}
+body[data-theme="light"] #app .calendar-day :is(
+ .calendar-day-number,.calendar-day-event-title,.calendar-day-event-name,
+ .calendar-event-title,.calendar-event-name
+){color:var(--ui-light-text)!important}
+body[data-theme="light"] #app .calendar-day :is(
+ .calendar-day-event-time,.calendar-event-time,.calendar-day-event-meta
+){color:var(--ui-light-muted)!important}
+body[data-theme="light"] #app .calendar-day :is(
+ .calendar-day-copy-trigger,.calendar-day-mini-menu-trigger,
+ .calendar-day-event-menu-trigger,.calendar-day-nav svg
+){color:var(--ui-icon)!important}
+body[data-theme="light"] #app .window-body :is(
+ .allocation-wallet>div:first-child>span,.allocation-wallet-stats small,
+ .allocation-check
+){color:var(--ui-light-muted)!important}
+body[data-theme="light"] #app .window-body :is(
+ .allocation-item,.allocation-wallet,.allocation-target-wallet,
+ .allocation-goal-history-chip,.allocation-refresh
+) svg{color:var(--ui-icon)!important}
+
 body[data-theme="light"] #app .window-body :is(
  .positive,.income,.account-balance-positive,.is-positive
 ){color:#21845b!important}
