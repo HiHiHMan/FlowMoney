@@ -17,7 +17,7 @@ export function renderAllocationGame(db,language="th"){
  </article>`;}).join("");
  const chips=[100,500,1000,2000,5000].map(value=>`<button type="button" class="allocation-chip ${selectedChip===value?"selected":""}" draggable="true" data-allocation-chip="${value}"><span class="allocation-coin">฿</span><b>${money(value)}</b></button>`).join("");
  return `<div class="allocation-game" data-allocation-game>
- <header class="allocation-heading"><div><h2>${t("เกมจัดสรรเงิน","Money Allocation")}</h2><p>${t("ลากเงินจากกระเป๋าไปวางในเป้าหมายของคุณ","Drag money from your wallet into your goals.")}</p></div><label class="allocation-month"><span>${t("เดือน","Month")}</span><input type="month" data-allocation-month value="${month}"></label></header>
+ <header class="allocation-heading"><div><h2>${t("เกมจัดสรรเงิน","Money Allocation")}</h2><p>${t("ลากเงินจากกระเป๋าไปวางในเป้าหมายของคุณ","Drag money from your wallet into your goals.")}</p></div><div class="allocation-heading-actions"><button type="button" class="allocation-refresh" data-allocation-refresh><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9a7 7 0 0 1 12-2L20 12M4 12l2.4 5a7 7 0 0 0 12-2"/></svg><span>${t("รีเฟรชข้อมูล","Refresh data")}</span></button><label class="allocation-month"><span>${t("เดือน","Month")}</span><input type="month" data-allocation-month value="${month}"></label></div></header>
  <section class="allocation-wallet"><div><span>${t("เงินตั้งต้น","Starting money")}</span><label class="allocation-budget"><span>฿</span><input type="number" min="0" step="100" data-allocation-budget value="${budget}" aria-label="Starting money"></label></div><div class="allocation-wallet-stats"><div><small>${t("ยังไม่จัดสรร","Available")}</small><b class="is-positive">${money(available)}</b></div><div><small>${t("จัดสรรแล้ว","Allocated")}</small><b>${money(allocated)}</b></div><div><small>${t("เงินหลังดำเนินการ","Cash after done")}</small><b>${money(cashLeft)}</b></div></div></section>
  <section class="allocation-play-area"><div class="allocation-section-head"><div><h3>${t("กระเป๋าเงิน","Money wallet")}</h3><small>${t("เลือกหรือ ลากจำนวนเงินไปวางในช่องเป้าหมาย","Select or drag an amount into a goal.")}</small></div><span class="allocation-available">${money(available)}</span></div><div class="allocation-chips">${chips}</div>
  <div class="allocation-section-head allocation-goal-heading"><div><h3>${t("ช่องเป้าหมาย","Your goals")}</h3><small>${t("วางเงินเพื่อเติมยอดที่ต้องการ","Drop money to fill each target.")}</small></div><span>${items.length} ${t("รายการ","items")}</span></div>
@@ -48,12 +48,12 @@ function flyChipIntoWallet(source,wallet,amount,onArrive){
   {transform:"translate(-50%,-50%) translate("+dx+"px,"+dy+"px) scale(.35)",opacity:.15}
  ],{duration:620,easing:"cubic-bezier(.22,.75,.25,1)",fill:"forwards"}).onfinish=finish;
 }
-export function bindAllocationGame(host,db,persist,toast,drawWindows,language="th"){
+export function bindAllocationGame(host,db,persist,toast,drawWindows,language="th",refreshData){
  if(!host)return;
  host.removeEventListener("click",host._allocationClick);
  host._allocationClick=async event=>{
   const root=event.target.closest("[data-allocation-game]");if(!root||!host.contains(root))return;
-  const chip=event.target.closest("[data-allocation-chip]");
+  const refresh=event.target.closest("[data-allocation-refresh]");\n  if(refresh){if(typeof refreshData!=="function")return;refresh.disabled=true;refresh.classList.add("is-refreshing");try{await refreshData();}finally{refresh.disabled=false;refresh.classList.remove("is-refreshing");}return;}\n  const chip=event.target.closest("[data-allocation-chip]");
   if(chip){selectedChip=Number(chip.dataset.allocationChip)||0;const body=root.closest(".window-body");if(body)body.innerHTML=renderAllocationGame(db,language);return;}
   const targetWallet=event.target.closest(".allocation-target-wallet");if(targetWallet&&selectedChip){const source=root.querySelector(`[data-allocation-chip="${selectedChip}"]`);flyChipIntoWallet(source,targetWallet,selectedChip,()=>{const targetInput=targetWallet.querySelector('input[name="target"]');if(targetInput)targetInput.value=String((Number(targetInput.value)||0)+selectedChip);});return;}
   const dropCard=event.target.closest("[data-allocation-drop]");if(dropCard&&selectedChip&&!event.target.closest("button,input,label")){await allocate(root,dropCard.dataset.allocationDrop,selectedChip);return;}
