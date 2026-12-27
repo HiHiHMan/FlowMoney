@@ -810,11 +810,13 @@ function refreshDataWindows(keys){
   accounts:["dashboard","accounts","categories","transactions","debts","business","tax","forecast","health","paymentplanner","financialplanning","financialhealth"],
   categories:["categories","priority","budgets","debts","transactions","business","paymentplanner","financialplanning"],
   priorities:["priority"],budgets:["budgets","financialplanning"],paymentPlans:["paymentplanner","financialplanning"],moneyPlans:["allocationgame"],debts:["debts","health","financialhealth"],
-  stockQuotes:["stocks"],stockPositions:["stocks"],stockTrades:["stocks"],stockWatchlist:["stocks"],stockUsage:["stocks"],
+  stockQuotes:["stocks"],stockPositions:["stocks"],stockTrades:["stocks"],stockWatchlist:["stocks"],stockUsage:["stocks"],chatMatches:["transactions"],customTables:["transactions"],
   taxSettings:["tax"],taxSettingsByAccount:["tax"],taxClassifications:["tax"],taxSelectedYear:["tax"],taxSelectedAccount:["tax"],
   financialSelectedYear:["dashboard","transactions","financialplanning"],financialGoals:["goals"],debtPlans:["debtplan","health","financialhealth"],emergencyFund:["emergency","health","financialhealth"],assets:["assets","health","financialhealth"]
  };
+ const unknownKeys=keys.filter(key=>!Object.prototype.hasOwnProperty.call(dependencies,key));
  keys.forEach(key=>(dependencies[key]||[]).forEach(id=>targets.add(id)));
+ if(unknownKeys.length)windows.forEach(window=>targets.add(window.id));
  const host=$("#windows");
  const refreshed=[];
  for(const id of targets){
@@ -1334,13 +1336,8 @@ function bindWindows(scope=null){
     if(group.priorityId!==undefined)child.priorityId=group.priorityId;
     existing.push(child);
     group.children=existing;
-    try{
-     await firebaseApi.writeRootData(firebaseServices.db,serializeRootData(db));
-     toast("บันทึกข้อมูลลง Firebase แล้ว");
-    }catch(error){
+    if(!await persist()){
      group.children=previousChildren;
-     console.error("Add subcategory failed:",error);
-     toast("บันทึก Firebase ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ฐานข้อมูล");
      return;
     }
     drawWindows();
