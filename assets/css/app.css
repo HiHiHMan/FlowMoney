@@ -7702,3 +7702,10 @@ body[data-theme="light"] #app .window-body .forecast-table-wrap td{
 .allocation-goal-name-flight{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @keyframes allocation-goal-name-catch{0%,100%{border-color:var(--line);box-shadow:0 0 0 0 #83d6c100}35%{border-color:var(--accent);box-shadow:0 0 0 5px #83d6c12b,0 0 22px #83d6c144}70%{border-color:var(--accent);box-shadow:0 0 0 2px #83d6c11c}}
 @media(prefers-reduced-motion:reduce){#app .allocation-goal-name-wrap.is-catching>input{animation:none}}
+
+/* Always-visible reusable goal names, not a dropdown */
+#app .allocation-goal-name-wrap{display:flex;flex-direction:column;gap:8px;position:relative;min-width:0}
+#app .allocation-goal-name-wrap>.allocation-goal-history{position:static;display:flex;flex-wrap:wrap;gap:7px;max-height:110px;overflow-y:auto;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+#app .allocation-goal-name-wrap>.allocation-goal-history:empty{display:none}
+#app .allocation-goal-name-wrap>.allocation-goal-history-chip[hidden]{display:none}
+#app .allocation-add-form .allocation-goal-name-wrap>input{width:100%;min-height:38px}
