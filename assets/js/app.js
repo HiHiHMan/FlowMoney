@@ -748,7 +748,7 @@ function refreshWorkspaceForWindow(id){
  workspaceRefreshWindowIds.add(id);
  const loadingIds=[...workspaceRefreshWindowIds];
  loadingIds.forEach(windowId=>{
-  const win=$("[data-window]",$("#windows")).find(el=>el.dataset.window===windowId);
+  const win=$$("[data-window]",$("#windows")).find(el=>el.dataset.window===windowId);
   const body=win?.querySelector(".window-body");
   if(body){body.setAttribute("aria-busy","true");body.innerHTML='<div class="workspace-loading" role="status" style="display:grid;place-items:center;min-height:120px;color:var(--muted,#9aa8b7)">กำลังโหลดข้อมูลล่าสุดจาก Firebase…</div>';}
  });
@@ -767,7 +767,7 @@ function refreshWorkspaceForWindow(id){
    if(changed.length)refreshDataWindows(changed);
    const refreshIds=[...workspaceRefreshWindowIds];workspaceRefreshWindowIds.clear();
    refreshIds.forEach(windowId=>{
-    const win=$("[data-window]",$("#windows")).find(el=>el.dataset.window===windowId);
+    const win=$$("[data-window]",$("#windows")).find(el=>el.dataset.window===windowId);
     const body=win?.querySelector(".window-body");
     if(body){body.innerHTML=content(windowId);body.removeAttribute("aria-busy");applyLanguage(body);bindWindows(win);}
    });
@@ -777,7 +777,7 @@ function refreshWorkspaceForWindow(id){
    console.error("Firebase window refresh failed:",error);
    const refreshIds=[...workspaceRefreshWindowIds];workspaceRefreshWindowIds.clear();
    refreshIds.forEach(windowId=>{
-    const win=$("[data-window]",$("#windows")).find(el=>el.dataset.window===windowId);
+    const win=$$("[data-window]",$("#windows")).find(el=>el.dataset.window===windowId);
     const body=win?.querySelector(".window-body");
     if(body){body.innerHTML=content(windowId);body.removeAttribute("aria-busy");applyLanguage(body);bindWindows(win);}
    });
