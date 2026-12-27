@@ -1228,7 +1228,7 @@ function filterBusinessTransactions(win,page){
 function bindWindows(scope=null){
  const host=scope||$("#windows");
  bindStockWindow(host,db,persist,toast,drawWindows,uiLanguage);
- bindAllocationGame(host,db,persist,toast,drawWindows,uiLanguage);
+ bindAllocationGame(host,db,persist,toast,drawWindows,uiLanguage,refreshCloudWorkspace);
  const calendarHost=$("#app");
  calendarHost.removeEventListener("click",calendarHost._calendarClickHandler);
  calendarHost._calendarClickHandler=async e=>{let target=e.target.closest("[data-calendar-menu-toggle],[data-calendar-day-menu-toggle],[data-calendar-copy-day],[data-calendar-paste-day],[data-calendar-clear-day],[data-calendar-clear-day],[data-calendar-complete],[data-calendar-prev],[data-calendar-next],[data-calendar-day-prev],[data-calendar-day-next],[data-calendar-today],[data-calendar-picker-toggle],[data-calendar-picker-month],[data-calendar-picker-day],[data-calendar-picker-today],[data-calendar-day],[data-calendar-add],[data-calendar-copy-cancel],[data-calendar-cancel],[data-calendar-edit],[data-calendar-delete],[data-calendar-toggle-cancel]");if(!target&&e.target.matches("[data-calendar-backdrop]"))target=e.target;if(calendarPickerOpen&&!e.target.closest(".calendar-date-picker")){calendarPickerOpen=false;calendarHost.querySelector("[data-calendar-picker-panel]")?.setAttribute("hidden","");calendarHost.querySelector("[data-calendar-picker-toggle]")?.setAttribute("aria-expanded","false");}if(!target||!calendarHost.contains(target))return;
