@@ -94,7 +94,7 @@ export function bindAllocationGame(host,db,persist,toast,drawWindows,language="t
   const historyChip=event.target.closest("[data-allocation-goal-history-name]");
   if(historyChip){
    const input=root.querySelector('input[name="title"]');
-   if(input){flyGoalName(historyChip,input,historyChip.dataset.allocationGoalHistoryName);const panel=root.querySelector("[data-allocation-goal-history]");if(panel)panel.hidden=true;input.setAttribute("aria-expanded","false");}
+   if(input){flyGoalName(historyChip,input,historyChip.dataset.allocationGoalHistoryName);}
    return;
   }
   const chip=event.target.closest("[data-allocation-chip]");
