@@ -49,6 +49,10 @@ function flyChipIntoWallet(source,wallet,amount,onArrive){
 }
 export function bindAllocationGame(host,db,persist,toast,drawWindows,language="th",refreshData){
  if(!host)return;
+ // Always delegate allocation events from the shared windows root.
+ // bindWindows() may be called for both #windows and an individual window;
+ // normalizing here prevents the same bubbling drop from being handled twice.
+ host=host.closest("#windows")||host;
  host.removeEventListener("click",host._allocationClick);
  host._allocationClick=async event=>{
   const root=event.target.closest("[data-allocation-game]");if(!root||!host.contains(root))return;
