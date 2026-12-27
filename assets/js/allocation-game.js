@@ -53,7 +53,9 @@ export function bindAllocationGame(host,db,persist,toast,drawWindows,language="t
  host.removeEventListener("click",host._allocationClick);
  host._allocationClick=async event=>{
   const root=event.target.closest("[data-allocation-game]");if(!root||!host.contains(root))return;
-  const refresh=event.target.closest("[data-allocation-refresh]");\n  if(refresh){if(typeof refreshData!=="function")return;refresh.disabled=true;refresh.classList.add("is-refreshing");try{await refreshData();}finally{refresh.disabled=false;refresh.classList.remove("is-refreshing");}return;}\n  const chip=event.target.closest("[data-allocation-chip]");
+  const refresh=event.target.closest("[data-allocation-refresh]");
+  if(refresh){if(typeof refreshData!=="function")return;refresh.disabled=true;refresh.classList.add("is-refreshing");try{await refreshData();}finally{refresh.disabled=false;refresh.classList.remove("is-refreshing");}return;}
+  const chip=event.target.closest("[data-allocation-chip]");
   if(chip){selectedChip=Number(chip.dataset.allocationChip)||0;const body=root.closest(".window-body");if(body)body.innerHTML=renderAllocationGame(db,language);return;}
   const targetWallet=event.target.closest(".allocation-target-wallet");if(targetWallet&&selectedChip){const source=root.querySelector(`[data-allocation-chip="${selectedChip}"]`);flyChipIntoWallet(source,targetWallet,selectedChip,()=>{const targetInput=targetWallet.querySelector('input[name="target"]');if(targetInput)targetInput.value=String((Number(targetInput.value)||0)+selectedChip);});return;}
   const dropCard=event.target.closest("[data-allocation-drop]");if(dropCard&&selectedChip&&!event.target.closest("button,input,label")){await allocate(root,dropCard.dataset.allocationDrop,selectedChip);return;}
