@@ -1482,7 +1482,7 @@ function bindWindows(scope=null){
  host.addEventListener("click",host._windowControlHandler,true);
  const closeAll=$("#taskbar-windows [data-close-all]");
  if(closeAll)closeAll.onclick=()=>{windows=[];active=null;saveLayout();drawWindows();};
- $$("[data-restore]").forEach(b=>b.onclick=()=>{const w=find(b.dataset.restore);if(!w)return;w.minimized=false;focus(w.id);saveLayout();drawWindows()});
+ $("[data-restore]").forEach(b=>b.onclick=()=>{const w=find(b.dataset.restore);if(!w)return;openWindow(w.id)});
  $$("[data-open]",host).forEach(b=>b.onclick=()=>openWindow(b.dataset.open));
  $$("[data-add]",host).forEach(b=>b.onclick=()=>addForm(b.dataset.add));
  $$("[data-tx-del]",host).forEach(b=>b.onclick=()=>{const id=b.dataset.txDel,name=db.transactions.find(t=>String(t.id)===String(id))?.description||"รายการนี้";confirmAction("ยืนยันการลบธุรกรรม",`ต้องการลบ “${name}” ใช่หรือไม่?`,()=>{db.transactions=db.transactions.filter(t=>String(t.id)!==String(id));persist();drawWindows()},"ลบธุรกรรมเรียบร้อยแล้ว",true)});
@@ -2221,13 +2221,18 @@ function updateFirebaseConnectionStatus(){
 async function refreshCloudWorkspace(){
  if(!currentUser||!firebaseServices||!cloudReady){toast("ยังไม่พร้อมเชื่อมต่อ Firebase");return false;}
  try{
+  while(workspaceWrites>0)await new Promise(resolve=>setTimeout(resolve,50));
+  const refreshUser=currentUser;
   const remote=await firebaseApi.readRootData(firebaseServices.db);
-  if(!currentUser){return false;}
+  if(!currentUser||currentUser.uid!==refreshUser.uid)return false;
   const incoming=remote&&typeof remote==="object"?normalizeCloudWorkspace(remote):emptyWorkspace();
+  const previous=persistedDataSnapshot?JSON.parse(persistedDataSnapshot):null;
   db=incoming;
-  persistedDataSnapshot=JSON.stringify(serializeRootData(db));
+  const serialized=serializeRootData(db);
+  const changed=Object.keys(serialized).filter(key=>!previous||JSON.stringify(serialized[key])!==JSON.stringify(previous[key]));
+  persistedDataSnapshot=JSON.stringify(serialized);
   lastLocalWriteFingerprint=null;
-  refreshDataWindows(["moneyPlans"]);
+  if(changed.length)refreshDataWindows(changed);
   updateFirebaseConnectionStatus();
   toast("รีเฟรชข้อมูลจาก Firebase แล้ว");
   return true;
