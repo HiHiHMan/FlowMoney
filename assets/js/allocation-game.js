@@ -126,17 +126,9 @@ export function bindAllocationGame(host,db,persist,toast,drawWindows,language="t
   if(check){const month=root.querySelector("[data-allocation-month]")?.value||monthNow(),plan=getPlan(db,month),item=plan.items.find(row=>String(row.id)===String(check.dataset.allocationDone));if(!item)return;const oldDone=!!item.done,oldAllocated=Number(item.allocated)||0;item.done=check.checked;if(check.checked)item.allocated=Math.max(oldAllocated,Math.max(0,Number(item.target)||0));const body=root.closest(".window-body");if(body)body.innerHTML=renderAllocationGame(db,language);if(!await persist()){item.done=oldDone;item.allocated=oldAllocated;drawWindows();return;}drawWindows();}
  };
  host.addEventListener("change",host._allocationChange);
+ // Reusable goal chips remain visible; typing in the goal name never filters or hides them.
  host.removeEventListener("input",host._allocationGoalHistoryInput);
- host._allocationGoalHistoryInput=event=>{
-  const input=event.target.closest('[data-allocation-add] input[name="title"]');if(!input||!host.contains(input))return;
-  const root=input.closest("[data-allocation-game]"),panel=root?.querySelector("[data-allocation-goal-history]");
-  if(!panel)return;
-  const query=input.value.trim().toLocaleLowerCase();
-  panel.querySelectorAll("[data-allocation-goal-history-name]").forEach(button=>{
-   button.hidden=!!query&&!button.dataset.allocationGoalHistoryName.toLocaleLowerCase().includes(query);
-  });
- };
- host.addEventListener("input",host._allocationGoalHistoryInput);
+ host._allocationGoalHistoryInput=null;
 
 
  host.removeEventListener("input",host._allocationInput);
