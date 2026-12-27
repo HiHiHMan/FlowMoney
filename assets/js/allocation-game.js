@@ -118,12 +118,15 @@ export function bindAllocationGame(host,db,persist,toast,drawWindows,language="t
   if(check){const month=root.querySelector("[data-allocation-month]")?.value||monthNow(),plan=getPlan(db,month),item=plan.items.find(row=>String(row.id)===String(check.dataset.allocationDone));if(!item)return;const oldDone=!!item.done,oldAllocated=Number(item.allocated)||0;item.done=check.checked;if(check.checked)item.allocated=Math.max(oldAllocated,Math.max(0,Number(item.target)||0));const body=root.closest(".window-body");if(body)body.innerHTML=renderAllocationGame(db,language);if(!await persist()){item.done=oldDone;item.allocated=oldAllocated;drawWindows();return;}drawWindows();}
  };
  host.addEventListener("change",host._allocationChange);
- host.addEventListener("focusin",event=>{
+ host.removeEventListener("focusin",host._allocationGoalHistoryFocusIn);
+ host._allocationGoalHistoryFocusIn=event=>{
   const input=event.target.closest('[data-allocation-add] input[name="title"]');if(!input||!host.contains(input))return;
   const root=input.closest("[data-allocation-game]"),panel=root?.querySelector("[data-allocation-goal-history]");
   if(panel&&panel.children.length){panel.hidden=false;input.setAttribute("aria-expanded","true");}
- });
- host.addEventListener("input",event=>{
+ };
+ host.addEventListener("focusin",host._allocationGoalHistoryFocusIn);
+ host.removeEventListener("input",host._allocationGoalHistoryInput);
+ host._allocationGoalHistoryInput=event=>{
   const input=event.target.closest('[data-allocation-add] input[name="title"]');if(!input||!host.contains(input))return;
   const root=input.closest("[data-allocation-game]"),panel=root?.querySelector("[data-allocation-goal-history]");
   if(!panel)return;
@@ -134,11 +137,14 @@ export function bindAllocationGame(host,db,persist,toast,drawWindows,language="t
    button.hidden=!match;if(match)visible++;
   });
   panel.hidden=visible===0;input.setAttribute("aria-expanded",String(visible>0));
- });
- host.addEventListener("focusout",event=>{
+ };
+ host.addEventListener("input",host._allocationGoalHistoryInput);
+ host.removeEventListener("focusout",host._allocationGoalHistoryFocusOut);
+ host._allocationGoalHistoryFocusOut=event=>{
   const input=event.target.closest('[data-allocation-add] input[name="title"]');if(!input||!host.contains(input))return;
   setTimeout(()=>{const root=input.closest("[data-allocation-game]"),panel=root?.querySelector("[data-allocation-goal-history]");if(panel&&!panel.contains(document.activeElement)){panel.hidden=true;input.setAttribute("aria-expanded","false");}},140);
- });
+ };
+ host.addEventListener("focusout",host._allocationGoalHistoryFocusOut);
 
  host.removeEventListener("input",host._allocationInput);
  host._allocationInput=event=>{
