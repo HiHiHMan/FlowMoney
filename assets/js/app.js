@@ -652,9 +652,17 @@ function persist(overrides=null){
   const serialized=serializeRootData(snapshot),fingerprint=JSON.stringify(serialized);
   const previous=persistedDataSnapshot?JSON.parse(persistedDataSnapshot):null;
   const changedKeys=Object.keys(serialized).filter(key=>!previous||JSON.stringify(serialized[key])!==JSON.stringify(previous[key]));
-  if(!(overrides&&Object.keys(overrides).every(key=>key==="stockQuotes"||key==="stockUsage")))changedKeys.forEach(key=>pendingDataKeys.add(key));
+
   await firebaseApi.writeRootData(saveDb,serialized);
-  persistedDataSnapshot=fingerprint;lastLocalWriteFingerprint=fingerprint;
+  const remoteRoot=await firebaseApi.readRootData(saveDb);
+  const authoritative=normalizeCloudWorkspace(remoteRoot);
+  const refreshedKeys=changedKeys.length?changedKeys:Object.keys(overrides||{});
+  refreshedKeys.forEach(key=>{
+   if(Object.prototype.hasOwnProperty.call(authoritative,key))db[key]=authoritative[key];
+  });
+  const confirmed=serializeRootData(db),confirmedFingerprint=JSON.stringify(confirmed);
+  persistedDataSnapshot=confirmedFingerprint;lastLocalWriteFingerprint=confirmedFingerprint;
+  if(refreshedKeys.length)refreshDataWindows(refreshedKeys);
   toast(successMessage);return true;
  }).catch(error=>{
   console.error("Firebase save failed:",error);toast("บันทึก Firebase ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ฐานข้อมูล");return false;
