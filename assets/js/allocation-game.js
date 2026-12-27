@@ -60,7 +60,17 @@ export function bindAllocationGame(host,db,persist,toast,drawWindows,language="t
   const refresh=event.target.closest("[data-allocation-refresh]");
   if(refresh){if(typeof refreshData!=="function")return;refresh.disabled=true;refresh.classList.add("is-refreshing");try{await refreshData();}finally{refresh.disabled=false;refresh.classList.remove("is-refreshing");}return;}
   const chip=event.target.closest("[data-allocation-chip]");
-  if(chip){selectedChip=Number(chip.dataset.allocationChip)||0;const body=root.closest(".window-body");if(body)body.innerHTML=renderAllocationGame(db,language);return;}
+  if(chip){
+   const amount=Math.max(0,Number(chip.dataset.allocationChip)||0),wallet=root.querySelector(".allocation-target-wallet");
+   if(!amount||!wallet)return;
+   selectedChip=0;
+   root.querySelectorAll("[data-allocation-chip]").forEach(button=>button.classList.remove("selected"));
+   flyChipIntoWallet(chip,wallet,amount,()=>{
+    const input=wallet.querySelector('input[name="target"]');
+    if(input)input.value=String((Number(input.value)||0)+amount);
+   });
+   return;
+  }
   const dropCard=event.target.closest("[data-allocation-drop]");if(dropCard&&Date.now()<(host._allocationSuppressDropClickUntil||0))return;if(dropCard&&selectedChip&&!event.target.closest("button,input,label")){await allocate(root,dropCard.dataset.allocationDrop,selectedChip);return;}
   const remove=event.target.closest("[data-allocation-remove]");
   if(remove){const month=root.querySelector("[data-allocation-month]")?.value||monthNow(),plan=getPlan(db,month),id=remove.dataset.allocationRemove,old=JSON.parse(JSON.stringify(plan));plan.items=plan.items.filter(item=>String(item.id)!==String(id));recalculatePlan(plan);if(!await persist()){Object.assign(plan,old);return;}drawWindows();return;}
