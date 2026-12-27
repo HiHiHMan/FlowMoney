@@ -2221,8 +2221,8 @@ function updateFirebaseConnectionStatus(){
  }
  el.dataset.status=status;el.textContent=label;applyLanguage(el);
 }
-async function refreshCloudWorkspace(){
- if(!currentUser||!firebaseServices?.db||!cloudReady){toast("ยังไม่พร้อมเชื่อมต่อ Firebase");return false;}
+async function refreshCloudWorkspace({startup=false,silent=false}={}){
+ if(!currentUser||!firebaseServices?.db||(!cloudReady&&!startup)){if(!silent)toast("ยังไม่พร้อมเชื่อมต่อ Firebase");return false;}
  const refreshUser=currentUser,refreshDb=firebaseServices.db;
  try{
   await persistQueue.catch(()=>false);
@@ -2239,7 +2239,7 @@ async function refreshCloudWorkspace(){
   lastLocalWriteFingerprint=null;
   refreshDataWindows([...new Set([...changed,"moneyPlans"])]);
   updateFirebaseConnectionStatus();
-  toast("รีเฟรชข้อมูลจาก Firebase แล้ว");
+  if(!silent)toast("รีเฟรชข้อมูลจาก Firebase แล้ว");
   return true;
  }catch(error){
   console.error("Firebase manual refresh failed:",error);
@@ -2282,15 +2282,13 @@ async function handleFirebaseUser(user){
  if(authButton){authButton.innerHTML=`<svg class="auth-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-6"/></svg><span>ออกจากระบบ</span>`;applyLanguage(authButton)}
  updateFirebaseConnectionStatus();
  try{
-  const remote=await firebaseApi.readRootData(firebaseServices.db);
+  const refreshed=await refreshCloudWorkspace({startup:true,silent:true});
   if(!currentUser||currentUser.uid!==user.uid)return;
-  db=remote&&typeof remote==="object"?normalizeCloudWorkspace(remote):emptyWorkspace();
-  persistedDataSnapshot=JSON.stringify(serializeRootData(db));lastLocalWriteFingerprint=null;
+  if(!refreshed)throw new Error("Automatic Firebase refresh failed");
   await waitAuthCheckMinimum();
   if(!currentUser||currentUser.uid!==user.uid)return;
   cloudReady=true;rootDataReady=true;watchCloudWorkspace();drawWindows();$("#app").hidden=false;hideAuthCheck();updateFirebaseConnectionStatus();closeAuth();
-  if(!remote)toast("เชื่อมต่อแล้ว · ยังไม่มีข้อมูลใน Firebase");
-  else toast("โหลดข้อมูลจาก Firebase แล้ว");
+  toast("โหลดข้อมูลจาก Firebase แล้ว");
  }catch(error){
   console.error("Firebase root read failed:",error);
   rootDataReady=false;cloudReady=false;updateFirebaseConnectionStatus();
