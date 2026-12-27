@@ -7647,6 +7647,7 @@ body[data-theme="light"] #app .window-body .forecast-table-wrap td{
 #app .allocation-empty{grid-column:1/-1;padding:24px 12px;text-align:center;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:11px}
 #app .allocation-add-form{display:grid;grid-template-columns:minmax(0,1fr) 130px auto;gap:7px}
 #app .allocation-add-form button{border:1px solid var(--accent);border-radius:7px;padding:7px 10px;background:var(--accent);color:#10251f;font-weight:700;font-size:10px;white-space:nowrap}
+#app .allocation-add-form button[type="submit"]{width:fit-content;justify-self:start}
 #app .allocation-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:9px}
 #app .allocation-footer button{border:0;background:transparent;color:var(--muted);font-size:9px;text-decoration:underline}
 @media(max-width:760px){#app .allocation-wallet{grid-template-columns:1fr;gap:12px}#app .allocation-goals{grid-template-columns:1fr}#app .allocation-add-form{grid-template-columns:1fr 110px}#app .allocation-add-form button{grid-column:1/-1}#app .allocation-footer{align-items:flex-start;flex-direction:column}}
