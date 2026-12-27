@@ -360,7 +360,18 @@ function bindStockWindow(root,db,persist,toast,drawWindows,language="th"){
  };
  search?.addEventListener("input",filterCards);
  sort?.addEventListener("change",()=>{stockSort=sort.value;filterCards()});
- page.querySelector("[data-stock-refresh]")?.addEventListener("click",()=>runStockQueue(db,persist,toast,drawWindows));
+ page.removeEventListener("click",page._stockRefreshHandler);
+ page._stockRefreshHandler=event=>{
+  const button=event.target.closest("[data-stock-refresh]");
+  if(!button||!page.contains(button))return;
+  event.preventDefault();
+  const currentKey=String(page.querySelector("[data-stock-key]")?.value||apiKey).trim();
+  apiKey=currentKey;
+  if(!apiKey){toast("กรุณาใส่ Twelve Data API Key ก่อน");page.querySelector("[data-stock-key]")?.focus();return;}
+  if(running)return;
+  runStockQueue(db,persist,toast,drawWindows);
+ };
+ page.addEventListener("click",page._stockRefreshHandler);
 }
 async function runStockQueue(db,persist,toast,drawWindows){
  if(running)return;
