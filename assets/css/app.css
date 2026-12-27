@@ -7602,3 +7602,51 @@ body[data-theme="light"] #app .window-body .table-wrap td,
 body[data-theme="light"] #app .window-body .forecast-table-wrap td{
  color:#26313d;
 }
+
+/* Mini money-allocation game */
+#app .allocation-game{display:grid;gap:14px;color:var(--text)}
+#app .allocation-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#app .allocation-heading h2{margin:0 0 3px;font-size:17px}
+#app .allocation-heading p,#app .allocation-section-head small{margin:0;color:var(--muted);font-size:10px}
+#app .allocation-month{display:grid;gap:4px;color:var(--muted);font-size:10px}
+#app .allocation-month input,#app .allocation-add-form input{min-width:0;background:#111c29;border:1px solid var(--line);color:var(--text);border-radius:7px;padding:7px 9px}
+#app .allocation-wallet{display:grid;grid-template-columns:minmax(150px,.8fr) 2fr;gap:16px;align-items:center;padding:15px;background:linear-gradient(135deg,#193b39,#1b2c3c);border:1px solid #376457;border-radius:12px}
+#app .allocation-wallet>div:first-child>span{display:block;color:#b2c9c2;font-size:10px}
+#app .allocation-budget{display:flex;align-items:center;gap:5px;font:700 24px Manrope;color:var(--accent)}
+#app .allocation-budget input{width:100%;max-width:180px;min-width:0;border:0;border-bottom:1px solid #52796f;background:transparent;color:var(--text);font:700 24px Manrope;outline:0}
+#app .allocation-wallet-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#app .allocation-wallet-stats small{display:block;color:#a9bbb9;font-size:9px}
+#app .allocation-wallet-stats b{display:block;margin-top:4px;font:700 clamp(12px,1.4vw,17px) Manrope;overflow-wrap:anywhere}
+#app .allocation-wallet-stats .is-positive{color:var(--accent)}
+#app .allocation-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+#app .allocation-section-head h3{margin:0 0 2px;font-size:12px}
+#app .allocation-available{font:700 13px Manrope;color:var(--accent)}
+#app .allocation-chips{display:flex;flex-wrap:wrap;gap:8px}
+#app .allocation-chip{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:#202e3e;color:var(--text);font-size:11px;cursor:grab;user-select:none}
+#app .allocation-chip:active{cursor:grabbing}
+#app .allocation-chip.selected{border-color:var(--accent);background:#24463f;box-shadow:0 0 0 2px #83d6c122}
+#app .allocation-coin{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:linear-gradient(145deg,#e9d18e,#a77b36);color:#352713;font-weight:800}
+#app .allocation-goal-heading{margin-top:5px}
+#app .allocation-goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#app .allocation-item{min-width:0;padding:12px;border:1px dashed #40536a;border-radius:10px;background:#172535;transition:border-color .15s,background .15s}
+#app .allocation-item.drag-over{border-color:var(--accent);background:#1b3935}
+#app .allocation-item.is-done{border-style:solid;border-color:#376b59;background:#192f2e}
+#app .allocation-item-head,.allocation-item-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#app .allocation-item-head>div{display:flex;align-items:center;gap:7px;min-width:0}
+#app .allocation-item-head strong{font-size:11px;overflow-wrap:anywhere}
+#app .allocation-item-icon{color:var(--accent)}
+#app .allocation-remove{border:0;background:transparent;color:var(--muted);font-size:17px}
+#app .allocation-item-amount{display:flex;align-items:baseline;gap:5px;margin:10px 0 7px}
+#app .allocation-item-amount b{font:700 17px Manrope}
+#app .allocation-item-amount span{color:var(--muted);font-size:10px}
+#app .allocation-track{height:5px;border-radius:8px;background:#2b3b4d;overflow:hidden}
+#app .allocation-track i{display:block;height:100%;background:var(--accent);border-radius:8px}
+#app .allocation-item-foot{margin-top:9px;color:var(--muted);font-size:9px}
+#app .allocation-check{display:flex;align-items:center;gap:5px;white-space:nowrap;color:#b7c8d2}
+#app .allocation-check input{accent-color:#83d6c1}
+#app .allocation-empty{grid-column:1/-1;padding:24px 12px;text-align:center;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:11px}
+#app .allocation-add-form{display:grid;grid-template-columns:minmax(0,1fr) 130px auto;gap:7px}
+#app .allocation-add-form button{border:1px solid var(--accent);border-radius:7px;padding:7px 10px;background:var(--accent);color:#10251f;font-weight:700;font-size:10px;white-space:nowrap}
+#app .allocation-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:9px}
+#app .allocation-footer button{border:0;background:transparent;color:var(--muted);font-size:9px;text-decoration:underline}
+@media(max-width:760px){#app .allocation-wallet{grid-template-columns:1fr;gap:12px}#app .allocation-goals{grid-template-columns:1fr}#app .allocation-add-form{grid-template-columns:1fr 110px}#app .allocation-add-form button{grid-column:1/-1}#app .allocation-footer{align-items:flex-start;flex-direction:column}}
