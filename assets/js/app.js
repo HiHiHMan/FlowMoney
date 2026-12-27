@@ -1485,7 +1485,7 @@ function bindWindows(scope=null){
  host.addEventListener("click",host._windowControlHandler,true);
  const closeAll=$("#taskbar-windows [data-close-all]");
  if(closeAll)closeAll.onclick=()=>{windows=[];active=null;saveLayout();drawWindows();};
- $("[data-restore]").forEach(b=>b.onclick=()=>{const w=find(b.dataset.restore);if(!w)return;openWindow(w.id)});
+ $("#[data-restore]").forEach(b=>b.onclick=()=>{const w=find(b.dataset.restore);if(!w)return;openWindow(w.id)});
  $$("[data-open]",host).forEach(b=>b.onclick=()=>openWindow(b.dataset.open));
  $$("[data-add]",host).forEach(b=>b.onclick=()=>addForm(b.dataset.add));
  $$("[data-tx-del]",host).forEach(b=>b.onclick=()=>{const id=b.dataset.txDel,name=db.transactions.find(t=>String(t.id)===String(id))?.description||"รายการนี้";confirmAction("ยืนยันการลบธุรกรรม",`ต้องการลบ “${name}” ใช่หรือไม่?`,()=>{db.transactions=db.transactions.filter(t=>String(t.id)!==String(id));persist();drawWindows()},"ลบธุรกรรมเรียบร้อยแล้ว",true)});
