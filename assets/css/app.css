@@ -7721,3 +7721,64 @@ body[data-theme="light"] #app .window-body .forecast-table-wrap td{
 #app .allocation-goal-history-entry>.allocation-goal-history-chip:hover{border-color:transparent;background:#2a5149}
 #app .allocation-goal-history-remove{display:inline-flex;align-items:center;justify-content:center;width:25px;min-width:25px;height:27px;border:0;border-left:1px solid #3b6259;background:transparent;color:var(--muted);font-size:16px;line-height:1;cursor:pointer}
 #app .allocation-goal-history-remove:hover{background:#65383b;color:#fff}
+
+
+/* Light theme consistency layer: replace leftover dark surfaces in workspace pages */
+body[data-theme="light"]{
+ --ui-light-surface:#ffffff;
+ --ui-light-surface-soft:#f6f8f9;
+ --ui-light-border:#dce2e6;
+ --ui-light-border-strong:#cbd3d9;
+ --ui-light-text:#252f38;
+ --ui-light-muted:#687681;
+}
+body[data-theme="light"] #app .window-body :is(
+ [class*="-card"],[class*="-panel"],[class*="-section"],
+ [class*="-row"],[class*="-item"]
+):not([class*="status"]):not([class*="badge"]):not([class*="tag"]){
+ background-color:var(--ui-light-surface-soft);
+ border-color:var(--ui-light-border);
+ color:var(--ui-light-text);
+}
+body[data-theme="light"] #app .window-body :is(
+ [class*="-card"],[class*="-panel"],[class*="-section"]
+):not([class*="status"]):not([class*="badge"]):not([class*="tag"]){
+ background-image:none;
+}
+body[data-theme="light"] #app .window-body :is(
+ input:not([type="checkbox"]):not([type="radio"]),
+ select,textarea
+){
+ background-color:#fff!important;
+ color:var(--ui-light-text)!important;
+ border-color:var(--ui-light-border-strong)!important;
+}
+body[data-theme="light"] #app .window-body :is(
+ .allocation-wallet,.allocation-item,.allocation-chip,.allocation-target-wallet,
+ .allocation-refresh,.allocation-goal-history-entry,.allocation-goal-history-chip,
+ .calendar-day,.calendar-day-event,.stock-mini-card
+){
+ background-color:var(--ui-light-surface-soft)!important;
+ background-image:none!important;
+ border-color:var(--ui-light-border)!important;
+ color:var(--ui-light-text)!important;
+}
+body[data-theme="light"] #app .window-body :is(
+ .allocation-wallet,.allocation-item,.allocation-chip,.allocation-target-wallet,
+ .allocation-refresh,.allocation-goal-history-entry,.allocation-goal-history-chip
+) :is(small,span,label,p){
+ color:var(--ui-light-muted);
+}
+body[data-theme="light"] #app .window-body :is(
+ .allocation-item.drag-over,.allocation-chip.selected,.allocation-item.is-done,
+ .allocation-refresh:hover
+){
+ background:#e8f3ee!important;
+ border-color:#9bcbb7!important;
+}
+body[data-theme="light"] #app .window-body :is(
+ [class*="-card"],[class*="-panel"],[class*="-section"],
+ [class*="-row"],[class*="-item"]
+) :is(input,select,textarea){
+ color:var(--ui-light-text);
+}
