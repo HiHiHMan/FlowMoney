@@ -7640,7 +7640,7 @@ body[data-theme="light"] #app .window-body .forecast-table-wrap td{
 #app .allocation-item-amount b{font:700 17px Manrope}
 #app .allocation-item-amount span{color:var(--muted);font-size:10px}
 #app .allocation-item-foot{margin-top:9px;color:var(--muted);font-size:9px}
-#app .allocation-check{display:flex;align-items:center;gap:5px;white-space:nowrap;color:#b7c8d2}
+#app .allocation-check{display:flex;align-items:center;gap:5px;white-space:nowrap;color:#b7c8d2;cursor:pointer;user-select:none;padding:4px 0}
 #app .allocation-check input{accent-color:#83d6c1}
 #app .allocation-item-checks{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #app .allocation-empty{grid-column:1/-1;padding:24px 12px;text-align:center;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:11px}
