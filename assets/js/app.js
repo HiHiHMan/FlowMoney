@@ -1,5 +1,5 @@
 import {renderStockWindow,bindStockWindow} from "./stocks.js?v=20261216-35";
-import {renderAllocationGame,bindAllocationGame} from "./allocation-game.js?v=20261227-3";
+import {renderAllocationGame,bindAllocationGame} from "./allocation-game.js?v=20261227-4";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const translations={
  "ภาพรวม":"Overview","ภาพรวมการเงิน":"Financial Overview","ธุรกรรม":"Transactions","จัดการหมวดหมู่":"Manage Categories","Priority":"Priority","งบประมาณ":"Budgets","บัญชี":"Accounts","หนี้สิน":"Debts","การเงินร้านค้า":"Business Finance","ร้านค้า":"Shop","วางแผนภาษี":"Tax Planning","ปฏิทินนัดหมาย":"Appointment Calendar","ปฏิทิน":"Calendar","นัดหมาย":"Appointments","เพิ่มนัดหมาย":"Add Appointment","วันนี้":"Today","เดือนก่อนหน้า":"Previous month","เดือนถัดไป":"Next month","ไม่มีนัดหมายในวันนี้":"No appointments for this day","หัวข้อนัดหมาย":"Appointment title","สถานที่":"Location","รายละเอียดเพิ่มเติม":"Additional details","บันทึกนัดหมาย":"Save appointment","แก้ไขนัดหมาย":"Edit appointment","ลบนัดหมาย":"Delete appointment","ยืนยันการลบนัดหมาย":"Confirm appointment deletion","ต้องการลบนัดหมายนี้ใช่หรือไม่?":"Delete this appointment?","เลือกวันที่":"Select a date","ทำซ้ำทุกวัน":"Repeat daily","นัดหมายประจำวัน":"Daily appointment",
@@ -2169,6 +2169,25 @@ function updateFirebaseConnectionStatus(){
   else{status="connected";label="เชื่อมต่อแล้ว";}
  }
  el.dataset.status=status;el.textContent=label;applyLanguage(el);
+}
+async function refreshCloudWorkspace(){
+ if(!currentUser||!firebaseServices||!cloudReady){toast("ยังไม่พร้อมเชื่อมต่อ Firebase");return false;}
+ try{
+  const remote=await firebaseApi.readRootData(firebaseServices.db);
+  if(!currentUser){return false;}
+  const incoming=remote&&typeof remote==="object"?normalizeCloudWorkspace(remote):emptyWorkspace();
+  db=incoming;
+  persistedDataSnapshot=JSON.stringify(serializeRootData(db));
+  lastLocalWriteFingerprint=null;
+  refreshDataWindows(["moneyPlans"]);
+  updateFirebaseConnectionStatus();
+  toast("รีเฟรชข้อมูลจาก Firebase แล้ว");
+  return true;
+ }catch(error){
+  console.error("Firebase manual refresh failed:",error);
+  toast("รีเฟรชข้อมูลไม่สำเร็จ");
+  return false;
+ }
 }
 function watchCloudWorkspace(){
  if(stopWorkspace)stopWorkspace();
