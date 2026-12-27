@@ -2242,8 +2242,10 @@ async function refreshCloudWorkspace({startup=false,silent=false}={}){
   if(!silent)toast("รีเฟรชข้อมูลจาก Firebase แล้ว");
   return true;
  }catch(error){
-  console.error("Firebase manual refresh failed:",error);
-  toast("รีเฟรชข้อมูลไม่สำเร็จ");
+  console.error("Firebase workspace refresh failed:",{code:error?.code,message:error?.message,error});
+  if(startup)throw error;
+  const detail=[error?.code,error?.message].filter(Boolean).join(": ");
+  toast("รีเฟรชข้อมูลไม่สำเร็จ"+(detail?" · "+detail:""));
   return false;
  }
 }
@@ -2292,7 +2294,8 @@ async function handleFirebaseUser(user){
  }catch(error){
   console.error("Firebase root read failed:",error);
   rootDataReady=false;cloudReady=false;updateFirebaseConnectionStatus();
-  showAuthCheck("โหลดข้อมูลไม่สำเร็จ","บัญชียังเข้าสู่ระบบอยู่ แต่ยังอ่านข้อมูลไม่ได้ กรุณาตรวจสอบการเชื่อมต่อแล้วรีเฟรช");
+  const detail=[error?.code,error?.message].filter(Boolean).join(": ");
+  showAuthCheck("โหลดข้อมูลไม่สำเร็จ",detail?"อ่านข้อมูลจาก Firebase ไม่สำเร็จ ("+detail+")":"บัญชียังเข้าสู่ระบบอยู่ แต่ยังอ่านข้อมูลไม่ได้ กรุณาตรวจสอบการเชื่อมต่อแล้วรีเฟรช");
  }
 }
 async function setupFirebase(){
