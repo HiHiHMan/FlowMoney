@@ -2222,12 +2222,14 @@ function updateFirebaseConnectionStatus(){
  el.dataset.status=status;el.textContent=label;applyLanguage(el);
 }
 async function refreshCloudWorkspace(){
- if(!currentUser||!firebaseServices||!cloudReady){toast("ยังไม่พร้อมเชื่อมต่อ Firebase");return false;}
+ if(!currentUser||!firebaseServices?.db||!cloudReady){toast("ยังไม่พร้อมเชื่อมต่อ Firebase");return false;}
+ const refreshUser=currentUser,refreshDb=firebaseServices.db;
  try{
+  await persistQueue.catch(()=>false);
   while(workspaceWrites>0)await new Promise(resolve=>setTimeout(resolve,50));
-  const refreshUser=currentUser;
-  const remote=await firebaseApi.readRootData(firebaseServices.db);
-  if(!currentUser||currentUser.uid!==refreshUser.uid)return false;
+  if(!currentUser||currentUser.uid!==refreshUser.uid||firebaseServices?.db!==refreshDb)return false;
+  const remote=await firebaseApi.readRootData(refreshDb);
+  if(!currentUser||currentUser.uid!==refreshUser.uid||firebaseServices?.db!==refreshDb)return false;
   const incoming=remote&&typeof remote==="object"?normalizeCloudWorkspace(remote):emptyWorkspace();
   const previous=persistedDataSnapshot?JSON.parse(persistedDataSnapshot):null;
   db=incoming;
@@ -2235,7 +2237,7 @@ async function refreshCloudWorkspace(){
   const changed=Object.keys(serialized).filter(key=>!previous||JSON.stringify(serialized[key])!==JSON.stringify(previous[key]));
   persistedDataSnapshot=JSON.stringify(serialized);
   lastLocalWriteFingerprint=null;
-  if(changed.length)refreshDataWindows(changed);
+  refreshDataWindows([...new Set([...changed,"moneyPlans"])]);
   updateFirebaseConnectionStatus();
   toast("รีเฟรชข้อมูลจาก Firebase แล้ว");
   return true;
