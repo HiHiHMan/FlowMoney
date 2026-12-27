@@ -1484,8 +1484,17 @@ function bindWindows(scope=null){
   saveLayout();drawWindows();
  };
  host.addEventListener("click",host._windowControlHandler,true);
- const closeAll=$("#taskbar-windows [data-close-all]");
- if(closeAll)closeAll.onclick=()=>{windows=[];active=null;saveLayout();drawWindows();};
+ const taskbar=$("#taskbar-windows");
+ if(taskbar){
+  taskbar.removeEventListener("click",taskbar._closeAllHandler);
+  taskbar._closeAllHandler=e=>{
+   const button=e.target.closest("[data-close-all]");
+   if(!button||!taskbar.contains(button))return;
+   e.preventDefault();e.stopPropagation();
+   windows=[];active=null;saveLayout();drawWindows();
+  };
+  taskbar.addEventListener("click",taskbar._closeAllHandler);
+ }
  $$("[data-restore]").forEach(b=>b.onclick=()=>{const w=find(b.dataset.restore);if(!w)return;openWindow(w.id)});
  $$("[data-open]",host).forEach(b=>b.onclick=()=>openWindow(b.dataset.open));
  $$("[data-add]",host).forEach(b=>b.onclick=()=>addForm(b.dataset.add));
