@@ -7650,3 +7650,10 @@ body[data-theme="light"] #app .window-body .forecast-table-wrap td{
 #app .allocation-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:9px}
 #app .allocation-footer button{border:0;background:transparent;color:var(--muted);font-size:9px;text-decoration:underline}
 @media(max-width:760px){#app .allocation-wallet{grid-template-columns:1fr;gap:12px}#app .allocation-goals{grid-template-columns:1fr}#app .allocation-add-form{grid-template-columns:1fr 110px}#app .allocation-add-form button{grid-column:1/-1}#app .allocation-footer{align-items:flex-start;flex-direction:column}}
+
+/* Wallet-shaped allocation targets */
+#app .allocation-item-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:36px;border:1px solid color-mix(in srgb,var(--accent) 42%,transparent);border-radius:9px;background:linear-gradient(145deg,#244b43,#1c3540);color:var(--accent)}
+#app .allocation-item-icon svg{display:block;width:34px;height:29px}
+#app .allocation-item-head>div{gap:10px}
+#app .allocation-item{background:linear-gradient(145deg,#1b2d3b,#172535);border-style:solid;border-color:#344b5b}
+#app .allocation-item.drag-over{border-color:var(--accent);background:linear-gradient(145deg,#21483f,#1b3540);box-shadow:0 0 0 2px #83d6c122}
