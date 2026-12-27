@@ -34,7 +34,8 @@ function flyGoalName(source,input,name){
  flyer.removeAttribute("data-allocation-goal-history-name");flyer.setAttribute("aria-hidden","true");
  Object.assign(flyer.style,{position:"fixed",left:start.x+"px",top:start.y+"px",width:Math.max(90,from.width)+"px",height:from.height+"px",margin:"0",zIndex:"99999",pointerEvents:"none"});
  document.body.appendChild(flyer);
- const finish=()=>{flyer.remove();input.value=name;input.dispatchEvent(new Event("input",{bubbles:true}));input.focus();input.closest(".allocation-goal-name-wrap")?.classList.remove("is-catching");};
+ input.value=name;input.dispatchEvent(new Event("input",{bubbles:true}));input.focus();
+ const finish=()=>{flyer.remove();input.closest(".allocation-goal-name-wrap")?.classList.remove("is-catching");};
  const wrap=input.closest(".allocation-goal-name-wrap");wrap?.classList.add("is-catching");
  if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches||!flyer.animate){finish();return;}
  const dx=end.x-start.x,dy=end.y-start.y,lift=Math.min(95,Math.max(45,Math.abs(dx)*.18+Math.abs(dy)*.2));
