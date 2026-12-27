@@ -71,7 +71,7 @@ export function bindAllocationGame(host,db,persist,toast,drawWindows,language="t
   const budgetInput=event.target.closest("[data-allocation-budget]");
   if(budgetInput){const month=root.querySelector("[data-allocation-month]")?.value||monthNow(),plan=getPlan(db,month),old=Number(plan.budget)||0,next=Math.max(0,Number(budgetInput.value)||0);plan.budget=next;if(!await persist()){plan.budget=old;return;}drawWindows();return;}
   const check=event.target.closest("[data-allocation-done]");
-  if(check){const month=root.querySelector("[data-allocation-month]")?.value||monthNow(),plan=getPlan(db,month),item=plan.items.find(row=>String(row.id)===String(check.dataset.allocationDone));if(!item)return;const old=!!item.done;item.done=check.checked;const body=root.closest(".window-body");if(body)body.innerHTML=renderAllocationGame(db,language);if(!await persist()){item.done=old;drawWindows();return;}drawWindows();}
+  if(check){const month=root.querySelector("[data-allocation-month]")?.value||monthNow(),plan=getPlan(db,month),item=plan.items.find(row=>String(row.id)===String(check.dataset.allocationDone));if(!item)return;const oldDone=!!item.done,oldAllocated=Number(item.allocated)||0;item.done=check.checked;if(check.checked)item.allocated=Math.max(oldAllocated,Math.max(0,Number(item.target)||0));const body=root.closest(".window-body");if(body)body.innerHTML=renderAllocationGame(db,language);if(!await persist()){item.done=oldDone;item.allocated=oldAllocated;drawWindows();return;}drawWindows();}
  };
  host.addEventListener("change",host._allocationChange);
  host.removeEventListener("submit",host._allocationSubmit);
