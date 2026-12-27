@@ -636,6 +636,7 @@ let nextPersistMessage=null;
 let persistedDataSnapshot=null;
 let lastLocalWriteFingerprint=null;
 let pendingDataKeys=new Set();
+let workspaceWrites=0;
 function persist(overrides=null){
  const successMessage=nextPersistMessage||"บันทึกข้อมูลลง Firebase แล้ว";nextPersistMessage=null;
  if(!cloudReady||!currentUser){toast("ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase");return Promise.resolve(false);}
@@ -646,12 +647,13 @@ function persist(overrides=null){
  const previous=persistedDataSnapshot?JSON.parse(persistedDataSnapshot):null;
  const changedKeys=Object.keys(serialized).filter(key=>!previous||JSON.stringify(serialized[key])!==JSON.stringify(previous[key]));
  if(!(overrides&&Object.keys(overrides).every(key=>key==="stockQuotes"||key==="stockUsage")))changedKeys.forEach(key=>pendingDataKeys.add(key));
+ workspaceWrites++;
  return firebaseApi.writeRootData(firebaseServices.db,serialized).then(()=>{
   persistedDataSnapshot=fingerprint;lastLocalWriteFingerprint=fingerprint;
   toast(successMessage);return true;
  }).catch(error=>{
   console.error("Firebase save failed:",error);toast("บันทึก Firebase ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ฐานข้อมูล");return false;
- });
+ }).finally(()=>{workspaceWrites=Math.max(0,workspaceWrites-1)});
 }
 function toast(s){const el=$("#toast");el.textContent=translateText(s);el.classList.add("show");clearTimeout(el._hideTimer);el._hideTimer=setTimeout(()=>el.classList.remove("show"),1000)}
 function openWorkspaceFormDialog(button,form,title){
@@ -727,10 +729,35 @@ function syncDockActive(id){
   group.classList.toggle("has-active",active);
  });
 }
-function openWindow(id){let w=windows.find(x=>x.id===id);if(w){if(active===id&&!w.minimized)return;w.minimized=false;w.z=++z;active=id;syncDockActive(id);drawWindows();saveLayout();return}
+function openWindow(id){let w=windows.find(x=>x.id===id);if(w){if(active===id&&!w.minimized)return;const wasMinimized=w.minimized;w.minimized=false;w.z=++z;active=id;syncDockActive(id);drawWindows();saveLayout();if(wasMinimized)refreshWorkspaceForWindow(id);return}
  const d=definitions[id];if(!d)return;const n=windows.length;
  w={id,x:Math.max(14,Math.min(90,55+n*28)),y:Math.max(18,Math.min(85,50+n*24)),width:d[2],height:d[3],resizedWidth:0,offsetX:0,z:++z,minimized:false,maximized:false,restore:null};
- windows.push(w);active=id;syncDockActive(id);drawWindows();saveLayout();
+ windows.push(w);active=id;syncDockActive(id);drawWindows();saveLayout();refreshWorkspaceForWindow(id);
+}
+let workspaceRefreshPromise=null;
+function refreshWorkspaceForWindow(id){
+ if(!currentUser||!firebaseServices||!cloudReady||workspaceWrites)return Promise.resolve(false);
+ if(workspaceRefreshPromise)return workspaceRefreshPromise;
+ workspaceRefreshPromise=(async()=>{
+  try{
+   const remote=await firebaseApi.readRootData(firebaseServices.db);
+   if(!currentUser||workspaceWrites)return false;
+   const incoming=remote&&typeof remote==="object"?normalizeCloudWorkspace(remote):emptyWorkspace();
+   const previous=persistedDataSnapshot?JSON.parse(persistedDataSnapshot):null;
+   db=incoming;
+   const serialized=serializeRootData(db);
+   const changed=Object.keys(serialized).filter(key=>!previous||JSON.stringify(serialized[key])!==JSON.stringify(previous[key]));
+   persistedDataSnapshot=JSON.stringify(serialized);lastLocalWriteFingerprint=null;
+   if(changed.length)refreshDataWindows(changed);
+   const win=$("[data-window]",$("#windows")).find(el=>el.dataset.window===id);
+   const body=win?.querySelector(".window-body");
+   if(body){body.innerHTML=content(id);applyLanguage(body);bindWindows(win);}
+   updateFirebaseConnectionStatus();
+   return true;
+  }catch(error){console.error("Firebase window refresh failed:",error);return false;}
+  finally{workspaceRefreshPromise=null;}
+ })();
+ return workspaceRefreshPromise;
 }
 function drawWindows(){
  if(pendingDataKeys.size){const changed=[...pendingDataKeys];pendingDataKeys.clear();refreshDataWindows(changed);return;}
@@ -2229,7 +2256,7 @@ async function handleFirebaseUser(user){
   persistedDataSnapshot=JSON.stringify(serializeRootData(db));lastLocalWriteFingerprint=null;
   await waitAuthCheckMinimum();
   if(!currentUser||currentUser.uid!==user.uid)return;
-  cloudReady=true;rootDataReady=true;watchCloudWorkspace();drawWindows();$("#app").hidden=false;hideAuthCheck();updateFirebaseConnectionStatus();closeAuth();
+  cloudReady=true;rootDataReady=true;drawWindows();$("#app").hidden=false;hideAuthCheck();updateFirebaseConnectionStatus();closeAuth();
   if(!remote)toast("เชื่อมต่อแล้ว · ยังไม่มีข้อมูลใน Firebase");
   else toast("โหลดข้อมูลจาก Firebase แล้ว");
  }catch(error){
