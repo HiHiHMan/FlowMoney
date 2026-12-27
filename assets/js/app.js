@@ -1486,16 +1486,24 @@ function bindWindows(scope=null){
  host.addEventListener("click",host._windowControlHandler,true);
  const taskbar=$("#taskbar-windows");
  if(taskbar){
-  taskbar.removeEventListener("click",taskbar._closeAllHandler);
-  taskbar._closeAllHandler=e=>{
-   const button=e.target.closest("[data-close-all]");
-   if(!button||!taskbar.contains(button))return;
-   e.preventDefault();e.stopPropagation();
-   windows=[];active=null;saveLayout();drawWindows();
+  taskbar.removeEventListener("click",taskbar._taskbarClickHandler,true);
+  taskbar._taskbarClickHandler=e=>{
+   const target=e.target instanceof Element?e.target:null;
+   const closeAll=target?.closest("[data-close-all]");
+   const restore=target?.closest("[data-restore]");
+   if(closeAll&&taskbar.contains(closeAll)){
+    e.preventDefault();e.stopPropagation();
+    windows=[];active=null;saveLayout();drawWindows();
+    return;
+   }
+   if(restore&&taskbar.contains(restore)){
+    e.preventDefault();e.stopPropagation();
+    const windowId=restore.dataset.restore;
+    if(find(windowId))openWindow(windowId);
+   }
   };
-  taskbar.addEventListener("click",taskbar._closeAllHandler);
+  taskbar.addEventListener("click",taskbar._taskbarClickHandler,true);
  }
- $$("[data-restore]").forEach(b=>b.onclick=()=>{const w=find(b.dataset.restore);if(!w)return;openWindow(w.id)});
  $$("[data-open]",host).forEach(b=>b.onclick=()=>openWindow(b.dataset.open));
  $$("[data-add]",host).forEach(b=>b.onclick=()=>addForm(b.dataset.add));
  $$("[data-tx-del]",host).forEach(b=>b.onclick=()=>{const id=b.dataset.txDel,name=db.transactions.find(t=>String(t.id)===String(id))?.description||"รายการนี้";confirmAction("ยืนยันการลบธุรกรรม",`ต้องการลบ “${name}” ใช่หรือไม่?`,()=>{db.transactions=db.transactions.filter(t=>String(t.id)!==String(id));persist();drawWindows()},"ลบธุรกรรมเรียบร้อยแล้ว",true)});
