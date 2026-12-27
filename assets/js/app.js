@@ -780,36 +780,6 @@ function refreshWorkspaceForWindow(id){
  })();
  return workspaceRefreshPromise;
 }
-let workspaceRefreshPromise=null;
-let workspaceRefreshWindowIds=new Set();
-function refreshWorkspaceForWindow(id){
- if(!currentUser||!firebaseServices||!cloudReady||workspaceWrites)return Promise.resolve(false);
- workspaceRefreshWindowIds.add(id);
- if(workspaceRefreshPromise)return workspaceRefreshPromise;
- workspaceRefreshPromise=(async()=>{
-  try{
-   const remote=await firebaseApi.readRootData(firebaseServices.db);
-   if(!currentUser||workspaceWrites)return false;
-   const incoming=remote&&typeof remote==="object"?normalizeCloudWorkspace(remote):emptyWorkspace();
-   const previous=persistedDataSnapshot?JSON.parse(persistedDataSnapshot):null;
-   db=incoming;
-   const serialized=serializeRootData(db);
-   const changed=Object.keys(serialized).filter(key=>!previous||JSON.stringify(serialized[key])!==JSON.stringify(previous[key]));
-   persistedDataSnapshot=JSON.stringify(serialized);lastLocalWriteFingerprint=null;
-   if(changed.length)refreshDataWindows(changed);
-   const refreshIds=[...workspaceRefreshWindowIds];workspaceRefreshWindowIds.clear();
-   refreshIds.forEach(windowId=>{
-    const win=$("[data-window]",$("#windows")).find(el=>el.dataset.window===windowId);
-    const body=win?.querySelector(".window-body");
-    if(body){body.innerHTML=content(windowId);applyLanguage(body);bindWindows(win);}
-   });
-   updateFirebaseConnectionStatus();
-   return true;
-  }catch(error){console.error("Firebase window refresh failed:",error);return false;}
-  finally{workspaceRefreshPromise=null;}
- })();
- return workspaceRefreshPromise;
-}
 function drawWindows(){
  if(pendingDataKeys.size){const changed=[...pendingDataKeys];pendingDataKeys.clear();refreshDataWindows(changed);return;}
  const host=$("#windows");
