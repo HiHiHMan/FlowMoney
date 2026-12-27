@@ -93,6 +93,20 @@ export function bindAllocationGame(host,db,persist,toast,drawWindows,language="t
   if(check){const month=root.querySelector("[data-allocation-month]")?.value||monthNow(),plan=getPlan(db,month),item=plan.items.find(row=>String(row.id)===String(check.dataset.allocationDone));if(!item)return;const oldDone=!!item.done,oldAllocated=Number(item.allocated)||0;item.done=check.checked;if(check.checked)item.allocated=Math.max(oldAllocated,Math.max(0,Number(item.target)||0));const body=root.closest(".window-body");if(body)body.innerHTML=renderAllocationGame(db,language);if(!await persist()){item.done=oldDone;item.allocated=oldAllocated;drawWindows();return;}drawWindows();}
  };
  host.addEventListener("change",host._allocationChange);
+ host.removeEventListener("input",host._allocationInput);
+ host._allocationInput=event=>{
+  const input=event.target.closest("[data-allocation-budget]");if(!input||!host.contains(input))return;
+  const root=input.closest("[data-allocation-game]"),month=root?.querySelector("[data-allocation-month]")?.value||monthNow();
+  const plan=(db.moneyPlans||[]).find(item=>item.month===month)||{budget:0,items:[]};
+  const budget=Math.max(0,Number(input.value)||0),allocated=sum(plan.items||[],"allocated"),available=Math.max(0,budget-allocated);
+  const stats=root.querySelector(".allocation-wallet-stats");
+  const availableValue=money(available);
+  const first=stats?.querySelector("div:first-child b");
+  if(first)first.textContent=availableValue;
+  const sectionValue=root.querySelector(".allocation-available");
+  if(sectionValue)sectionValue.textContent=availableValue;
+ };
+ host.addEventListener("input",host._allocationInput);
  host.removeEventListener("submit",host._allocationSubmit);
  host._allocationSubmit=async event=>{const form=event.target.closest("[data-allocation-add]");if(!form||!host.contains(form))return;event.preventDefault();const root=form.closest("[data-allocation-game]"),month=root.querySelector("[data-allocation-month]")?.value||monthNow(),values=new FormData(form),title=String(values.get("title")||"").trim(),target=Math.max(0,Number(values.get("target"))||0);if(!title||target<=0)return;const plan=getPlan(db,month),old=JSON.parse(JSON.stringify(plan));const remaining=Math.max(0,Number(plan.budget||0)-sum(plan.items,"allocated")),allocated=Math.min(target,remaining);plan.items.push({id:uid(),title,target,allocated,done:false});recalculatePlan(plan);if(!await persist()){Object.assign(plan,old);return;}drawWindows();};
  host.addEventListener("submit",host._allocationSubmit);
