@@ -7627,8 +7627,8 @@ body[data-theme="light"] #app .window-body .forecast-table-wrap td{
 #app .allocation-chip.selected{border-color:var(--accent);background:#24463f;box-shadow:0 0 0 2px #83d6c122}
 #app .allocation-coin{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:linear-gradient(145deg,#e9d18e,#a77b36);color:#352713;font-weight:800}
 #app .allocation-goal-heading{margin-top:5px}
-#app .allocation-goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-#app .allocation-item{min-width:0;padding:12px;border:1px dashed #40536a;border-radius:10px;background:#172535;transition:border-color .15s,background .15s}
+#app .allocation-goals{display:grid;grid-template-columns:repeat(auto-fill,200px);gap:9px}
+#app .allocation-item{box-sizing:border-box;width:200px;height:120px;min-width:200px;min-height:120px;padding:10px;overflow:hidden;border:1px dashed #40536a;border-radius:10px;background:#172535;transition:border-color .15s,background .15s}
 #app .allocation-item.drag-over{border-color:var(--accent);background:#1b3935}
 #app .allocation-item.is-done{border-style:solid;border-color:#376b59;background:#192f2e}
 #app .allocation-item-head,.allocation-item-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
