@@ -97,14 +97,15 @@ export function bindAllocationGame(host,db,persist,toast,drawWindows,language="t
  host._allocationInput=event=>{
   const input=event.target.closest("[data-allocation-budget]");if(!input||!host.contains(input))return;
   const root=input.closest("[data-allocation-game]"),month=root?.querySelector("[data-allocation-month]")?.value||monthNow();
-  const plan=(db.moneyPlans||[]).find(item=>item.month===month)||{budget:0,items:[]};
-  const budget=Math.max(0,Number(input.value)||0),allocated=sum(plan.items||[],"allocated"),available=Math.max(0,budget-allocated);
-  const stats=root.querySelector(".allocation-wallet-stats");
-  const availableValue=money(available);
-  const first=stats?.querySelector("div:first-child b");
-  if(first)first.textContent=availableValue;
-  const sectionValue=root.querySelector(".allocation-available");
-  if(sectionValue)sectionValue.textContent=availableValue;
+  const plan=getPlan(db,month),budget=Math.max(0,Number(input.value)||0);
+  plan.budget=budget;
+  const allocated=sum(plan.items||[],"allocated"),available=Math.max(0,budget-allocated);
+  const stats=root.querySelector(".allocation-wallet-stats"),availableValue=money(available);
+  const first=stats?.querySelector("div:first-child b");if(first)first.textContent=availableValue;
+  const sectionValue=root.querySelector(".allocation-available");if(sectionValue)sectionValue.textContent=availableValue;
+  // Save as the value is typed, not only when the field loses focus.
+  host._allocationBudgetSaveQueue=(host._allocationBudgetSaveQueue||Promise.resolve())
+   .catch(()=>false).then(()=>persist());
  };
  host.addEventListener("input",host._allocationInput);
  host.removeEventListener("submit",host._allocationSubmit);
