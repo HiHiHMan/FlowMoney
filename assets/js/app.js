@@ -561,6 +561,7 @@ let db,uiLanguage="th",windows=[],z=10,active=null,drag=null,columnWidths=[null,
 let calendarViewDate=new Date(),calendarSelectedDate=calendarDateKey(new Date()),calendarPickerViewDate=new Date(),calendarPickerOpen=false,calendarFormOpen=false,calendarEditingId=null,calendarCopyOpen=false,calendarCopySourceDate=null;
 let paymentPlannerMonth=(()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")})();
 let firebaseServices=null,firebaseApi=null,currentUser=null,cloudReady=false,stopWorkspace=null,stopConnection=null,firebaseSocketConnected=false,rootDataReady=false;
+let firebaseWorkspaceLoading=false;
 let authCheckStartedAt=Date.now();
 function waitAuthCheckMinimum(){const remaining=2000-(Date.now()-authCheckStartedAt);return remaining>0?new Promise(resolve=>setTimeout(resolve,remaining)):Promise.resolve();}
 Object.assign(translations,{
@@ -2270,6 +2271,7 @@ function watchCloudWorkspace(){
  });
 }
 async function handleFirebaseUser(user){
+ if(user&&firebaseWorkspaceLoading&&currentUser?.uid===user.uid)return;
  if(stopWorkspace){stopWorkspace();stopWorkspace=null}
  currentUser=user||null;cloudReady=false;rootDataReady=false;
  const status=$("#cloud-status"),authButton=$("#auth-open");
@@ -2285,6 +2287,7 @@ async function handleFirebaseUser(user){
 
  if(authButton){authButton.innerHTML=`<svg class="auth-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-6"/></svg><span>ออกจากระบบ</span>`;applyLanguage(authButton)}
  updateFirebaseConnectionStatus();
+ firebaseWorkspaceLoading=true;
  try{
   const refreshed=await refreshCloudWorkspace({startup:true,silent:true});
   if(!currentUser||currentUser.uid!==user.uid)return;
@@ -2300,6 +2303,8 @@ async function handleFirebaseUser(user){
   $("#app").hidden=false;
   if(status)status.textContent="● "+user.email+" · โหลดข้อมูลไม่สำเร็จ";
   toast(detail?"อ่านข้อมูลจาก Firebase ไม่สำเร็จ ("+detail+")":"อ่านข้อมูลจาก Firebase ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ");
+ }finally{
+  firebaseWorkspaceLoading=false;
  }
 }
 async function setupFirebase(){
@@ -2315,6 +2320,7 @@ async function setupFirebase(){
   stopConnection=firebaseApi.watchConnection(firebaseServices.db,connected=>{
    firebaseSocketConnected=connected;
    if(!connected){rootDataReady=false;cloudReady=false;}
+   else if(currentUser&&!rootDataReady&&!firebaseWorkspaceLoading){handleFirebaseUser(currentUser);}
    updateFirebaseConnectionStatus();
   },error=>{
    console.error("Firebase connection monitor failed:",error);
