@@ -1,4 +1,5 @@
 import {renderStockWindow,bindStockWindow} from "./stocks.js?v=20261216-35";
+import {renderAllocationGame,bindAllocationGame} from "./allocation-game.js?v=20261227-1";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const translations={
  "ภาพรวม":"Overview","ภาพรวมการเงิน":"Financial Overview","ธุรกรรม":"Transactions","จัดการหมวดหมู่":"Manage Categories","Priority":"Priority","งบประมาณ":"Budgets","บัญชี":"Accounts","หนี้สิน":"Debts","การเงินร้านค้า":"Business Finance","ร้านค้า":"Shop","วางแผนภาษี":"Tax Planning","ปฏิทินนัดหมาย":"Appointment Calendar","ปฏิทิน":"Calendar","นัดหมาย":"Appointments","เพิ่มนัดหมาย":"Add Appointment","วันนี้":"Today","เดือนก่อนหน้า":"Previous month","เดือนถัดไป":"Next month","ไม่มีนัดหมายในวันนี้":"No appointments for this day","หัวข้อนัดหมาย":"Appointment title","สถานที่":"Location","รายละเอียดเพิ่มเติม":"Additional details","บันทึกนัดหมาย":"Save appointment","แก้ไขนัดหมาย":"Edit appointment","ลบนัดหมาย":"Delete appointment","ยืนยันการลบนัดหมาย":"Confirm appointment deletion","ต้องการลบนัดหมายนี้ใช่หรือไม่?":"Delete this appointment?","เลือกวันที่":"Select a date","ทำซ้ำทุกวัน":"Repeat daily","นัดหมายประจำวัน":"Daily appointment",
@@ -600,7 +601,7 @@ Object.assign(translations,{
  "ยืนยันการลบสินทรัพย์":"Confirm Asset Deletion","ลบสินทรัพย์เรียบร้อยแล้ว":"Asset deleted"
 });
 const definitions={
- financialplanning:["wallet","วางแผนการเงิน",1040,760],financialhealth:["heart-pulse","สุขภาพทางการเงิน",1000,740],
+ financialplanning:["wallet","วางแผนการเงิน",1040,760],allocationgame:["coins","จัดสรรเงิน",900,720],financialhealth:["heart-pulse","สุขภาพทางการเงิน",1000,740],
  forecast:["trending-up","คาดการณ์การเงิน",940,720],health:["heart-pulse","สุขภาพทางการเงิน",860,700],assets:["landmark","สินทรัพย์และการลงทุน",900,720],dashboard:["chart","ภาพรวมการเงิน",760,560],cashflow:["trending-up","กระแสเงินสด",820,620],paymentplanner:["calendar","แผนค่าใช้จ่าย",1040,760],goals:["piggy-bank","เป้าหมายการเงิน",760,620],debtplan:["hand-coins","วางแผนชำระหนี้",780,620],emergency:["shield-check","เงินสำรองฉุกเฉิน",760,600],calendar:["calendar","ปฏิทินนัดหมาย",900,680],stocks:["trending-up","หุ้น",900,680],transactions:["receipt","ธุรกรรม",800,500],categories:["tags","จัดการหมวดหมู่",700,520],priority:["list-checks","จัดลำดับความสำคัญ",620,440],budgets:["wallet","งบประมาณ",600,410],accounts:["landmark","บัญชี",580,390],debts:["hand-coins","หนี้สิน",650,420],business:["store","การเงินร้านค้า",680,440],tax:["calculator","คำนวณภาษี",900,680]
 };
 const semanticIconPaths={
@@ -760,7 +761,7 @@ function refreshDataWindows(keys){
   appointments:["calendar"],
   accounts:["dashboard","accounts","categories","transactions","debts","business","tax","forecast","health","paymentplanner","financialplanning","financialhealth"],
   categories:["categories","priority","budgets","debts","transactions","business","paymentplanner","financialplanning"],
-  priorities:["priority"],budgets:["budgets","financialplanning"],paymentPlans:["paymentplanner","financialplanning"],debts:["debts","health","financialhealth"],
+  priorities:["priority"],budgets:["budgets","financialplanning"],paymentPlans:["paymentplanner","financialplanning"],moneyPlans:["allocationgame"],debts:["debts","health","financialhealth"],
   stockQuotes:["stocks"],stockPositions:["stocks"],stockTrades:["stocks"],stockWatchlist:["stocks"],stockUsage:["stocks"],
   taxSettings:["tax"],taxSettingsByAccount:["tax"],taxClassifications:["tax"],taxSelectedYear:["tax"],taxSelectedAccount:["tax"],
   financialSelectedYear:["dashboard","transactions","financialplanning"],financialGoals:["goals"],debtPlans:["debtplan","health","financialhealth"],emergencyFund:["emergency","health","financialhealth"],assets:["assets","health","financialhealth"]
@@ -1088,6 +1089,7 @@ function financialHealthHubPage(){
  '<div class="section-title"><h3>เครื่องมือสุขภาพการเงิน</h3></div><div class="finance-hub-links"><button class="btn" data-open="health">คะแนนสุขภาพการเงิน</button><button class="btn" data-open="debtplan">วางแผนชำระหนี้</button><button class="btn" data-open="assets">สินทรัพย์</button><button class="btn" data-open="goals">เป้าหมายการเงิน</button></div></div>';
 }
 function content(id){
+ if(id==="allocationgame")return renderAllocationGame(db,uiLanguage);
  if(id==="financialplanning")return financialPlanningHubPage();
  if(id==="financialhealth")return financialHealthHubPage();
  if(id==="cashflow")return cashFlowPage();
@@ -1226,6 +1228,7 @@ function filterBusinessTransactions(win,page){
 function bindWindows(scope=null){
  const host=scope||$("#windows");
  bindStockWindow(host,db,persist,toast,drawWindows,uiLanguage);
+ bindAllocationGame(host,db,persist,toast,drawWindows,uiLanguage);
  const calendarHost=$("#app");
  calendarHost.removeEventListener("click",calendarHost._calendarClickHandler);
  calendarHost._calendarClickHandler=async e=>{let target=e.target.closest("[data-calendar-menu-toggle],[data-calendar-day-menu-toggle],[data-calendar-copy-day],[data-calendar-paste-day],[data-calendar-clear-day],[data-calendar-clear-day],[data-calendar-complete],[data-calendar-prev],[data-calendar-next],[data-calendar-day-prev],[data-calendar-day-next],[data-calendar-today],[data-calendar-picker-toggle],[data-calendar-picker-month],[data-calendar-picker-day],[data-calendar-picker-today],[data-calendar-day],[data-calendar-add],[data-calendar-copy-cancel],[data-calendar-cancel],[data-calendar-edit],[data-calendar-delete],[data-calendar-toggle-cancel]");if(!target&&e.target.matches("[data-calendar-backdrop]"))target=e.target;if(calendarPickerOpen&&!e.target.closest(".calendar-date-picker")){calendarPickerOpen=false;calendarHost.querySelector("[data-calendar-picker-panel]")?.setAttribute("hidden","");calendarHost.querySelector("[data-calendar-picker-toggle]")?.setAttribute("aria-expanded","false");}if(!target||!calendarHost.contains(target))return;
@@ -2111,7 +2114,7 @@ function openAuth(){hideAuthCheck();const panel=$("#auth-panel");if(panel)panel.
 function closeAuth(){const panel=$("#auth-panel");if(!currentUser||!rootDataReady)return;if(panel)panel.hidden=true}
 function setAuthMode(){const form=$("#auth-form");if(form)form.dataset.mode="login";}
 function emptyWorkspace(){
- return {accounts:[],appointments:[],assets:[],budgets:[],paymentPlans:[],customTables:[],debts:[],debtPlans:[],emergencyFund:{months:6,savedAmount:0,monthlyContribution:0},financialGoals:[],priorities:[],transactions:[],categories:[],chatMatches:{},taxSettings:{},taxSettingsByAccount:{},taxClassifications:{},stockWatchlist:["MSFT","GOOGL","AMZN","NVDA","JPM","V","LLY"],stockQuotes:{},stockPositions:{},stockUsage:{date:new Date().toISOString().slice(0,10),credits:0}};
+ return {accounts:[],appointments:[],assets:[],budgets:[],paymentPlans:[],moneyPlans:[],customTables:[],debts:[],debtPlans:[],emergencyFund:{months:6,savedAmount:0,monthlyContribution:0},financialGoals:[],priorities:[],transactions:[],categories:[],chatMatches:{},taxSettings:{},taxSettingsByAccount:{},taxClassifications:{},stockWatchlist:["MSFT","GOOGL","AMZN","NVDA","JPM","V","LLY"],stockQuotes:{},stockPositions:{},stockUsage:{date:new Date().toISOString().slice(0,10),credits:0}};
 }
 function workspaceList(value){
  if(Array.isArray(value))return value;
@@ -2131,7 +2134,7 @@ function normalizeCloudWorkspace(value){
  normalized.stockTrades=remote.stockTrades&&typeof remote.stockTrades==="object"?remote.stockTrades:{};
  normalized.stockUsage=remote.stockUsage&&typeof remote.stockUsage==="object"?remote.stockUsage:{date:new Date().toISOString().slice(0,10),credits:0};
  normalized.chatMatches=remote.chatMatches&&typeof remote.chatMatches==="object"?remote.chatMatches:{};
- for(const key of ["accounts","appointments","assets","budgets","paymentPlans","customTables","debts","debtPlans","financialGoals","priorities","transactions"])normalized[key]=workspaceList(remote[key]);
+ for(const key of ["accounts","appointments","assets","budgets","paymentPlans","moneyPlans","customTables","debts","debtPlans","financialGoals","priorities","transactions"])normalized[key]=workspaceList(remote[key]);
  normalized.debtPlans=workspaceList(remote.debtPlans);normalized.emergencyFund=remote.emergencyFund&&typeof remote.emergencyFund==="object"?remote.emergencyFund:{months:6,savedAmount:0,monthlyContribution:0};
  normalized.transactions.forEach(item=>{if(item.currency==="USD"||item.stockTradeId){item.scope="stocks";return}const account=normalized.accounts.find(entry=>String(entry.id)===String(item.accountId));if(account)item.scope=account.scope==="stocks"?"stocks":account.scope==="business"?"business":"personal";});
  normalized.taxSettings=remote.taxSettings&&typeof remote.taxSettings==="object"?remote.taxSettings:{};
@@ -2142,7 +2145,7 @@ function normalizeCloudWorkspace(value){
 }
 function serializeRootData(value){
  const output={};
- for(const key of ["accounts","appointments","assets","budgets","paymentPlans","customTables","debts","financialGoals","priorities","transactions"])output[key]=Array.isArray(value[key])?value[key]:[];
+ for(const key of ["accounts","appointments","assets","budgets","paymentPlans","moneyPlans","customTables","debts","financialGoals","priorities","transactions"])output[key]=Array.isArray(value[key])?value[key]:[];
  output.categories=Array.isArray(value.categories)?value.categories:[];
  output.debtPlans=Array.isArray(value.debtPlans)?value.debtPlans:[];
  output.emergencyFund=value.emergencyFund&&typeof value.emergencyFund==="object"?value.emergencyFund:{months:6,savedAmount:0,monthlyContribution:0};
