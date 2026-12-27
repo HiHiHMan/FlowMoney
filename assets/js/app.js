@@ -2279,10 +2279,10 @@ async function handleFirebaseUser(user){
   await waitAuthCheckMinimum();
   if(currentUser)return;
   hideAuthCheck();db=emptyWorkspace();persistedDataSnapshot=null;lastLocalWriteFingerprint=null;pendingDataKeys.clear();$("#app").hidden=true;if(status){status.textContent="● ยังไม่ได้เข้าสู่ระบบ";applyLanguage(status)}if(authButton){authButton.innerHTML=`<svg class="auth-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-6"/></svg><span>เข้าสู่ระบบ</span>`;applyLanguage(authButton)}
-  setAuthMode("login");openAuth();drawWindows();updateFirebaseConnectionStatus();return;
+  setAuthMode("login");openAuth();updateFirebaseConnectionStatus();return;
  }
- hideAuthCheck();
- $("#app").hidden=false;
+ showAuthCheck("ยืนยันบัญชีแล้ว","กำลังโหลดข้อมูลพื้นที่ทำงานจาก Firebase…");
+ $("#app").hidden=true;
  if(status)status.textContent="● "+user.email+" · กำลังโหลดข้อมูล";
 
  if(authButton){authButton.innerHTML=`<svg class="auth-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-6"/></svg><span>ออกจากระบบ</span>`;applyLanguage(authButton)}
@@ -2293,16 +2293,19 @@ async function handleFirebaseUser(user){
   if(!currentUser||currentUser.uid!==user.uid)return;
   if(!refreshed)throw new Error("Automatic Firebase refresh failed");
   if(!currentUser||currentUser.uid!==user.uid)return;
-  cloudReady=true;rootDataReady=true;watchCloudWorkspace();drawWindows();hideAuthCheck();updateFirebaseConnectionStatus();closeAuth();
+  cloudReady=true;rootDataReady=true;
+ $("#app").hidden=false;
+ if(!windows.length){openWindow("dashboard");openWindow("transactions");}
+ else{drawWindows();saveLayout();}
+ watchCloudWorkspace();hideAuthCheck();updateFirebaseConnectionStatus();closeAuth();
   toast("โหลดข้อมูลจาก Firebase แล้ว");
  }catch(error){
   console.error("Firebase root read failed:",error);
   rootDataReady=false;cloudReady=false;updateFirebaseConnectionStatus();
   const detail=[error?.code,error?.message].filter(Boolean).join(": ");
-  hideAuthCheck();
-  $("#app").hidden=false;
+  $("#app").hidden=true;
+  showAuthCheck("โหลดข้อมูลไม่สำเร็จ",detail?"ไม่สามารถอ่านข้อมูลจาก Firebase ได้ ("+detail+") กรุณาตรวจสอบสิทธิ์ฐานข้อมูลและการเชื่อมต่อ":"ไม่สามารถอ่านข้อมูลจาก Firebase ได้ กรุณาตรวจสอบสิทธิ์ฐานข้อมูลและการเชื่อมต่อ");
   if(status)status.textContent="● "+user.email+" · โหลดข้อมูลไม่สำเร็จ";
-  toast(detail?"อ่านข้อมูลจาก Firebase ไม่สำเร็จ ("+detail+")":"อ่านข้อมูลจาก Firebase ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ");
  }finally{
   firebaseWorkspaceLoading=false;
  }
@@ -2388,11 +2391,11 @@ function start(){
  languageGroup?.querySelectorAll('input[name="language"]').forEach(input=>{input.checked=input.value===uiLanguage});
  applyLanguage(document);
  observeLanguageContent();
- // Firebase initialization starts after the workspace shell is rendered.
+ // Initialize page controls without rendering or revealing workspace elements before auth is verified.
  document.querySelectorAll('input[name="theme"]').forEach(input=>input.addEventListener("change",()=>{if(input.checked)applyTheme(input.value)}));
  $("#boot").remove();
- $("#app").hidden=false;
- hideAuthCheck();
+ $("#app").hidden=true;
+ showAuthCheck();
   updateClockLanguage();
  const dock=$("#app .dock"),topMenu=$("#app .mobile-top-menu"),topActions=$("#app .top-actions"),dockToggle=$("#app .dock-menu-toggle"),authButton=$("#auth-open"),topbar=$("#app .topbar");
  dock?.querySelectorAll(".dock-item[data-open]").forEach(item=>{const id=item.dataset.open,definition=definitions[id],icon=item.querySelector("span");if(definition&&icon){icon.innerHTML=semanticIcon(definition[0]);icon.setAttribute("aria-hidden","true");}});
@@ -2466,9 +2469,7 @@ function start(){
  $("#ai-chat-panel").querySelector("[data-chat-form]").onsubmit=e=>{e.preventDefault();chatSend(e.currentTarget)};
  $("#ai-chat-panel").querySelector("[data-receipt-pick]").onclick=()=>$("#receipt-file").click();
  $("#receipt-file").onchange=e=>{const file=e.target.files?.[0];if(file)processReceipt(file)};
- if(!windows.length){openWindow("dashboard");openWindow("transactions")}
- else{drawWindows();saveLayout()}
- // Render the workspace shell first; Firebase auth and data load in the background.
+ // Authenticate first; workspace windows are created only after the Firebase read succeeds.
  setupFirebase();
 }
 
