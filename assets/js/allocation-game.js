@@ -77,7 +77,7 @@ export function bindAllocationGame(host,db,persist,toast,drawWindows,language="t
  host._allocationSubmit=async event=>{const form=event.target.closest("[data-allocation-add]");if(!form||!host.contains(form))return;event.preventDefault();const root=form.closest("[data-allocation-game]"),month=root.querySelector("[data-allocation-month]")?.value||monthNow(),values=new FormData(form),title=String(values.get("title")||"").trim(),target=Math.max(0,Number(values.get("target"))||0);if(!title||target<=0)return;const plan=getPlan(db,month),old=JSON.parse(JSON.stringify(plan));plan.items.push({id:uid(),title,target,allocated:0,done:false});if(!await persist()){Object.assign(plan,old);return;}drawWindows();};
  host.addEventListener("submit",host._allocationSubmit);
  host.removeEventListener("dragstart",host._allocationDragStart);
- host._allocationDragStart=event=>{const chip=event.target.closest("[data-allocation-chip]");if(!chip)return;event.dataTransfer.setData("application/x-flowmoney-allocation-chip",chip.dataset.allocationChip);event.dataTransfer.effectAllowed="copy";};
+ host._allocationDragStart=event=>{const chip=event.target.closest("[data-allocation-chip]");if(!chip)return;event.dataTransfer.setData("text/plain","");event.dataTransfer.setData("application/x-flowmoney-allocation-chip",chip.dataset.allocationChip);event.dataTransfer.effectAllowed="copy";};
  host.addEventListener("dragstart",host._allocationDragStart);
  host.removeEventListener("dragover",host._allocationDragOver);
  host._allocationDragOver=event=>{if(event.target.closest("[data-allocation-drop],.allocation-target-wallet")){event.preventDefault();event.dataTransfer.dropEffect="copy";}};
