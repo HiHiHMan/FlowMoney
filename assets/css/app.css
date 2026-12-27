@@ -7668,7 +7668,8 @@ body[data-theme="light"] #app .window-body .forecast-table-wrap td{
 #app .allocation-add-form .allocation-target-wallet input::placeholder{color:var(--muted)}
 
 /* Allocation form: balance title and target amount widths */
-#app .allocation-add-form{grid-template-columns:minmax(140px,240px) minmax(170px,1fr) auto}
+#app .allocation-add-form{grid-template-columns:minmax(140px,240px) 200px auto}
+#app .allocation-target-wallet{width:200px;min-width:200px;max-width:200px}
 @media(max-width:760px){
- #app .allocation-add-form{grid-template-columns:minmax(0,1fr) 150px}
+ #app .allocation-add-form{grid-template-columns:minmax(0,1fr) 200px}
 }
