@@ -32,7 +32,8 @@ export function bindAllocationGame(host,db,persist,toast,drawWindows,language="t
  host._allocationClick=async event=>{
   const root=event.target.closest("[data-allocation-game]");if(!root||!host.contains(root))return;
   const chip=event.target.closest("[data-allocation-chip]");
-  if(chip){selectedChip=Number(chip.dataset.allocationChip)||0;const body=root.closest(".window-body");if(body)body.innerHTML=renderAllocationGame(db,language);return;}\n  const dropCard=event.target.closest("[data-allocation-drop]");if(dropCard&&selectedChip&&!event.target.closest("button,input,label")){await allocate(root,dropCard.dataset.allocationDrop,selectedChip);return;}
+  if(chip){selectedChip=Number(chip.dataset.allocationChip)||0;const body=root.closest(".window-body");if(body)body.innerHTML=renderAllocationGame(db,language);return;}
+  const dropCard=event.target.closest("[data-allocation-drop]");if(dropCard&&selectedChip&&!event.target.closest("button,input,label")){await allocate(root,dropCard.dataset.allocationDrop,selectedChip);return;}
   const remove=event.target.closest("[data-allocation-remove]");
   if(remove){const month=root.querySelector("[data-allocation-month]")?.value||monthNow(),plan=getPlan(db,month),id=remove.dataset.allocationRemove,old=JSON.parse(JSON.stringify(plan));plan.items=plan.items.filter(item=>String(item.id)!==String(id));if(!await persist()){Object.assign(plan,old);return;}drawWindows();return;}
   if(event.target.closest("[data-allocation-reset]")){const month=root.querySelector("[data-allocation-month]")?.value||monthNow(),plan=getPlan(db,month),old=JSON.parse(JSON.stringify(plan));plan.items=plan.items.map(item=>({...item,allocated:0,done:false}));if(!await persist()){Object.assign(plan,old);return;}drawWindows();return;}
@@ -42,7 +43,7 @@ export function bindAllocationGame(host,db,persist,toast,drawWindows,language="t
  host._allocationChange=async event=>{
   const root=event.target.closest("[data-allocation-game]");if(!root||!host.contains(root))return;
   const monthInput=event.target.closest("[data-allocation-month]");
-  if(monthInput){selectedMonth=/^\\d{4}-\\d{2}$/.test(monthInput.value)?monthInput.value:monthNow();const body=root.closest(".window-body");if(body)body.innerHTML=renderAllocationGame(db,language);return;}
+  if(monthInput){selectedMonth=/^\d{4}-\d{2}$/.test(monthInput.value)?monthInput.value:monthNow();const body=root.closest(".window-body");if(body)body.innerHTML=renderAllocationGame(db,language);return;}
   const budgetInput=event.target.closest("[data-allocation-budget]");
   if(budgetInput){const month=root.querySelector("[data-allocation-month]")?.value||monthNow(),plan=getPlan(db,month),old=Number(plan.budget)||0,next=Math.max(0,Number(budgetInput.value)||0);plan.budget=next;if(!await persist()){plan.budget=old;return;}drawWindows();return;}
   const check=event.target.closest("[data-allocation-done]");
