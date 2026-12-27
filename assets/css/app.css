@@ -7682,3 +7682,13 @@ body[data-theme="light"] #app .window-body .forecast-table-wrap td{
 @media(max-width:760px){
  #app .allocation-add-form{grid-template-columns:minmax(0,1fr) 200px}
 }
+
+/* Allocation data refresh control */
+#app .allocation-heading-actions{display:flex;align-items:end;gap:10px}
+#app .allocation-refresh{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:6px 10px;border:1px solid #3b6259;border-radius:8px;background:#1b3936;color:var(--accent);font-size:10px;white-space:nowrap;transition:background .15s,border-color .15s}
+#app .allocation-refresh:hover{border-color:var(--accent);background:#24463f}
+#app .allocation-refresh svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app .allocation-refresh:disabled{opacity:.65;cursor:wait}
+#app .allocation-refresh.is-refreshing svg{animation:allocation-refresh-spin .8s linear infinite}
+@keyframes allocation-refresh-spin{to{transform:rotate(360deg)}}
+@media(max-width:520px){#app .allocation-heading-actions{align-items:stretch;flex-direction:column-reverse;gap:6px}#app .allocation-refresh{align-self:flex-start}}
