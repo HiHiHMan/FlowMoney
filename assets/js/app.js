@@ -1158,7 +1158,7 @@ function paymentPlannerPage(){
 }
 
 function financialPlanningHubPage(){
- const indexes=financeSummaryIndexes(),year=financialYear(),monthKey=date().slice(0,7),monthRows=(db.transactions||[]).filter(tx=>tx.currency!=="USD"&&!tx.stockTradeId&&String(tx.date||"").slice(0,7)===monthKey&&tx.type!=="transfer"&&!(tx.type==="income"&&isCreditCardAccount(tx.accountId)));
+ const indexes=financeSummaryIndexes(),year=financialYear(),monthKey=date().slice(0,7),monthRows=(db.transactions||[]).filter(tx=>tx.currency!=="USD"&&!tx.stockTradeId&&String(tx.date||"").slice(0,7)===monthKey&&tx.type!=="transfer"&&!isCreditCardTransaction(tx));
  const income=monthRows.filter(tx=>tx.type==="income").reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0),expenses=monthRows.filter(tx=>tx.type==="expense").reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0);
  const plans=paymentPlannerOccurrences(monthKey),unpaid=plans.filter(item=>!item.paid),scheduled=unpaid.reduce((sum,item)=>sum+Math.abs(Number(item.amount)||0),0);
  const currentBudgets=(db.budgets||[]).filter(item=>item.period===monthKey||item.period===String(year)),budgetLimit=currentBudgets.reduce((sum,item)=>sum+Math.max(0,Number(item.limit)||0),0),budgetSpentTotal=currentBudgets.reduce((sum,item)=>sum+indexes.budgetSpent(item),0);
