@@ -767,6 +767,15 @@ function openWindow(id){let w=windows.find(x=>x.id===id);if(w){if(active===id&&!
 }
 let workspaceRefreshPromise=null;
 let workspaceRefreshWindowIds=new Set();
+function withWorkspaceTimeout(promise,timeoutMs,message){
+ let timer;
+ return Promise.race([promise,new Promise((resolve,reject)=>{timer=setTimeout(()=>reject(new Error(message)),timeoutMs)})]).finally(()=>clearTimeout(timer));
+}
+async function waitForWorkspaceWrites(timeoutMs=8000){
+ const deadline=Date.now()+timeoutMs;
+ while(workspaceWrites>0&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,50));
+ return workspaceWrites===0;
+}
 function refreshWorkspaceForWindow(id){
  if(!currentUser||!firebaseServices||!cloudReady){toast("ยังไม่พร้อมโหลดข้อมูลจาก Firebase");return Promise.resolve(false);}
  workspaceRefreshWindowIds.add(id);
@@ -779,8 +788,8 @@ function refreshWorkspaceForWindow(id){
  if(workspaceRefreshPromise)return workspaceRefreshPromise;
  workspaceRefreshPromise=(async()=>{
   try{
-   while(workspaceWrites>0)await new Promise(resolve=>setTimeout(resolve,50));
-   const remote=await firebaseApi.readRootData(firebaseServices.db);
+   if(!await waitForWorkspaceWrites())throw new Error("มีรายการบันทึกข้อมูลค้างอยู่เกิน 8 วินาที · กรุณาลองเปิดหน้าต่างอีกครั้ง");
+   const remote=await withWorkspaceTimeout(firebaseApi.readRootData(firebaseServices.db),15000,"Firebase อ่านข้อมูลเกิน 15 วินาที");
    if(!currentUser)return false;
    const incoming=remote&&typeof remote==="object"?normalizeCloudWorkspace(remote):emptyWorkspace();
    const previous=persistedDataSnapshot?JSON.parse(persistedDataSnapshot):null;
@@ -2268,10 +2277,10 @@ async function refreshCloudWorkspace({startup=false,silent=false}={}){
  if(!currentUser||!firebaseServices?.db||(!cloudReady&&!startup)){if(!silent)toast("ยังไม่พร้อมเชื่อมต่อ Firebase");return false;}
  const refreshUser=currentUser,refreshDb=firebaseServices.db;
  try{
-  await persistQueue.catch(()=>false);
-  while(workspaceWrites>0)await new Promise(resolve=>setTimeout(resolve,50));
+  await withWorkspaceTimeout(persistQueue.catch(()=>false),8000,"คิวบันทึกข้อมูลค้างเกิน 8 วินาที");
+  if(!await waitForWorkspaceWrites())throw new Error("มีรายการบันทึกข้อมูลค้างอยู่เกิน 8 วินาที");
   if(!currentUser||currentUser.uid!==refreshUser.uid||firebaseServices?.db!==refreshDb)return false;
-  const remote=await firebaseApi.readRootData(refreshDb);
+  const remote=await withWorkspaceTimeout(firebaseApi.readRootData(refreshDb),15000,"Firebase อ่านข้อมูลเกิน 15 วินาที");
   if(!currentUser||currentUser.uid!==refreshUser.uid||firebaseServices?.db!==refreshDb)return false;
   const incoming=remote&&typeof remote==="object"?normalizeCloudWorkspace(remote):emptyWorkspace();
   const previous=persistedDataSnapshot?JSON.parse(persistedDataSnapshot):null;
