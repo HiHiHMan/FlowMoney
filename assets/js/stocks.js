@@ -399,6 +399,12 @@ async function runStockQueue(db,persist,toast,drawWindows){
  };
  try{
   while(queue.length){
+   if(queueBatch>0&&used<DAILY_LIMIT){
+    syncStatus="รอ 61 วินาทีก่อนดึงข้อมูลชุดถัดไป";
+    syncProgress=queueCompleted+" / "+queueTotal;
+    drawWindows();
+    await new Promise(resolve=>setTimeout(resolve,MINUTE_MS));
+   }
    const remaining=DAILY_LIMIT-used;
    if(remaining<=0){syncStatus="หยุดดึงข้อมูล: โควตาประจำวันครบแล้ว";break}
    const batch=queue.splice(0,Math.min(BATCH_SIZE,remaining));
@@ -461,7 +467,6 @@ async function runStockQueue(db,persist,toast,drawWindows){
    syncProgress=queueCompleted+" / "+queueTotal;
    drawWindows();
    if(quoteSaveFailed)break;
-   if(queue.length&&used<DAILY_LIMIT)await new Promise(resolve=>setTimeout(resolve,MINUTE_MS));
   }
   queue.forEach(symbol=>{if(queueState[symbol]==="waiting"){queueState[symbol]="failed";failed.push(symbol)}});
   if(failed.length||queueCompleted!==queueTotal){
