@@ -649,10 +649,6 @@ function persist(overrides=null,options=null){
   const snapshot=overrides&&typeof overrides==="object"
    ?{...db,...overrides,stockQuotes:overrides.stockQuotes?{...(db.stockQuotes||{}),...overrides.stockQuotes}:(db.stockQuotes||{}),stockPositions:overrides.stockPositions?{...(db.stockPositions||{}),...overrides.stockPositions}:(db.stockPositions||{}),stockTrades:overrides.stockTrades||db.stockTrades||{},stockUsage:overrides.stockUsage||db.stockUsage}
    :db;
-  const serialized=serializeRootData(snapshot),fingerprint=JSON.stringify(serialized);
-  const previous=persistedDataSnapshot?JSON.parse(persistedDataSnapshot):null;
-  const changedKeys=Object.keys(serialized).filter(key=>!previous||JSON.stringify(serialized[key])!==JSON.stringify(previous[key]));
-
   if(options?.fastPatch===true&&overrides&&typeof overrides==="object"){
    const patch={};
    if(Object.prototype.hasOwnProperty.call(overrides,"stockUsage"))patch.stockUsage=snapshot.stockUsage;
@@ -661,11 +657,14 @@ function persist(overrides=null,options=null){
    await firebaseApi.writeRootData(saveDb,patch);
    if(Object.prototype.hasOwnProperty.call(patch,"stockUsage"))db.stockUsage=patch.stockUsage;
    if(Object.prototype.hasOwnProperty.call(patch,"stockQuotes"))db.stockQuotes=patch.stockQuotes;
-   const confirmed=serializeRootData(db),confirmedFingerprint=JSON.stringify(confirmed);
-   persistedDataSnapshot=confirmedFingerprint;lastLocalWriteFingerprint=confirmedFingerprint;
+   persistedDataSnapshot=null;lastLocalWriteFingerprint=null;
    refreshDataWindows(Object.keys(patch));
    toast(successMessage);return true;
   }
+  const serialized=serializeRootData(snapshot),fingerprint=JSON.stringify(serialized);
+  const previous=persistedDataSnapshot?JSON.parse(persistedDataSnapshot):null;
+  const changedKeys=Object.keys(serialized).filter(key=>!previous||JSON.stringify(serialized[key])!==JSON.stringify(previous[key]));
+
   await firebaseApi.writeRootData(saveDb,serialized);
   const remoteRoot=await firebaseApi.readRootData(saveDb);
   const authoritative=normalizeCloudWorkspace(remoteRoot);
