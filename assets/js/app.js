@@ -1,4 +1,4 @@
-import {renderStockWindow,bindStockWindow} from "./stocks.js?v=20261229-stock-first-batch-immediate";
+import {renderStockWindow,bindStockWindow} from "./stocks.js?v=20261229-stock-fast-batch-save-timeout";
 import {renderAllocationGame,bindAllocationGame} from "./allocation-game.js?v=20261227-checkbox-refresh";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const translations={
@@ -639,7 +639,7 @@ let lastLocalWriteFingerprint=null;
 let pendingDataKeys=new Set();
 let workspaceWrites=0;
 let persistQueue=Promise.resolve();
-function persist(overrides=null){
+function persist(overrides=null,options=null){
  const successMessage=nextPersistMessage||"บันทึกข้อมูลลง Firebase แล้ว";nextPersistMessage=null;
  if(!cloudReady||!currentUser||!firebaseServices?.db){toast("ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase");return Promise.resolve(false);}
  const saveUser=currentUser,saveDb=firebaseServices.db;
@@ -653,6 +653,19 @@ function persist(overrides=null){
   const previous=persistedDataSnapshot?JSON.parse(persistedDataSnapshot):null;
   const changedKeys=Object.keys(serialized).filter(key=>!previous||JSON.stringify(serialized[key])!==JSON.stringify(previous[key]));
 
+  if(options?.fastPatch===true&&overrides&&typeof overrides==="object"){
+   const patch={};
+   if(Object.prototype.hasOwnProperty.call(overrides,"stockUsage"))patch.stockUsage=snapshot.stockUsage;
+   if(Object.prototype.hasOwnProperty.call(overrides,"stockQuotes"))patch.stockQuotes=snapshot.stockQuotes;
+   if(!Object.keys(patch).length)return false;
+   await firebaseApi.writeRootData(saveDb,patch);
+   if(Object.prototype.hasOwnProperty.call(patch,"stockUsage"))db.stockUsage=patch.stockUsage;
+   if(Object.prototype.hasOwnProperty.call(patch,"stockQuotes"))db.stockQuotes=patch.stockQuotes;
+   const confirmed=serializeRootData(db),confirmedFingerprint=JSON.stringify(confirmed);
+   persistedDataSnapshot=confirmedFingerprint;lastLocalWriteFingerprint=confirmedFingerprint;
+   refreshDataWindows(Object.keys(patch));
+   toast(successMessage);return true;
+  }
   await firebaseApi.writeRootData(saveDb,serialized);
   const remoteRoot=await firebaseApi.readRootData(saveDb);
   const authoritative=normalizeCloudWorkspace(remoteRoot);
