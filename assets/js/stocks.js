@@ -178,11 +178,11 @@ function renderStockQueue(db){
  for(let i=0;i<symbols.length;i+=BATCH_SIZE){
   const batch=symbols.slice(i,i+BATCH_SIZE),batchNo=Math.floor(i/BATCH_SIZE)+1;
   const states=batch.map(symbol=>queueState[symbol]||"waiting"),done=states.filter(state=>state==="success").length;
-  const active=states.includes("loading"),failed=states.includes("failed");
-  const state=active?"กำลังดึง":failed?"ผิดพลาด":done===batch.length?"สำเร็จ":"รอคิว";
-  const cls=active?"is-active":failed?"is-failed":done===batch.length?"is-done":"";
+  const active=states.includes("loading"),saving=states.includes("saving"),failed=states.includes("failed");
+  const state=saving?"กำลังบันทึก":active?"กำลังดึง":failed?"ผิดพลาด":done===batch.length?"สำเร็จ":"รอคิว";
+  const cls=active||saving?"is-active":failed?"is-failed":done===batch.length?"is-done":"";
   groups.push('<div class="stock-queue-batch '+cls+'"><div class="stock-queue-batch-head"><b>ชุด '+String(batchNo).padStart(2,"0")+'</b><span>'+state+'</span><small>'+done+'/'+batch.length+'</small></div><div class="stock-queue-items">'+batch.map(symbol=>{
-   const status=queueState[symbol]||"waiting",label=status==="success"?"สำเร็จ":status==="loading"?"กำลังดึง":status==="failed"?"ผิดพลาด":"รอคิว";
+   const status=queueState[symbol]||"waiting",label=status==="success"?"สำเร็จ":status==="loading"?"กำลังดึง":status==="saving"?"กำลังบันทึก":status==="failed"?"ผิดพลาด":"รอคิว";
    return '<span class="stock-queue-item '+status+'" title="'+esc(symbol+" · "+label)+'"><i></i><b>'+esc(symbol)+'</b></span>';
   }).join("")+'</div></div>');
  }
@@ -428,7 +428,9 @@ async function runStockQueue(db,persist,toast,drawWindows){
     try{payload=await response.json()}catch{payload={message:"รูปแบบข้อมูลจาก API ไม่ถูกต้อง"}}
    }catch(error){
     clearTimeout(timeoutId);
-    batch.forEach(symbol=>{queueState[symbol]="failed";failed.push(symbol)});
+    batch.forEach(symbol=>queueState[symbol]="saving");
+    syncStatus="API ไม่ตอบกลับ · กำลังบันทึกสถานะการเรียก";
+    drawWindows();
     usage=recordUsage(null,batch.length);
     const saved=await persist({stockUsage:usage},{fastPatch:true});
     if(!saved)throw new Error("บันทึกโควตาการใช้งานลง Firebase ไม่สำเร็จ");
@@ -440,6 +442,9 @@ async function runStockQueue(db,persist,toast,drawWindows){
    usage=recordUsage(response,batch.length);
    const apiError=!response.ok||payload?.status==="error"||Boolean(payload?.code);
    if(apiError){
+    batch.forEach(symbol=>queueState[symbol]="saving");
+    syncStatus="ได้รับคำตอบจาก API แล้ว · กำลังบันทึกโควตา";
+    drawWindows();
     const usageSaved=await persist({stockUsage:usage},{fastPatch:true});
     if(!usageSaved)throw new Error("บันทึกโควตาการใช้งานลง Firebase ไม่สำเร็จ");
     batch.forEach(symbol=>{queueState[symbol]="failed";failed.push(symbol)});
@@ -462,11 +467,15 @@ async function runStockQueue(db,persist,toast,drawWindows){
      else batchValid=false;
     }
     if(!batchValid){
+     batch.forEach(symbol=>queueState[symbol]="saving");
+     syncStatus="ข้อมูลไม่ครบ · กำลังบันทึกโควตา";
+     drawWindows();
      const usageSaved=await persist({stockUsage:usage},{fastPatch:true});
      if(!usageSaved)throw new Error("บันทึกโควตาการใช้งานลง Firebase ไม่สำเร็จ");
      batch.forEach(symbol=>{queueState[symbol]="failed";failed.push(symbol)});
      syncStatus="ชุดที่ "+queueBatch+" ได้ข้อมูลไม่ครบ · ไม่บันทึกชุดนี้";
     }else{
+     batch.forEach(symbol=>queueState[symbol]="saving");
      syncStatus="กำลังบันทึกราคาหุ้นชุดที่ "+queueBatch+" ลง Firebase";
      drawWindows();
      const saved=await persist({stockUsage:usage,stockQuotes:batchQuotes},{fastPatch:true});
