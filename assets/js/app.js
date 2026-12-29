@@ -1,4 +1,4 @@
-import {renderStockWindow,bindStockWindow} from "./stocks.js?v=20261229-stock-stage-firebase-timeout";
+import {renderStockWindow,bindStockWindow} from "./stocks.js?v=20261229-stock-patch-bypass-queue";
 import {renderAllocationGame,bindAllocationGame} from "./allocation-game.js?v=20261227-checkbox-refresh";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const translations={
@@ -644,7 +644,8 @@ function persist(overrides=null,options=null){
  if(!cloudReady||!currentUser||!firebaseServices?.db){toast("ยังไม่พร้อมบันทึก: กรุณาเชื่อมต่อ Firebase");return Promise.resolve(false);}
  const saveUser=currentUser,saveDb=firebaseServices.db;
  workspaceWrites++;
- const task=persistQueue.catch(()=>false).then(async()=>{
+ const isFastPatch=options?.fastPatch===true;
+ const task=(isFastPatch?Promise.resolve():persistQueue.catch(()=>false)).then(async()=>{
   if(!cloudReady||!currentUser||currentUser.uid!==saveUser.uid||firebaseServices?.db!==saveDb)return false;
   const snapshot=overrides&&typeof overrides==="object"
    ?{...db,...overrides,stockQuotes:overrides.stockQuotes?{...(db.stockQuotes||{}),...overrides.stockQuotes}:(db.stockQuotes||{}),stockPositions:overrides.stockPositions?{...(db.stockPositions||{}),...overrides.stockPositions}:(db.stockPositions||{}),stockTrades:overrides.stockTrades||db.stockTrades||{},stockUsage:overrides.stockUsage||db.stockUsage}
@@ -682,7 +683,7 @@ function persist(overrides=null,options=null){
  }).catch(error=>{
   console.error("Firebase save failed:",error);toast("บันทึก Firebase ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ฐานข้อมูล");return false;
  }).finally(()=>{workspaceWrites=Math.max(0,workspaceWrites-1)});
- persistQueue=task;
+ if(!isFastPatch)persistQueue=task;
  return task;
 }
 function toast(s){const el=$("#toast");el.textContent=translateText(s);el.classList.add("show");clearTimeout(el._hideTimer);el._hideTimer=setTimeout(()=>el.classList.remove("show"),1000)}
