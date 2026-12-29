@@ -390,12 +390,11 @@ async function runStockQueue(db,persist,toast,drawWindows){
  syncStatus="กำลังเริ่มคิวดึงข้อมูล";syncProgress="0 / "+queueTotal;drawWindows();
  const failed=[];
  let quoteSaveFailed=false;
- const recordUsage=async(response,batchLength)=>{
-  const raw=response.headers.get("api-credits-used");
-  const reported=raw===null?NaN:Number(raw);
+ const recordUsage=(response,batchLength)=>{
+  const raw=response?.headers?.get?.("api-credits-used");
+  const reported=raw===null||raw===undefined?NaN:Number(raw);
   used+=Number.isFinite(reported)&&reported>=0?reported:batchLength;
-  const saved=await persist({stockUsage:{date:today,credits:used}});
-  if(!saved)throw new Error("บันทึกโควตาการใช้งานลง Firebase ไม่สำเร็จ");
+  return {date:today,credits:used};
  };
  try{
   while(queue.length){
@@ -415,20 +414,34 @@ async function runStockQueue(db,persist,toast,drawWindows){
    drawWindows();
    const params=new URLSearchParams({symbol:batch.join(",")});
    let response,payload={};
+   const controller=new AbortController();
+   const timeoutId=setTimeout(()=>controller.abort(),25000);
+   let usage;
    try{
     response=await fetch("https://api.twelvedata.com/quote?"+params.toString(),{
      method:"GET",
-     headers:{Authorization:"apikey "+apiKey,Accept:"application/json"}
+     headers:{Authorization:"apikey "+apiKey,Accept:"application/json"},
+     signal:controller.signal
     });
+    syncStatus="ได้รับข้อมูลชุดที่ "+queueBatch+" แล้ว · กำลังตรวจสอบผลลัพธ์";
+    drawWindows();
     try{payload=await response.json()}catch{payload={message:"รูปแบบข้อมูลจาก API ไม่ถูกต้อง"}}
    }catch(error){
+    clearTimeout(timeoutId);
     batch.forEach(symbol=>{queueState[symbol]="failed";failed.push(symbol)});
-    await recordUsage({headers:{get:()=>null}},batch.length);
+    usage=recordUsage(null,batch.length);
+    const saved=await persist({stockUsage:usage},{fastPatch:true});
+    if(!saved)throw new Error("บันทึกโควตาการใช้งานลง Firebase ไม่สำเร็จ");
+    if(error?.name==="AbortError")throw new Error("API ใช้เวลาตอบกลับเกิน 25 วินาที · ยกเลิกคำขอแล้ว");
     throw error;
+   }finally{
+    clearTimeout(timeoutId);
    }
-   await recordUsage(response,batch.length);
+   usage=recordUsage(response,batch.length);
    const apiError=!response.ok||payload?.status==="error"||Boolean(payload?.code);
    if(apiError){
+    const usageSaved=await persist({stockUsage:usage},{fastPatch:true});
+    if(!usageSaved)throw new Error("บันทึกโควตาการใช้งานลง Firebase ไม่สำเร็จ");
     batch.forEach(symbol=>{queueState[symbol]="failed";failed.push(symbol)});
     const limited=response.status===429||Number(payload?.code)===429;
     syncStatus=limited
@@ -449,10 +462,14 @@ async function runStockQueue(db,persist,toast,drawWindows){
      else batchValid=false;
     }
     if(!batchValid){
+     const usageSaved=await persist({stockUsage:usage},{fastPatch:true});
+     if(!usageSaved)throw new Error("บันทึกโควตาการใช้งานลง Firebase ไม่สำเร็จ");
      batch.forEach(symbol=>{queueState[symbol]="failed";failed.push(symbol)});
      syncStatus="ชุดที่ "+queueBatch+" ได้ข้อมูลไม่ครบ · ไม่บันทึกชุดนี้";
     }else{
-     const saved=await persist({stockQuotes:batchQuotes});
+     syncStatus="กำลังบันทึกราคาหุ้นชุดที่ "+queueBatch+" ลง Firebase";
+     drawWindows();
+     const saved=await persist({stockUsage:usage,stockQuotes:batchQuotes},{fastPatch:true});
      if(saved){
       batch.forEach(symbol=>queueState[symbol]="success");
       queueCompleted+=batch.length;
