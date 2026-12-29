@@ -1,4 +1,4 @@
-import {renderStockWindow,bindStockWindow} from "./stocks.js?v=20261229-stock-fast-batch-save-timeout";
+import {renderStockWindow,bindStockWindow} from "./stocks.js?v=20261229-stock-stage-firebase-timeout";
 import {renderAllocationGame,bindAllocationGame} from "./allocation-game.js?v=20261227-checkbox-refresh";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const translations={
@@ -654,7 +654,10 @@ function persist(overrides=null,options=null){
    if(Object.prototype.hasOwnProperty.call(overrides,"stockUsage"))patch.stockUsage=snapshot.stockUsage;
    if(Object.prototype.hasOwnProperty.call(overrides,"stockQuotes"))patch.stockQuotes=snapshot.stockQuotes;
    if(!Object.keys(patch).length)return false;
-   await firebaseApi.writeRootData(saveDb,patch);
+   await new Promise((resolve,reject)=>{
+    const timeout=setTimeout(()=>reject(new Error("Firebase เขียนข้อมูลหุ้นเกิน 20 วินาที · ยกเลิกการรอ")),20000);
+    firebaseApi.writeRootData(saveDb,patch).then(value=>{clearTimeout(timeout);resolve(value)},error=>{clearTimeout(timeout);reject(error)});
+   });
    if(Object.prototype.hasOwnProperty.call(patch,"stockUsage"))db.stockUsage=patch.stockUsage;
    if(Object.prototype.hasOwnProperty.call(patch,"stockQuotes"))db.stockQuotes=patch.stockQuotes;
    persistedDataSnapshot=null;lastLocalWriteFingerprint=null;
