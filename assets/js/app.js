@@ -722,10 +722,11 @@ function financialYearSelect(){
 }
 function budgetCategoryScope(group){return group?.id==="cg3"||group?.name==="ค่าใช้จ่ายร้านค้า"?"business":"personal"}
 function budgetCategoryName(id){return (db.categories||[]).find(group=>String(group.id)===String(id))?.name||"หมวดหมู่ที่ไม่มีแล้ว"}
-function budgetSpent(b){const period=String(b.period||"");if(!period)return Number(b.used||0);return (db.transactions||[]).filter(t=>t.currency!=="USD"&&t.type==="expense"&&t.scope===b.scope&&(!b.categoryId||String(t.categoryId)===String(b.categoryId))&&(b.periodType==="year"?String(t.date||"").slice(0,4)===period:String(t.date||"").slice(0,7)===period)).reduce((sum,t)=>sum+Number(t.amount||0),0)}
+function budgetSpent(b){const period=String(b.period||"");if(!period)return Number(b.used||0);return (db.transactions||[]).filter(t=>t.currency!=="USD"&&t.type==="expense"&&!isCreditCardTransaction(t)&&t.scope===b.scope&&(!b.categoryId||String(t.categoryId)===String(b.categoryId))&&(b.periodType==="year"?String(t.date||"").slice(0,4)===period:String(t.date||"").slice(0,7)===period)).reduce((sum,t)=>sum+Number(t.amount||0),0)}
 function isCreditCardAccount(accountId){return (db.accounts||[]).some(account=>String(account.id)===String(accountId)&&account.type==="บัตร")}
-function isCreditCardIncome(transaction){return transaction?.type==="income"&&isCreditCardAccount(transaction.accountId)}
-function total(type,scope,year=null){return db.transactions.filter(t=>t.currency!=="USD"&&(year===null||String(t.date||"").slice(0,4)===String(year))&&t.type!=="transfer"&&(!type||t.type===type)&&(!scope||t.scope===scope)&&!isCreditCardIncome(t)).reduce((a,t)=>a+Number(t.amount),0)}
+function isCreditCardTransaction(transaction){return isCreditCardAccount(transaction?.accountId)}
+function isCreditCardIncome(transaction){return transaction?.type==="income"&&isCreditCardTransaction(transaction)}
+function total(type,scope,year=null){return db.transactions.filter(t=>t.currency!=="USD"&&(year===null||String(t.date||"").slice(0,4)===String(year))&&t.type!=="transfer"&&(!type||t.type===type)&&(!scope||t.scope===scope)&&!isCreditCardTransaction(t)).reduce((a,t)=>a+Number(t.amount),0)}
 function isUsdAccount(account){return ["Portfolio","USD","หุ้น USD"].includes(String(account?.type||""))}
 function accountBalance(accountId){const transactions=db.transactions.reduce((sum,t)=>{if(t.currency==="USD"||t.stockTradeId)return sum;const amount=Math.abs(Number(t.amount)||0);if(t.type==="transfer")return sum+(String(t.accountId)===String(accountId)?-amount:String(t.toAccountId)===String(accountId)?amount:0);return sum+(String(t.accountId)===String(accountId)?(t.type==="income"?amount:-amount):0)},0);const purchases=Object.values(db.stockTrades||{}).flatMap(items=>Object.values(items||{})).filter(trade=>trade?.type==="buy"&&String(trade.accountId||"")===String(accountId)).reduce((sum,trade)=>sum+Number(trade.total||((Number(trade.quantity)||0)*(Number(trade.price)||0))),0);return transactions-purchases}
 function financeSummaryIndexes(){
@@ -738,7 +739,7 @@ function financeSummaryIndexes(){
   if(tx.type==="transfer"){if(accountId)add(accountBalances,accountId,-amount);const toId=String(tx.toAccountId||"");if(toId)add(accountBalances,toId,amount)}
   else if(accountId)add(accountBalances,accountId,tx.type==="income"?amount:-amount);
   if(tx.type==="expense"&&debtIds.has(String(tx.subcategoryId)))add(debtPaid,String(tx.subcategoryId),amount);
-  if(tx.type==="expense"){
+  if(tx.type==="expense"&&!isCreditCardTransaction(tx)){
    const scope=String(tx.scope||"personal"),month=String(tx.date||"").slice(0,7),year=String(tx.date||"").slice(0,4),category=String(tx.categoryId||"");
    if(month.length===7&&month[4]==="-"){add(budgetMonthly,scope+"|"+month,amount);if(category)add(budgetCategoryMonthly,scope+"|"+month+"|"+category,amount)}
    if(year.length===4){add(budgetYearly,scope+"|"+year,amount);if(category)add(budgetCategoryYearly,scope+"|"+year+"|"+category,amount)}
@@ -953,7 +954,7 @@ function financialOverviewPage(){
  const monthly=Array.from({length:12},(_,index)=>{
   const month=String(index+1).padStart(2,"0");
   const rows=(db.transactions||[]).filter(tx=>tx.currency!=="USD"&&!tx.stockTradeId&&tx.type!=="transfer"&&String(tx.date||"").slice(0,4)===String(year)&&String(tx.date||"").slice(5,7)===month);
-  return {month,income:rows.filter(tx=>tx.type==="income"&&!isCreditCardAccount(tx.accountId)).reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0),expense:rows.filter(tx=>tx.type==="expense").reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0)};
+  return {month,income:rows.filter(tx=>tx.type==="income"&&!isCreditCardAccount(tx.accountId)).reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0),expense:rows.filter(tx=>tx.type==="expense"&&!isCreditCardTransaction(tx)).reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0)};
  });
  const chartMax=Math.max(1,...monthly.flatMap(item=>[item.income,item.expense]));
  const monthLabels=uiLanguage==="en"?["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]:["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
@@ -979,7 +980,7 @@ function cashFlowPage(){
  const income=months.reduce((sum,item)=>sum+item.income,0),expenses=months.reduce((sum,item)=>sum+item.expense,0),max=Math.max(1,...months.flatMap(item=>[item.income,item.expense]));
  const categoryMap=new Map();
  (db.transactions||[]).forEach(tx=>{
-  if(tx.type!=="expense"||tx.currency==="USD"||tx.stockTradeId||String(tx.date||"").slice(0,4)!==String(year))return;
+  if(tx.type!=="expense"||tx.currency==="USD"||tx.stockTradeId||isCreditCardTransaction(tx)||String(tx.date||"").slice(0,4)!==String(year))return;
   const info=subcategoryInfo(tx.subcategoryId,tx),key=String(tx.categoryId||info.categoryId||"unknown");
   const item=categoryMap.get(key)||{name:info.group,color:info.color,total:0,count:0};
   item.total+=Math.abs(Number(tx.amount)||0);item.count++;categoryMap.set(key,item);
@@ -1021,7 +1022,7 @@ function debtPlanningPage(){
 function emergencyFundPage(){
  const setting=db.emergencyFund&&typeof db.emergencyFund==="object"?db.emergencyFund:{months:6,savedAmount:0,monthlyContribution:0};
  const now=new Date(),start=new Date(now.getFullYear(),now.getMonth()-6,1),end=new Date(now.getFullYear(),now.getMonth(),1),localKey=date=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
- const expenses=(db.transactions||[]).filter(tx=>tx.type==="expense"&&tx.currency!=="USD"&&!tx.stockTradeId&&String(tx.date||"")>=localKey(start)&&String(tx.date||"")<localKey(end)).reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0);
+ const expenses=(db.transactions||[]).filter(tx=>tx.type==="expense"&&tx.currency!=="USD"&&!tx.stockTradeId&&!isCreditCardTransaction(tx)&&String(tx.date||"")>=localKey(start)&&String(tx.date||"")<localKey(end)).reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0);
  const average=expenses/6,target=average*Math.max(1,Number(setting.months)||6),saved=Math.max(0,Number(setting.savedAmount)||0),contribution=Math.max(0,Number(setting.monthlyContribution)||0),progress=target>0?Math.min(100,saved/target*100):0,remaining=Math.max(0,target-saved),finish=remaining===0?"ครบเป้าหมายแล้ว":contribution>0?Math.ceil(remaining/contribution)+" เดือน":"ยังไม่กำหนดเงินออมต่อเดือน";
  return '<h2>เงินสำรองฉุกเฉิน</h2><div class="subline">ประเมินเงินสำรองจากค่าใช้จ่ายจริงย้อนหลัง 6 เดือนเต็ม และติดตามการสะสมเงินสำรอง</div><div class="metric-grid">'+metric("ค่าใช้จ่ายเฉลี่ย / เดือน",money(average),"","wallet")+metric("เป้าหมายเงินสำรอง",money(target),"","piggy-bank")+metric("เงินที่ยังขาด",money(remaining),remaining>0?"negative":"positive","chart")+'</div><section class="emergency-fund-panel"><h3>ตั้งค่าเงินสำรอง</h3><form class="emergency-fund-form" data-emergency-fund-form><label>ระยะเวลาสำรอง<select name="months"><option value="3" '+(Number(setting.months)===3?"selected":"")+'>3 เดือน</option><option value="6" '+(Number(setting.months)===6?"selected":"")+'>6 เดือน</option><option value="9" '+(Number(setting.months)===9?"selected":"")+'>9 เดือน</option><option value="12" '+(Number(setting.months)===12?"selected":"")+' >12 เดือน</option></select></label><label>เงินสำรองที่มี (บาท)<input name="savedAmount" type="number" min="0" step="0.01" value="'+saved+'"></label><label>ออมเพิ่มต่อเดือน (บาท)<input name="monthlyContribution" type="number" min="0" step="0.01" value="'+contribution+'"></label><button class="btn primary" type="submit">บันทึกข้อมูล</button></form><div class="emergency-fund-progress"><div><span>ความคืบหน้า</span><b>'+progress.toFixed(1)+'%</b></div><div class="financial-goal-progress"><i style="width:'+progress+'%"></i></div><div class="debt-plan-result"><span>เงินสำรองปัจจุบัน</span><b>'+money(saved)+'</b><span>คาดว่าจะครบเป้าใน</span><b>'+finish+'</b></div></div></section><p class="financial-note muted">คำนวณจากรายจ่ายเงินบาท 6 เดือนเต็มก่อนเดือนปัจจุบัน ไม่รวมรายการ USD และธุรกรรมหุ้น ตัวเลขเฉลี่ยอาจเปลี่ยนตามรูปแบบค่าใช้จ่ายของคุณ</p>';
 }
@@ -1029,7 +1030,7 @@ function emergencyFundPage(){
 
 function financialPeriodStats(){
  const now=new Date(),start=new Date(now.getFullYear(),now.getMonth()-6,1),end=new Date(now.getFullYear(),now.getMonth(),1),key=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
- const rows=(db.transactions||[]).filter(tx=>tx.currency!=="USD"&&!tx.stockTradeId&&tx.type!=="transfer"&&(tx.type==="income"||tx.type==="expense")&&!(tx.type==="income"&&isCreditCardAccount(tx.accountId))&&String(tx.date||"")>=key(start)&&String(tx.date||"")<key(end));
+ const rows=(db.transactions||[]).filter(tx=>tx.currency!=="USD"&&!tx.stockTradeId&&tx.type!=="transfer"&&(tx.type==="income"||tx.type==="expense")&&!isCreditCardTransaction(tx)&&String(tx.date||"")>=key(start)&&String(tx.date||"")<key(end));
  const income=rows.filter(tx=>tx.type==="income").reduce((s,t)=>s+Math.abs(Number(t.amount)||0),0),expenses=rows.filter(tx=>tx.type==="expense").reduce((s,t)=>s+Math.abs(Number(t.amount)||0),0);
  return {now,rows,income,expenses,averageIncome:income/6,averageExpenses:expenses/6,averageNet:(income-expenses)/6};
 }
@@ -1172,7 +1173,7 @@ function financialHealthHubPage(){
  const indexes=financeSummaryIndexes(),debts=(db.debts||[]).map(item=>({...item,...debtTransactionTotals(item,indexes.debtPaid)})),debtTotal=debts.reduce((sum,item)=>sum+item.remaining,0),monthlyPayments=debts.reduce((sum,item)=>sum+Math.max(0,Number(item.payment)||0),0);
  const setting=db.emergencyFund&&typeof db.emergencyFund==="object"?db.emergencyFund:{months:6,savedAmount:0,monthlyContribution:0},saved=Math.max(0,Number(setting.savedAmount)||0);
  const now=new Date(),start=new Date(now.getFullYear(),now.getMonth()-6,1),end=new Date(now.getFullYear(),now.getMonth(),1),key=value=>[value.getFullYear(),String(value.getMonth()+1).padStart(2,"0"),String(value.getDate()).padStart(2,"0")].join("-");
- const sixMonthExpenses=(db.transactions||[]).filter(tx=>tx.type==="expense"&&tx.currency!=="USD"&&!tx.stockTradeId&&String(tx.date||"")>=key(start)&&String(tx.date||"")<key(end)).reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0),target=sixMonthExpenses/6*Math.max(1,Number(setting.months)||6);
+ const sixMonthExpenses=(db.transactions||[]).filter(tx=>tx.type==="expense"&&tx.currency!=="USD"&&!tx.stockTradeId&&!isCreditCardTransaction(tx)&&String(tx.date||"")>=key(start)&&String(tx.date||"")<key(end)).reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0),target=sixMonthExpenses/6*Math.max(1,Number(setting.months)||6);
  const assetValue=(db.assets||[]).reduce((sum,item)=>sum+Math.max(0,Number(item.currentValue??item.value)||0),0),accountValue=(db.accounts||[]).filter(account=>!isUsdAccount(account)&&account.scope!=="stocks").reduce((sum,account)=>sum+(indexes.accountBalances.get(String(account.id))||0),0),netWorth=assetValue+accountValue-debtTotal;
  return '<div class="finance-hub"><div class="finance-hub-heading"><div><h2>สุขภาพทางการเงิน</h2><p class="subline">ประเมินความมั่นคงจากสินทรัพย์ หนี้สิน และเงินสำรองฉุกเฉิน</p></div></div>'+
  '<div class="metric-grid">'+metric("มูลค่าสุทธิประมาณการ",money(netWorth),netWorth>=0?"positive":"negative","chart")+metric("หนี้คงเหลือ",money(debtTotal),"negative","hand-coins")+metric("ค่างวดหนี้ต่อเดือน",money(monthlyPayments),"","calendar")+metric("เงินสำรองที่สะสม",money(saved),saved>=target?"positive":"","shield-check")+'</div>'+
