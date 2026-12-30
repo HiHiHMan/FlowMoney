@@ -7978,3 +7978,38 @@ body[data-theme="light"] #app .window-body :is(
  #app .daily-finance-insights article{padding:10px;min-height:72px}
  #app .daily-finance-detail{padding:10px}
 }
+
+
+/* Contextual help hints for every rendered section and information card */
+#app .fm-help-target{position:relative}
+#app .fm-help-trigger{
+ position:absolute;z-index:5;top:8px;right:8px;
+ width:21px;height:21px;min-width:21px;min-height:21px;
+ display:inline-flex;align-items:center;justify-content:center;
+ padding:0;border:1px solid #527184;border-radius:50%;
+ background:rgb(12 31 42 / 92%);color:#a9d8e8;
+ font:600 12px/1 system-ui,sans-serif;cursor:pointer;
+ opacity:.78;transition:opacity .16s ease,background .16s ease,border-color .16s ease;
+}
+#app .fm-help-trigger:hover,#app .fm-help-trigger:focus-visible,#app .fm-help-trigger[aria-expanded="true"]{
+ opacity:1;background:#123746;border-color:#58c4d8;color:#e4fbff;outline:none;
+}
+#fm-help-popover{
+ position:fixed;z-index:100500;max-width:calc(100vw - 24px);
+ padding:12px 13px;border:1px solid #36566a;border-radius:11px;
+ background:linear-gradient(145deg,rgb(8 24 32 / 98%),rgb(3 10 17 / 98%));
+ color:#e5edf3;box-shadow:0 12px 36px rgb(0 0 0 / 42%);
+ pointer-events:auto;
+}
+#fm-help-popover[hidden]{display:none}
+#fm-help-popover .fm-help-popover-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#fm-help-popover .fm-help-popover-head strong{font-size:13px;line-height:1.45;color:#b9e7ef}
+#fm-help-popover .fm-help-popover-head button{
+ flex:0 0 24px;width:24px;height:24px;padding:0;border:0;border-radius:6px;
+ background:rgb(255 255 255 / 7%);color:#dce8ed;font-size:18px;line-height:1;cursor:pointer;
+}
+#fm-help-popover p{margin:8px 0 0;font-size:12px;line-height:1.65;color:#d0dce3;white-space:normal}
+@media(max-width:640px){
+ #app .fm-help-trigger{top:6px;right:6px;width:22px;height:22px}
+ #fm-help-popover{padding:11px 12px}
+}
