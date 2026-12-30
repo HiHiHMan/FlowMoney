@@ -601,6 +601,7 @@ Object.assign(translations,{
  "มูลค่าสินทรัพย์ต้องไม่ติดลบ":"Asset value cannot be negative","กรุณาตรวจสอบชื่อและมูลค่าสินทรัพย์":"Check the asset name and value",
  "ยืนยันการลบสินทรัพย์":"Confirm Asset Deletion","ลบสินทรัพย์เรียบร้อยแล้ว":"Asset deleted"
 });
+let overviewSelectedDate=null;
 const definitions={
  financialplanning:["wallet","วางแผนการเงิน",1040,760],allocationgame:["coins","จัดสรรเงิน",900,720],financialhealth:["heart-pulse","สุขภาพทางการเงิน",1000,740],
  forecast:["trending-up","คาดการณ์การเงิน",940,720],health:["heart-pulse","สุขภาพทางการเงิน",860,700],assets:["landmark","สินทรัพย์และการลงทุน",900,720],dashboard:["chart","ภาพรวมการเงิน",760,560],cashflow:["trending-up","กระแสเงินสด",820,620],paymentplanner:["calendar","แผนค่าใช้จ่าย",1040,760],goals:["piggy-bank","เป้าหมายการเงิน",760,620],debtplan:["hand-coins","วางแผนชำระหนี้",780,620],emergency:["shield-check","เงินสำรองฉุกเฉิน",760,600],calendar:["calendar","ปฏิทินนัดหมาย",900,680],stocks:["trending-up","หุ้น",900,680],transactions:["receipt","ธุรกรรม",800,500],categories:["tags","จัดการหมวดหมู่",700,520],priority:["list-checks","จัดลำดับความสำคัญ",620,440],budgets:["wallet","งบประมาณ",600,410],accounts:["landmark","บัญชี",580,390],debts:["hand-coins","หนี้สิน",650,420],business:["store","การเงินร้านค้า",680,440],tax:["calculator","คำนวณภาษี",900,680]
@@ -958,14 +959,57 @@ function financialOverviewPage(){
  });
  const chartMax=Math.max(1,...monthly.flatMap(item=>[item.income,item.expense]));
  const monthLabels=uiLanguage==="en"?["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]:["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
- const recent=(db.transactions||[]).filter(tx=>tx.currency!=="USD"&&!tx.stockTradeId&&tx.type!=="transfer"&&String(tx.date||"").slice(0,4)===String(year)).slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(b.time||"").localeCompare(String(a.time||""))).slice(0,5);
+ const recent=(db.transactions||[]).filter(tx=>tx.currency!=="USD"&&!tx.stockTradeId&&tx.type!=="transfer"&&!isCreditCardTransaction(tx)&&String(tx.date||"").slice(0,4)===String(year)).slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(b.time||"").localeCompare(String(a.time||""))).slice(0,5);
+ const now=new Date(),todayKey=calendarDateKey(now),monthKey=todayKey.slice(0,7),elapsedDays=now.getDate();
+ const monthRows=(db.transactions||[]).filter(tx=>tx.currency!=="USD"&&!tx.stockTradeId&&tx.type!=="transfer"&&!isCreditCardTransaction(tx)&&(tx.type==="income"||tx.type==="expense")&&String(tx.date||"").slice(0,7)===monthKey);
+ const dayTotals=new Map();
+ monthRows.forEach(tx=>{const key=String(tx.date||"");if(!/^\d{4}-\d{2}-\d{2}$/.test(key))return;const item=dayTotals.get(key)||{income:0,expense:0};item[tx.type]+=Math.abs(Number(tx.amount)||0);dayTotals.set(key,item)});
+ const monthIncome=monthRows.filter(tx=>tx.type==="income").reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0);
+ const monthExpense=monthRows.filter(tx=>tx.type==="expense").reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0);
+ const highestIncome=[...dayTotals.entries()].filter(([,v])=>v.income>0).sort((a,b)=>b[1].income-a[1].income)[0];
+ const highestExpense=[...dayTotals.entries()].filter(([,v])=>v.expense>0).sort((a,b)=>b[1].expense-a[1].expense)[0];
+ const displayDay=key=>{if(!key)return "—";const [y,m,d]=key.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString(dateLocale(),{day:"numeric",month:"short"})};
+ const selectedDate=overviewSelectedDate&&overviewSelectedDate<=todayKey?overviewSelectedDate:todayKey;
+ overviewSelectedDate=selectedDate;
+ const selectedRows=(db.transactions||[]).filter(tx=>tx.currency!=="USD"&&!tx.stockTradeId&&tx.type!=="transfer"&&!isCreditCardTransaction(tx)&&String(tx.date||"")===selectedDate&&(tx.type==="income"||tx.type==="expense"));
+ const dayIncome=selectedRows.filter(tx=>tx.type==="income").reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0);
+ const dayExpense=selectedRows.filter(tx=>tx.type==="expense").reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0);
+ const [selectedYear,selectedMonth,selectedDay]=selectedDate.split("-").map(Number);
+ const selectedDateLabel=new Date(selectedYear,selectedMonth-1,selectedDay).toLocaleDateString(dateLocale(),{weekday:"long",day:"numeric",month:"long",year:"numeric"});
  return `<div class="financial-overview-heading"><div><h2>ภาพรวมการเงิน</h2><div class="subline">สรุปสินทรัพย์ หนี้สิน และผลการเงินจากข้อมูลที่บันทึกไว้</div></div><div class="dashboard-year-toolbar">${financialYearSelect()}</div></div>
   <div class="metric-grid financial-overview-metrics">${metric("สินทรัพย์ในบัญชี",money(assets),"positive","wallet")}${metric("หนี้สินรวม",money(liabilities),"negative","hand-coins")}${metric("มูลค่าสุทธิ",money(netWorth),netWorth>=0?"positive":"negative","chart")}</div>
+ <section class="financial-overview-section daily-finance-panel">
+  <div class="section-title"><div><h3>สรุปรายวัน</h3><small class="financial-panel-caption">สถิติและยอดรวมของเดือนปัจจุบัน</small></div><span class="daily-finance-month">${now.toLocaleDateString(dateLocale(),{month:"long",year:"numeric"})}</span></div>
+  <div class="daily-finance-month-totals">
+   <div><small>รายรับสะสมเดือนนี้</small><b class="positive">${money(monthIncome)}</b></div>
+   <div><small>รายจ่ายสะสมเดือนนี้</small><b class="negative">${money(monthExpense)}</b></div>
+   <div><small>ยอดสุทธิเดือนนี้</small><b class="${monthIncome-monthExpense>=0?"positive":"negative"}">${money(monthIncome-monthExpense)}</b></div>
+  </div>
+  <div class="daily-finance-insights">
+   <article><small>วันที่รายรับสูงสุด</small><strong>${displayDay(highestIncome?.[0])}</strong><b class="positive">${highestIncome?money(highestIncome[1].income):"—"}</b></article>
+   <article><small>วันที่รายจ่ายสูงสุด</small><strong>${displayDay(highestExpense?.[0])}</strong><b class="negative">${highestExpense?money(highestExpense[1].expense):"—"}</b></article>
+   <article><small>รายรับเฉลี่ย / วัน</small><strong class="positive">${money(monthIncome/elapsedDays)}</strong><span>นับ ${elapsedDays} วัน</span></article>
+   <article><small>รายจ่ายเฉลี่ย / วัน</small><strong class="negative">${money(monthExpense/elapsedDays)}</strong><span>นับ ${elapsedDays} วัน</span></article>
+  </div>
+  <div class="daily-finance-detail">
+   <div class="daily-finance-datebar">
+    <button type="button" class="btn" data-overview-day-prev aria-label="วันก่อนหน้า">‹</button>
+    <div><strong>${selectedDateLabel}</strong><small>เลือกดูข้อมูลทีละวัน</small></div>
+    <button type="button" class="btn" data-overview-day-next aria-label="วันถัดไป" ${selectedDate>=todayKey?"disabled":""}>›</button>
+    <button type="button" class="btn daily-finance-today" data-overview-day-today ${selectedDate===todayKey?"disabled":""}>วันนี้</button>
+   </div>
+   <div class="daily-finance-day-totals">
+    <div><small>รายรับวันนี้</small><b class="positive">${money(dayIncome)}</b></div>
+    <div><small>รายจ่ายวันนี้</small><b class="negative">${money(dayExpense)}</b></div>
+    <div><small>ยอดสุทธิวันนี้</small><b class="${dayIncome-dayExpense>=0?"positive":"negative"}">${money(dayIncome-dayExpense)}</b></div>
+   </div>
+  </div>
+ </section>
  <div class="financial-overview-columns"><section class="financial-overview-panel financial-overview-cashflow"><div class="section-title"><div><h3>กระแสเงินสด · ปี ${year}</h3><small class="financial-panel-caption">เปรียบเทียบรายรับและรายจ่ายรายเดือน</small></div><button class="btn" data-open="cashflow">ดูรายละเอียด</button></div><div class="financial-overview-flow"><div><small>รายรับ</small><b class="positive">${money(income)}</b></div><div><small>รายจ่าย</small><b class="negative">${money(expenses)}</b></div><div><small>เงินเหลือ</small><b class="${netCash>=0?"positive":"negative"}">${money(netCash)}</b></div></div><div class="financial-month-chart" role="img" aria-label="กราฟเปรียบเทียบรายรับและรายจ่ายรายเดือน">${monthly.map((item,index)=>`<div class="financial-month-column" title="${monthLabels[index]} · รายรับ ${money(item.income)} · รายจ่าย ${money(item.expense)}"><div class="financial-month-bars"><i class="income" style="height:${Math.max(item.income?3:0,item.income/chartMax*100)}%"></i><i class="expense" style="height:${Math.max(item.expense?3:0,item.expense/chartMax*100)}%"></i></div><small>${monthLabels[index]}</small></div>`).join("")}</div><div class="financial-chart-legend"><span><i class="income"></i>รายรับ</span><span><i class="expense"></i>รายจ่าย</span></div><div class="financial-saving-rate"><div><span>อัตราเงินเหลือจากรายรับ</span><b>${savingRate.toFixed(1)}%</b></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,savingRate))}%"></i></div></div></section>
  <section class="financial-overview-panel financial-overview-debts"><div class="section-title"><div><h3>สรุปหนี้สิน</h3><small class="financial-panel-caption">ภาระหนี้และยอดติดลบในบัญชี</small></div><button class="btn" data-open="debts">จัดการหนี้</button></div><div class="financial-debt-total"><small>ภาระหนี้รวม</small><strong class="negative">${money(liabilities)}</strong></div><div class="financial-debt-breakdown"><div><span>ยอดหนี้ตามรายการ</span><b class="negative">${money(debtLiabilities)}</b></div><div><span>ยอดติดลบในบัญชี</span><b class="negative">${money(accountLiabilities)}</b></div></div><div class="financial-debt-footnote"><span class="financial-status-dot"></span>คำนวณจากข้อมูลหนี้และยอดคงเหลือในบัญชี</div></section></div>
  <section class="financial-overview-section"><div class="section-title"><div><h3>บัญชีและสินทรัพย์สภาพคล่อง</h3><small class="financial-panel-caption">ยอดคงเหลือของบัญชีเงินบาท</small></div><button class="btn" data-open="accounts">จัดการบัญชี</button></div>
  <div class="financial-account-list">${accountRows.length?accountRows.map(account=>`<div class="account-row"><span>${esc(account.name)} <small class="muted">${translateText(account.scope==="business"?"ธุรกิจ":"ส่วนตัว")}</small></span><b class="${account.balance>=0?"account-balance-positive":"account-balance-negative"}">${money(account.balance)}</b></div>`).join(""):`<div class="empty">ยังไม่มีบัญชีเงินบาท</div>`}</div></section>
- <section class="financial-overview-section financial-recent-section"><div class="section-title"><div><h3>ความเคลื่อนไหวล่าสุด</h3><small class="financial-panel-caption">รายการล่าสุดของปีที่เลือก</small></div><button class="btn" data-open="transactions">ดูทั้งหมด</button></div>${recent.length?`<div class="financial-recent-list">${recent.map(tx=>{const category=subcategoryInfo(tx.subcategoryId,tx);return `<div class="financial-recent-item"><span class="financial-recent-marker ${tx.type}"></span><div class="financial-recent-copy"><strong>${esc(tx.description||category.child||"รายการ")}</strong><small>${esc(formatDateDisplay(tx.date))} · ${esc(category.child||"ไม่ระบุหมวดหมู่")}</small></div><b class="${tx.type==="income"?"positive":"negative"}">${tx.type==="income"?"+":"−"}${money(Math.abs(Number(tx.amount)||0))}</b></div>`}).join("")}</div>`:`<div class="empty">ยังไม่มีรายการในปีนี้</div>`}</section>
+ <section class="financial-overview-section financial-recent-section"><div class="section-title"><div><h3>ความเคลื่อนไหวล่าสุด</h3><small class="financial-panel-caption">รายการล่าสุดของปีที่เลือก</small></div><button class="btn" data-open="transactions">ดูทั้งหมด</button></div>${recent.length?`<div class="financial-recent-list">${recent.map(tx=>{const category=subcategoryInfo(tx.subcategoryId,tx);return `<div class="financial-recent-item"><span class="financial-recent-marker ${tx.type}"></span><div class="financial-recent-copy"><strong>${esc(tx.description||category.child||"รายการ")}</strong><small>${esc(tx.date)} · ${esc(category.child||"ไม่ระบุหมวดหมู่")}</small></div><b class="${tx.type==="income"?"positive":"negative"}">${tx.type==="income"?"+":"−"}${money(Math.abs(Number(tx.amount)||0))}</b></div>`}).join("")}</div>`:`<div class="empty">ยังไม่มีรายการในปีนี้</div>`}</section>
  <p class="financial-note muted">ยังไม่รวมพอร์ตหุ้นและบัญชี USD ในมูลค่าสุทธิ เนื่องจากยังไม่มีอัตราแลกเปลี่ยนกลางสำหรับแปลงเป็นเงินบาท</p>`;
 }
 function cashFlowPage(){
@@ -1399,6 +1443,9 @@ function bindWindows(scope=null){
   table.addEventListener("keydown",e=>{if(e.target.matches("[data-tx-page-input]")&&e.key==="Enter"){e.preventDefault();filterBusinessTransactions(table.closest("[data-window]"),Number(e.target.value)||1);}});
  });
    host.querySelectorAll("[data-financial-year]").forEach(select=>select.onchange=()=>{db.financialSelectedYear=Number(select.value)||new Date().getFullYear();persist();drawWindows()});
+ host.querySelectorAll("[data-overview-day-prev]").forEach(button=>button.onclick=()=>{const key=overviewSelectedDate||calendarDateKey(new Date()),[y,m,d]=key.split("-").map(Number),date=new Date(y,m-1,d-1);overviewSelectedDate=calendarDateKey(date);drawWindows()});
+ host.querySelectorAll("[data-overview-day-next]").forEach(button=>button.onclick=()=>{const today=calendarDateKey(new Date()),key=overviewSelectedDate||today,[y,m,d]=key.split("-").map(Number),date=new Date(y,m-1,d+1),next=calendarDateKey(date);if(next<=today){overviewSelectedDate=next;drawWindows()}});
+ host.querySelectorAll("[data-overview-day-today]").forEach(button=>button.onclick=()=>{overviewSelectedDate=calendarDateKey(new Date());drawWindows()});
  host.querySelectorAll("[data-payment-month]").forEach(input=>input.onchange=()=>{if(/^\d{4}-\d{2}$/.test(input.value)){paymentPlannerMonth=input.value;drawWindows()}});
  host.querySelectorAll("[data-workspace-dialog-open]").forEach(button=>button.onclick=()=>{const form=host.querySelector(button.dataset.workspaceDialogOpen);if(form)openWorkspaceFormDialog(button,form,button.dataset.dialogTitle||"เพิ่มข้อมูล")});
   host.querySelectorAll("[data-payment-form]").forEach(form=>form.onsubmit=async event=>{
