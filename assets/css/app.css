@@ -7929,3 +7929,52 @@ body[data-theme="light"] #app .window-body :is(
  #app .daily-finance-datebar{gap:5px}
  #app .daily-finance-datebar>div strong{font-size:11px}
 }
+
+/* Daily finance: explicit card layout */
+#app .daily-finance-panel{
+ margin-top:16px;
+ padding:16px;
+ border:1px solid var(--line,#2b3c50);
+ border-radius:12px;
+ background:linear-gradient(145deg,rgb(8 24 32 / 72%),rgb(5 12 20 / 58%));
+}
+#app .daily-finance-panel>.section-title{align-items:center;margin-bottom:14px}
+#app .daily-finance-month-totals>div,
+#app .daily-finance-day-totals>div,
+#app .daily-finance-insights article{
+ border:1px solid #2b3c50;
+ border-radius:10px;
+ background:rgb(11 23 33 / 72%);
+ padding:13px;
+ min-height:76px;
+ justify-content:center;
+}
+#app .daily-finance-month-totals>div:first-child,
+#app .daily-finance-day-totals>div:first-child{border-top:2px solid #22c55e}
+#app .daily-finance-month-totals>div:nth-child(2),
+#app .daily-finance-day-totals>div:nth-child(2){border-top:2px solid #ef6464}
+#app .daily-finance-month-totals>div:nth-child(3),
+#app .daily-finance-day-totals>div:nth-child(3){border-top:2px solid #38bdf8}
+#app .daily-finance-insights article{min-height:88px}
+#app .daily-finance-detail{
+ margin-top:14px;
+ padding:14px;
+ border:1px solid var(--line,#2b3c50);
+ border-radius:11px;
+ background:rgb(5 14 23 / 52%);
+}
+#app .daily-finance-datebar{margin-bottom:13px}
+#app .daily-finance-datebar .btn{
+ border:1px solid var(--line,#2b3c50);
+ border-radius:8px;
+ min-width:38px;
+ min-height:36px;
+}
+#app .daily-finance-datebar .daily-finance-today{padding-inline:13px}
+@media(max-width:640px){
+ #app .daily-finance-panel{padding:11px}
+ #app .daily-finance-month-totals>div,
+ #app .daily-finance-day-totals>div,
+ #app .daily-finance-insights article{padding:10px;min-height:72px}
+ #app .daily-finance-detail{padding:10px}
+}
