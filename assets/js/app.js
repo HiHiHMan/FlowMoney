@@ -2556,6 +2556,9 @@ function enhanceHelpHints(root){
   trigger.setAttribute("aria-expanded","false");
   trigger.dataset.fmHelpTitle=title;
   trigger.dataset.fmHelpText=helpTargetDescription(target,title);
+  const reservedRow=target.matches(".section-title,.allocation-section-head")?target:
+   target.querySelector(":scope > .section-title,:scope > .allocation-section-head,:scope > header,:scope > [class*='-head'],:scope > h2,:scope > h3,:scope > h4")||target.firstElementChild;
+  reservedRow?.classList.add("fm-help-reserved");
   target.append(trigger);
  });
 }
