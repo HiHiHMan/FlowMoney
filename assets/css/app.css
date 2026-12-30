@@ -7991,6 +7991,7 @@ body[data-theme="light"] #app .window-body :is(
  font:600 12px/1 system-ui,sans-serif;cursor:pointer;
  opacity:.78;transition:opacity .16s ease,background .16s ease,border-color .16s ease;
 }
+#app .fm-help-target:has(> button) > .fm-help-trigger{right:38px}
 #app .fm-help-trigger:hover,#app .fm-help-trigger:focus-visible,#app .fm-help-trigger[aria-expanded="true"]{
  opacity:1;background:#123746;border-color:#58c4d8;color:#e4fbff;outline:none;
 }
