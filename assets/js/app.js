@@ -2499,6 +2499,7 @@ function helpTargetTitle(target){
  const selectors=[":scope > .section-title h2",":scope > .section-title h3",":scope > h2",":scope > h3",":scope > h4",":scope .financial-goal-card-head h4",":scope .budget-card-title b",":scope .debt-card-title b",":scope .asset-item-head b",":scope .allocation-item-head strong",":scope .stock-mini-card-head b",":scope .stock-symbol",":scope .account-name",":scope > .metric-title",":scope > small",":scope > span"];
  for(const selector of selectors){const node=target.querySelector(selector);const value=node?.textContent?.trim();if(value)return value.slice(0,90);}
  if(target.classList.contains("metric"))return target.querySelector("small")?.textContent?.trim()||"ข้อมูลสรุป";
+ const heading=target.querySelector("h2,h3,h4");if(heading?.textContent?.trim())return heading.textContent.trim().slice(0,90);
  const fallback=target.querySelector("b,strong")?.textContent?.trim();
  return fallback?fallback.slice(0,90):"รายละเอียดส่วนนี้";
 }
@@ -2541,7 +2542,7 @@ function helpTargetDescription(target,title){
 }
 function enhanceHelpHints(root){
  if(!root)return;
- const selector=".window-body section:not(.window),.window-body .metric,.window-body [class*='-card'],.window-body [class*='-panel'],.window-body .allocation-item,.window-body .allocation-wallet,.window-body .allocation-play-area,.window-body .stock-queue-batch";
+ const selector=".window-body section:not(.window),.window-body .section-title,.window-body .allocation-section-head,.window-body .metric,.window-body [class*='-card'],.window-body [class*='-panel'],.window-body .allocation-item,.window-body .allocation-wallet,.window-body .allocation-play-area,.window-body .stock-queue-batch";
  root.querySelectorAll(selector).forEach(target=>{
   if(target.dataset.fmHelpReady==="true"||target.classList.contains("fm-help-popover"))return;
   const title=helpTargetTitle(target);
