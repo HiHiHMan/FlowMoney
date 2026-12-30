@@ -7900,3 +7900,32 @@ body[data-theme="light"] #app .window-body :is(
  .negative,.expense,.account-balance-negative,.is-negative
 ){color:#c34b55!important}
 
+
+/* Daily finance summary on the financial overview */
+#app .daily-finance-panel{margin-top:14px}
+#app .daily-finance-panel>.section-title{margin-bottom:13px}
+#app .daily-finance-month{color:var(--muted);font-size:11px}
+#app .daily-finance-month-totals,#app .daily-finance-day-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#app .daily-finance-month-totals>div,#app .daily-finance-day-totals>div{display:flex;flex-direction:column;gap:6px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:9px;background:rgb(8 17 27 / 28%)}
+#app .daily-finance-month-totals small,#app .daily-finance-day-totals small{color:var(--muted);font-size:10px}
+#app .daily-finance-month-totals b,#app .daily-finance-day-totals b{font:700 clamp(14px,1.6vw,19px) Manrope,'IBM Plex Sans Thai';overflow-wrap:anywhere}
+#app .daily-finance-insights{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:10px}
+#app .daily-finance-insights article{display:flex;flex-direction:column;gap:5px;min-width:0;padding:11px;border:1px solid var(--line);border-radius:9px;background:rgb(8 17 27 / 18%)}
+#app .daily-finance-insights small,#app .daily-finance-insights span{color:var(--muted);font-size:10px}
+#app .daily-finance-insights strong{font-size:13px}
+#app .daily-finance-insights b{font:700 14px Manrope,'IBM Plex Sans Thai';overflow-wrap:anywhere}
+#app .daily-finance-detail{margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}
+#app .daily-finance-datebar{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+#app .daily-finance-datebar>div{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;gap:3px;text-align:center}
+#app .daily-finance-datebar>div strong{font-size:13px}
+#app .daily-finance-datebar>div small{color:var(--muted);font-size:10px}
+#app .daily-finance-datebar .btn{min-width:34px;min-height:32px}
+#app .daily-finance-datebar .daily-finance-today{min-width:auto}
+#app .daily-finance-datebar .btn:disabled{opacity:.35;cursor:default}
+@media(max-width:640px){
+ #app .daily-finance-month-totals,#app .daily-finance-day-totals{grid-template-columns:1fr 1fr}
+ #app .daily-finance-month-totals>div:last-child,#app .daily-finance-day-totals>div:last-child{grid-column:1/-1}
+ #app .daily-finance-insights{grid-template-columns:1fr 1fr}
+ #app .daily-finance-datebar{gap:5px}
+ #app .daily-finance-datebar>div strong{font-size:11px}
+}
