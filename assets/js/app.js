@@ -966,9 +966,9 @@ function financialOverviewPage(){
  const isExcludedDailyCashflow=tx=>{
   if(!tx||tx.currency==="USD"||tx.stockTradeId||tx.type==="transfer"||isCreditCardTransaction(tx))return true;
   const category=subcategoryInfo(tx.subcategoryId,tx);
-  const labels=[tx.description,tx.note,tx.categoryName,tx.subcategoryName,category?.group,category?.child].filter(Boolean).join(" ").toLocaleLowerCase();
-  if(/เงินเดือน|salary|payroll|ถอนเงิน|ถอนสด|cash withdrawal|withdrawal|\bwithdraw\b|\btransfer\b|โอนเงิน/.test(labels))return true;
-  return tx.type==="income"&&taxClass(tx)==="40-1";
+  const labels=[tx.type,tx.kind,tx.method,tx.description,tx.name,tx.title,tx.note,tx.categoryName,tx.subcategoryName,category?.group,category?.child].filter(Boolean).join(" ").toLocaleLowerCase();
+  if(/เงินเดือน|salary|payroll|โอน|transfer|ถอนเงิน|ถอนสด|ถอนจากบัญชี|cash withdrawal|withdrawal|\bwithdraw\b/.test(labels))return true;
+  return tx.type==="income"&&["40-1","40-2"].includes(taxClass(tx));
  };
  const now=new Date(),todayKey=calendarDateKey(now),monthKey=todayKey.slice(0,7),elapsedDays=now.getDate();
  const monthRows=(db.transactions||[]).filter(tx=>!isExcludedDailyCashflow(tx)&&(tx.type==="income"||tx.type==="expense")&&String(tx.date||"").slice(0,7)===monthKey);
