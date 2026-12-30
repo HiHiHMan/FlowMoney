@@ -2545,6 +2545,7 @@ function enhanceHelpHints(root){
  const selector=".window-body section:not(.window),.window-body .section-title,.window-body .allocation-section-head,.window-body .metric,.window-body [class*='-card'],.window-body [class*='-panel'],.window-body .allocation-item,.window-body .allocation-wallet,.window-body .allocation-play-area,.window-body .stock-queue-batch";
  root.querySelectorAll(selector).forEach(target=>{
   if(target.dataset.fmHelpReady==="true"||target.classList.contains("fm-help-popover"))return;
+  if((target.classList.contains("section-title")||target.classList.contains("allocation-section-head"))&&target.closest(".window-body section"))return;
   const title=helpTargetTitle(target);
   if(!title)return;
   target.dataset.fmHelpReady="true";
