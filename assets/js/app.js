@@ -2494,6 +2494,111 @@ function restoreLocalCache(){
  }catch(error){console.warn("Window layout cache could not be restored:",error);}
 }
 function applyTheme(theme){const selected=theme==="light"?"light":"dark";document.body.dataset.theme=selected;document.querySelectorAll('input[name="theme"]').forEach(input=>{input.checked=input.value===selected});localStorage.setItem("flowmoney.theme",selected)}
+
+function helpTargetTitle(target){
+ const selectors=[":scope > .section-title h2",":scope > .section-title h3",":scope > h2",":scope > h3",":scope > h4",":scope .financial-goal-card-head h4",":scope .budget-card-title b",":scope .debt-card-title b",":scope .asset-item-head b",":scope .allocation-item-head strong",":scope .stock-mini-card-head b",":scope .stock-symbol",":scope .account-name",":scope > .metric-title",":scope > small",":scope > span"];
+ for(const selector of selectors){const node=target.querySelector(selector);const value=node?.textContent?.trim();if(value)return value.slice(0,90);}
+ if(target.classList.contains("metric"))return target.querySelector("small")?.textContent?.trim()||"ข้อมูลสรุป";
+ const fallback=target.querySelector("b,strong")?.textContent?.trim();
+ return fallback?fallback.slice(0,90):"รายละเอียดส่วนนี้";
+}
+function helpTargetDescription(target,title){
+ const cls=target.className||"",key=String(title||"").toLocaleLowerCase();
+ const known=[
+  ["สรุปรายวัน","สรุปรายรับและรายจ่ายของเดือนปัจจุบัน พร้อมวันที่มีรายการสูงสุดและค่าเฉลี่ยต่อวันที่มีรายการจริง โดยไม่รวมเงินเดือน การโอน และการถอน"],
+  ["รายรับสะสมเดือนนี้","รวมรายรับที่เข้าเงื่อนไขของเดือนปัจจุบัน โดยไม่นับเงินเดือน รายการโอน และการถอน"],
+  ["รายจ่ายสะสมเดือนนี้","รวมรายจ่ายที่เข้าเงื่อนไขของเดือนปัจจุบัน โดยไม่นับรายการโอน ถอน และรายการที่ไม่ใช่ค่าใช้จ่ายจริง"],
+  ["ยอดสุทธิเดือนนี้","คำนวณจากรายรับสะสมเดือนนี้หักรายจ่ายสะสมเดือนนี้ ภายใต้เงื่อนไขของสรุปรายวัน"],
+  ["รายรับเฉลี่ย","นำรายรับรวมมาหารด้วยจำนวนวันที่มีรายรับจริง วันหนึ่งนับเพียงครั้งเดียวแม้มีหลายรายการ"],
+  ["รายจ่ายเฉลี่ย","นำรายจ่ายรวมมาหารด้วยจำนวนวันที่มีรายจ่ายจริง วันหนึ่งนับเพียงครั้งเดียวแม้มีหลายรายการ"],
+  ["วันที่รายรับสูงสุด","แสดงวันที่มียอดรายรับรวมสูงที่สุดในเดือนปัจจุบัน จากรายการที่ผ่านเงื่อนไขสรุปรายวัน"],
+  ["วันที่รายจ่ายสูงสุด","แสดงวันที่มียอดรายจ่ายรวมสูงที่สุดในเดือนปัจจุบัน จากรายการที่ผ่านเงื่อนไขสรุปรายวัน"],
+  ["รายการล่าสุด","แสดงธุรกรรมล่าสุดที่บันทึกไว้ เพื่อให้ตรวจสอบความเคลื่อนไหวได้รวดเร็ว"],
+  ["บัญชีของฉัน","แสดงบัญชีและยอดคงเหลือที่คำนวณจากธุรกรรมที่ผูกกับแต่ละบัญชี บัญชีบัตรเครดิตแยกการคำนวณจากเงินสด"],
+  ["รายการหนี้","แสดงยอดหนี้ตั้งต้น ยอดที่ชำระแล้ว ยอดคงเหลือ และความคืบหน้าการชำระ"],
+  ["เป้าหมายของฉัน","ติดตามยอดเงินสะสมเทียบกับยอดเป้าหมาย พร้อมเปอร์เซ็นต์ความคืบหน้าและวันที่ต้องการ"],
+  ["สินทรัพย์ที่บันทึก","แสดงมูลค่าปัจจุบันเทียบกับราคาที่ซื้อ และส่วนต่างกำไรหรือขาดทุนของสินทรัพย์แต่ละรายการ"],
+  ["กระเป๋าเงิน","เลือกจำนวนเงินจากชิปหรือพิมพ์ยอด แล้วนำไปกำหนดให้เป้าหมายด้านล่าง"],
+  ["ช่องเป้าหมาย","แต่ละช่องแสดงยอดเป้าหมาย จำนวนเงินที่จัดสรร และสถานะการดำเนินการ สามารถลากเงินจากกระเป๋ามาวางได้"],
+  ["รายการลงทุนในหุ้น","แสดงหุ้นที่ถือครอง จำนวนหุ้น มูลค่าตลาด ต้นทุน และกำไรหรือขาดทุนตามข้อมูลราคาที่มี"],
+  ["พอร์ตลงทุน","สรุปหลักทรัพย์ที่ถือครองและมูลค่าตามราคาล่าสุดที่ระบบได้รับ"],
+  ["รายการนัดหมาย","แสดงนัดหมายตามวันที่เลือก สามารถเปลี่ยนวันและจัดการรายการได้"],
+  ["คำนวณภาษี","สรุปรายได้ที่จัดประเภทแล้ว ค่าลดหย่อน ภาษีประมาณการ และภาษีหัก ณ ที่จ่ายของปีและบัญชีที่เลือก"]
+ ];
+ const match=known.find(([phrase])=>key.includes(phrase.toLocaleLowerCase()));
+ if(match)return match[1];
+ if(cls.includes("account-mini-card"))return "บัตรข้อมูลบัญชี แสดงยอดเงินหรือวงเงินบัตรเครดิต พร้อมข้อมูลเจ้าของและประเภทบัญชี ยอดคงเหลืออ้างอิงจากธุรกรรมที่ผูกกับบัญชีนั้น";
+ if(cls.includes("budget-card"))return "แสดงวงเงินงบประมาณ ยอดใช้ไป เปอร์เซ็นต์การใช้ และยอดคงเหลือของงบตามช่วงเวลาที่กำหนด";
+ if(cls.includes("debt-card"))return "แสดงรายละเอียดหนี้ ยอดตั้งต้น ยอดชำระแล้ว ยอดคงเหลือ ค่างวด และความคืบหน้าการชำระ";
+ if(cls.includes("financial-goal-card"))return "ติดตามยอดสะสมเทียบกับยอดเป้าหมาย แสดงเปอร์เซ็นต์ความสำเร็จและวันที่ต้องการ พร้อมช่องอัปเดตยอด";
+ if(cls.includes("asset-item-card"))return "แสดงมูลค่าปัจจุบัน ราคาที่ซื้อ และส่วนต่างของสินทรัพย์ พร้อมให้แก้ไขมูลค่าปัจจุบัน";
+ if(cls.includes("allocation-item"))return "แสดงยอดเป้าหมายและยอดที่จัดสรร สามารถรับเงินจากกระเป๋าด้วยการลากวาง และทำเครื่องหมายสถานะได้";
+ if(cls.includes("stock-mini-card"))return "แสดงข้อมูลราคาหุ้นและสถานะการถือครองของสัญลักษณ์นี้ ราคาขึ้นอยู่กับข้อมูลที่ระบบได้รับจากแหล่งราคา";
+ if(cls.includes("metric"))return "ตัวเลขสรุปของหัวข้อนี้คำนวณจากข้อมูลที่บันทึกและตัวกรองที่ใช้อยู่ โปรดดูช่วงเวลาและเงื่อนไขประกอบก่อนนำไปเปรียบเทียบ";
+ const subtitle=target.querySelector(":scope > .section-title small,:scope > .section-title .subline,:scope > .subline,:scope > p,:scope > header small,:scope > .section-head small")?.textContent?.trim();
+ if(subtitle)return "ส่วนนี้ใช้สำหรับ "+title+" โดยมีรายละเอียดประกอบว่า "+subtitle;
+ return "ส่วนนี้รวบรวมข้อมูลและเครื่องมือเกี่ยวกับ "+title+" ใช้หัวข้อและรายละเอียดที่แสดงในการอ่านค่า ตรวจสอบสถานะ หรือดำเนินการกับรายการในส่วนนี้";
+}
+function enhanceHelpHints(root){
+ if(!root)return;
+ const selector=".window-body section:not(.window),.window-body .metric,.window-body [class*='-card'],.window-body [class*='-panel'],.window-body .allocation-item,.window-body .allocation-wallet,.window-body .allocation-play-area,.window-body .stock-queue-batch";
+ root.querySelectorAll(selector).forEach(target=>{
+  if(target.dataset.fmHelpReady==="true"||target.classList.contains("fm-help-popover"))return;
+  const title=helpTargetTitle(target);
+  if(!title)return;
+  target.dataset.fmHelpReady="true";
+  target.classList.add("fm-help-target");
+  const trigger=document.createElement("button");
+  trigger.type="button";trigger.className="fm-help-trigger";trigger.textContent="?";
+  trigger.setAttribute("aria-label","คำอธิบาย: "+title);
+  trigger.setAttribute("aria-expanded","false");
+  trigger.dataset.fmHelpTitle=title;
+  trigger.dataset.fmHelpText=helpTargetDescription(target,title);
+  target.append(trigger);
+ });
+}
+function initHelpHints(){
+ const app=$("#app"),windowsRoot=$("#windows");
+ if(!app||!windowsRoot||app.dataset.fmHelpInit==="true")return;
+ app.dataset.fmHelpInit="true";
+ const popover=document.createElement("aside");
+ popover.id="fm-help-popover";popover.className="fm-help-popover";popover.hidden=true;
+ popover.setAttribute("role","dialog");popover.setAttribute("aria-live","polite");
+ popover.innerHTML='<div class="fm-help-popover-head"><strong></strong><button type="button" aria-label="ปิดคำอธิบาย">×</button></div><p></p>';
+ document.body.append(popover);
+ const close=()=>{
+  popover.hidden=true;
+  app.querySelectorAll(".fm-help-trigger[aria-expanded='true']").forEach(button=>button.setAttribute("aria-expanded","false"));
+ };
+ const open=(button)=>{
+  const title=button.dataset.fmHelpTitle||"คำอธิบาย",description=button.dataset.fmHelpText||"";
+  popover.querySelector("strong").textContent=title;
+  popover.querySelector("p").textContent=description;
+  popover.hidden=false;
+  app.querySelectorAll(".fm-help-trigger[aria-expanded='true']").forEach(item=>item.setAttribute("aria-expanded","false"));
+  button.setAttribute("aria-expanded","true");
+  const rect=button.getBoundingClientRect(),width=Math.min(310,window.innerWidth-24);
+  const left=Math.max(12,Math.min(window.innerWidth-width-12,rect.right-width));
+  const estimatedHeight=popover.offsetHeight||130;
+  const top=rect.bottom+8+estimatedHeight<window.innerHeight?rect.bottom+8:Math.max(12,rect.top-estimatedHeight-8);
+  popover.style.left=left+"px";popover.style.top=top+"px";popover.style.width=width+"px";
+ };
+ app.addEventListener("click",event=>{
+  const trigger=event.target.closest(".fm-help-trigger");
+  if(trigger){event.preventDefault();event.stopPropagation();if(!popover.hidden&&trigger.getAttribute("aria-expanded")==="true")close();else open(trigger);return;}
+  if(event.target.closest("#fm-help-popover button")){close();return;}
+  if(!event.target.closest("#fm-help-popover"))close();
+ });
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!popover.hidden)close();});
+ window.addEventListener("resize",close,{passive:true});
+ window.addEventListener("scroll",close,true);
+ enhanceHelpHints(windowsRoot);
+ const observer=new MutationObserver(records=>{
+  if(records.some(record=>record.addedNodes.length||record.removedNodes.length))enhanceHelpHints(windowsRoot);
+ });
+ observer.observe(windowsRoot,{childList:true,subtree:true});
+}
+
 function start(){
  db=emptyWorkspace();
  const languageGroup=$("#language-toggle");
@@ -2504,6 +2609,7 @@ function start(){
  languageGroup?.querySelectorAll('input[name="language"]').forEach(input=>{input.checked=input.value===uiLanguage});
  applyLanguage(document);
  observeLanguageContent();
+ initHelpHints();
  // Initialize page controls without rendering or revealing workspace elements before auth is verified.
  document.querySelectorAll('input[name="theme"]').forEach(input=>input.addEventListener("change",()=>{if(input.checked)applyTheme(input.value)}));
  $("#boot").remove();
