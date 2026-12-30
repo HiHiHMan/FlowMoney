@@ -976,6 +976,8 @@ function financialOverviewPage(){
  monthRows.forEach(tx=>{const key=String(tx.date||"");if(!/^\d{4}-\d{2}-\d{2}$/.test(key))return;const item=dayTotals.get(key)||{income:0,expense:0};item[tx.type]+=Math.abs(Number(tx.amount)||0);dayTotals.set(key,item)});
  const monthIncome=monthRows.filter(tx=>tx.type==="income").reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0);
  const monthExpense=monthRows.filter(tx=>tx.type==="expense").reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0);
+ const incomeDays=[...dayTotals.values()].filter(item=>item.income>0).length;
+ const expenseDays=[...dayTotals.values()].filter(item=>item.expense>0).length;
  const highestIncome=[...dayTotals.entries()].filter(([,v])=>v.income>0).sort((a,b)=>b[1].income-a[1].income)[0];
  const highestExpense=[...dayTotals.entries()].filter(([,v])=>v.expense>0).sort((a,b)=>b[1].expense-a[1].expense)[0];
  const displayDay=key=>{if(!key)return "—";const [y,m,d]=key.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString(dateLocale(),{day:"numeric",month:"short"})};
@@ -998,8 +1000,8 @@ function financialOverviewPage(){
   <div class="daily-finance-insights">
    <article><small>วันที่รายรับสูงสุด</small><strong>${displayDay(highestIncome?.[0])}</strong><b class="positive">${highestIncome?money(highestIncome[1].income):"—"}</b></article>
    <article><small>วันที่รายจ่ายสูงสุด</small><strong>${displayDay(highestExpense?.[0])}</strong><b class="negative">${highestExpense?money(highestExpense[1].expense):"—"}</b></article>
-   <article><small>รายรับเฉลี่ย / วัน</small><strong class="positive">${money(monthIncome/elapsedDays)}</strong><span>นับ ${elapsedDays} วัน</span></article>
-   <article><small>รายจ่ายเฉลี่ย / วัน</small><strong class="negative">${money(monthExpense/elapsedDays)}</strong><span>นับ ${elapsedDays} วัน</span></article>
+   <article><small>รายรับเฉลี่ย / วันที่มีรายการ</small><strong class="positive">${money(incomeDays?monthIncome/incomeDays:0)}</strong><span>นับ ${incomeDays} วัน</span></article>
+   <article><small>รายจ่ายเฉลี่ย / วันที่มีรายการ</small><strong class="negative">${money(expenseDays?monthExpense/expenseDays:0)}</strong><span>นับ ${expenseDays} วัน</span></article>
   </div>
   <div class="daily-finance-detail">
    <div class="daily-finance-datebar">
