@@ -963,8 +963,15 @@ function financialOverviewPage(){
  const chartMax=Math.max(1,...monthly.flatMap(item=>[item.income,item.expense]));
  const monthLabels=uiLanguage==="en"?["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]:["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
  const recent=(db.transactions||[]).filter(tx=>tx.currency!=="USD"&&!tx.stockTradeId&&tx.type!=="transfer"&&!isCreditCardTransaction(tx)&&String(tx.date||"").slice(0,4)===String(year)).slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(b.time||"").localeCompare(String(a.time||""))).slice(0,5);
+ const isExcludedDailyCashflow=tx=>{
+  if(!tx||tx.currency==="USD"||tx.stockTradeId||tx.type==="transfer"||isCreditCardTransaction(tx))return true;
+  const category=subcategoryInfo(tx.subcategoryId,tx);
+  const labels=[tx.description,tx.note,tx.categoryName,tx.subcategoryName,category?.group,category?.child].filter(Boolean).join(" ").toLocaleLowerCase();
+  if(/เงินเดือน|salary|payroll|ถอนเงิน|ถอนสด|cash withdrawal|withdrawal|\bwithdraw\b|\btransfer\b|โอนเงิน/.test(labels))return true;
+  return tx.type==="income"&&taxClass(tx)==="40-1";
+ };
  const now=new Date(),todayKey=calendarDateKey(now),monthKey=todayKey.slice(0,7),elapsedDays=now.getDate();
- const monthRows=(db.transactions||[]).filter(tx=>tx.currency!=="USD"&&!tx.stockTradeId&&tx.type!=="transfer"&&!isCreditCardTransaction(tx)&&!(tx.type==="income"&&taxClass(tx)==="40-1")&&(tx.type==="income"||tx.type==="expense")&&String(tx.date||"").slice(0,7)===monthKey);
+ const monthRows=(db.transactions||[]).filter(tx=>!isExcludedDailyCashflow(tx)&&(tx.type==="income"||tx.type==="expense")&&String(tx.date||"").slice(0,7)===monthKey);
  const dayTotals=new Map();
  monthRows.forEach(tx=>{const key=String(tx.date||"");if(!/^\d{4}-\d{2}-\d{2}$/.test(key))return;const item=dayTotals.get(key)||{income:0,expense:0};item[tx.type]+=Math.abs(Number(tx.amount)||0);dayTotals.set(key,item)});
  const monthIncome=monthRows.filter(tx=>tx.type==="income").reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0);
@@ -974,7 +981,7 @@ function financialOverviewPage(){
  const displayDay=key=>{if(!key)return "—";const [y,m,d]=key.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString(dateLocale(),{day:"numeric",month:"short"})};
  const selectedDate=overviewSelectedDate&&overviewSelectedDate<=todayKey?overviewSelectedDate:todayKey;
  overviewSelectedDate=selectedDate;
- const selectedRows=(db.transactions||[]).filter(tx=>tx.currency!=="USD"&&!tx.stockTradeId&&tx.type!=="transfer"&&!isCreditCardTransaction(tx)&&!(tx.type==="income"&&taxClass(tx)==="40-1")&&String(tx.date||"")===selectedDate&&(tx.type==="income"||tx.type==="expense"));
+ const selectedRows=(db.transactions||[]).filter(tx=>!isExcludedDailyCashflow(tx)&&String(tx.date||"")===selectedDate&&(tx.type==="income"||tx.type==="expense"));
  const dayIncome=selectedRows.filter(tx=>tx.type==="income").reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0);
  const dayExpense=selectedRows.filter(tx=>tx.type==="expense").reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0);
  const [selectedYear,selectedMonth,selectedDay]=selectedDate.split("-").map(Number);
