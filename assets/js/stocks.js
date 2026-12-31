@@ -57,14 +57,15 @@ function renderStockPosition(symbol,position,quote,language="th"){
 const number=n=>Number(n||0).toLocaleString("en-US");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeSymbol=s=>String(s||"").trim().toUpperCase();
+const stockToday=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 function ensure(db){
  const current=Array.isArray(db.stockWatchlist)?db.stockWatchlist:[];
  if(current.length!==INITIAL_SYMBOLS.length||INITIAL_SYMBOLS.some((symbol,index)=>current[index]!==symbol)){
   db.stockWatchlist=INITIAL_SYMBOLS.slice();stockDefaultsNeedSave=true;
  }
  if(!db.stockQuotes||typeof db.stockQuotes!=="object"||Array.isArray(db.stockQuotes))db.stockQuotes={};
- if(!db.stockUsage||typeof db.stockUsage!=="object")db.stockUsage={date:new Date().toISOString().slice(0,10),credits:0};
- if(db.stockUsage.date!==new Date().toISOString().slice(0,10))db.stockUsage={date:new Date().toISOString().slice(0,10),credits:0};
+ if(!db.stockUsage||typeof db.stockUsage!=="object")db.stockUsage={date:stockToday(),credits:0};
+ if(db.stockUsage.date!==stockToday())db.stockUsage={date:stockToday(),credits:0};
 }
 function quotePosition(q){
  const low=Number(q?.fifty_two_week?.low),high=Number(q?.fifty_two_week?.high),close=Number(q?.close);
@@ -380,7 +381,7 @@ async function runStockQueue(db,persist,toast,drawWindows){
  if(running)return;
  if(!apiKey){toast("กรุณาใส่ Twelve Data API Key ก่อน");return}
  ensure(db);
- const today=new Date().toISOString().slice(0,10);
+ const today=stockToday();
  let used=db.stockUsage.date===today?Number(db.stockUsage.credits)||0:0;
  const queue=INITIAL_SYMBOLS.slice();
  if(!queue.length){toast("ยังไม่มีหุ้นในรายการ");return}
