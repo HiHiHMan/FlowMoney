@@ -559,6 +559,7 @@ const bangkokNow=()=>{const parts=Object.fromEntries(new Intl.DateTimeFormat("en
 const formatDateDisplay=value=>{const parts=String(value||"").split("-");return parts.length===3&&parts.every(Boolean)?`${parts[2]}-${parts[1]}-${parts[0]}`:"—"};
 let db,uiLanguage="th",windows=[],z=10,active=null,drag=null,columnWidths=[null,null],lastWindowStructure="";
 let calendarViewDate=bangkokNow(),calendarSelectedDate=calendarDateKey(bangkokNow()),calendarPickerViewDate=bangkokNow(),calendarPickerOpen=false,calendarFormOpen=false,calendarEditingId=null,calendarCopyOpen=false,calendarCopySourceDate=null;
+let financialYearSelection=null,taxYearSelection=null;
 let paymentPlannerMonth=(()=>{const d=bangkokNow();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")})();
 let firebaseServices=null,firebaseApi=null,currentUser=null,cloudReady=false,stopWorkspace=null,stopConnection=null,firebaseSocketConnected=false,rootDataReady=false;
 let firebaseWorkspaceLoading=false;
@@ -717,7 +718,7 @@ function confirmAction(title,message,action,successMessage="ดำเนิน�
  acceptButton.onclick=()=>{close();nextPersistMessage=successMessage;action();nextPersistMessage=null};
  requestAnimationFrame(()=>acceptButton.focus());
 }
-function financialYear(){return Number(db.financialSelectedYear)||bangkokNow().getFullYear()}
+function financialYear(){return Number(financialYearSelection)||bangkokNow().getFullYear()}
 function financialYearOptions(){const years=new Set([bangkokNow().getFullYear(),financialYear()]);(db.transactions||[]).forEach(tx=>{const year=Number(String(tx.date||"").slice(0,4));if(Number.isInteger(year)&&year>1900)years.add(year)});return [...years].sort((a,b)=>b-a)}
 function financialYearSelect(){
  const year=financialYear(),label=uiLanguage==="en"?"Year":"ปี";
@@ -873,7 +874,7 @@ function refreshDataWindows(keys){
  }
  refreshed.forEach(win=>bindWindows(win));
 }
-function taxYear(){return Number(db.taxSelectedYear||$("#windows [data-tax-year]")?.value||bangkokNow().getFullYear())}
+function taxYear(){return Number(taxYearSelection)||bangkokNow().getFullYear()}
 function taxAccount(){const accounts=Array.isArray(db.accounts)?db.accounts:[];const selected=String(db.taxSelectedAccount||"");return accounts.some(a=>String(a.id)===selected)?selected:String(accounts[0]?.id||"")}
 function taxSettings(year=taxYear(),accountId=taxAccount()){db.taxSettingsByAccount||={};return db.taxSettingsByAccount[year+":"+accountId]||{allowance:60000,otherDeductions:0,withholding:0,businessExpenses:0}}
 function taxClass(tx){db.taxClassifications||={};return db.taxClassifications[tx.id]||"review"}
@@ -1455,7 +1456,7 @@ function bindWindows(scope=null){
   table.addEventListener("change",e=>{if(e.target.matches("[data-tx-page-input]"))filterBusinessTransactions(table.closest("[data-window]"),Number(e.target.value)||1);});
   table.addEventListener("keydown",e=>{if(e.target.matches("[data-tx-page-input]")&&e.key==="Enter"){e.preventDefault();filterBusinessTransactions(table.closest("[data-window]"),Number(e.target.value)||1);}});
  });
-   host.querySelectorAll("[data-financial-year]").forEach(select=>select.onchange=()=>{db.financialSelectedYear=Number(select.value)||bangkokNow().getFullYear();persist();drawWindows()});
+   host.querySelectorAll("[data-financial-year]").forEach(select=>select.onchange=()=>{financialYearSelection=Number(select.value)||bangkokNow().getFullYear();drawWindows()});
  host.querySelectorAll("[data-overview-day-prev]").forEach(button=>button.onclick=()=>{const key=overviewSelectedDate||calendarDateKey(bangkokNow()),[y,m,d]=key.split("-").map(Number),date=new Date(y,m-1,d-1);overviewSelectedDate=calendarDateKey(date);drawWindows()});
  host.querySelectorAll("[data-overview-day-next]").forEach(button=>button.onclick=()=>{const today=calendarDateKey(bangkokNow()),key=overviewSelectedDate||today,[y,m,d]=key.split("-").map(Number),date=new Date(y,m-1,d+1),next=calendarDateKey(date);if(next<=today){overviewSelectedDate=next;drawWindows()}});
  host.querySelectorAll("[data-overview-day-today]").forEach(button=>button.onclick=()=>{overviewSelectedDate=calendarDateKey(bangkokNow());drawWindows()});
@@ -1529,7 +1530,7 @@ function bindWindows(scope=null){
   host.querySelectorAll("[data-tax-class]").forEach(select=>select.onchange=()=>{db.taxClassifications||={};db.taxClassifications[select.dataset.taxClass]=select.value;persist();drawWindows()});
  host.querySelectorAll("[data-tax-setting]").forEach(input=>input.onchange=()=>{const year=taxYear(),accountId=taxAccount();db.taxSettingsByAccount||={};const key=year+":"+accountId;db.taxSettingsByAccount[key]||={...taxSettings(year,accountId)};db.taxSettingsByAccount[key][input.dataset.taxSetting]=Math.max(0,Number(input.value)||0);persist();drawWindows()});
  host.querySelectorAll("[data-tax-account]").forEach(select=>select.onchange=()=>{db.taxSelectedAccount=select.value;persist();drawWindows()});
- host.querySelectorAll("[data-tax-year]").forEach(select=>select.onchange=()=>{db.taxSelectedYear=Number(select.value);persist();drawWindows()});
+ host.querySelectorAll("[data-tax-year]").forEach(select=>select.onchange=()=>{taxYearSelection=Number(select.value)||bangkokNow().getFullYear();drawWindows()});
  // Bind each freshly-rendered priority button directly.
  host.querySelectorAll(".priority-order-actions button[data-priority-up],.priority-order-actions button[data-priority-down]").forEach(button=>{
   button.addEventListener("click",e=>{
