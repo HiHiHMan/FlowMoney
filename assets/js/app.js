@@ -1,4 +1,4 @@
-import {renderStockWindow,bindStockWindow} from "./stocks.js?v=20261229-stock-patch-bypass-queue";
+import {renderStockWindow,bindStockWindow} from "./stocks.js?v=20270101-bangkok-current-date";
 import {renderAllocationGame,bindAllocationGame} from "./allocation-game.js?v=20261227-checkbox-refresh";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const translations={
@@ -555,7 +555,7 @@ function bindCustomSelects(root){
   select.querySelectorAll(".form-select-option").forEach(option=>option.onclick=()=>{value.value=option.dataset.value;trigger.querySelector("span").textContent=option.textContent;select.querySelectorAll(".form-select-option").forEach(choice=>{const active=choice===option;choice.classList.toggle("is-selected",active);choice.setAttribute("aria-selected",String(active))});menu.hidden=true;trigger.setAttribute("aria-expanded","false");value.dispatchEvent(new Event("change",{bubbles:true}))});
  });
 }
-const bangkokNow=()=>{const parts=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(bangkokNow()).map(part=>[part.type,part.value]));return new Date(Number(parts.year),Number(parts.month)-1,Number(parts.day),Number(parts.hour),Number(parts.minute))},localDate=()=>{const d=bangkokNow();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`},date=()=>localDate(),time=()=>{const d=bangkokNow();return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`},uid=()=>Math.random().toString(36).slice(2,9);
+const bangkokNow=()=>{const parts=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(part=>[part.type,part.value]));return new Date(Number(parts.year),Number(parts.month)-1,Number(parts.day),Number(parts.hour),Number(parts.minute))},localDate=()=>{const d=bangkokNow();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`},date=()=>localDate(),time=()=>{const d=bangkokNow();return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`},uid=()=>Math.random().toString(36).slice(2,9);
 const formatDateDisplay=value=>{const parts=String(value||"").split("-");return parts.length===3&&parts.every(Boolean)?`${parts[2]}-${parts[1]}-${parts[0]}`:"—"};
 let db,uiLanguage="th",windows=[],z=10,active=null,drag=null,columnWidths=[null,null],lastWindowStructure="";
 let calendarViewDate=bangkokNow(),calendarSelectedDate=calendarDateKey(bangkokNow()),calendarPickerViewDate=bangkokNow(),calendarPickerOpen=false,calendarFormOpen=false,calendarEditingId=null,calendarCopyOpen=false,calendarCopySourceDate=null;
