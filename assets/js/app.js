@@ -1307,10 +1307,12 @@ function createDemoTransactions(){
   {description:"ค่าขนส่งพัสดุ",amount:85,type:"expense",groupId:shop?.id,subcategory:"ค่าขนส่ง",scope:"business",accountId:"a4",time:"16:05"},
   {description:"ขายเสื้อผ้าผ่านออนไลน์",amount:890,type:"income",groupId:shop?.id,subcategory:"รายได้",scope:"business",accountId:"a3",time:"20:15"}
  ];
+ const demoMonth=bangkokNow(),start=new Date(demoMonth.getFullYear(),demoMonth.getMonth()-1,1);
  const samples=Array.from({length:50},(_,index)=>{
-  const template=templates[index%templates.length];
-  const day=String(10-Math.floor(index/5)).padStart(2,"0");
-  return {...template,id:"demo-tx-"+(index+1),date:"2026-12-"+day};
+  const template=templates[index%templates.length],day=new Date(start);
+  day.setDate(Math.max(1,day.getDate()-Math.floor(index/5)));
+  const dateKey=[day.getFullYear(),String(day.getMonth()+1).padStart(2,"0"),String(day.getDate()).padStart(2,"0")].join("-");
+  return {...template,id:"demo-tx-"+(index+1),date:dateKey};
  });
  return samples.map(sample=>{
   const ref=sample.groupId?pick(sample.groupId,sample.subcategory):null;
@@ -1325,8 +1327,8 @@ function importTwoMonthDemoData(){
  if(!accounts.length||!options.length){toast("กรุณาเพิ่มบัญชีและหมวดหมู่ก่อนนำเข้าข้อมูลตัวอย่าง");return}
  const existing=new Set((db.transactions||[]).map(item=>String(item.id)));
  const descriptions={personalExpense:["[ตัวอย่าง] ซื้ออาหารกลางวัน","[ตัวอย่าง] ซื้อกาแฟ","[ตัวอย่าง] เติมน้ำมันรถ","[ตัวอย่าง] ซื้อของใช้ในบ้าน","[ตัวอย่าง] ค่าอินเทอร์เน็ต","[ตัวอย่าง] ค่าเดินทาง","[ตัวอย่าง] ซื้อยาและเวชภัณฑ์","[ตัวอย่าง] รับประทานอาหารกับครอบครัว"],businessExpense:["[ตัวอย่าง] ซื้อวัตถุดิบ","[ตัวอย่าง] ค่าบรรจุภัณฑ์","[ตัวอย่าง] ค่าขนส่งสินค้า","[ตัวอย่าง] ค่าโฆษณาออนไลน์","[ตัวอย่าง] ซื้อสินค้าเข้าร้าน"],personalIncome:["[ตัวอย่าง] เงินเดือน","[ตัวอย่าง] รับเงินคืน","[ตัวอย่าง] รายได้พิเศษ"],businessIncome:["[ตัวอย่าง] รับชำระเงินจากลูกค้า","[ตัวอย่าง] ยอดขายออนไลน์","[ตัวอย่าง] รับเงินจากการขายสินค้า"]};
- const samples=[],start=new Date(2026,10,1);
- for(let i=0;i<61;i++){
+ const now=bangkokNow(),start=new Date(now.getFullYear(),now.getMonth()-2,1),end=new Date(now.getFullYear(),now.getMonth(),0),samples=[],dayCount=Math.round((end-start)/86400000)+1;
+ for(let i=0;i<dayCount;i++){
   const date=new Date(start);date.setDate(start.getDate()+i);
   const dateKey=date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
   const business=i%4===3&&accounts.some(a=>a.scope==="business"),scope=business?"business":"personal";
@@ -1336,19 +1338,20 @@ function importTwoMonthDemoData(){
   const choices=income&&incomeOptions.length?incomeOptions:usable,category=choices[i%choices.length];
   const labels=business?(income?descriptions.businessIncome:descriptions.businessExpense):(income?descriptions.personalIncome:descriptions.personalExpense);
   const amounts=income?(business?[890,1250,1590,2350,3200]:[18000,850,1200,2500]):(business?[180,320,450,890,2450]:[65,95,120,180,290,590,1200]);
-  const id="demo-2026-"+String(i+1).padStart(3,"0");if(existing.has(id))continue;
+  const id="demo-"+start.getFullYear()+"-"+String(start.getMonth()+1).padStart(2,"0")+"-"+String(i+1).padStart(3,"0");if(existing.has(id))continue;
   samples.push({id,description:labels[i%labels.length],amount:amounts[i%amounts.length],type:income?"income":"expense",subcategoryId:category.id,scope:resolvedScope,accountId:account.id,date:dateKey,time:String(8+(i*7)%13).padStart(2,"0")+":"+String((i*17)%60).padStart(2,"0")});
  }
  if(!samples.length){toast("มีข้อมูลตัวอย่างชุดนี้อยู่แล้ว");return}
- confirmAction("นำเข้าข้อมูลตัวอย่าง 2 เดือน","ระบบจะเพิ่มธุรกรรมตัวอย่าง "+samples.length+" รายการ ตั้งแต่ 1 พ.ย. ถึง 31 ธ.ค. 2026 โดยใช้บัญชีและหมวดหมู่ที่มีอยู่ ข้อมูลเดิมจะไม่ถูกลบหรือแก้ไข",()=>{
+ const dateRange=start.toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"numeric"})+" ถึง "+end.toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"numeric"});
+ confirmAction("นำเข้าข้อมูลตัวอย่าง 2 เดือน","ระบบจะเพิ่มธุรกรรมตัวอย่าง "+samples.length+" รายการ ตั้งแต่ "+dateRange+" โดยใช้บัญชีและหมวดหมู่ที่มีอยู่ ข้อมูลเดิมจะไม่ถูกลบหรือแก้ไข",()=>{
   db.transactions=[...(db.transactions||[]),...samples];persist().then(saved=>{if(saved)drawWindows()});
  },"เพิ่มข้อมูลตัวอย่างเรียบร้อยแล้ว");
 }
 function removeTwoMonthDemoData(){
- const demoPattern=/^demo-2026-\d{3}$/;
+ const demoPattern=/^demo-(?:2026-\d{3}|\d{4}-\d{2}-\d{3})$/;
  const demoCount=(db.transactions||[]).filter(item=>demoPattern.test(String(item.id||""))).length;
  if(!demoCount){toast("ไม่พบข้อมูลตัวอย่าง 2 เดือน");return}
- confirmAction("ลบข้อมูลตัวอย่าง 2 เดือน","ระบบจะลบเฉพาะธุรกรรมตัวอย่าง "+demoCount+" รายการ (รหัส demo-2026-...) ข้อมูลธุรกรรมอื่นจะไม่ถูกลบ",()=>{
+ confirmAction("ลบข้อมูลตัวอย่าง 2 เดือน","ระบบจะลบเฉพาะธุรกรรมตัวอย่าง "+demoCount+" รายการ (เฉพาะรหัสข้อมูลตัวอย่าง) ข้อมูลธุรกรรมอื่นจะไม่ถูกลบ",()=>{
   db.transactions=(db.transactions||[]).filter(item=>!demoPattern.test(String(item.id||"")));
   persist().then(saved=>{if(saved)drawWindows()});
  },"ลบข้อมูลตัวอย่างเรียบร้อยแล้ว");
