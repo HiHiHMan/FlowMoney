@@ -8010,3 +8010,16 @@ body[data-theme="light"] #app .window-body :is(
  background:rgb(255 255 255 / 7%);color:#dce8ed;font-size:18px;line-height:1;cursor:pointer;
 }
 #fm-help-popover p{margin:8px 0 0;font-size:12px;line-height:1.65;color:#d0dce3;white-space:normal}
+
+
+/* Calendar marked holidays */
+#app .calendar-day.is-holiday>.calendar-day-top>span:first-child{
+ display:grid;place-items:center;min-width:25px;height:25px;padding:0 4px;
+ border:1px solid #ef4444;border-radius:50%;
+ background:rgba(239,68,68,.16);color:#ef4444;font-weight:800;
+}
+#app .calendar-day.is-holiday.is-today>.calendar-day-top>span:first-child{
+ border-color:#ef4444;background:rgba(239,68,68,.2);color:#ef4444;
+}
+#app .calendar-day-mini-menu-pop>[data-calendar-toggle-holiday]{color:#ef6464}
+#app .calendar-day-mini-menu-pop>[data-calendar-toggle-holiday]:hover{background:rgba(239,68,68,.14)}
