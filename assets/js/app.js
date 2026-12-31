@@ -555,7 +555,7 @@ function bindCustomSelects(root){
   select.querySelectorAll(".form-select-option").forEach(option=>option.onclick=()=>{value.value=option.dataset.value;trigger.querySelector("span").textContent=option.textContent;select.querySelectorAll(".form-select-option").forEach(choice=>{const active=choice===option;choice.classList.toggle("is-selected",active);choice.setAttribute("aria-selected",String(active))});menu.hidden=true;trigger.setAttribute("aria-expanded","false");value.dispatchEvent(new Event("change",{bubbles:true}))});
  });
 }
-const date=()=>new Date().toISOString().slice(0,10),time=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`},uid=()=>Math.random().toString(36).slice(2,9);
+const localDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`},date=()=>new Date().toISOString().slice(0,10),time=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`},uid=()=>Math.random().toString(36).slice(2,9);
 const formatDateDisplay=value=>{const parts=String(value||"").split("-");return parts.length===3&&parts.every(Boolean)?`${parts[2]}-${parts[1]}-${parts[0]}`:"—"};
 let db,uiLanguage="th",windows=[],z=10,active=null,drag=null,columnWidths=[null,null],lastWindowStructure="";
 let calendarViewDate=new Date(),calendarSelectedDate=calendarDateKey(new Date()),calendarPickerViewDate=new Date(),calendarPickerOpen=false,calendarFormOpen=false,calendarEditingId=null,calendarCopyOpen=false,calendarCopySourceDate=null;
@@ -1963,7 +1963,7 @@ function showDialog(title,fields,onSave,item={}){
 }
 let pendingReceipt=null;
 function receiptDraft(data){
- const suggestedScope=data.scope==="business"?"business":"personal";const account=db.accounts.find(a=>a.scope===suggestedScope)||db.accounts[0];const scope=account?.scope==="business"?"business":"personal";const match=subcategoryOptions().find(option=>option.name===data.category||option.label===data.category);const info=subcategoryInfo(match?.id||defaultSubcategoryId(scope));const item={id:uid(),description:data.description||data.merchant||"รายการจากสลิป",amount:Number(data.amount||0),type:data.type==="income"?"income":"expense",subcategoryId:info.subcategoryId,date:data.date||date(),time:data.time||time(),scope,accountId:account?.id||""};
+ const suggestedScope=data.scope==="business"?"business":"personal";const account=db.accounts.find(a=>a.scope===suggestedScope)||db.accounts[0];const scope=account?.scope==="business"?"business":"personal";const match=subcategoryOptions().find(option=>option.name===data.category||option.label===data.category);const info=subcategoryInfo(match?.id||defaultSubcategoryId(scope));const item={id:uid(),description:data.description||data.merchant||"รายการจากสลิป",amount:Number(data.amount||0),type:data.type==="income"?"income":"expense",subcategoryId:info.subcategoryId,date:data.date||localDate(),time:data.time||time(),scope,accountId:account?.id||""};
  return item;
 }
 function showReceiptDraft(data,log){
@@ -2158,7 +2158,7 @@ function chatSend(form){
      accountPrompt.querySelector(".chat-account-warning")?.remove();accountPrompt.append(warning);return;
     }
     accountPrompt.querySelector(".chat-account-warning")?.remove();
-    pendingTransaction={id:uid(),description,amount,type,subcategoryId:info.subcategoryId,date:date(),time:time(),scope:account.scope||info.scope,accountId:account.id};
+    pendingTransaction={id:uid(),description,amount,type,subcategoryId:info.subcategoryId,date:localDate(),time:time(),scope:account.scope||info.scope,accountId:account.id};
     if(!detail){
      detail=document.createElement("div");detail.className="chat-match-details";
      actions=document.createElement("div");actions.className="chat-match-actions";
