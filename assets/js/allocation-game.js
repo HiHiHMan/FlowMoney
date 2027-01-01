@@ -110,9 +110,18 @@ export function bindAllocationGame(host,db,persist,toast,drawWindows,language="t
    });
    return;
   }
-  const dropCard=event.target.closest("[data-allocation-drop]");if(dropCard&&Date.now()<(host._allocationSuppressDropClickUntil||0))return;if(dropCard&&selectedChip&&!event.target.closest("button,input,label")){await allocate(root,dropCard.dataset.allocationDrop,selectedChip);return;}
   const remove=event.target.closest("[data-allocation-remove]");
-  if(remove){const month=root.querySelector("[data-allocation-month]")?.value||monthNow(),plan=getPlan(db,month),id=remove.dataset.allocationRemove,old=JSON.parse(JSON.stringify(plan));plan.items=plan.items.filter(item=>String(item.id)!==String(id));recalculatePlan(plan);if(!await persist()){Object.assign(plan,old);return;}drawWindows();return;}
+  if(remove){
+   event.preventDefault();
+   event.stopPropagation();
+   const month=root.querySelector("[data-allocation-month]")?.value||monthNow(),plan=getPlan(db,month),id=String(remove.dataset.allocationRemove||""),index=plan.items.findIndex(item=>String(item.id)===id);
+   if(index<0)return;
+   const removed=plan.items.splice(index,1)[0];
+   if(!await persist()){plan.items.splice(index,0,removed);drawWindows();toast(language==="en"?"Could not remove goal":"ลบเป้าหมายไม่สำเร็จ กรุณาลองอีกครั้ง");return;}
+   drawWindows();
+   return;
+  }
+  const dropCard=event.target.closest("[data-allocation-drop]");if(dropCard&&Date.now()<(host._allocationSuppressDropClickUntil||0))return;if(dropCard&&selectedChip&&!event.target.closest("button,input,label")){await allocate(root,dropCard.dataset.allocationDrop,selectedChip);return;}
   if(event.target.closest("[data-allocation-reset]")){const month=root.querySelector("[data-allocation-month]")?.value||monthNow(),plan=getPlan(db,month),old=JSON.parse(JSON.stringify(plan));plan.items=plan.items.map(item=>({...item,allocated:0,done:false}));if(!await persist()){Object.assign(plan,old);return;}drawWindows();return;}
  };
  host.addEventListener("click",host._allocationClick);
