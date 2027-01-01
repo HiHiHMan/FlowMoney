@@ -6,7 +6,7 @@ const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;"
 const money=value=>new Intl.NumberFormat("th-TH",{style:"currency",currency:"THB",maximumFractionDigits:0}).format(Number(value)||0);
 const getPlan=(db,month)=>{db.moneyPlans=Array.isArray(db.moneyPlans)?db.moneyPlans:[];let plan=db.moneyPlans.find(item=>item.month===month);if(!plan){plan={id:uid(),month,budget:0,items:[]};db.moneyPlans.push(plan);}plan.items=Array.isArray(plan.items)?plan.items:[];return plan;};
 const sum=(items,field)=>items.reduce((total,item)=>total+((field==="allocated"&&item.marked)?0:Math.max(0,Number(item[field])||0)),0);
-const recalculatePlan=plan=>{const items=Array.isArray(plan?.items)?plan.items:[],budget=Math.max(0,Number(plan?.budget)||0),allocated=items.reduce((total,item)=>total+(!item.marked?Math.max(0,Number(item.allocated)||0):0),0),completed=items.reduce((total,item)=>total+(!item.marked&&item.done?Math.max(0,Number(item.allocated)||0):0),0);return {allocated,completed,available:Math.max(0,budget-allocated)};};
+const recalculatePlan=plan=>{const items=Array.isArray(plan?.items)?plan.items:[],budget=Math.max(0,Number(plan?.budget)||0),allocated=items.reduce((total,item)=>total+(!item.marked?Math.max(0,Number(item.allocated)||0):0),0),completed=items.reduce((total,item)=>total+(!item.marked&&item.done?Math.max(0,Number(item.allocated)||0):0),0);return {allocated,completed,available:budget-allocated};};
 export function renderAllocationGame(db,language="th"){
  const en=language==="en",month=selectedMonth||monthNow(),plan=(db.moneyPlans||[]).find(item=>item.month===month)||{budget:0,items:[]},items=plan.items||[],budget=Math.max(0,Number(plan.budget)||0),summary=recalculatePlan(plan),{allocated,completed,available}=summary;
  const t=(th,eng)=>en?eng:th;
@@ -140,7 +140,7 @@ export function bindAllocationGame(host,db,persist,toast,drawWindows,language="t
   const root=input.closest("[data-allocation-game]"),month=root?.querySelector("[data-allocation-month]")?.value||monthNow();
   const plan=getPlan(db,month),budget=Math.max(0,Number(input.value)||0);
   plan.budget=budget;
-  const allocated=sum(plan.items||[],"allocated"),available=Math.max(0,budget-allocated),completed=(plan.items||[]).reduce((total,item)=>total+(!item.marked&&item.done?Math.max(0,Number(item.allocated)||0):0),0),currentBalance=Math.max(0,budget-completed);
+  const allocated=sum(plan.items||[],"allocated"),available=budget-allocated,completed=(plan.items||[]).reduce((total,item)=>total+(!item.marked&&item.done?Math.max(0,Number(item.allocated)||0):0),0),currentBalance=Math.max(0,budget-completed);
   const stats=root.querySelector(".allocation-wallet-stats"),availableValue=money(available);
   const first=stats?.querySelector("div:first-child b");if(first)first.textContent=availableValue;
   const sectionValue=root.querySelector(".allocation-available");if(sectionValue)sectionValue.textContent=availableValue;const currentValue=root.querySelector(".allocation-current-value");if(currentValue)currentValue.textContent=money(currentBalance);
